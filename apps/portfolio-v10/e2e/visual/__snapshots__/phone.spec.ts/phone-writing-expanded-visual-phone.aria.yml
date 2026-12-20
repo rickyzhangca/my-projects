@@ -1,0 +1,218 @@
+- img "Profile pic"
+- img "Profile pic"
+- button "Copy ricky.zhang@queensu.ca"
+- status
+- button "Copy email address"
+- link "Send email":
+  - /url: mailto:ricky.zhang@queensu.ca
+- link "LinkedIn":
+  - /url: https://www.linkedin.com/in/ricky-zhang/
+- link "Twitter":
+  - /url: https://x.com/rickyrickyriri
+- link "GitHub":
+  - /url: https://github.com/rickyzhangca
+- button "Toggle GitHub":
+  - img "GitHub"
+  - paragraph: GitHub
+  - paragraph: Senior Design Engineer
+- button "Toggle Wealthsimple":
+  - img "Wealthsimple"
+  - paragraph: Wealthsimple
+  - paragraph: Design Engineer, DS
+- button "Toggle Mintlify":
+  - img "Mintlify"
+  - paragraph: Mintlify
+  - paragraph: Design Engineer
+- button "Toggle RBC":
+  - img "RBC"
+  - paragraph: RBC
+  - paragraph: UX Engineer, AIOps
+- button "Toggle Mosaic":
+  - img "Mosaic"
+  - paragraph: Mosaic
+  - paragraph: UI/UX Designer
+- button "Open resume":
+  - article:
+    - heading "Ricky Zhang" [level=2]
+    - link "rickyzhang.me":
+      - /url: https://rickyzhang.me
+    - link "ricky.zhang@queensu.ca":
+      - /url: mailto:ricky.zhang@queensu.ca
+    - paragraph: /\+1 \d+-\d+-\d+/
+    - heading "Experience" [level=2]
+    - img "GitHub"
+    - heading "Senior Design Engineer, Design System GitHub" [level=3]
+    - paragraph: /\d+\/\d+ – Current/
+    - paragraph: Exploring AI x design system
+    - img "Wealthsimple"
+    - heading "Design Engineer, Design System Wealthsimple" [level=3]
+    - paragraph: /\d+\/\d+ – \d+\/\d+/
+    - list:
+      - listitem: Shipped web dark mode, snackbar, chart segments and animations, rolling ticker
+      - listitem: Shipped mobile redesign, bar charts, new font, gradients, swipeables
+      - listitem: Shipped Android native sheets
+      - listitem: Shipped iOS home screen widgets
+    - img "Mintlify"
+    - heading "Design Engineer Mintlify" [level=3]
+    - paragraph: /\d+\/\d+ – \d+\/\d+/
+    - list:
+      - listitem: Shipped new search & chat menu and Mintlify widget
+      - listitem: Shipped custom fonts, advanced footer, and Gitlab integration to users
+      - listitem: Shipped redesigned auth flows, onboarding, and support forms
+    - img "RBC"
+    - heading "UX Engineer, AIOps RBC" [level=3]
+    - paragraph: /\d+\/\d+ – \d+\/\d+/
+    - list:
+      - listitem: Owned product design and front-end for 4 AIOps products end-to-end
+      - listitem: Defined UI and experience strategy, implemented features to scale 2 ML products to consume complex data and serve multiple times more teams
+      - listitem: On the side, built a internal dev tool for data engineers managing PySpark jobs
+    - img "Mosaic Manufacturing"
+    - heading "Product Designer Mosaic Manufacturing" [level=3]
+    - paragraph: /\d+\/\d+ – \d+\/\d+ · Full-time \d+\/\d+ – \d+\/\d+ · Part-time \d+\/\d+ – \d+\/\d+ · Intern/
+    - list:
+      - listitem: /Built a scalable and multi-device design system with \d+% less components/
+      - listitem: Designed and helped building redesigned web app to deliver better UX
+      - listitem: Designed and built the UI for 3 3D printing devices
+      - listitem: /Designed B2B solutions with insights from \d+ exploratory user researches/
+      - listitem: Designed materials for marketing, branding, packaging, fund raising, events
+    - heading "Education" [level=2]
+    - img "Queen's University logo"
+    - heading "BCH in Cognitive Science Queen's University" [level=3]
+    - paragraph: /\d+–\d+/
+    - paragraph: "Courses: Computer Science, Artificial Intelligence, Psychology, Linguistics"
+    - heading "Skills" [level=2]
+    - heading "Design" [level=3]
+    - list:
+      - listitem: Design system
+      - listitem: High-fidelity craft
+      - listitem: Vector tools
+    - heading "Front-end" [level=3]
+    - list:
+      - listitem: React, React Native, TypeScript
+      - listitem: Prototyping
+      - listitem: Component composition
+    - heading "Domain knowledge" [level=3]
+    - list:
+      - listitem: Fintech
+      - listitem: Dev tools
+      - listitem: 3D printing
+- button "Open about":
+  - article:
+    - heading "I have fun designing" [level=1]
+    - paragraph: I'm Ricky, a design engineer at GitHub. I work on design systems and tools for people who design and build software.
+    - paragraph: I designed my first UI in grade 8 and knew almost immediately that I wanted to do this for the rest of my life. I also loved programming, though for a long time I wasn't quite sure how the two interests fit together.
+    - paragraph:
+      - text: Then I came across
+      - link "Prototyping a Smoother Map":
+        - /url: https://medium.com/google-design/google-maps-cb0326d165f5
+      - text: ", written by a UX engineer at Google. I was fascinated by how much deeper a designer's understanding of a problem could be when they had the engineering skills to explore it themselves, and how much more of the final experience they could own."
+    - paragraph: That was when I knew what kind of designer I wanted to become.
+    - heading "Design systems" [level=2]
+    - paragraph: At Mosaic, my first job out of school, I got to try a little bit of everything. I designed interfaces for 3D printers, conducted user research, and worked on branding, packaging, and marketing.
+    - paragraph: Building our design system was the most rewarding of all. It was also the work that had the greatest and most lasting impact. Long after I'd moved on to other projects, the things I'd built were still shaping how we designed and developed new products.
+    - paragraph: I've been drawn to systems work ever since.
+    - paragraph: I love the feeling of reducing entropy in a system. Especially when it becomes capable of doing more, yet there's less to understand and maintain. I find order and simplicity deeply calming.
+    - paragraph: Design systems are one of my favorite ways to bring that kind of order to software.
+    - heading "Beautiful software" [level=2]
+    - paragraph: I have a soft spot for beautiful software.
+    - paragraph: Every now and then I'll come across a little detail in an app that makes me smile, partly because of the detail itself, and partly because I know someone went out of their way to put it there.
+    - paragraph: Little details like these rarely drive business growth. If anything, that makes me appreciate them even more.
+    - paragraph: I think there's something wonderful about being able to feel someone's love for their craft through a piece of software, without ever having met them.
+    - paragraph: I hope you can feel some of mine, too.
+- button "Toggle Thoughts folder" [expanded]:
+  - paragraph: Thoughts
+- link "Read What's next for design teams":
+  - /url: /writing/en/design-should-own-the-ui-layer
+  - article:
+    - paragraph:
+      - time: /Dec \d+, \d+/
+      - text: · 4 min read
+    - heading "What's next for design teams" [level=2]
+    - paragraph: Design used to run a little ahead of engineering. Designers would work a few features ahead, hand them off to engineers, and move on.
+    - paragraph: Lately, it's often the other way around. While designers are still exploring options, engineers already have a working version.
+    - paragraph: When engineers couldn't keep up, designers would move on to the next feature. Now when designers can't keep up, engineers often do the design themselves.
+    - paragraph: With a mature design system and AI, PMs and engineers can build a fully functional, decent-looking UI for a lot of everyday features on their own. By the time a designer gets involved, all that's left might be to review it and see what's worth improving.
+    - paragraph: AI also lets designers do a lot of things they used to need an engineer for. But so far, few teams are as comfortable with a designer building a feature as they are with an engineer designing one.
+    - paragraph: I don't think this division of labor will last much longer.
+    - paragraph: Software companies have hired a lot of product designers for day-to-day product work. By comparison, relatively few people have worked on design systems, and even fewer design engineers have worked directly on the product.
+    - paragraph: I expect the typical design team to have an excellent design system, a lot of design engineers who know their products inside out, and a handful of exceptional product designers. Much of the demand for product designers today will gradually shift to design engineers. Eventually, I expect demand for design engineers to far outstrip demand for product designers.
+    - paragraph: Good product judgment, creativity, and taste are still rare. But the bar for competing on those skills alone, without doing any of the implementation, will be much higher than it is today.
+    - paragraph: Design engineers will need to know their products better, too. A design engineer embedded in a product team should know the users, the business, and the history of the product as well as a product designer does today. They should be able to design a feature on their own and work with engineers to build it, ship it, and keep it running and improving.
+    - paragraph: There's a lot for designers to like about working this way.
+    - paragraph: Once you start writing UI code, you realize how many design decisions you make as you build. How does an interaction feel with real data and network latency? Is it still easy to use the fifth time in a row? A few minutes of using it yourself can tell you more than hours of discussing a mockup. You notice something off, tweak it, and try again. Designers already do this every day in Figma.
+    - paragraph: I think designers as a profession should push for this change, invest much more in engineering, and gradually take responsibility for building and maintaining the entire UI layer.
+    - paragraph: Quite a few designers feel more constrained since they started writing code with AI. They used to leave the coding to someone else because they didn't know how. Now they know how but aren't sure they should spend time on it. With no one to review their work, it's hard to tell how well they're doing. Even good work might go unrecognized. The next time a similar task comes up, it goes to an engineer as usual.
+    - paragraph: "Design teams need enough engineering expertise to mentor and support these designers. Alongside helping their own designers make the transition, teams have a natural pool of people to recruit from: engineers with a particular interest in visual and interaction design. Many great design engineers got their start in engineering."
+    - paragraph: The sooner teams start working this way, the sooner they get to know both the product and the code behind it, and the more chances they get to try out their ideas. Over time, designers and teams that still pass work back and forth between design and engineering will find it harder to compete with peers who can do both.
+- link "Read Three kinds of design engineers":
+  - /url: /writing/en/design-engineer-types
+  - article:
+    - paragraph:
+      - time: /Oct \d+, \d+/
+      - text: · 6 min read
+    - heading "Three kinds of design engineers" [level=2]
+    - paragraph: People often reach out to me about a career in design engineering. The question I get most often is, "What exactly does a design engineer do?"
+    - paragraph: I've always found that hard to answer. My own work has varied quite a bit from one company to the next, and even over time at the same company. Some people have the exact same title I do, but I'd have a lot to learn before I could do their jobs.
+    - paragraph: "If I had to sum it up, design engineers do two things: they design with code, and they solve engineering problems specific to design."
+    - paragraph: "When it comes to actual jobs, I tend to think of three kinds of design engineers: product, systems, and creative."
+    - heading "Product design engineer" [level=2]
+    - paragraph: This is the kind of design engineer people have been talking about most in recent years. I spent some time doing this kind of work at both Mintlify and Wealthsimple.
+    - paragraph: Product design engineers and product designers care about much the same things. Both usually work on product teams. They need to understand the users and the business, help decide where the product is going, and explore and test different designs. The difference is that product design engineers do much of their design work in code.
+    - paragraph: One of the best things about designing with code is how early you get to work with real data, run into technical constraints, and get a feel for what you've designed. Ideas often come to you as you're building, and you can make a quick change and try them out. You're also quick to find out when an idea that sounded good doesn't work so well.
+    - paragraph: Some product design engineers stay with a feature through launch and keep iterating on it. Others specialize in prototyping and hardly ever write production code. I'd put both in this category. Whether a prototype makes it into the product is a separate question from whether it helped the team make a better product decision.
+    - paragraph: There's an odd risk that comes with this job. You can end up doing less and less design by getting too good at building UI. Once people see how quickly and how well you can do it, they start sending you more and more work that's already been designed. The opposite can happen, too. You make a lot of beautiful demos that have very little bearing on what the team builds next.
+    - heading "Systems design engineer" [level=2]
+    - paragraph: This is the kind of work I've done for most of my time at Wealthsimple and at GitHub. It's also how I think of myself.
+    - paragraph: Systems design engineers build things mostly for other people who build products. Design systems are the most familiar example. There's also a whole range of design and development tools, and lately, more and more tools for agents.
+    - paragraph: To work on systems, you need a fairly broad understanding of the whole product. Different teams often solve very similar problems independently, and it's hard to see that from inside any one of them. Conversely, two things can look almost identical, but the more you learn about them, the more sense it makes to keep them separate.
+    - paragraph: When to step in is an interesting question, too. Step in too early and the requirements are still changing too often for you to come up with a good abstraction. Wait too long and you have so many different implementations across the product that the migration alone can take ages.
+    - paragraph: I love the feeling of reducing entropy in a system. Especially when the system can do more and more, but there's less and less to understand and maintain. I find order and simplicity calming. They put me at ease. That's probably why, of the three, systems is the work I enjoy most.
+- link "Read Ephemeral Design":
+  - /url: /writing/en/ephemeral-design
+  - article:
+    - paragraph:
+      - time: /Feb \d+, \d+/
+      - text: · 6 min read
+    - heading "Ephemeral Design" [level=2]
+    - paragraph: /Since \d+, I haven't seen a single Figma file that mirrors a product's entire UI and stays up to date\. The only thing people still take care to maintain is usually the design system\. For everything else, people start a new file when they need one and set it aside when they're done\./
+    - paragraph: I do the same. In fact, from what I've seen, the best designers and design teams work exactly this way.
+    - heading "How long should a design file last?" [level=2]
+    - paragraph: Designers use Figma for all sorts of things. Sometimes you have an idea and want to see what it looks like. Sometimes you're talking through a problem with a few people and realize it's easier to draw it than to explain it. Other times you've already decided to build a feature and need to work through the details before handing it off to an engineer.
+    - paragraph: Some of these files stay in use for months. Others have served their purpose in under an hour.
+    - paragraph: But for a long time, we expected a lot from our design files. Besides helping us design what we'd build next, we wanted them to give us an accurate picture of the entire product at any given moment. Every time a feature shipped, designers would go back and update Figma with all the changes made during development.
+    - paragraph: That's much harder than it sounds. On a product that's still in active development, changes go straight into PRs every day, many without a designer ever getting involved. Even the UI in a single codebase gradually drifts away from its own design system. What chance does a copy stand if it's maintained by hand by a different group of people in a different tool?
+    - paragraph: And when you actually need to know what a feature looks like today, the most reliable way to find out has always been to open the product and look.
+    - heading "Programming in Figma" [level=2]
+    - paragraph: Over the past few years, more and more concepts I used to encounter only when writing code have found their way into Figma. With variables, modes, conditionals, and expressions on top of components, variants, and auto layout, you can now build some pretty sophisticated systems in Figma.
+    - paragraph: As someone who works on design systems, I actually love this stuff. There's something deeply satisfying about untangling the relationships between a whole set of components and variables and getting them to behave as expected in all sorts of situations.
+    - paragraph: But I find myself wondering more and more how much of it anyone actually uses.
+    - paragraph: When you build a component in Figma, a good chunk of your time can go into making it work across different kinds of content, sizes, states, and use cases. If hundreds of designers are going to use it tens of thousands of times, that's time well spent.
+    - paragraph: But often we put much the same effort into a mockup we'll only use a handful of times. We spend ages getting it to resize properly when we drag the edge of the frame, and nobody else ever drags that edge.
+    - paragraph: When it's time to build the feature, an engineer has to solve all those problems again in code.
+    - heading "Code can be a draft, too" [level=2]
+- link "Read Verification asymmetry":
+  - /url: /writing/en/verification-asymmetry
+  - article:
+    - paragraph:
+      - time: /Jul 1, \d+/
+      - text: · 3 min read
+    - heading "Verification asymmetry" [level=2]
+    - paragraph: My first job was designing the UI for a few 3D printers.
+    - paragraph: I shared every iteration with the team. We'd look at a few screens in Figma and imagine what it'd be like to use them on a printer. They'd give me feedback, and I'd revise the design.
+    - paragraph: I finally got to try my designs when the engineers got the UI running on the printers. Some things didn't work nearly as well as I'd imagined. By then, changes were expensive.
+    - paragraph: What bothered me more was that I hadn't seen many of those problems coming. I knew I lacked experience. But how was I supposed to get that experience if I kept working this way?
+    - paragraph: When I started writing code, I envied software engineers for one thing. It's often much easier to check an answer than to come up with one. Tests won't tell you whether your architecture is any good. But in a few minutes they can tell you if a feature you spent a week building works as expected in the cases you care about.
+    - paragraph: In design, it's often the reverse. It doesn't take long to come up with a few alternatives. Finding out which one works best can take much longer. Sometimes you never find out. I call this verification asymmetry.
+    - heading "Taste" [level=2]
+    - paragraph: Take the printers. I couldn't very well ask the engineers to build every version of the UI and have everyone try them all just to decide which one to build.
+    - paragraph: I think taste is a core design skill because it helps us overcome verification asymmetry. Even before you build something, you have a sense of how it will feel to use. That helps you decide which ideas are worth testing and which ones you can drop right away.
+    - heading "At Wealthsimple" [level=2]
+    - paragraph: One thing I loved about designing at Wealthsimple was how easy it was to find out where I was wrong.
+    - paragraph: Changes we made on our computers showed up live in the Wealthsimple app on our own phones. If you wanted a coworker to try something, you didn't even have to wait for a PR review. All they had to do was scan a QR code.
+    - paragraph: Some things you could tell as soon as you picked up your phone. How did an animated gradient look under indoor lighting versus out in the sun? Did a transition feel snappy enough? You'd tweak something, pick up the phone again, and go through several versions in no time.
+    - paragraph: We used Wealthsimple to manage our own money, so we were dogfooding every day. We'd used many features for weeks or even months before we rolled them out to customers.
+    - paragraph: After a launch, we loved scrolling through Reddit to see what people were saying. It was fun to see people talking about something we'd made, even when they were complaining about it.
+    - paragraph: As a design engineer, one thing I'd like to do is make it easier for everyone on the team to test their judgment early and often.
+- button "Close":
+  - img
+- heading "Ricky Zhang - Design Engineer" [level=1]

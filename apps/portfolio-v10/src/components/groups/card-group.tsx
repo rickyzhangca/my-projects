@@ -1,0 +1,176 @@
+// Preserve the original stack's React Compiler bailout across its split modules.
+"use no memo";
+
+import { useAtomValue } from "jotai";
+import { motion } from "motion/react";
+import { useMemo } from "react";
+
+import { deskLampAtom, fanConfigAtom } from "@/context/atoms";
+import { useCanvasEnvironment } from "@/context/canvas-layout";
+import { useCanvasSession } from "@/context/canvas-session";
+import {
+  KEEP_TRANSFORM_ON_MAIN_THREAD,
+  REPULSION_TRANSITION,
+  SPRING_PRESETS,
+  TRANSITIONS,
+} from "@/lib/animation";
+import { getStackPage } from "@/lib/card-layout";
+import { tw } from "@/lib/utils";
+
+import {
+  COVER_PRESS,
+  COVER_PRESS_SCALE,
+  ZERO_REPULSION_OFFSET,
+} from "./card-group-constants";
+import { StackContents } from "./card-group-contents";
+import { useStackCover } from "./card-group-cover";
+import { useStackDrag } from "./card-group-drag";
+import { useCoverInteraction } from "./card-group-interaction";
+import { StackPager } from "./card-group-pager";
+import { useMeasuredSizes, useStackPapers } from "./card-group-papers";
+import { useStackTiming } from "./card-group-timing";
+import type { CardStackProps } from "./card-group-types";
+
+export const CardStack = ({
+  cardRepulsionOffsets,
+  stack,
+  scale,
+  isExpanded,
+  dragDisabled,
+  repulsionOffset,
+  repulsionTransition = REPULSION_TRANSITION,
+  onBringToFront,
+  onToggleExpanded,
+  onPositionUpdate,
+  onDragStart,
+  onDragEnd,
+  onCardHeightMeasured,
+  onActivateCard,
+  page = 0,
+  onPageChange,
+  setRootRef,
+}: CardStackProps) => {
+  const fanConfig = useAtomValue(fanConfigAtom);
+  const isLampOn = useAtomValue(deskLampAtom);
+  const { layout } = useCanvasEnvironment();
+  const { articleOpen, articleSource } = useCanvasSession();
+  const stackPage = useMemo(() => getStackPage(stack, page), [stack, page]);
+  const { flight, retainExpandedCards } = useStackTiming(isExpanded);
+  const { handleCardMeasure, measuredSizes } =
+    useMeasuredSizes(onCardHeightMeasured);
+
+  const cover = useStackCover(stack, stackPage, measuredSizes, isLampOn);
+  const { coverPressOrigin, coverWithSize } = cover;
+  const papers = useStackPapers({
+    columns: layout.stackColumns,
+    coverWithSize,
+    fanConfig,
+    isExpanded,
+    measuredSizes,
+    retainExpandedCards,
+    stackPage,
+  });
+  const coverRepulsionOffset =
+    cardRepulsionOffsets?.get(stack.cover.id) ?? ZERO_REPULSION_OFFSET;
+
+  const { isDragging, isDragged, handleMouseDown, currentPosition } =
+    useStackDrag({
+      dragDisabled,
+      onBringToFront,
+      onDragEnd,
+      onDragStart,
+      onPositionUpdate,
+      scale,
+      stack,
+    });
+  const interaction = useCoverInteraction({
+    coverWidth: coverWithSize?.size.width ?? 240,
+    isDragged,
+    isExpanded,
+    onToggleExpanded,
+    stack,
+  });
+
+  return (
+    <motion.div
+      animate={{
+        x: repulsionOffset.x,
+        y: repulsionOffset.y,
+      }}
+      className={tw(
+        "absolute top-0 left-0 will-change-transform",
+        !isExpanded && "select-none",
+        !dragDisabled && "cursor-grab",
+        isDragging && "cursor-grabbing"
+      )}
+      data-card-stack-id={stack.id}
+      data-expanded={isExpanded}
+      data-lamp-dragging={isDragged ? "" : undefined}
+      onMouseDown={handleMouseDown}
+      onTouchStart={handleMouseDown}
+      ref={setRootRef}
+      style={{ zIndex: stack.zIndex }}
+      transformTemplate={KEEP_TRANSFORM_ON_MAIN_THREAD}
+      transition={{
+        opacity: TRANSITIONS.opacity,
+        x: repulsionTransition,
+        y: repulsionTransition,
+      }}
+    >
+      <motion.div
+        animate={{
+          x: currentPosition.x,
+          y: currentPosition.y,
+        }}
+        className="absolute top-0 left-0 will-change-transform"
+        initial={false}
+        transition={isDragging ? TRANSITIONS.none : SPRING_PRESETS.quick}
+      >
+        {/* A press gives the whole closed folder a little, around the
+            cover's center: back panel, tucked papers and cover together. */}
+        <motion.div
+          animate={{
+            scale: interaction.isFolderPressed ? COVER_PRESS_SCALE : 1,
+          }}
+          className="absolute top-0 left-0"
+          initial={false}
+          style={{ transformOrigin: coverPressOrigin }}
+          transition={COVER_PRESS}
+        >
+          <StackContents
+            articleOpen={articleOpen}
+            articleSource={articleSource}
+            cardRepulsionOffsets={cardRepulsionOffsets}
+            cover={cover}
+            coverRepulsionOffset={coverRepulsionOffset}
+            flight={flight}
+            interaction={interaction}
+            isDragged={isDragged}
+            isExpanded={isExpanded}
+            onActivateCard={onActivateCard}
+            onMeasure={handleCardMeasure}
+            papers={papers}
+            repulsionTransition={repulsionTransition}
+            stack={stack}
+          />
+        </motion.div>
+        {isExpanded && stackPage.pageCount > 1 && (
+          <StackPager
+            coverRepulsionOffset={coverRepulsionOffset}
+            onPageChange={onPageChange}
+            page={stackPage.page}
+            pageCount={stackPage.pageCount}
+            position={
+              layout.compact
+                ? {
+                    left: papers.expandedLayout.contentBounds.minX,
+                    top: papers.expandedLayout.contentBounds.maxY + 24,
+                  }
+                : { left: 0, top: (coverWithSize?.size.height ?? 340) + 24 }
+            }
+          />
+        )}
+      </motion.div>
+    </motion.div>
+  );
+};

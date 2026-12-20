@@ -1,0 +1,18 @@
+{
+  "extends": "./tsconfig.node.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.browser-tests.tsbuildinfo",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"]
+  },
+  "include": [
+    "playwright.config.ts",
+    "playwright.performance.config.ts",
+    "e2e/**/*.ts",
+    "perf/**/*.ts",
+    "tools/compare-bakes*.ts",
+    "tools/render-material*.ts",
+    "tools/shader-check.ts",
+    "tools/render-liquid.ts"
+  ],
+  "exclude": []
+}

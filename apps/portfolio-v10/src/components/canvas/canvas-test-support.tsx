@@ -1,0 +1,173 @@
+import { act } from "@testing-library/react";
+import type { ReactNode, Ref } from "react";
+import { useImperativeHandle } from "react";
+import { vi } from "vite-plus/test";
+
+import { createMockCard, createMockStack } from "@/test-utils/test-helpers";
+import type { CanvasItem, ViewportState } from "@/types/canvas";
+
+/** Shared state behind the stand-in for the pan and zoom library. */
+export const transform = {
+  current: { positionX: 0, positionY: 0, scale: 1 },
+  onPanningStop: undefined as
+    | ((ref: { state: ViewportState }) => void)
+    | undefined,
+  onTransformed: undefined as
+    | ((ref: { state: ViewportState }) => void)
+    | undefined,
+  lockAxisX: false as boolean | undefined,
+  panDisabled: false,
+  setTransform: vi.fn(),
+};
+
+/** Stands in for `react-zoom-pan-pinch`; mocked by each canvas test file. */
+/** Puts the mocked pan/zoom back at the origin, applying what is set. */
+export const resetTransform = () => {
+  transform.current = { positionX: 0, positionY: 0, scale: 1 };
+  transform.setTransform.mockImplementation(
+    (positionX: number, positionY: number, scale: number) => {
+      transform.current = { positionX, positionY, scale };
+      transform.onTransformed?.({ state: transform.current });
+    }
+  );
+};
+
+export const zoomPanMock = {
+  TransformComponent: ({ children }: { children: ReactNode }) => (
+    <div>{children}</div>
+  ),
+  TransformWrapper: ({
+    children,
+    ref,
+    onTransform,
+    onPanningStop,
+    panning,
+  }: {
+    children: (controls: { resetTransform: () => void }) => ReactNode;
+    ref: Ref<unknown>;
+    onTransform: typeof transform.onTransformed;
+    onPanningStop: typeof transform.onPanningStop;
+    panning: { disabled: boolean; lockAxisX?: boolean };
+  }) => {
+    transform.onTransformed = onTransform;
+    transform.onPanningStop = onPanningStop;
+    transform.panDisabled = panning.disabled;
+    transform.lockAxisX = panning.lockAxisX;
+    useImperativeHandle(
+      ref,
+      () => ({
+        instance: {
+          get state() {
+            return transform.current;
+          },
+        },
+        setTransform: transform.setTransform,
+        resetTransform: () => transform.setTransform(0, 0, 1),
+      }),
+      []
+    );
+    return children({ resetTransform: () => transform.setTransform(0, 0, 1) });
+  },
+};
+
+/** Stands in for `CanvasItemRenderer`; mocked by each canvas test file. */
+export const canvasItemMock = {
+  CanvasItemRenderer: ({
+    item,
+    obscured,
+    onActivate,
+    onDragEnd,
+    onDragStart,
+    onToggleExpanded,
+    setRootRef,
+    isExpanded,
+    isFocused,
+    dragDisabled,
+    onPositionUpdate,
+  }: {
+    item: CanvasItem;
+    obscured?: boolean;
+    onActivate: (id: string) => void;
+    onDragEnd: () => void;
+    onDragStart: (id: string) => void;
+    onToggleExpanded: (id: string) => void;
+    setRootRef: (id: string, element: HTMLDivElement | null) => void;
+    isExpanded: boolean;
+    isFocused: boolean;
+    dragDisabled: boolean;
+    onPositionUpdate: (id: string, position: { x: number; y: number }) => void;
+  }) => {
+    return (
+      <div
+        data-drag-disabled={dragDisabled}
+        data-expanded={isExpanded}
+        data-focused={isFocused}
+        data-obscured={Boolean(obscured)}
+        data-position={`${item.position.x},${item.position.y}`}
+        data-testid={item.id}
+        ref={(el) => setRootRef(item.id, el)}
+      >
+        <button
+          onClick={() =>
+            item.kind === "stack" || item.kind === "swagstack"
+              ? onToggleExpanded(item.id)
+              : onActivate(item.id)
+          }
+          type="button"
+        >
+          {item.id}
+        </button>
+        <button
+          onMouseDown={() => onDragStart(item.id)}
+          onMouseUp={() => onDragEnd()}
+          type="button"
+        >
+          Drag {item.id}
+        </button>
+        <button
+          onClick={() => onPositionUpdate(item.id, { x: 123, y: 456 })}
+          type="button"
+        >
+          Move {item.id}
+        </button>
+      </div>
+    );
+  },
+};
+
+export const modalMocks = {
+  AboutModal: ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) =>
+    isOpen ? (
+      <button onClick={onClose} type="button">
+        Close about
+      </button>
+    ) : null,
+  ResumeModal: ({
+    isOpen,
+    onClose,
+  }: {
+    isOpen: boolean;
+    onClose: () => void;
+  }) =>
+    isOpen ? (
+      <button onClick={onClose} type="button">
+        Close resume
+      </button>
+    ) : null,
+  ArticleModal: () => null,
+};
+
+export const settle = () =>
+  act(() => {
+    vi.advanceTimersByTime(120);
+  });
+export const changedViewport = { positionX: 200, positionY: -100, scale: 1 };
+export const pan = () =>
+  act(() => {
+    transform.current = changedViewport;
+    transform.onPanningStop?.({ state: changedViewport });
+  });
+export const stack = () =>
+  createMockStack("stack", 1800, 800, 1, undefined, [
+    createMockCard("project"),
+  ]);

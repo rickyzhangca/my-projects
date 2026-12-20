@@ -1,0 +1,164 @@
+import { requestsMossAdaptiveQuality } from "@/lib/moss-cloud-quality";
+
+import { getFrameEncoder } from "./gpu-frame";
+
+export { getFrameEncoder, withGpuFrame } from "./gpu-frame";
+export {
+  createMipmappedTexture,
+  createMipmappedTextureArray,
+  TEXTURE_USAGE,
+} from "./gpu-textures";
+
+// TypeScript's DOM lib types the WebGPU interfaces but not the usage flag
+// namespaces, so these are the spec's values, pre-combined.
+/** GPUBufferUsage.COPY_DST | UNIFORM */
+export const UNIFORM_USAGE = 0x48;
+
+export interface Gpu {
+  device: GPUDevice;
+  format: GPUTextureFormat;
+}
+
+// Every lit surface on the desk shares one device; each owns only its canvas
+// context, buffers and textures.
+let shared: Promise<Gpu> | null = null;
+
+const createGpu = async (): Promise<Gpu> => {
+  const adapter = await navigator.gpu.requestAdapter();
+  if (!adapter) {
+    throw new Error("No WebGPU adapter");
+  }
+  const device = await adapter.requestDevice({
+    requiredFeatures:
+      requestsMossAdaptiveQuality(window.location.search) &&
+      adapter.features.has("timestamp-query")
+        ? ["timestamp-query"]
+        : [],
+  });
+  device.lost.then(() => {
+    shared = null;
+  });
+  return { device, format: navigator.gpu.getPreferredCanvasFormat() };
+};
+
+export const getGpu = () => {
+  shared ??= createGpu().catch((error: unknown) => {
+    shared = null;
+    throw error;
+  });
+  return shared;
+};
+
+export const compileShader = async (device: GPUDevice, code: string) => {
+  const module = device.createShaderModule({ code });
+  const info = await module.getCompilationInfo();
+  const errors = info.messages.filter((message) => message.type === "error");
+  if (errors.length > 0) {
+    throw new Error(
+      errors
+        .map((error) => `${error.lineNum}:${error.linePos} ${error.message}`)
+        .join("\n")
+    );
+  }
+  return module;
+};
+
+/**
+ * A pipeline for one fullscreen quad drawn with premultiplied alpha. Built
+ * asynchronously: Chrome compiles a synchronous pipeline on the GPU process's
+ * main thread, which also composites the page, so every surface switching on
+ * with the lamp froze the screen while it compiled.
+ */
+export const createQuadPipeline = (
+  gpu: Gpu,
+  module: GPUShaderModule,
+  constants?: GPUProgrammableStage["constants"]
+) => {
+  const blend: GPUBlendComponent = {
+    dstFactor: "one-minus-src-alpha",
+    srcFactor: "one",
+  };
+  return gpu.device.createRenderPipelineAsync({
+    fragment: {
+      constants,
+      entryPoint: "fs",
+      module,
+      targets: [{ blend: { alpha: blend, color: blend }, format: gpu.format }],
+    },
+    layout: "auto",
+    primitive: { topology: "triangle-strip" },
+    vertex: { entryPoint: "vs", module },
+  });
+};
+
+/** Pipelines are tied to their device; rebuild them after a device loss. */
+export const cachePerDevice = <T>(build: (gpu: Gpu) => Promise<T>) => {
+  let cache: { device: GPUDevice; value: Promise<T> } | null = null;
+  return async () => {
+    const gpu = await getGpu();
+    if (cache?.device !== gpu.device) {
+      cache = { device: gpu.device, value: build(gpu) };
+    }
+    return { gpu, value: await cache.value };
+  };
+};
+
+export const configureCanvas = (canvas: HTMLCanvasElement, gpu: Gpu) => {
+  // The DOM lib has no "webgpu" overload for getContext.
+  const context = canvas.getContext(
+    "webgpu"
+  ) as unknown as GPUCanvasContext | null;
+  if (!context) {
+    throw new Error("No WebGPU canvas context");
+  }
+  context.configure({
+    alphaMode: "premultiplied",
+    device: gpu.device,
+    format: gpu.format,
+  });
+  return context;
+};
+
+/** Resizes the backing store, then draws one quad into it. */
+export const drawQuad = (
+  gpu: Gpu,
+  canvas: HTMLCanvasElement,
+  context: GPUCanvasContext,
+  pipeline: GPURenderPipeline,
+  bindGroup: GPUBindGroup,
+  pixelSize: { height: number; width: number; inset?: number }
+) => {
+  if (canvas.width !== pixelSize.width || canvas.height !== pixelSize.height) {
+    canvas.width = pixelSize.width;
+    canvas.height = pixelSize.height;
+  }
+  const view = context.getCurrentTexture().createView();
+  const sharedEncoder = getFrameEncoder(gpu.device);
+  const encoder = sharedEncoder ?? gpu.device.createCommandEncoder();
+  const pass = encoder.beginRenderPass({
+    colorAttachments: [
+      {
+        clearValue: { a: 0, b: 0, g: 0, r: 0 },
+        loadOp: "clear",
+        storeOp: "store",
+        view,
+      },
+    ],
+  });
+  pass.setPipeline(pipeline);
+  pass.setBindGroup(0, bindGroup);
+  const { inset } = pixelSize;
+  if (inset) {
+    pass.setScissorRect(
+      inset,
+      inset,
+      canvas.width - 2 * inset,
+      canvas.height - 2 * inset
+    );
+  }
+  pass.draw(4);
+  pass.end();
+  if (!sharedEncoder) {
+    gpu.device.queue.submit([encoder.finish()]);
+  }
+};

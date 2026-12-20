@@ -1,0 +1,20 @@
+- dialog "Moss World":
+  - complementary "Project details":
+    - text: /\d+/
+    - heading "Slides" [level=2]:
+      - link "Slides":
+        - /url: https://www.figma.com/community/plugin/1050766825375940133/slides
+    - paragraph: Forward and back deck interactions across Figma frames.
+  - button "Back to desk":
+    - img
+  - navigation "Fun projects dock":
+    - button "FPSR"
+    - button "Fprints"
+    - button "Apple summary slides"
+    - button "SVGOUI"
+    - button "fig-kiwi-toolbox"
+    - button "Octicons Extended"
+    - button "Paopao Stickers"
+    - button "Mirror Actual Size"
+    - button "Slides"
+- heading "Ricky Zhang - Design Engineer" [level=1]

@@ -1,0 +1,55 @@
+- dialog "Ephemeral Design":
+  - heading "Ephemeral Design" [level=2]
+  - article:
+    - paragraph:
+      - time: /Feb \d+, \d+/
+      - text: · 6 min read
+    - heading "Ephemeral Design" [level=1]
+    - paragraph: /Since \d+, I haven't seen a single Figma file that mirrors a product's entire UI and stays up to date\. The only thing people still take care to maintain is usually the design system\. For everything else, people start a new file when they need one and set it aside when they're done\./
+    - paragraph: I do the same. In fact, from what I've seen, the best designers and design teams work exactly this way.
+    - heading "How long should a design file last?" [level=2]:
+      - link "How long should a design file last?":
+        - /url: /writing/en/ephemeral-design#how-long-should-a-design-file-last
+    - paragraph: Designers use Figma for all sorts of things. Sometimes you have an idea and want to see what it looks like. Sometimes you're talking through a problem with a few people and realize it's easier to draw it than to explain it. Other times you've already decided to build a feature and need to work through the details before handing it off to an engineer.
+    - paragraph: Some of these files stay in use for months. Others have served their purpose in under an hour.
+    - paragraph: But for a long time, we expected a lot from our design files. Besides helping us design what we'd build next, we wanted them to give us an accurate picture of the entire product at any given moment. Every time a feature shipped, designers would go back and update Figma with all the changes made during development.
+    - paragraph: That's much harder than it sounds. On a product that's still in active development, changes go straight into PRs every day, many without a designer ever getting involved. Even the UI in a single codebase gradually drifts away from its own design system. What chance does a copy stand if it's maintained by hand by a different group of people in a different tool?
+    - paragraph: And when you actually need to know what a feature looks like today, the most reliable way to find out has always been to open the product and look.
+    - heading "Programming in Figma" [level=2]:
+      - link "Programming in Figma":
+        - /url: /writing/en/ephemeral-design#programming-in-figma
+    - paragraph: Over the past few years, more and more concepts I used to encounter only when writing code have found their way into Figma. With variables, modes, conditionals, and expressions on top of components, variants, and auto layout, you can now build some pretty sophisticated systems in Figma.
+    - paragraph: As someone who works on design systems, I actually love this stuff. There's something deeply satisfying about untangling the relationships between a whole set of components and variables and getting them to behave as expected in all sorts of situations.
+    - paragraph: But I find myself wondering more and more how much of it anyone actually uses.
+    - paragraph: When you build a component in Figma, a good chunk of your time can go into making it work across different kinds of content, sizes, states, and use cases. If hundreds of designers are going to use it tens of thousands of times, that's time well spent.
+    - paragraph: But often we put much the same effort into a mockup we'll only use a handful of times. We spend ages getting it to resize properly when we drag the edge of the frame, and nobody else ever drags that edge.
+    - paragraph: When it's time to build the feature, an engineer has to solve all those problems again in code.
+    - heading "Code can be a draft, too" [level=2]:
+      - link "Code can be a draft, too":
+        - /url: /writing/en/ephemeral-design#code-can-be-a-draft-too
+    - paragraph: For designers, it was perfectly natural to draw up a few different options and compare them. Asking an engineer to build all of them so you could try them out before choosing one was usually a bit of a luxury.
+    - paragraph: So we got used to making as many decisions as possible before writing any code. By the time someone started coding, someone had usually already decided we were going to build the thing.
+    - paragraph: The biggest change I've noticed in the last few years is how little you're committing to when you start writing code.
+    - paragraph: With a mature design system, you can already put together a lot of everyday features pretty quickly from existing components. AI has brought that cost down even further. For some ideas, it's now faster to try a change directly in the product than to track down the relevant screens in Figma, bring them up to date, and start designing there.
+    - paragraph: And some things really are easier to design in code. Real data, network latency, how an interface responds to a series of quick inputs. It takes some ingenuity to simulate all that in Figma. In a development environment, it's often already there.
+    - paragraph: Of course, it still takes a lot of work to get code to the point where you're comfortable shipping it and handing it over to someone else to maintain for years.
+    - paragraph: Fortunately, when you're designing something, most ideas never get that far.
+    - heading "What's worth keeping?" [level=2]:
+      - link "What's worth keeping?":
+        - /url: /writing/en/ephemeral-design#whats-worth-keeping
+    - paragraph: I call this increasingly common way of working Ephemeral Design.
+    - paragraph: A mockup can be meticulously crafted and still be meant to last a single afternoon. You can build a prototype in real code that's almost indistinguishable from the live product, try it out, and delete the whole branch.
+    - paragraph: One thing I like about working this way is that before I make something, I can think about how long it'll be useful and who else will use it. Then I can decide how much time it's worth spending on organizing and maintaining it.
+    - paragraph: A design system is one of the few things I design that I'm happy to spend a lot of time structuring for reuse and maintaining for years. If I take the time to solve a problem today, a lot of people might not have to solve it again over the next few years.
+    - paragraph: Designing individual features is a little different.
+    - paragraph: If I were to revisit a feature six months later, I'd want to know why we designed it that way, what else we considered, and what we left out simply because we ran out of time. It's hard to tell any of that from the product as it is today, but you can often find clues in old design files.
+    - paragraph: Sometimes the most valuable parts of an old design are precisely the places where it differs from the product today. If someone had dutifully kept it in sync with the live product, that bit of history might be gone.
+    - paragraph: So these days, an out-of-date design file rarely bothers me. What I keep wondering about instead is how much all the things we used to expect of our design work shaped what we were willing to explore.
+    - paragraph: If you knew from the start that tomorrow you could throw away everything you made today, would you be willing to try some of the ideas you'd normally let pass?
+  - button "Close reader":
+    - img
+  - toolbar "Article language":
+    - link "EN":
+      - /url: /writing/en/ephemeral-design
+    - link "中文":
+      - /url: /writing/cn/ephemeral-design

@@ -1,0 +1,44 @@
+/* Paint the actual composited desk behind each resting toolbar control,
+   including WebGPU surfaces and camera motion, with a directional Fresnel rim
+   and inner glass depth, from the shared glass tokens (glass-tokens.css).
+   The rim sits 1px outside the face here (inset -1px), unlike .glass-rim.
+   Layered !important beats the kit's unlayered ready
+   reset while Playground hands its trigger back to the kit during morphs. Keep
+   the fade on each control rather than their parent so backdrop-filter keeps
+   sampling the desk during transitions. */
+@layer components {
+  .canvas-control {
+    transition: opacity 300ms ease-out;
+  }
+  .canvas-control-face,
+  .playground-popover {
+    position: relative;
+  }
+  .canvas-control-face:not([data-glass-morphing]) {
+    background: var(--glass-fill) !important;
+    border-color: transparent !important;
+    box-shadow: var(--glass-shadow) !important;
+    -webkit-backdrop-filter: var(--glass-backdrop) !important;
+    backdrop-filter: var(--glass-backdrop) !important;
+  }
+  .canvas-control-face:not([data-glass-morphing])::after {
+    position: absolute;
+    inset: -1px;
+    padding: 1px;
+    pointer-events: none;
+    content: "";
+    background: var(--glass-rim);
+    border-radius: inherit;
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+  .canvas-control-face:not([data-glass-morphing]) > canvas {
+    visibility: hidden;
+  }
+}

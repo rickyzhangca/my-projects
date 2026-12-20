@@ -1,0 +1,1312 @@
+{
+  "blocks": [
+    {
+      "chunks": [
+        {
+          "cn": "Design team",
+          "en": "for design teams",
+          "enOrder": 1,
+          "enLiteral": "Design teams",
+          "cnLiteral": "对设计团队而言",
+          "enAlternates": ["for teams in design", "for designers"],
+          "cnAlternates": ["设计团队", "对设计团队来说"]
+        },
+        {
+          "cn": " 的下一阶段",
+          "en": "What's next",
+          "enOrder": 0,
+          "enLiteral": "the next stage",
+          "cnLiteral": "接下来是什么",
+          "enAlternates": ["What comes next", "The next phase"],
+          "cnAlternates": ["接下来会怎样", "的下一步"]
+        }
+      ]
+    },
+    {
+      "chunks": [
+        {
+          "cn": "以前做产品，",
+          "en": "Design used to",
+          "enOrder": 0,
+          "enLiteral": "In product work before,",
+          "cnLiteral": "设计过去会",
+          "enAlternates": ["Design would usually", "Design once tended to"],
+          "cnAlternates": ["过去做产品时，", "以前的设计工作"]
+        },
+        {
+          "cn": "design 的进度通常会比 engineering 快一些。",
+          "en": "run a little ahead of engineering.",
+          "enOrder": 1,
+          "enLiteral": "design usually ran a bit faster than engineering.",
+          "cnLiteral": "走在工程前面一点。",
+          "enAlternates": [
+            "stay just ahead of engineering.",
+            "be a step ahead of engineering."
+          ],
+          "cnAlternates": ["设计通常比开发快一点。", "设计进度往往稍快于工程。"]
+        },
+        {
+          "cn": "设计师提前把接下来几个功能设计好，",
+          "en": "Designers would work a few features ahead,",
+          "enOrder": 2,
+          "enLiteral": "Designers designed the next few features in advance,",
+          "cnLiteral": "设计师会提前做几个功能，",
+          "enAlternates": [
+            "Designers would plan a few features ahead,",
+            "Designers would design the next few features,"
+          ],
+          "cnAlternates": [
+            "设计师会先做完接下来几个功能的设计，",
+            "设计师先把后面几个功能设计好，"
+          ]
+        },
+        {
+          "cn": "handoff 给工程师，",
+          "en": "hand them off to engineers,",
+          "enOrder": 3,
+          "enLiteral": "hand off to engineers,",
+          "cnLiteral": "把它们交给工程师，",
+          "enAlternates": [
+            "pass them to engineering,",
+            "give the designs to engineers,"
+          ],
+          "cnAlternates": ["交给工程师，", "交由工程师实现，"]
+        },
+        {
+          "cn": "自己接着往下做。",
+          "en": "and move on.",
+          "enOrder": 4,
+          "enLiteral": "then keep going themselves.",
+          "cnLiteral": "然后继续。",
+          "enAlternates": ["and go on to the next.", "and carry on."],
+          "cnAlternates": ["自己继续往下做。", "再接着做下一个。"]
+        }
+      ]
+    },
+    {
+      "chunks": [
+        {
+          "cn": "最近经常反过来。",
+          "en": "Lately, it's often the other way around.",
+          "enOrder": 0,
+          "enLiteral": "Recently it is often reversed.",
+          "cnLiteral": "最近，常常是反过来的。",
+          "enAlternates": [
+            "These days it's often reversed.",
+            "Lately the opposite often happens."
+          ],
+          "cnAlternates": ["最近经常是反过来的。", "现在情况常常相反。"]
+        },
+        {
+          "cn": "设计师还在探索方案，",
+          "en": "While designers are still exploring options,",
+          "enOrder": 1,
+          "enLiteral": "Designers are still exploring approaches,",
+          "cnLiteral": "当设计师还在探索各种选项时，",
+          "enAlternates": [
+            "While design is still exploring,",
+            "While designers weigh different approaches,"
+          ],
+          "cnAlternates": ["设计师还在试不同的方案，", "设计师仍在琢磨怎么做，"]
+        },
+        {
+          "cn": "工程师那边已经有一个能用的版本了。",
+          "en": "engineers already have a working version.",
+          "enOrder": 2,
+          "enLiteral": "engineers already have a usable version.",
+          "cnLiteral": "工程师已经有了能运行的版本。",
+          "enAlternates": [
+            "engineering already has something working.",
+            "engineers have already built a version that works."
+          ],
+          "cnAlternates": [
+            "工程师已经做出了一个能用的版本。",
+            "工程师那边已经能用了。"
+          ]
+        }
+      ]
+    },
+    {
+      "chunks": [
+        {
+          "cn": "过去工程师忙不过来的时候，",
+          "en": "When engineers couldn't keep up,",
+          "enOrder": 0,
+          "enLiteral": "In the past when engineers were too busy,",
+          "cnLiteral": "当工程师跟不上时，",
+          "enAlternates": [
+            "When engineering fell behind,",
+            "When engineers were swamped,"
+          ],
+          "cnAlternates": ["过去开发跟不上的时候，", "以前工程师忙不过来，"]
+        },
+        {
+          "cn": "设计师通常会接着设计下一个功能。",
+          "en": "designers would move on to the next feature.",
+          "enOrder": 1,
+          "enLiteral": "designers usually kept designing the next feature.",
+          "cnLiteral": "设计师会转去做下一个功能。",
+          "enAlternates": [
+            "designers would start on the next feature.",
+            "designers went on to design the next feature."
+          ],
+          "cnAlternates": [
+            "设计师就去做下一个功能了。",
+            "设计师往往继续设计下一个功能。"
+          ]
+        },
+        {
+          "cn": "现在设计师忙不过来了，",
+          "en": "Now when designers can't keep up,",
+          "enOrder": 2,
+          "enLiteral": "Now designers are too busy,",
+          "cnLiteral": "现在当设计师跟不上时，",
+          "enAlternates": [
+            "Now when design falls behind,",
+            "These days when designers are swamped,"
+          ],
+          "cnAlternates": ["现在轮到设计师忙不过来，", "如今设计进度跟不上了，"]
+        },
+        {
+          "cn": "工程师往往就自己把设计也做了。",
+          "en": "engineers often do the design themselves.",
+          "enOrder": 3,
+          "enLiteral": "engineers often do the design too themselves.",
+          "cnLiteral": "工程师常常自己做设计。",
+          "enAlternates": [
+            "engineers often design it themselves.",
+            "engineers take on the design too."
+          ],
+          "cnAlternates": [
+            "工程师常常连设计也一起做了。",
+            "工程师往往就自己设计了。"
+          ]
+        }
+      ]
+    },
+    {
+      "chunks": [
+        {
+          "cn": "有了成熟的 design system 和 AI，",
+          "en": "With a mature design system and AI,",
+          "enOrder": 0,
+          "enLiteral": "With a mature design system and AI in place,",
+          "cnLiteral": "有成熟的设计系统和人工智能，",
+          "enAlternates": [
+            "With AI and a solid design system,",
+            "Given a mature design system and AI,"
+          ],
+          "cnAlternates": [
+            "有了 AI 和成熟的设计系统，",
+            "借助成熟的设计系统和 AI，"
+          ]
+        },
+        {
+          "cn": "很多日常的产品需求，",
+          "en": "for a lot of everyday features",
+          "enOrder": 3,
+          "enLiteral": "for many everyday product needs,",
+          "cnLiteral": "为许多日常功能",
+          "enAlternates": [
+            "for many routine features",
+            "for much of their day-to-day work"
+          ],
+          "cnAlternates": ["对很多常见需求，", "很多日常功能，"]
+        },
+        {
+          "cn": "PM 和工程师",
+          "en": "PMs and engineers",
+          "enOrder": 1,
+          "enLiteral": "Product managers and engineers",
+          "cnLiteral": "产品经理和工程师",
+          "enAlternates": [
+            "Product managers and engineers",
+            "PMs and developers"
+          ],
+          "cnAlternates": ["产品经理和开发者", "PM 和开发人员"]
+        },
+        {
+          "cn": "自己就",
+          "en": "on their own.",
+          "enOrder": 4,
+          "enLiteral": "by themselves",
+          "cnLiteral": "靠他们自己。",
+          "enAlternates": ["without help.", "by themselves."],
+          "cnAlternates": ["独立就", "自己也"]
+        },
+        {
+          "cn": "能做出功能齐全、看起来也还不错的 UI。",
+          "en": "can build a fully functional, decent-looking UI",
+          "enOrder": 2,
+          "enLiteral": "can make a fully featured and good-looking UI.",
+          "cnLiteral": "能做出功能完整、外观不错的界面",
+          "enAlternates": [
+            "can build a UI that works and looks good",
+            "can put together a decent, working UI"
+          ],
+          "cnAlternates": [
+            "能做出功能完整、看着也不错的界面。",
+            "能做出好用也好看的 UI。"
+          ]
+        },
+        {
+          "cn": "等设计师有时间参与的时候，",
+          "en": "By the time a designer gets involved,",
+          "enOrder": 5,
+          "enLiteral": "When designers have time to take part,",
+          "cnLiteral": "等到设计师参与时，",
+          "enAlternates": [
+            "Once a designer has time to join in,",
+            "When a designer gets to it,"
+          ],
+          "cnAlternates": ["等设计师能参与时，", "等设计师腾出时间来，"]
+        },
+        {
+          "cn": "可能只需要 review 一下，",
+          "en": "all that's left might be to review it",
+          "enOrder": 6,
+          "enLiteral": "they may only need to review it,",
+          "cnLiteral": "剩下的可能只是审阅它",
+          "enAlternates": [
+            "they may only need to review it",
+            "they might just give it a look"
+          ],
+          "cnAlternates": ["可能只要过一遍，", "或许只剩下检查一下，"]
+        },
+        {
+          "cn": "看看还有什么地方值得改进。",
+          "en": "and see what's worth improving.",
+          "enOrder": 7,
+          "enLiteral": "see what else is worth improving.",
+          "cnLiteral": "再看什么值得改进。",
+          "enAlternates": [
+            "and suggest improvements.",
+            "and see what could be better."
+          ],
+          "cnAlternates": ["看看哪里还值得改。", "找找还能改进的地方。"]
+        }
+      ]
+    },
+    {
+      "chunks": [
+        {
+          "cn": "反过来，AI 也让设计师有能力做很多",
+          "en": "AI also lets designers do a lot of things",
+          "enOrder": 0,
+          "enLiteral": "In turn, AI also enables designers to do much",
+          "cnLiteral": "AI 也让设计师能做许多事情",
+          "enAlternates": [
+            "In turn, AI lets designers do much",
+            "AI gives designers the ability to do things"
+          ],
+          "cnAlternates": [
+            "反过来，设计师也能用 AI 做很多",
+            "借助 AI，设计师也能做许多"
+          ]
+        },
+        {
+          "cn": "过去需要工程师帮忙的事情。",
+          "en": "they used to need an engineer for.",
+          "enOrder": 1,
+          "enLiteral": "that once required an engineer's help.",
+          "cnLiteral": "他们以前需要工程师来做的。",
+          "enAlternates": [
+            "they once needed help with.",
+            "they relied on engineers to do."
+          ],
+          "cnAlternates": [
+            "以前得靠工程师做的事。",
+            "原先需要工程师协助的事情。"
+          ]
+        },
+        {
+          "cn": "但至少到目前为止，",
+          "en": "But so far,",
+          "enOrder": 2,
+          "enLiteral": "But at least until now,",
+          "cnLiteral": "但到现在，",
+          "enAlternates": ["At least for now,", "Yet so far,"],
+          "cnAlternates": ["但到目前为止，", "可至少现在，"]
+        },
+        {
+          "cn": "很少有团队",
+          "en": "few teams are as comfortable with",
+          "enOrder": 3,
+          "enLiteral": "few teams",
+          "cnLiteral": "很少有团队同样乐于接受",
+          "enAlternates": [
+            "few teams feel as at ease with",
+            "few teams take as readily to"
+          ],
+          "cnAlternates": ["没几个团队", "很少有团队会"]
+        },
+        {
+          "cn": "像接受工程师自己做设计一样自然地",
+          "en": "as they are with an engineer designing one.",
+          "enOrder": 5,
+          "enLiteral": "as naturally as an engineer doing design",
+          "cnLiteral": "像对工程师设计功能那样。",
+          "enAlternates": [
+            "as with an engineer doing the design.",
+            "as they do an engineer designing a feature."
+          ],
+          "cnAlternates": [
+            "像接受工程师做设计那样自然地",
+            "像习惯工程师设计功能那样"
+          ]
+        },
+        {
+          "cn": "接受设计师自己开发一个功能。",
+          "en": "a designer building a feature",
+          "enOrder": 4,
+          "enLiteral": "accept a designer building a feature alone.",
+          "cnLiteral": "设计师开发一个功能",
+          "enAlternates": [
+            "a designer implementing a feature",
+            "a designer doing the development"
+          ],
+          "cnAlternates": [
+            "接受设计师独立开发功能。",
+            "让设计师自己做一个功能。"
+          ]
+        }
+      ]
+    },
+    {
+      "chunks": [
+        {
+          "cn": "我不觉得",
+          "en": "I don't think",
+          "enOrder": 0,
+          "enLiteral": "I do not feel",
+          "cnLiteral": "我不认为",
+          "enAlternates": ["I doubt", "I don't expect"],
+          "cnAlternates": ["我不认为", "我看"]
+        },
+        {
+          "cn": "这种分工还会维持很久。",
+          "en": "this division of labor will last much longer.",
+          "enOrder": 1,
+          "enLiteral": "this split will still last very long.",
+          "cnLiteral": "这样的分工会持续更久。",
+          "enAlternates": [
+            "this arrangement will last long.",
+            "this split will hold for much longer."
+          ],
+          "cnAlternates": ["这样的分工还能持续很久。", "这种分工还能维持多久。"]
+        }
+      ]
+    },
+    {
+      "chunks": [
+        {
+          "cn": "过去，软件行业雇用了大量的 product designer",
+          "en": "Software companies have hired a lot of product designers",
+          "enOrder": 0,
+          "enLiteral": "In the past, software hired many product designers",
+          "cnLiteral": "软件公司雇用了很多产品设计师",
+          "enAlternates": [
+            "The software industry has hired many product designers",
+            "Software companies hired product designers in large numbers"
+          ],
+          "cnAlternates": [
+            "过去，软件公司雇了大量产品设计师",
+            "软件行业一直聘请很多产品设计师"
+          ]
+        },
+        {
+          "cn": " 来做日常的产品设计。",
+          "en": "for day-to-day product work.",
+          "enOrder": 1,
+          "enLiteral": "to do daily product design.",
+          "cnLiteral": "来做日常产品工作。",
+          "enAlternates": [
+            "for everyday product work.",
+            "to design everyday features."
+          ],
+          "cnAlternates": ["来负责平时的产品设计。", "做日常功能设计。"]
+        },
+        {
+          "cn": "相比之下，做 design system 的人很少，",
+          "en": "By comparison, relatively few people have worked on design systems,",
+          "enOrder": 2,
+          "enLiteral": "By comparison, few people made design systems,",
+          "cnLiteral": "相比之下，做过设计系统的人相对较少，",
+          "enAlternates": [
+            "Far fewer people worked on design systems,",
+            "A smaller group built design systems,"
+          ],
+          "cnAlternates": [
+            "做设计系统的就少多了，",
+            "相比之下，只有少数人做设计系统，"
+          ]
+        },
+        {
+          "cn": "直接参与产品开发的 design engineer 就更少了。",
+          "en": "and even fewer design engineers have worked directly on the product.",
+          "enOrder": 3,
+          "enLiteral": "design engineers directly developing the product were even fewer.",
+          "cnLiteral": "更少的设计工程师直接参与了产品开发。",
+          "enAlternates": [
+            "and fewer still built products as design engineers.",
+            "and even fewer design engineers built the product itself."
+          ],
+          "cnAlternates": [
+            "直接做产品开发的设计工程师就更少了。",
+            "参与产品开发的 design engineer 更少。"
+          ]
+        }
+      ]
+    },
+    {
+      "chunks": [
+        {
+          "cn": "我预期未来一个典型的设计团队，",
+          "en": "I expect the typical design team",
+          "enOrder": 0,
+          "enLiteral": "I expect a typical future design team,",
+          "cnLiteral": "我预期典型的设计团队",
+          "enAlternates": [
+            "I think the average design team",
+            "I expect most design teams"
+          ],
+          "cnAlternates": ["我想未来的设计团队，", "我预计今后典型的设计团队，"]
+        },
+        {
+          "cn": "会有一个非常好的 design system，",
+          "en": "to have an excellent design system,",
+          "enOrder": 1,
+          "enLiteral": "will have a very good design system,",
+          "cnLiteral": "有一个出色的设计系统，",
+          "enAlternates": [
+            "to have a great design system,",
+            "to work with an excellent design system,"
+          ],
+          "cnAlternates": [
+            "会有一套很好的设计系统，",
+            "会有出色的 design system，"
+          ]
+        },
+        {
+          "cn": "大量熟悉各自产品的 design engineer，",
+          "en": "a lot of design engineers who know their products inside out,",
+          "enOrder": 2,
+          "enLiteral": "many design engineers familiar with their own products,",
+          "cnLiteral": "很多对各自产品了如指掌的设计工程师，",
+          "enAlternates": [
+            "many design engineers who know their products well,",
+            "plenty of design engineers close to their products,"
+          ],
+          "cnAlternates": [
+            "很多深谙各自产品的设计工程师，",
+            "大量熟悉产品的设计工程师，"
+          ]
+        },
+        {
+          "cn": "和少数非常优秀的 product designer。",
+          "en": "and a handful of exceptional product designers.",
+          "enOrder": 3,
+          "enLiteral": "and a few very good product designers.",
+          "cnLiteral": "以及少数杰出的产品设计师。",
+          "enAlternates": [
+            "and a few outstanding product designers.",
+            "and a small group of excellent product designers."
+          ],
+          "cnAlternates": [
+            "和几个出色的产品设计师。",
+            "还有少数优秀的产品设计师。"
+          ]
+        },
+        {
+          "cn": "今天市场上对 product designer 的需求，很大一部分",
+          "en": "Much of the demand for product designers today",
+          "enOrder": 4,
+          "enLiteral": "Of today's demand for product designers, a large part",
+          "cnLiteral": "如今很大一部分对产品设计师的需求",
+          "enAlternates": [
+            "A large share of today's demand for product designers",
+            "Much of today's demand for product designers"
+          ],
+          "cnAlternates": [
+            "现在市场对产品设计师的大量需求",
+            "目前对产品设计师的需求中，很大一部分"
+          ]
+        },
+        {
+          "cn": "会逐渐转向 design engineer，",
+          "en": "will gradually shift to design engineers.",
+          "enOrder": 5,
+          "enLiteral": "will slowly turn to design engineers,",
+          "cnLiteral": "会慢慢转向设计工程师。",
+          "enAlternates": [
+            "will move toward design engineers.",
+            "will shift to hiring design engineers."
+          ],
+          "cnAlternates": [
+            "会慢慢转向设计工程师，",
+            "将逐步转向 design engineer，"
+          ]
+        },
+        {
+          "cn": "后者的需求最终会远远超过前者。",
+          "en": "Eventually, I expect demand for design engineers to far outstrip demand for product designers.",
+          "enOrder": 6,
+          "enLiteral": "Demand for the latter will eventually far exceed the former.",
+          "cnLiteral": "最终，我预计对设计工程师的需求会远超对产品设计师的需求。",
+          "enAlternates": [
+            "In time, demand for design engineers will be far greater.",
+            "Eventually, demand for the latter will far exceed the former."
+          ],
+          "cnAlternates": [
+            "最后对后者的需求会远超前者。",
+            "最终市场会需要更多的设计工程师。"
+          ]
+        }
+      ]
+    },
+    {
+      "chunks": [
+        {
+          "cn": "优秀的产品判断力、创造力和审美依然很稀缺。",
+          "en": "Good product judgment, creativity, and taste are still rare.",
+          "enOrder": 0,
+          "enLiteral": "Excellent product judgment, creativity and taste remain scarce.",
+          "cnLiteral": "好的产品判断力、创造力和品味仍然少见。",
+          "enAlternates": [
+            "Good judgment, creativity, and taste remain scarce.",
+            "Product sense, creativity, and taste are still hard to find."
+          ],
+          "cnAlternates": [
+            "出色的产品判断力、创造力和审美仍然稀缺。",
+            "好的产品判断、创意和品味依旧难得。"
+          ]
+        },
+        {
+          "cn": "但如果一个设计师完全不参与实现，",
+          "en": "without doing any of the implementation,",
+          "enOrder": 2,
+          "enLiteral": "But if a designer does no implementation,",
+          "cnLiteral": "完全不做实现，",
+          "enAlternates": [
+            "without building anything,",
+            "without taking part in implementation,"
+          ],
+          "cnAlternates": ["但设计师如果完全不做实现，", "如果不参与任何实现，"]
+        },
+        {
+          "cn": "只靠这些能力来保持竞争力，",
+          "en": "But the bar for competing on those skills alone,",
+          "enOrder": 1,
+          "enLiteral": "and competes only on these skills,",
+          "cnLiteral": "但仅凭这些能力竞争的门槛，",
+          "enAlternates": [
+            "But the bar for relying on those skills alone,",
+            "But the threshold for competing on those skills alone,"
+          ],
+          "cnAlternates": ["仅靠这些技能保持竞争力，", "只凭这些能力竞争，"]
+        },
+        {
+          "cn": "门槛会比今天高很多。",
+          "en": "will be much higher than it is today.",
+          "enOrder": 3,
+          "enLiteral": "the bar will be much higher than today.",
+          "cnLiteral": "将比今天高得多。",
+          "enAlternates": [
+            "will rise considerably.",
+            "will be far higher than it is now."
+          ],
+          "cnAlternates": ["门槛会高得多。", "门槛会比现在高很多。"]
+        }
+      ]
+    },
+    {
+      "chunks": [
+        {
+          "cn": "与此同时，design engineer 也需要比过去更懂产品。",
+          "en": "Design engineers will need to know their products better, too.",
+          "enOrder": 0,
+          "enLiteral": "Meanwhile, design engineers must also understand products better than before.",
+          "cnLiteral": "设计工程师也需要更懂自己的产品。",
+          "enAlternates": [
+            "Design engineers will also need deeper product knowledge.",
+            "Design engineers will need more product sense, too."
+          ],
+          "cnAlternates": [
+            "设计工程师也得更懂产品。",
+            "同时，设计工程师也要比以前更了解产品。"
+          ]
+        },
+        {
+          "cn": "一个长期在 product team 里工作的 design engineer，",
+          "en": "A design engineer embedded in a product team",
+          "enOrder": 1,
+          "enLiteral": "A design engineer long working in a product team,",
+          "cnLiteral": "一位融入产品团队的设计工程师",
+          "enAlternates": [
+            "A design engineer on a product team",
+            "A design engineer working closely with a product team"
+          ],
+          "cnAlternates": [
+            "一个深入产品团队的设计工程师，",
+            "长期在产品团队里的设计工程师，"
+          ]
+        },
+        {
+          "cn": "应该和今天的 product designer 一样",
+          "en": "as well as a product designer does today.",
+          "enOrder": 3,
+          "enLiteral": "should be like a product designer today",
+          "cnLiteral": "和今天的产品设计师一样熟悉。",
+          "enAlternates": [
+            "as well as today's product designers do.",
+            "as closely as a product designer does now."
+          ],
+          "cnAlternates": [
+            "应该像今天的产品设计师一样",
+            "得和现在的产品设计师一样"
+          ]
+        },
+        {
+          "cn": "了解用户、业务和产品的历史，",
+          "en": "should know the users, the business, and the history of the product",
+          "enOrder": 2,
+          "enLiteral": "know the users, business and product history,",
+          "cnLiteral": "应该了解用户、业务以及产品的历史",
+          "enAlternates": [
+            "should understand the users, business, and product history",
+            "should know the users, the business, and the product's past"
+          ],
+          "cnAlternates": [
+            "熟悉用户、业务和产品历史，",
+            "了解用户、业务和产品的来历，"
+          ]
+        },
+        {
+          "cn": "有能力独立设计一个功能，",
+          "en": "They should be able to design a feature on their own",
+          "enOrder": 4,
+          "enLiteral": "be able to design a feature independently,",
+          "cnLiteral": "他们应该能独立设计一个功能",
+          "enAlternates": [
+            "They should be able to design a feature independently",
+            "They should be able to own the design of a feature"
+          ],
+          "cnAlternates": ["能自己设计一个功能，", "可以独立完成功能设计，"]
+        },
+        {
+          "cn": "也有能力和工程师一起把它做出来、上线，",
+          "en": "and work with engineers to build it, ship it,",
+          "enOrder": 5,
+          "enLiteral": "and with engineers make it and launch it,",
+          "cnLiteral": "和工程师共同开发它、上线它，",
+          "enAlternates": [
+            "and build and ship it with engineers,",
+            "and team up with engineers to build it, launch it,"
+          ],
+          "cnAlternates": [
+            "也能和工程师一起实现并上线，",
+            "和工程师一起把功能做出来、发布，"
+          ]
+        },
+        {
+          "cn": "继续维护和改进。",
+          "en": "and keep it running and improving.",
+          "enOrder": 6,
+          "enLiteral": "continue maintaining and improving.",
+          "cnLiteral": "让它持续运行并改进。",
+          "enAlternates": [
+            "and maintain and improve it.",
+            "and keep making it better."
+          ],
+          "cnAlternates": ["继续维护、改进。", "持续维护和完善。"]
+        }
+      ]
+    },
+    {
+      "chunks": [
+        {
+          "cn": "设计师其实有很多理由",
+          "en": "There's a lot for designers to like",
+          "enOrder": 0,
+          "enLiteral": "Designers actually have many reasons",
+          "cnLiteral": "设计师会喜欢的有很多",
+          "enAlternates": [
+            "There's plenty for designers to enjoy",
+            "Designers have a lot to like"
+          ],
+          "cnAlternates": ["设计师有许多理由", "其实设计师有很多理由"]
+        },
+        {
+          "cn": "喜欢这样的工作方式。",
+          "en": "about working this way.",
+          "enOrder": 1,
+          "enLiteral": "to like this way of working.",
+          "cnLiteral": "关于这样工作。",
+          "enAlternates": [
+            "about this way of working.",
+            "in working this way."
+          ],
+          "cnAlternates": ["喜欢这么工作。", "喜欢这种方式。"]
+        }
+      ]
+    },
+    {
+      "chunks": [
+        {
+          "cn": "自己写过一些 UI 就会发现，",
+          "en": "Once you start writing UI code, you realize",
+          "enOrder": 0,
+          "enLiteral": "After writing some UI yourself you discover,",
+          "cnLiteral": "一开始写界面代码，你就意识到",
+          "enAlternates": [
+            "Write some UI code and you notice",
+            "Once you build UI yourself, you see"
+          ],
+          "cnAlternates": [
+            "自己做过一些 UI 就知道，",
+            "写过一点界面代码就会发现，"
+          ]
+        },
+        {
+          "cn": "大量的设计决策是在实现的过程中做的。",
+          "en": "how many design decisions you make as you build.",
+          "enOrder": 1,
+          "enLiteral": "many design decisions happen during implementation.",
+          "cnLiteral": "你边做边作出多少设计决定。",
+          "enAlternates": [
+            "how much design happens during implementation.",
+            "how many decisions you make along the way."
+          ],
+          "cnAlternates": [
+            "很多设计决定都是边做边定的。",
+            "很多设计决策都发生在开发过程中。"
+          ]
+        },
+        {
+          "cn": "一个交互在真实的数据和网络延迟下用起来怎么样，",
+          "en": "How does an interaction feel with real data and network latency?",
+          "enOrder": 2,
+          "enLiteral": "How does an interaction feel under real data and network delays,",
+          "cnLiteral": "交互在真实数据和网络延迟下感觉如何？",
+          "enAlternates": [
+            "How does it feel with real data and a real network?",
+            "What happens with real data and network delays?"
+          ],
+          "cnAlternates": [
+            "用真实数据、有网络延迟时交互感觉如何，",
+            "实际数据和网络延迟下用起来如何，"
+          ]
+        },
+        {
+          "cn": "连续操作几次之后还顺不顺手，",
+          "en": "Is it still easy to use the fifth time in a row?",
+          "enOrder": 3,
+          "enLiteral": "is it still smooth after a few times in a row,",
+          "cnLiteral": "连续用到第五次还方便吗？",
+          "enAlternates": [
+            "Is it still smooth after a few tries?",
+            "How does it feel after a few repetitions?"
+          ],
+          "cnAlternates": ["连着用几次还顺手吗，", "接连用上几回感觉如何，"]
+        },
+        {
+          "cn": "很多时候自己用上几分钟，",
+          "en": "A few minutes of using it yourself",
+          "enOrder": 4,
+          "enLiteral": "Often using it yourself for a few minutes,",
+          "cnLiteral": "亲自用几分钟",
+          "enAlternates": [
+            "Trying it for a few minutes",
+            "A few minutes with it"
+          ],
+          "cnAlternates": ["常常自己试几分钟，", "很多时候亲手用一会儿，"]
+        },
+        {
+          "cn": "比对着设计稿讨论半天有用得多。",
+          "en": "can tell you more than hours of discussing a mockup.",
+          "enOrder": 5,
+          "enLiteral": "is much more useful than discussing a mockup for hours.",
+          "cnLiteral": "能比讨论几个小时的设计稿告诉你更多。",
+          "enAlternates": [
+            "can beat hours of debating a mockup.",
+            "can teach you more than hours spent on a mockup."
+          ],
+          "cnAlternates": [
+            "比对着设计稿讨论几个小时更有用。",
+            "胜过看着设计稿讨论半天。"
+          ]
+        },
+        {
+          "cn": "发现问题，随手改了，再试一次。",
+          "en": "You notice something off, tweak it, and try again.",
+          "enOrder": 6,
+          "enLiteral": "Spot a problem, fix it, try once more.",
+          "cnLiteral": "你发现不对，调整它，再试。",
+          "enAlternates": [
+            "Spot a problem, make a change, try again.",
+            "Something feels off, so you adjust it and retry."
+          ],
+          "cnAlternates": ["发现不对，改一下，再试。", "哪里不对就改了重试。"]
+        },
+        {
+          "cn": "这本来就是设计师每天在 Figma 里做的事情。",
+          "en": "Designers already do this every day in Figma.",
+          "enOrder": 7,
+          "enLiteral": "This is what designers already do daily in Figma.",
+          "cnLiteral": "设计师本来每天就在 Figma 里这么做。",
+          "enAlternates": [
+            "That's what designers do in Figma every day.",
+            "Designers do this daily in Figma already."
+          ],
+          "cnAlternates": [
+            "设计师每天在 Figma 里就是这么做的。",
+            "这就是设计师在 Figma 里的日常。"
+          ]
+        }
+      ]
+    },
+    {
+      "chunks": [
+        {
+          "cn": "我认为整个设计行业都应该主动推动这种转变，",
+          "en": "I think designers as a profession should push for this change,",
+          "enOrder": 0,
+          "enLiteral": "I think the whole design industry should actively push this shift,",
+          "cnLiteral": "我认为设计师作为一个职业应该推动这一变化，",
+          "enAlternates": [
+            "I think the design profession should lead this change,",
+            "I believe designers should drive this shift together,"
+          ],
+          "cnAlternates": [
+            "我认为设计行业应该带头推动这个变化，",
+            "我认为整个设计行业都该主动转型，"
+          ]
+        },
+        {
+          "cn": "大幅提高自己的工程能力，",
+          "en": "invest much more in engineering,",
+          "enOrder": 1,
+          "enLiteral": "greatly expand their engineering skills,",
+          "cnLiteral": "更多地投入工程，",
+          "enAlternates": [
+            "build much stronger engineering skills,",
+            "expand their engineering capabilities,"
+          ],
+          "cnAlternates": ["大幅增强工程能力，", "投入更多精力提高工程能力，"]
+        },
+        {
+          "cn": "逐渐承担起整个 UI 层的开发和维护。",
+          "en": "and gradually take responsibility for building and maintaining the entire UI layer.",
+          "enOrder": 2,
+          "enLiteral": "gradually take on development and maintenance of the whole UI layer.",
+          "cnLiteral": "并逐步负责构建和维护整个界面层。",
+          "enAlternates": [
+            "and come to own development and upkeep of the UI layer.",
+            "and work toward building and maintaining the whole UI layer."
+          ],
+          "cnAlternates": [
+            "逐步负责整个 UI 层的开发和维护。",
+            "慢慢接手整个界面层的开发和维护。"
+          ]
+        }
+      ]
+    },
+    {
+      "chunks": [
+        {
+          "cn": "现在不少设计师",
+          "en": "Quite a few designers",
+          "enOrder": 0,
+          "enLiteral": "Many designers now",
+          "cnLiteral": "相当多的设计师",
+          "enAlternates": ["A number of designers", "Many designers"],
+          "cnAlternates": ["如今很多设计师", "有不少设计师"]
+        },
+        {
+          "cn": "开始用 AI 写代码之后，",
+          "en": "since they started writing code with AI.",
+          "enOrder": 2,
+          "enLiteral": "after starting to code with AI,",
+          "cnLiteral": "自从他们开始用 AI 编程。",
+          "enAlternates": [
+            "since they began coding with AI.",
+            "after taking up AI-assisted coding."
+          ],
+          "cnAlternates": ["开始借助 AI 编程后，", "自从用 AI 写代码，"]
+        },
+        {
+          "cn": "反而比以前更觉得束手束脚了。",
+          "en": "feel more constrained",
+          "enOrder": 1,
+          "enLiteral": "instead feel more restricted than before.",
+          "cnLiteral": "感觉更受限制",
+          "enAlternates": ["feel more limited", "feel less free to act"],
+          "cnAlternates": ["反而感觉更受限制。", "却比从前更放不开了。"]
+        },
+        {
+          "cn": "以前不会写，也就不写了。",
+          "en": "They used to leave the coding to someone else because they didn't know how.",
+          "enOrder": 3,
+          "enLiteral": "Before they couldn't code, so they didn't.",
+          "cnLiteral": "他们过去把写代码留给别人，因为自己不会。",
+          "enAlternates": [
+            "They didn't know how to code, so they didn't.",
+            "They used to skip coding because they couldn't do it."
+          ],
+          "cnAlternates": ["以前不会写代码，就不写。", "过去不会，也就没写。"]
+        },
+        {
+          "cn": "现在会写了，却不确定自己该不该花时间写。",
+          "en": "Now they know how but aren't sure they should spend time on it.",
+          "enOrder": 4,
+          "enLiteral": "Now they can, but aren't sure whether to spend time coding.",
+          "cnLiteral": "现在他们会了，却不确定是否应该花时间在上面。",
+          "enAlternates": [
+            "Now they can, but should they spend time on it?",
+            "Now they can code but aren't sure they should."
+          ],
+          "cnAlternates": [
+            "现在会了，又不知道该不该花这个时间。",
+            "现在能写了，却不确定该不该写。"
+          ]
+        },
+        {
+          "cn": "没人帮忙 review，",
+          "en": "With no one to review their work,",
+          "enOrder": 5,
+          "enLiteral": "Nobody helps review,",
+          "cnLiteral": "没有人审阅他们的工作，",
+          "enAlternates": [
+            "Without anyone to review it,",
+            "With nobody reviewing their code,"
+          ],
+          "cnAlternates": ["没人帮忙看代码，", "没有人帮着检查，"]
+        },
+        {
+          "cn": "不知道做得好不好，",
+          "en": "it's hard to tell how well they're doing.",
+          "enOrder": 6,
+          "enLiteral": "they don't know how well they did,",
+          "cnLiteral": "很难判断他们做得怎样。",
+          "enAlternates": [
+            "they can't tell how they're doing.",
+            "they don't know if it's good."
+          ],
+          "cnAlternates": ["不知道做得怎么样，", "好坏也说不准，"]
+        },
+        {
+          "cn": "做得好也未必会得到认可。",
+          "en": "Even good work might go unrecognized.",
+          "enOrder": 7,
+          "enLiteral": "Even doing well may not earn recognition.",
+          "cnLiteral": "即使好的工作也可能得不到认可。",
+          "enAlternates": [
+            "Good work can go unnoticed, too.",
+            "Even good work may not get credit."
+          ],
+          "cnAlternates": ["做好了也未必有人认可。", "做得好也不一定算数。"]
+        },
+        {
+          "cn": "下一次有类似的工作，",
+          "en": "The next time a similar task comes up,",
+          "enOrder": 8,
+          "enLiteral": "Next time there is similar work,",
+          "cnLiteral": "下次类似的任务出现时，",
+          "enAlternates": [
+            "When similar work comes up again,",
+            "Next time there's a similar task,"
+          ],
+          "cnAlternates": ["下回有同样的活，", "下次碰到类似的工作，"]
+        },
+        {
+          "cn": "还是照常分给了工程师。",
+          "en": "it goes to an engineer as usual.",
+          "enOrder": 9,
+          "enLiteral": "it is still assigned to an engineer as usual.",
+          "cnLiteral": "它照旧交给工程师。",
+          "enAlternates": [
+            "an engineer gets it as usual.",
+            "it still goes to engineering."
+          ],
+          "cnAlternates": ["还是像往常一样交给工程师。", "又照例分给了工程师。"]
+        }
+      ]
+    },
+    {
+      "chunks": [
+        {
+          "cn": "Design team 需要有足够的工程能力",
+          "en": "Design teams need enough engineering expertise",
+          "enOrder": 0,
+          "enLiteral": "Design teams need enough engineering capability",
+          "cnLiteral": "设计团队需要足够的工程专长",
+          "enAlternates": [
+            "Design teams need the engineering skills",
+            "Design teams need engineers with the expertise"
+          ],
+          "cnAlternates": [
+            "设计团队需要足够的工程能力",
+            "设计团队得有相应的工程实力"
+          ]
+        },
+        {
+          "cn": "来培养和支持这些设计师。",
+          "en": "to mentor and support these designers.",
+          "enOrder": 1,
+          "enLiteral": "to train and support these designers.",
+          "cnLiteral": "来指导和支持这些设计师。",
+          "enAlternates": [
+            "to help these designers grow.",
+            "to guide and support these designers."
+          ],
+          "cnAlternates": [
+            "来帮助和培养这些设计师。",
+            "给这些设计师指导和支持。"
+          ]
+        },
+        {
+          "cn": "除了帮助现有的设计师转型，",
+          "en": "Alongside helping their own designers make the transition,",
+          "enOrder": 2,
+          "enLiteral": "Besides helping existing designers transition,",
+          "cnLiteral": "在帮助自己的设计师转型的同时，",
+          "enAlternates": [
+            "Besides supporting their current designers,",
+            "While helping their designers make the shift,"
+          ],
+          "cnAlternates": [
+            "除了帮团队里的设计师转型，",
+            "在支持现有设计师转型的同时，"
+          ]
+        },
+        {
+          "cn": "还有一个很自然的人才来源，",
+          "en": "teams have a natural pool of people to recruit from:",
+          "enOrder": 3,
+          "enLiteral": "there is another natural source of talent,",
+          "cnLiteral": "团队还可以从一群合适的人里招募：",
+          "enAlternates": [
+            "teams have a natural source of talent:",
+            "there's an obvious group to recruit from:"
+          ],
+          "cnAlternates": ["还有一群很适合的人选，", "也有一个现成的人才来源，"]
+        },
+        {
+          "cn": "就是那些对视觉和交互尤其感兴趣的工程师。",
+          "en": "engineers with a particular interest in visual and interaction design.",
+          "enOrder": 4,
+          "enLiteral": "those engineers especially interested in visuals and interaction.",
+          "cnLiteral": "对视觉设计和交互设计特别感兴趣的工程师。",
+          "enAlternates": [
+            "engineers who love visual and interaction design.",
+            "engineers drawn to visuals and interaction."
+          ],
+          "cnAlternates": [
+            "就是特别喜欢视觉和交互设计的工程师。",
+            "那些尤其喜欢做视觉和交互的工程师。"
+          ]
+        },
+        {
+          "cn": "很多优秀的 design engineer 本来就来自 engineering。",
+          "en": "Many great design engineers got their start in engineering.",
+          "enOrder": 5,
+          "enLiteral": "Many excellent design engineers came from engineering.",
+          "cnLiteral": "许多出色的设计工程师都是从工程起步的。",
+          "enAlternates": [
+            "Many great design engineers started as engineers.",
+            "Many excellent design engineers have engineering backgrounds."
+          ],
+          "cnAlternates": [
+            "很多优秀的设计工程师原本就在做工程。",
+            "许多出色的 design engineer 都是工程师出身。"
+          ]
+        }
+      ]
+    },
+    {
+      "chunks": [
+        {
+          "cn": "越早开始这样工作的团队，",
+          "en": "The sooner teams start working this way,",
+          "enOrder": 0,
+          "enLiteral": "Teams that start working this way earlier,",
+          "cnLiteral": "团队越早开始这么工作，",
+          "enAlternates": [
+            "The earlier a team starts working this way,",
+            "The sooner teams make the switch,"
+          ],
+          "cnAlternates": ["团队越早这样做，", "越早采用这种工作方式的团队，"]
+        },
+        {
+          "cn": "越早能积累起对产品和工程的理解，",
+          "en": "the sooner they get to know both the product and the code behind it,",
+          "enOrder": 1,
+          "enLiteral": "the earlier they build product and engineering knowledge,",
+          "cnLiteral": "越早了解产品和背后的代码，",
+          "enAlternates": [
+            "the sooner they learn the product and its code,",
+            "the earlier they build up product and engineering knowledge,"
+          ],
+          "cnAlternates": [
+            "就越早熟悉产品和工程，",
+            "就越早积累产品与工程经验，"
+          ]
+        },
+        {
+          "cn": "也有更多机会去尝试和验证自己的想法。",
+          "en": "and the more chances they get to try out their ideas.",
+          "enOrder": 2,
+          "enLiteral": "also have more opportunities to try and test their ideas.",
+          "cnLiteral": "也有更多机会尝试自己的想法。",
+          "enAlternates": [
+            "and the more opportunities they get to test ideas.",
+            "and the more ideas they can try out."
+          ],
+          "cnAlternates": [
+            "也有更多机会验证自己的想法。",
+            "还能尝试和检验更多想法。"
+          ]
+        },
+        {
+          "cn": "长期下来，",
+          "en": "Over time,",
+          "enOrder": 3,
+          "enLiteral": "In the long run,",
+          "cnLiteral": "随着时间推移，",
+          "enAlternates": ["In time,", "In the long term,"],
+          "cnAlternates": ["长此以往，", "时间久了，"]
+        },
+        {
+          "cn": "如果仍然需要在设计和工程之间反复交接工作，",
+          "en": "that still pass work back and forth between design and engineering",
+          "enOrder": 5,
+          "enLiteral": "if work still needs repeated handoffs between design and engineering,",
+          "cnLiteral": "仍在设计和工程之间来回交接工作的",
+          "enAlternates": [
+            "that still rely on repeated handoffs",
+            "that go back and forth between design and engineering"
+          ],
+          "cnAlternates": [
+            "如果设计和开发仍要反复交接，",
+            "如果还得在设计和工程之间来回交接，"
+          ]
+        },
+        {
+          "cn": "无论是设计师个人还是整个团队，",
+          "en": "designers and teams",
+          "enOrder": 4,
+          "enLiteral": "whether individual designers or entire teams,",
+          "cnLiteral": "设计师和团队",
+          "enAlternates": [
+            "individual designers and whole teams",
+            "designers and their teams"
+          ],
+          "cnAlternates": ["不论个人还是团队，", "无论设计师还是设计团队，"]
+        },
+        {
+          "cn": "都会越来越难和已经习惯这样工作的同行竞争。",
+          "en": "will find it harder to compete with peers who can do both.",
+          "enOrder": 6,
+          "enLiteral": "will struggle more to compete with peers used to working this way.",
+          "cnLiteral": "会发现更难与两者都能做的同行竞争。",
+          "enAlternates": [
+            "will struggle to compete with peers who do both.",
+            "will find it harder to keep up with peers doing both."
+          ],
+          "cnAlternates": [
+            "都越来越难和两者兼顾的同行竞争。",
+            "都很难跟上早已这样工作的同行。"
+          ]
+        }
+      ]
+    },
+    {
+      "chunks": [
+        {
+          "cn": "尤其是在 engineering-led 的公司里，",
+          "en": "especially at engineering-led companies.",
+          "enOrder": 1,
+          "enLiteral": "Especially in engineering-led companies,",
+          "cnLiteral": "尤其是在工程主导的公司。",
+          "enAlternates": [
+            "particularly at companies led by engineers.",
+            "especially where engineering leads."
+          ],
+          "cnAlternates": [
+            "尤其在工程主导的公司里，",
+            "特别是在工程师主导的公司，"
+          ]
+        },
+        {
+          "cn": "design 一直希望能对产品方向有更大的影响力。",
+          "en": "Designers have long wanted more say in where the product goes,",
+          "enOrder": 0,
+          "enLiteral": "design has always wanted more influence on product direction.",
+          "cnLiteral": "设计师一直想对产品走向有更多发言权，",
+          "enAlternates": [
+            "Designers have long wanted to shape product direction,",
+            "Design teams want more say in the product's direction,"
+          ],
+          "cnAlternates": [
+            "设计师一直希望更多地影响产品方向。",
+            "设计团队一直想对产品走向有更大发言权。"
+          ]
+        },
+        {
+          "cn": "但如果每次想验证一个想法，",
+          "en": "But if testing an idea always means",
+          "enOrder": 2,
+          "enLiteral": "But if every time you want to test an idea,",
+          "cnLiteral": "但如果验证想法总意味着",
+          "enAlternates": [
+            "But if trying an idea always requires",
+            "But if every experiment means"
+          ],
+          "cnAlternates": ["但如果每次想试一个想法，", "可是如果每次验证想法，"]
+        },
+        {
+          "cn": "都得先说服另一个团队投入时间，",
+          "en": "convincing another team to spend time on it first,",
+          "enOrder": 3,
+          "enLiteral": "you must first persuade another team to invest time,",
+          "cnLiteral": "说服另一个团队先花时间在上面，",
+          "enAlternates": [
+            "first getting another team to make time for it,",
+            "persuading another team to commit time first,"
+          ],
+          "cnAlternates": [
+            "都要先说服别的团队花时间，",
+            "都得先争取另一个团队的时间，"
+          ]
+        },
+        {
+          "cn": "那设计师能尝试的，很大程度上就局限于",
+          "en": "designers are largely limited to trying ideas",
+          "enOrder": 4,
+          "enLiteral": "then what designers can try is largely limited to",
+          "cnLiteral": "设计师大致只能尝试这些想法",
+          "enAlternates": [
+            "designers can mostly only test ideas",
+            "designers are left mostly with ideas"
+          ],
+          "cnAlternates": ["那设计师能试的大多就只剩下", "设计师往往就只能尝试"]
+        },
+        {
+          "cn": "那些在做出来之前就已经能说服别人的想法。",
+          "en": "they can sell before they build them.",
+          "enOrder": 5,
+          "enLiteral": "ideas that persuade others before they are built.",
+          "cnLiteral": "他们在做出来之前就能说服别人接受的。",
+          "enAlternates": [
+            "they can pitch before they build them.",
+            "they can make a case for before building them."
+          ],
+          "cnAlternates": [
+            "那些还没做出来就能说服别人的想法。",
+            "那些不必先做出来就能让人信服的想法。"
+          ]
+        }
+      ]
+    }
+  ]
+}

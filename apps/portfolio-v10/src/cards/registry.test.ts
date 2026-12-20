@@ -1,0 +1,97 @@
+import { describe, expect, it } from "vite-plus/test";
+
+import { CARD_REGISTRY, getInteractionPolicy } from "./registry";
+import type { CardKind } from "./registry-instances";
+import { RenderCard } from "./render-card";
+
+describe("Card Registry Contract", () => {
+  it("has valid interaction policies for all card kinds", () => {
+    const registeredKinds = Object.keys(CARD_REGISTRY) as CardKind[];
+
+    for (const kind of registeredKinds) {
+      const policy = getInteractionPolicy(kind);
+
+      // Policy should have required fields
+      expect(policy).toHaveProperty("activate");
+      expect(policy).toHaveProperty("drag");
+
+      // Activate should be one of valid values
+      expect(["none", "open-modal", "toggle-focus"]).toContain(policy.activate);
+
+      // Drag should be one of valid values
+      expect(["full", "handle", "none"]).toContain(policy.drag);
+    }
+  });
+
+  it("has consistent activation types for card categories", () => {
+    // Resume and About should open modal
+    expect(getInteractionPolicy("resume").activate).toBe("open-modal");
+    expect(getInteractionPolicy("about").activate).toBe("open-modal");
+
+    // The street map toggles focus
+    expect(getInteractionPolicy("streetmap").activate).toBe("toggle-focus");
+
+    // Others should have no activation
+    expect(getInteractionPolicy("cover").activate).toBe("none");
+    expect(getInteractionPolicy("project").activate).toBe("none");
+    expect(getInteractionPolicy("id1").activate).toBe("none");
+    expect(getInteractionPolicy("stickynote").activate).toBe("none");
+    expect(getInteractionPolicy("profilepic").activate).toBe("none");
+    expect(getInteractionPolicy("funproject").activate).toBe("none");
+    expect(getInteractionPolicy("swagcover").activate).toBe("none");
+  });
+
+  it("has full drag policy for all draggable cards", () => {
+    const fullDragKinds = [
+      "cover",
+      "project",
+      "resume",
+      "about",
+      "id1",
+      "stickynote",
+      "profilepic",
+      "funproject",
+      "swagcover",
+    ] as const;
+
+    for (const kind of fullDragKinds) {
+      const policy = getInteractionPolicy(kind);
+      expect(policy.drag).toBe("full");
+    }
+  });
+});
+
+describe("Card Renderer Contract", () => {
+  it("RenderCard is exported as a memoized component", () => {
+    // RenderCard should be the memoized component
+    expect(RenderCard).toBeDefined();
+    expect(typeof RenderCard).toBe("object");
+  });
+
+  it("replaces the email and socials cards with ID-1", () => {
+    expect(CARD_REGISTRY).not.toHaveProperty("email");
+    expect(CARD_REGISTRY).not.toHaveProperty("socials");
+  });
+
+  it("has no MacBook", () => {
+    expect(CARD_REGISTRY).not.toHaveProperty("macbook");
+  });
+
+  it("all card kinds have entries in CARD_REGISTRY", () => {
+    const expectedKinds = [
+      "cover",
+      "project",
+      "resume",
+      "about",
+      "id1",
+      "stickynote",
+      "profilepic",
+      "funproject",
+      "swagcover",
+    ];
+
+    for (const kind of expectedKinds) {
+      expect(CARD_REGISTRY).toHaveProperty(kind);
+    }
+  });
+});

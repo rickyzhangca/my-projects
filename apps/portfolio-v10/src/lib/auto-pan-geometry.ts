@@ -1,0 +1,143 @@
+import type { ViewportState } from "@/types/canvas";
+
+export const AUTO_PAN_MARGIN = 40;
+export const AUTO_PAN_DURATION_MS = 360;
+export const AUTO_PAN_EASING = "easeOutCubic";
+
+export interface BoundingBox {
+  maxX: number;
+  maxY: number;
+  minX: number;
+  minY: number;
+}
+
+export interface VisibleViewport {
+  maxX: number;
+  maxY: number;
+  minX: number;
+  minY: number;
+}
+
+/**
+ * Convert screen bounds to canvas coordinates.
+ * Formula: canvasX = (screenX - positionX) / scale
+ */
+export const getVisibleViewport = (
+  viewportState: ViewportState,
+  windowWidth: number,
+  windowHeight: number
+): VisibleViewport => {
+  const { positionX, positionY, scale } = viewportState;
+
+  const minX = (0 - positionX) / scale;
+  const minY = (0 - positionY) / scale;
+  const maxX = (windowWidth - positionX) / scale;
+  const maxY = (windowHeight - positionY) / scale;
+
+  return { maxX, maxY, minX, minY };
+};
+
+/**
+ * Check if expanded content exceeds the visible viewport.
+ * Returns true if content overflows on any edge.
+ */
+export const doesExpandedContentOverflow = (
+  groupPosition: { x: number; y: number },
+  expandedBbox: BoundingBox,
+  visibleViewport: VisibleViewport
+): boolean => {
+  const contentMinX = groupPosition.x + expandedBbox.minX;
+  const contentMinY = groupPosition.y + expandedBbox.minY;
+  const contentMaxX = groupPosition.x + expandedBbox.maxX;
+  const contentMaxY = groupPosition.y + expandedBbox.maxY;
+
+  return (
+    contentMinX < visibleViewport.minX ||
+    contentMinY < visibleViewport.minY ||
+    contentMaxX > visibleViewport.maxX ||
+    contentMaxY > visibleViewport.maxY
+  );
+};
+
+/**
+ * Calculate new positionX/Y to place group at margin from viewport origin.
+ * Formula: newPositionX = margin - groupPosition.x * scale
+ */
+export const calculateMarginTransform = (
+  groupPosition: { x: number; y: number },
+  currentScale: number,
+  margin: number
+): { x: number; y: number } => ({
+  x: margin - groupPosition.x * currentScale,
+  y: margin - groupPosition.y * currentScale,
+});
+
+/**
+ * Calculate new positionX/Y to center the group content within the viewport.
+ * Centers the bounding box of the expanded content in the viewport.
+ */
+export const calculateCenteredTransform = (
+  groupPosition: { x: number; y: number },
+  expandedBbox: BoundingBox,
+  currentScale: number,
+  windowWidth: number,
+  windowHeight: number
+): { x: number; y: number } => {
+  // Calculate the center of the expanded content in canvas coordinates
+  const contentCenterX =
+    groupPosition.x + (expandedBbox.minX + expandedBbox.maxX) / 2;
+  const contentCenterY =
+    groupPosition.y + (expandedBbox.minY + expandedBbox.maxY) / 2;
+
+  // Calculate the position that would center this content in the viewport
+  // Formula: screenCenter = contentCenter * scale + positionX
+  // So: positionX = screenCenter - contentCenter * scale
+  return {
+    x: windowWidth / 2 - contentCenterX * currentScale,
+    y: windowHeight / 2 - contentCenterY * currentScale,
+  };
+};
+
+/**
+ * Check if the expanded content can be centered within the viewport.
+ * Returns true if the content width and height fit within the viewport (minus margins).
+ */
+export const canCenterContent = (
+  expandedBbox: BoundingBox,
+  currentScale: number,
+  windowWidth: number,
+  windowHeight: number,
+  margin: number
+): { horizontal: boolean; vertical: boolean } => {
+  const contentWidth = (expandedBbox.maxX - expandedBbox.minX) * currentScale;
+  const contentHeight = (expandedBbox.maxY - expandedBbox.minY) * currentScale;
+  const availableWidth = windowWidth - margin * 2;
+  const availableHeight = windowHeight - margin * 2;
+
+  return {
+    horizontal: contentWidth <= availableWidth,
+    vertical: contentHeight <= availableHeight,
+  };
+};
+
+/**
+ * Small screens cannot show a cover next to its content, so the camera slides
+ * onto the content instead: pinned to the top, centered when narrower than the
+ * screen and left-aligned at the margin when wider.
+ */
+export const getCompactRevealTarget = (
+  origin: { x: number; y: number },
+  content: BoundingBox,
+  scale: number,
+  windowWidth: number,
+  margin: number
+) => ({
+  scale,
+  x:
+    Math.max(
+      margin,
+      (windowWidth - (content.maxX - content.minX) * scale) / 2
+    ) -
+    (origin.x + content.minX) * scale,
+  y: margin - (origin.y + content.minY) * scale,
+});

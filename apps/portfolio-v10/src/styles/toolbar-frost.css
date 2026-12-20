@@ -1,0 +1,86 @@
+@layer components {
+  /* The playground popover in frost: the kit's surface bends a picture of
+     the page taken when it opens, so the desk behind it stood still while
+     its own sliders relit it. Its canvas is hidden and the surface's CSS
+     shadow layer, which the kit keeps on the glass's exact shape (inset,
+     radius, fade) through every frame of the morph, carries the toolbar's
+     native frosted face instead. The list stays inside the popover's
+     padding: the kit shrinks a list until its square box fits the glass's
+     rounded corners, so a list bled to the edges never fit, sat at 96%
+     inside a ring of the kit's shadow for the whole opening and jumped to
+     full size when the spring settled. */
+  .playground-popover > canvas[aria-hidden]:not(.playground-wave) {
+    visibility: hidden;
+  }
+  /* The frost's tint is the glass tokens' three colours and stop, copied into
+     registered properties, not the token gradient itself: a gradient does
+     not interpolate, and the popover can stay open while the scheme changes,
+     so its glass glides between the rigs with the desk (~450ms) instead of
+     snapping. Its shadow glides too. */
+  .playground-popover:not([data-glass-off]) > [data-glass-card-shadow] {
+    --playground-fill-a: var(--glass-fill-a);
+    --playground-fill-b: var(--glass-fill-b);
+    --playground-fill-c: var(--glass-fill-c);
+    --playground-fill-at: var(--glass-fill-at);
+    background: linear-gradient(
+      155deg,
+      var(--playground-fill-a) 0%,
+      var(--playground-fill-b) var(--playground-fill-at),
+      var(--playground-fill-c) 100%
+    );
+    box-shadow: var(--glass-shadow);
+    -webkit-backdrop-filter: var(--glass-backdrop-surface);
+    backdrop-filter: var(--glass-backdrop-surface);
+    transition-timing-function: ease-out;
+    transition-duration: 450ms;
+    transition-property:
+      --playground-fill-a, --playground-fill-b, --playground-fill-c,
+      --playground-fill-at, box-shadow;
+  }
+  .playground-popover:not([data-glass-off]) > [data-glass-card-shadow]::after {
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    pointer-events: none;
+    content: "";
+    background: var(--glass-rim);
+    border-radius: inherit;
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+  /* The playground's turn between day and night (`sweepPlayground`): the
+     wave's canvas lies over the popover's controls, inside its glass. */
+  .playground-wave {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    border-radius: 26px;
+  }
+  .canvas-control-button {
+    transition:
+      opacity 300ms ease-out,
+      scale var(--glass-press-duration) var(--glass-press-ease),
+      box-shadow 220ms ease-out;
+  }
+  /* Non-WebGPU CSS backdrop-filter fallback for Moss World's HUD & Back button
+     (with .glass-rim for its rim). Under WebGPU the DOM overlays stay
+     transparent and the 3-pass renderer draws native GPU-source Liquid Glass
+     refraction, chromatic dispersion, and rim. It is a surface, frosted as the
+     playground is, in the toolbar's glass. */
+  .moss-hud-fallback {
+    position: relative;
+    background: var(--glass-fill);
+    box-shadow: var(--glass-shadow);
+    -webkit-backdrop-filter: var(--glass-backdrop-surface);
+    backdrop-filter: var(--glass-backdrop-surface);
+  }
+}

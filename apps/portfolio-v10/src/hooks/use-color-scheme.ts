@@ -1,0 +1,46 @@
+import { useStore } from "jotai";
+import { useEffect } from "react";
+
+import { colorSchemeAtom, lightingModeAtom } from "@/context/atoms";
+import {
+  type ColorScheme,
+  DARK_SCHEME_QUERY,
+  lightingModeForScheme,
+} from "@/lib/color-scheme";
+
+/** Whether the system asks for dark; false where it cannot be asked. */
+export const prefersDarkScheme = () =>
+  typeof window !== "undefined" &&
+  typeof window.matchMedia === "function" &&
+  window.matchMedia(DARK_SCHEME_QUERY).matches;
+
+/** The lamp mode a scheme shows right now. */
+export const resolveLightingMode = (scheme: ColorScheme) =>
+  lightingModeForScheme(scheme, prefersDarkScheme());
+
+/**
+ * In auto, follows the system when it switches between light and dark while
+ * the page is open. Only while the lamp runs: without it there is no dark desk.
+ */
+export const useSystemColorScheme = () => {
+  const store = useStore();
+
+  useEffect(() => {
+    if (typeof window.matchMedia !== "function") {
+      return;
+    }
+    const query = window.matchMedia(DARK_SCHEME_QUERY);
+    const handleChange = () => {
+      const mode = store.get(lightingModeAtom);
+      if (mode === "off" || store.get(colorSchemeAtom) !== "auto") {
+        return;
+      }
+      const next = lightingModeForScheme("auto", query.matches);
+      if (next !== mode) {
+        store.set(lightingModeAtom, next);
+      }
+    };
+    query.addEventListener("change", handleChange);
+    return () => query.removeEventListener("change", handleChange);
+  }, [store]);
+};
