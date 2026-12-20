@@ -1,0 +1,22 @@
+{
+  "name": "my-projects",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "pnpm -r --parallel build",
+    "check": "vp check",
+    "dev:icons": "pnpm --filter macos-icons-history dev",
+    "dev:portfolio": "pnpm --filter portfolio-v10 dev",
+    "fmt": "vp fmt",
+    "lint": "vp lint",
+    "outdated": "pnpm -r outdated"
+  },
+  "devDependencies": {
+    "@my-projects/vp-config": "workspace:*",
+    "vite-plus": "catalog:"
+  },
+  "engines": {
+    "node": ">=22.22.0"
+  },
+  "packageManager": "pnpm@12.11.2"
+}

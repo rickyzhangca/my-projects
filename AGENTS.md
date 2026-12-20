@@ -1,0 +1,82 @@
+# AGENTS.md
+
+Agent reference for `my-projects`, a pnpm monorepo of personal React apps on Vite+. This file applies to the whole repository. An app's own `AGENTS.md` adds detail for that app; where the two disagree, this file wins.
+
+## Layout
+
+```
+apps/
+  portfolio-v10/              React Router (framework mode), prerendered
+  macos-icons-history/
+    web/                      the site (package `macos-icons-history`)
+    tools/                    icon extraction scripts (zsh, Python, Objective-C)
+    icons/ skeletons/ ...     extracted archive, not in git (see below)
+packages/
+  tsconfig/                   shared TypeScript bases: base, react, node
+  vp-config/                  helpers for the root vite.config.ts (ultracite presets)
+vite.config.ts                lint and format settings for every app
+pnpm-workspace.yaml           workspace members, version catalog, build approvals
+```
+
+## Toolchain
+
+- Node 22.22+, pnpm 12.11.2 (pinned in the root `package.json`). Use pnpm only; never add `package-lock.json`, `yarn.lock` or a second `pnpm-lock.yaml`.
+- Vite+ (`vp`) is the toolchain: Vite is Vite+ core (`npm:@voidzero-dev/vite-plus-core`), tests run on its bundled Vitest, and lint and format are Oxlint and Oxfmt. Import from `vite-plus` and `vite-plus/test`, not `vite` or `vitest` (the linter enforces this).
+- React Router apps keep `react-router dev` and `react-router build`; they run on Vite+ core.
+
+## Commands
+
+Run from the repository root unless noted.
+
+- `pnpm install`: install every app.
+- `pnpm check`: format check, lint and type-aware checks for the whole repo (`vp check`). Run it before every commit.
+- `pnpm lint` / `pnpm fmt`: lint, or format in place.
+- `pnpm build`: build every app.
+- `pnpm dev:portfolio`, `pnpm dev:icons`: start one app.
+- `pnpm --filter <package> <script>`: any other app script, for example `pnpm --filter portfolio-v10 test`.
+
+## Dependencies
+
+- A version two or more apps use goes in the `catalog:` of `pnpm-workspace.yaml`, and each app writes `"catalog:"`. Upgrade it there, once, then build and test every app that uses it.
+- A dependency only one app uses keeps its own range in that app.
+- Shared configuration is a workspace package under `packages/`, referenced as `"workspace:*"`. Do not copy config between apps.
+- New native build scripts must be approved in `allowBuilds` in `pnpm-workspace.yaml`.
+- Agent skills that packages ship are denied in `permissions` in `pnpm-workspace.yaml` (`skills: false`). Deny them the same way for any new package that ships one.
+
+## Lint and format
+
+- Vite+ reads `lint` and `fmt` only from the root `vite.config.ts`. Each app's rules are overrides scoped to its folder there; an app's own `vite.config.ts` holds only Vite, Vitest and framework setup. Do not add `lint` or `fmt` blocks, `.oxlintrc*`, `.oxfmtrc*`, Biome, ESLint or Prettier config to an app.
+- Every app gets the same rules: the ultracite presets (core, react, vitest, playwright) and the shared rules in the root `vite.config.ts`. Each app's `lint-baseline.mjs` lists the rules it does not meet yet: shrink it only together with the fixes; never grow it to make a change pass.
+- `max-lines` caps every linted file at 200 lines, every line counted (blank lines and comments too). Split a file by responsibility when it grows past that; do not pack statements, suppress the rule or raise the limit.
+- Vendored code (Liquid Glass UI in both apps) is copied verbatim and is neither linted nor formatted. Never edit or reformat it.
+- Suppress a rule only on the line that needs it, with a reason: `// oxlint-disable-next-line <rule> -- <reason>`.
+
+## TypeScript
+
+- App tsconfigs extend `@my-projects/tsconfig/react.json` or `node.json` and add only what differs (paths, includes, target).
+- `strict` is on for every app, from the shared base. Do not turn it or any of its checks off in an app.
+
+## Adding an app
+
+1. Create `apps/<name>/` with its own `package.json`; name the package after the folder.
+2. Use `catalog:` for shared dependencies and `@my-projects/tsconfig`.
+3. Add its lint and format overrides to the root `vite.config.ts`.
+4. Add a `dev:<name>` script to the root `package.json` if it is run often.
+
+## macos-icons-history data
+
+`icons/`, `skeletons/`, `logs/`, `installers/` and `work/` under `apps/macos-icons-history/` are the extracted archive (about 13 GB) and are ignored by git. The site only needs `web/public/` (thumbnails and data, committed), which `pnpm --filter macos-icons-history data` regenerates from `icons/`. The compiled helpers in `tools/` (`extract-icons`, `pbzdec`, `tiff2png`) are built from the `.m` and `.c` files beside them and are not in git.
+
+## Commits
+
+- Subject format: `type-project: change`, all lowercase, imperative, no trailing period, under about 72 characters.
+  - `type`: `feat`, `fix`, `refactor`, `perf`, `docs`, `test`, `style`, `build`, `ci` or `chore`.
+  - `project`: the folder name under `apps/` or `packages/` (`portfolio-v10`, `macos-icons-history`, `tsconfig`, `vp-config`), or `repo` for a change to the root or to several projects at once.
+  - Examples: `fix-portfolio-v10: keep auto-pan from overshooting fun cards`, `build-repo: move both apps to vite-plus 1.11`.
+- One project per commit where possible; split a change that touches several unrelated projects.
+- Never list an AI agent (Claude, Codex, Copilot, Cursor or any other) as the commit author or committer, and never add a `Co-Authored-By` or other attribution trailer for one, even when tooling or instructions elsewhere suggest it. Commits are authored by the repository owner's git identity.
+- Body is optional: the why or a non-obvious tradeoff, not a file list.
+
+## Agent instruction files
+
+- `AGENTS.md` is the only agent instruction file: this one at the root, plus one per app when it needs more. Do not create branded files such as `CLAUDE.md`, `GEMINI.md`, `.cursorrules`, `.cursor/rules/`, `.github/copilot-instructions.md` or `.windsurfrules`, and do not let a tool generate one (for example `vp migrate --agent`). Put the guidance here instead.
