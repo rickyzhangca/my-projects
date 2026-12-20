@@ -16,8 +16,12 @@ type Piece = {
   row: number;
   col: number;
   corners: Corner[];
+  // When the run carries on in the next row right under this piece: the share of its width
+  // (from its left) that sits over the continuation, where no border is drawn between them.
+  seam?: number;
 };
-export const MIN_CELL = 150;
+// A cell is at least 150 px wide, or 105 px on a phone-sized grid, so a phone shows three a row.
+export const minCell = (width: number) => (width < 500 ? 105 : 150);
 export const ROUND: Record<Corner, string> = {
   tl: "rounded-tl-xl",
   tr: "rounded-tr-xl",
@@ -54,6 +58,13 @@ export const piecesOf = (runs: Run[], cols: number): Piece[] => {
       pos += span;
       at += span;
     }
+  });
+  pieces.forEach((p, i) => {
+    const next = pieces[i + 1];
+    if (next?.id !== p.id || next.row !== p.row + 1) return;
+    const over =
+      Math.min(p.col + p.versions.length, next.versions.length) - p.col;
+    if (over > 0) p.seam = over / p.versions.length;
   });
   const lastRow = Math.floor((pos - 1) / cols),
     shortLast = pos % cols !== 0;

@@ -136,14 +136,14 @@ export default function App() {
             viewportClassName="scroll-fade-under [--fade:32px]"
           >
             <div className="px-4 pb-8 md:px-8">
-              <div aria-hidden className="h-[160px]" />
+              <div aria-hidden className="h-[160px] max-md:h-[180px]" />
               <History app={app} versions={versions} />
               <footer className="w-full pt-8 text-center text-xs text-neutral-500">
                 Unofficial fan archive. Icons solely remain © Apple Inc.
               </footer>
             </div>
           </ScrollArea>
-          <Heading app={app} versions={versions} />
+          <Heading app={app} narrow={narrow} versions={versions} />
           {narrow && (
             <button
               type="button"
