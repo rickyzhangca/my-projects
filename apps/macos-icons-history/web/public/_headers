@@ -1,0 +1,22 @@
+# Response headers, for hosts that read a _headers file (Cloudflare Pages, Netlify).
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# Built scripts and styles carry a content hash in their names.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Icons keep their names when re-extracted: cached for a week, then checked.
+/thumbs/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/mini/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/og/*
+  Cache-Control: public, max-age=86400
+
+# The archive's data changes with each build: always checked.
+/data/*
+  Cache-Control: public, max-age=0, must-revalidate

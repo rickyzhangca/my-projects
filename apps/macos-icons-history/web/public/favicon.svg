@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Four icon tiles for four eras of Mac icons: platinum, Aqua, flat and glass. -->
+  <defs>
+    <linearGradient id="plate" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e6e8ee"/>
+    </linearGradient>
+    <linearGradient id="platinum" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d9dbe0"/>
+      <stop offset="1" stop-color="#9ea2ab"/>
+    </linearGradient>
+    <linearGradient id="aqua" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8fd3ff"/>
+      <stop offset="1" stop-color="#1673e6"/>
+    </linearGradient>
+    <linearGradient id="flat" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffb340"/>
+      <stop offset="1" stop-color="#ff5f57"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f2f7ff"/>
+      <stop offset="1" stop-color="#b9c8e6"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#plate)"/>
+  <rect x="2.5" y="2.5" width="59" height="59" rx="14.5" fill="none" stroke="#000" stroke-opacity=".08"/>
+  <rect x="10" y="10" width="20" height="20" rx="4" fill="url(#platinum)"/>
+  <rect x="34" y="10" width="20" height="20" rx="10" fill="url(#aqua)"/>
+  <rect x="10" y="34" width="20" height="20" rx="6" fill="url(#flat)"/>
+  <rect x="34" y="34" width="20" height="20" rx="6" fill="url(#glass)"/>
+  <rect x="34.5" y="34.5" width="19" height="19" rx="5.5" fill="none" stroke="#fff" stroke-opacity=".9"/>
+</svg>

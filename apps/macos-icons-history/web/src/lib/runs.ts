@@ -1,0 +1,77 @@
+import type { Version, Icon, App } from "@/lib/catalog";
+import { short } from "@/lib/names";
+
+// Runs of releases whose icon didn't change share one cell: no borders between them and one
+// popover for the run, but each release keeps its own icon and label. A run that wraps past the
+// end of a row is split into one piece per row, each opening the run's popover.
+type Run = { versions: Version[]; icon?: Icon };
+// A piece knows where it sits (row, first column), and which outer corners of the grid it holds:
+// the grid's outline is rounded at every corner that juts out, including the step a short last
+// row leaves at the end of the row above.
+type Corner = "tl" | "tr" | "bl" | "br";
+type Piece = {
+  run: Run;
+  id: number;
+  versions: Version[];
+  row: number;
+  col: number;
+  corners: Corner[];
+};
+export const MIN_CELL = 150;
+export const ROUND: Record<Corner, string> = {
+  tl: "rounded-tl-xl",
+  tr: "rounded-tr-xl",
+  bl: "rounded-bl-xl",
+  br: "rounded-br-xl",
+};
+
+export const runsOf = (app: App, versions: Version[]): Run[] => {
+  const runs: Run[] = [];
+  for (const v of versions) {
+    const ic = app.icons[v.key],
+      last = runs.at(-1);
+    if (last && ic?.same && last.icon) last.versions.push(v);
+    else runs.push({ versions: [v], icon: ic });
+  }
+  return runs;
+};
+
+export const piecesOf = (runs: Run[], cols: number): Piece[] => {
+  const pieces: Piece[] = [];
+  let pos = 0;
+  runs.forEach((run, id) => {
+    for (let at = 0; at < run.versions.length;) {
+      const col = pos % cols,
+        span = Math.min(run.versions.length - at, cols - col);
+      pieces.push({
+        run,
+        id,
+        versions: run.versions.slice(at, at + span),
+        row: Math.floor(pos / cols),
+        col,
+        corners: [],
+      });
+      pos += span;
+      at += span;
+    }
+  });
+  const lastRow = Math.floor((pos - 1) / cols),
+    shortLast = pos % cols !== 0;
+  pieces.forEach((p, i) => {
+    const ends = p.col + p.versions.length === cols || i === pieces.length - 1; // ends its row
+    if (p.row === 0 && p.col === 0) p.corners.push("tl");
+    if (p.row === 0 && ends) p.corners.push("tr");
+    if (p.row === lastRow && p.col === 0) p.corners.push("bl");
+    if (i === pieces.length - 1 || (shortLast && p.row === lastRow - 1 && ends))
+      p.corners.push("br");
+  });
+  return pieces;
+};
+
+export const rangeLabel = (vs: Version[]) => {
+  const a = vs[0],
+    b = vs.at(-1)!;
+  if (a === b) return `${a.brand} ${a.version}`;
+  return `${a.brand} ${short(a)} – ${b.brand === a.brand ? "" : `${b.brand} `}${short(b)}`;
+};
+export const span = (a: string, b: string) => (a === b ? a : `${a} – ${b}`);

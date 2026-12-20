@@ -1,0 +1,127 @@
+import { PopoverClose, PopoverTitle } from "@ui-sdk/react/popover";
+import { useState } from "react";
+
+import {
+  type Version,
+  KIND_NOTE,
+  ORIGIN_NOTE,
+  type App,
+  STYLES,
+  styleOf,
+  imageFor,
+  SOURCE_LABEL,
+} from "@/lib/catalog";
+import { span } from "@/lib/runs";
+
+export function Detail({ app, run }: { app: App; run: Version[] }) {
+  const [shown, setShown] = useState("light");
+  const first = run[0],
+    last = run.at(-1)!;
+  const icons = run.map((v) => app.icons[v.key]);
+  const icon = icons[0];
+  const styles = STYLES.filter(
+    (st) => st.value === "light" || icon.variants?.[st.value]
+  );
+  const current = imageFor(icon, shown);
+  const appVersions = icons.map((i) => i.appVersion).filter(Boolean);
+  const ids = [...new Set(icons.map((i) => i.bundleId ?? app.bundleId))];
+  return (
+    <>
+      <div
+        data-hero-box=""
+        className={`relative isolate aspect-square rounded-2xl p-5 before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:opacity-(--glass-out) before:transition-colors ${styleOf(shown).dark ? "before:bg-neutral-800" : "before:bg-black/[0.03]"}`}
+      >
+        <img
+          data-glass-hero=""
+          key={current.thumb}
+          src={`${import.meta.env.BASE_URL}${current.thumb}`}
+          alt={`${app.name}, ${styleOf(shown).label}`}
+          className="size-full object-contain"
+          style={icon.px <= 48 ? { imageRendering: "pixelated" } : undefined}
+        />
+      </div>
+      {styles.length > 1 && (
+        <div
+          className="flex flex-wrap justify-center gap-1"
+          role="radiogroup"
+          aria-label="Variant"
+        >
+          {styles.map((st) => {
+            const img = imageFor(icon, st.value);
+            const on = current === img;
+            return (
+              <button
+                key={st.value}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                title={st.label}
+                onClick={() => setShown(st.value)}
+                className={`cursor-pointer rounded-lg p-1 outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${on ? "bg-sky-500/20 ring-1 ring-sky-500/50" : "hover:bg-black/5"} ${st.dark ? "bg-neutral-800" : ""}`}
+              >
+                <img
+                  src={`${import.meta.env.BASE_URL}${img.thumb}`}
+                  alt={st.label}
+                  className="size-8 object-contain"
+                />
+              </button>
+            );
+          })}
+        </div>
+      )}
+      <PopoverTitle className="px-1 text-base font-semibold tracking-tight">
+        {app.name}
+      </PopoverTitle>
+      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 px-1 text-xs">
+        {app.kind ? (
+          <>
+            <dt className="opacity-60">Kind</dt>
+            <dd>{KIND_NOTE[app.kind]}</dd>
+          </>
+        ) : (
+          <>
+            <dt className="opacity-60">Bundle ID</dt>
+            <dd className="font-mono break-all">{ids.join(", ")}</dd>
+          </>
+        )}
+        {icon.origin && (
+          <>
+            <dt className="opacity-60">Found in</dt>
+            <dd>{ORIGIN_NOTE[icon.origin]}</dd>
+          </>
+        )}
+        <dt className="opacity-60">App version</dt>
+        <dd>
+          {appVersions.length ? span(appVersions[0], appVersions.at(-1)!) : "—"}
+        </dd>
+        {run.length === 1 && icon.from && (
+          <>
+            <dt className="opacity-60">From build</dt>
+            <dd>
+              {first.brand} {icon.from.version} ({icon.from.build})
+            </dd>
+          </>
+        )}
+        {last.year !== first.year && (
+          <>
+            <dt className="opacity-60">Years</dt>
+            <dd>
+              {first.year} – {last.year}
+            </dd>
+          </>
+        )}
+        <dt className="opacity-60">Size</dt>
+        <dd>
+          {icon.px} × {icon.px} px
+        </dd>
+        <dt className="opacity-60">Format</dt>
+        <dd>{SOURCE_LABEL[icon.source] ?? icon.source}</dd>
+      </dl>
+      <div className="flex">
+        <PopoverClose className="inline-flex h-10 flex-1 cursor-pointer items-center justify-center rounded-full bg-black/5 px-5 text-sm font-semibold transition-[background-color,scale] duration-150 outline-none select-none hover:bg-black/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3291FF] active:scale-[0.97]">
+          Close
+        </PopoverClose>
+      </div>
+    </>
+  );
+}

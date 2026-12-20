@@ -1,0 +1,74 @@
+import { type CSSProperties, memo, useEffect, useRef } from "react";
+
+import { IconImage } from "@/components/release/icon-image";
+import { type Version, KIND_NOTE, type App } from "@/lib/catalog";
+import { latestIcon } from "@/lib/tree";
+
+// The app's heading, over the top of the main column (outside its scroller, so a pull past the
+// column's ends leaves it still). Over the first HEADING_SHRINK px of scrolling it grows compact
+// (--t: 0 full, 1 compact, written from the scroll position): 160 px tall with a 96 px icon, then
+// 68 px with a 40 px icon. The column keeps 160 px clear for it at the top, and is masked out
+// above the heading's lower edge and faded in below it (scroll-fade-under, --fade-from), so the
+// heading needs no backing of its own: as it shrinks its edge follows the grid's top, then the
+// grid slides away under it. It takes no pointer: a wheel over it scrolls the column beneath.
+const HEADING_SHRINK = 92;
+const HEADING_STYLE = {
+  height: `calc(160px - ${HEADING_SHRINK}px * var(--t, 0))`,
+  gap: "calc(20px - 6px * var(--t, 0))",
+} as CSSProperties;
+
+export const Heading = memo(function Heading({
+  app,
+  versions,
+}: {
+  app: App;
+  versions: Version[];
+}) {
+  const icon = latestIcon(app, versions);
+  const ids = [app.bundleId, ...(app.aliases ?? [])];
+  const heading = useRef<HTMLDivElement>(null);
+  // How far the heading has shrunk, from the column's scroll, written to the element holding both
+  // (the heading reads --t, the column's mask --fade-from).
+  useEffect(() => {
+    const box = heading.current?.parentElement;
+    const scroller = box?.querySelector<HTMLElement>(
+      "[data-slot=scroll-area-viewport]"
+    );
+    if (!box || !scroller) return;
+    const update = () => {
+      const t = Math.min(1, Math.max(0, scroller.scrollTop / HEADING_SHRINK));
+      box.style.setProperty("--t", t.toFixed(4));
+      box.style.setProperty(
+        "--fade-from",
+        `${(160 - HEADING_SHRINK * t).toFixed(1)}px`
+      );
+    };
+    update();
+    scroller.addEventListener("scroll", update, { passive: true });
+    return () => scroller.removeEventListener("scroll", update);
+  }, []);
+  const label = app.kind ? KIND_NOTE[app.kind] : ids.join(", ");
+  return (
+    <div
+      ref={heading}
+      style={HEADING_STYLE}
+      className="pointer-events-none absolute top-0 right-2.5 left-0 z-20 flex items-center px-8 max-md:pr-4 max-md:pl-16"
+    >
+      {icon && (
+        <IconImage
+          icon={icon}
+          name={app.name}
+          className="size-[calc(96px-56px*var(--t,0))] shrink-0"
+        />
+      )}
+      <div className="min-w-0 flex-1">
+        <h2 className="truncate text-[calc(30px-12px*var(--t,0))] leading-[1.2] font-semibold tracking-tight">
+          {app.name}
+        </h2>
+        <p className="mt-[calc(4px-2px*var(--t,0))] truncate font-mono text-xs text-neutral-500">
+          {label}
+        </p>
+      </div>
+    </div>
+  );
+});

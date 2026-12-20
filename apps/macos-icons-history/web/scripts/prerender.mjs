@@ -1,0 +1,94 @@
+// Static pages for search engines and link previews, written after `vp build` into dist:
+//   dist/index.html            the home page
+//   dist/<slug>/index.html     one page per app, so each has its own address, title and description
+//   dist/404.html              what the host serves for an unknown address (not indexed)
+//   dist/og/<slug>.png         1200 × 630 link-preview images: the app's icon designs in order
+//   dist/sitemap.xml, dist/robots.txt, the PNG favicons and dist/site.webmanifest
+// Each page is the built app shell with its own <head> (title, description, canonical, Open Graph,
+// Twitter, JSON-LD) and, inside #root, the page's content as plain HTML: the name, a summary and
+// every release with its icon. The app replaces it once it runs; crawlers that don't run scripts
+// and link previews read it as it is.
+//
+// SITE_URL (default https://macos-icon-history.rickyzhang.me) is the address it will be served at.
+import { homeTitle, releaseTitle, yearSpan } from "../src/lib/names.ts";
+import { writeAppPage } from "./prerender/app-page.mjs";
+import { apps, historyOf, span, versions } from "./prerender/history.mjs";
+import { head, page } from "./prerender/html.mjs";
+import { ogImage } from "./prerender/og-image.mjs";
+import { pick } from "./prerender/og-pick.mjs";
+import { esc, home, NAME, SITE, website, write } from "./prerender/paths.mjs";
+import { writeSiteFiles } from "./prerender/site-files.mjs";
+
+const releases = `${releaseTitle(versions[0])} (${versions[0].year}) to ${releaseTitle(versions.at(-1))} (${versions.at(-1).year})`;
+const sitemap = [];
+
+const sorted = [...apps].sort((a, b) => a.name.localeCompare(b.name));
+for (const [i, a] of sorted.entries())
+  sitemap.push(await writeAppPage(a, sorted[i - 1], sorted[i + 1]));
+
+// The home page: the whole archive, linked.
+{
+  const finder = apps.find((a) => a.bundleId === "com.apple.finder");
+  const strip = (
+    await pick(historyOf(finder).designs, 7, historyOf(finder).shipped)
+  ).map(({ v, icon }) => ({
+    thumb: icon.thumb,
+    label: `${v.year}`,
+  }));
+  await ogImage("home.png", {
+    title: NAME,
+    subtitle: yearSpan(versions[0].year, versions.at(-1).year),
+    strip,
+  });
+  const title = homeTitle(versions[0].year);
+  const description = `An unofficial archive of the icons of ${apps.length} Apple apps across ${versions.length} releases, from ${releases}, extracted from the original system software.`;
+  const ld = {
+    "@context": "https://schema.org",
+    "@graph": [{ ...website, description, inLanguage: "en" }],
+  };
+  const content = [
+    `<main><h1>${NAME}</h1><p>${esc(description)}</p><ul>`,
+    ...sorted.map((a) => {
+      const h = historyOf(a);
+      return `<li><a href="/${a.slug}/">${esc(a.name)}</a> (${span(h)})</li>`;
+    }),
+    `</ul></main>`,
+  ].join("");
+  await write(
+    "index.html",
+    page(
+      head({
+        title,
+        description,
+        url: home,
+        image: `${SITE}/og/home.png`,
+        imageAlt: `${NAME}: the Finder icon through the years`,
+        ld,
+      }),
+      content
+    )
+  );
+  sitemap.unshift({ url: home, images: [] });
+}
+
+// What the host serves for an address that names nothing: the app, which shows the home page.
+await write(
+  "404.html",
+  page(
+    head({
+      title: `Page not found, ${NAME}`,
+      description: "This page is not in the archive.",
+      url: home,
+      image: `${SITE}/og/home.png`,
+      imageAlt: NAME,
+      robots: "noindex",
+    }),
+    `<main><h1>Page not found</h1><p><a href="/">${NAME}</a></p></main>`
+  )
+);
+
+await writeSiteFiles(sitemap);
+
+console.log(
+  `prerendered ${sorted.length} app pages, the home page and 404.html for ${SITE}`
+);

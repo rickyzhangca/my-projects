@@ -1,0 +1,114 @@
+#!/bin/zsh
+# Build the skeleton of a release reached by a software update (a combo updater for 10.2–10.4),
+# by laying the update's files over the skeleton of the release it updates, then export.
+#
+# usage: apply-update.sh <update.dmg> <base-key> <new-key>
+#   e.g. apply-update.sh MacOSXUpdateCombo10.3.9.dmg 10.3-7 10.3-9
+#
+# An updater carries only the files it changes, so an app it touches may come with a new
+# Info.plist but not its (unchanged) icon: the base skeleton supplies the rest, as on a real Mac.
+# Every path the update installs is added to the base's list, so the audit covers both.
+set -euo pipefail
+export LC_ALL=en_US.UTF-8   # bsdtar lists names byte for byte only in a UTF-8 locale
+
+INPUT=${1:A}
+BASE=$2
+KEY=$3
+HERE=${0:A:h}
+PROJECT=${HERE:h}
+WORK=$PROJECT/skeletons/$KEY
+TMP=$PROJECT/work/update-$KEY
+MNT=""
+cleanup() { [[ -n $MNT ]] && hdiutil detach "$MNT" >/dev/null 2>&1 || true; }
+trap cleanup EXIT
+
+[[ -d $PROJECT/skeletons/$BASE/root ]] || { echo "no skeleton for $BASE" >&2; exit 1; }
+chmod -R u+w "$TMP" "$WORK" 2>/dev/null || true
+rm -rf "$TMP" "$WORK" && mkdir -p "$TMP" "$WORK"
+ditto "$PROJECT/skeletons/$BASE/root" "$WORK/root"
+[[ -f $PROJECT/skeletons/$BASE/extra-apps.tsv ]] && cp "$PROJECT/skeletons/$BASE/extra-apps.tsv" "$WORK/"
+
+MNT=$(mktemp -d /tmp/update-mnt.XXXX)
+hdiutil attach -nobrowse -readonly -noverify -noautofsck -mountpoint "$MNT" "$INPUT" >/dev/null
+
+# Bundle packages anywhere on the image (the updater, and packages nested in it such as
+# SIUExtras.pkg). An archive that is a small file naming another ("../Archive.pax.gz") is a link
+# the image kept as text: the archive it names is taken on its own.
+ARCHIVES=("${(@f)$(find "$MNT" -name '*.pax.gz' -type f -size +1k | sort)}")
+[[ -n ${ARCHIVES[1]:-} ]] || ARCHIVES=()
+
+# Flat packages (10.5 and later updaters): signed by Apple, each sub-package's Payload (a gzip'd
+# cpio archive) taken out to $TMP. Their certificates have since expired; accept those only when
+# the chain is Apple's own, as extract-legacy does.
+for pkg in "${(@f)$(find "$MNT" -maxdepth 2 -name '*.pkg' -type f)}"; do
+  [[ -n $pkg ]] || continue
+  sig=$(pkgutil --check-signature "$pkg" || true)
+  if ! grep -q 'Status: signed Apple Software' <<< "$sig" &&
+     ! { grep -q 'Status: signed by a certificate that has since expired' <<< "$sig" &&
+         grep -q 'Apple Software Update Certification Authority' <<< "$sig" &&
+         grep -q 'Apple Root CA' <<< "$sig"; }; then
+    echo "update package is not signed by Apple: $pkg" >&2; exit 1
+  fi
+  echo "  signed by Apple: ${pkg:t}"
+  n=0
+  for member in "${(@f)$(xar -tf "$pkg" | grep -E '(^|/)Payload$')}"; do
+    n=$((n + 1)); mkdir -p "$TMP/flat/$n"
+    (cd "$TMP/flat/$n" && xar -xf "$pkg" "$member")
+    mv "$TMP/flat/$n/$member" "$TMP/flat/$n/Payload.pax.gz"
+    ARCHIVES+=("$TMP/flat/$n/Payload.pax.gz")
+  done
+done
+(( ${#ARCHIVES} )) || { echo "no package archives in $INPUT" >&2; exit 1; }
+
+PATTERNS=(
+  '*.app/Contents/Info.plist' '*.app/Contents/Info-macos.plist'
+  '*.app/Contents/Resources/*.icns' '*.app/Contents/Resources/*.car'
+  '*.app/Contents/Resources/*.tif' '*.app/Contents/Resources/*.tiff'
+  '*CoreTypes.bundle/Contents/Resources/*.icns'
+  '*.wdgt/Info.plist' '*.wdgt/Icon.png' '*.wdgt/Icon@2x.png' '*.wdgt/Icon.icns'
+  '*Dock.app/Contents/Resources/trash*.png'
+  '*.app/Contents/Resources/*.rsrc'
+  './System/Library/CoreServices/SystemVersion.plist'
+)
+benign='(Not found in archive|Error exit delayed|Can.t create .*: No such file|hard ?link)'
+decode() { bsdtar -cf - --format pax @"$1" | python3 -I "$HERE/writable.py"; }   # folders may be read-only
+
+gzcat "$PROJECT/skeletons/$BASE/all-paths.txt.gz" > "$TMP/paths.txt"
+for a in $ARCHIVES; do
+  echo "  ${${a#$MNT/}#$TMP/}"
+  decode "$a" | bsdtar -tf - 2> "$TMP/list.err" | sed 's|^\./||' >> "$TMP/paths.txt" ||
+    { echo "failed listing $a:" >&2; head "$TMP/list.err" >&2; exit 1; }
+  decode "$a" | bsdtar -xf - -C "$WORK/root" "${PATTERNS[@]}" 2> "$TMP/x.err" || true
+  if grep -vE "$benign" "$TMP/x.err" | grep -q .; then
+    echo "failed extracting $a:" >&2; grep -vE "$benign" "$TMP/x.err" | head >&2; exit 1
+  fi
+done
+sort -u "$TMP/paths.txt" | gzip -9c > "$WORK/all-paths.txt.gz"
+
+# Same as extract-legacy: Info-macos.plist stands in for a missing Info.plist.
+find "$WORK/root" -path '*.app/Contents/Info-macos.plist' | while read -r f; do
+  [[ -e ${f:h}/Info.plist ]] || cp "$f" "${f:h}/Info.plist"
+done
+
+# Icon files referenced by absolute path that the update changed (the base has the rest).
+for round in 1 2 3 4; do
+  python3 -I "$HERE/icon-refs.py" "$WORK/root" "$WORK/all-paths.txt.gz" "$TMP/icon-refs.txt"
+  [[ -s $TMP/icon-refs.txt ]] || break
+  cmp -s "$TMP/icon-refs.txt" "$TMP/icon-refs.prev" 2>/dev/null && break
+  cp "$TMP/icon-refs.txt" "$TMP/icon-refs.prev"
+  sed 's|^|./|' "$TMP/icon-refs.txt" > "$TMP/icon-refs-dot.txt"
+  for a in $ARCHIVES; do decode "$a" | bsdtar -xf - -C "$WORK/root" -T "$TMP/icon-refs-dot.txt" 2>/dev/null || true; done
+done
+python3 -I "$HERE/icon-refs.py" "$WORK/root" "$WORK/all-paths.txt.gz" "$TMP/icon-refs.txt"
+
+python3 -I "$HERE/rsrc-icons.py" "$WORK/root"
+
+SV=$WORK/root/System/Library/CoreServices/SystemVersion.plist
+[[ -f $SV ]] || { echo "the update has no SystemVersion.plist" >&2; exit 1; }
+echo "  system: $(plutil -extract ProductVersion raw "$SV") ($(plutil -extract ProductBuildVersion raw "$SV"))" |
+  tee "$WORK/system-version.txt"
+
+cleanup; MNT=""
+chmod -R u+w "$TMP" && rm -rf "$TMP"
+echo "  skeleton: $(du -sh "$WORK" | cut -f1)"
+"$HERE/extract-version.sh" --from-skeleton "$KEY"

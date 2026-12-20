@@ -1,0 +1,11 @@
+{
+  "extends": "@my-projects/tsconfig/react.json",
+  "compilerOptions": {
+    "paths": { "@/*": ["./src/*"] },
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
+    "allowArbitraryExtensions": true,
+    // The vendored Liquid Glass renderer uses a constructor parameter property.
+    "erasableSyntaxOnly": false
+  },
+  "include": ["src"]
+}

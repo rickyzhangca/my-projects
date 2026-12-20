@@ -1,0 +1,55 @@
+import type { Data } from "@/lib/catalog";
+
+// Scroll the sidebar list (and nothing around it) to an app's row: centred, or by the least amount
+// that shows it, clear of the sticky group heading above it.
+export function scrollToOption(
+  list: HTMLElement | null,
+  id: string,
+  mode: "center" | "nearest"
+) {
+  const row = document.getElementById(`app-${id}`);
+  if (!list || !row) return;
+  const box = list.getBoundingClientRect(),
+    r = row.getBoundingClientRect();
+  const heading =
+    row
+      .closest("[role=presentation]")
+      ?.firstElementChild?.getBoundingClientRect().height ?? 0;
+  const top = r.top - box.top + list.scrollTop; // the row's offset within the list's content
+  if (mode === "center")
+    list.scrollTop = top - (list.clientHeight - r.height) / 2;
+  else if (r.top < box.top + heading) list.scrollTop = top - heading;
+  else if (r.bottom > box.bottom)
+    list.scrollTop = top + r.height - list.clientHeight;
+}
+
+// Flip one name in a remembered set (and remember it).
+export const flip =
+  (set: (f: (c: Set<string>) => Set<string>) => void, key: string) =>
+  (name: string, to?: boolean) =>
+    set((c) => {
+      const next = new Set(c);
+      if (to ?? !next.has(name)) next.add(name);
+      else next.delete(name);
+      localStorage.setItem(key, JSON.stringify([...next]));
+      return next;
+    });
+
+// The app an address names; the home page (and an address naming none) shows the Finder.
+export const appFor = (data: Data, route: string) => {
+  const named =
+    data.apps.find((a) => a.slug === route) ??
+    data.apps.find((a) => a.id === route) ??
+    data.apps.find((a) => a.bundleId === route);
+  const app =
+    named ??
+    data.apps.find((a) => a.bundleId === "com.apple.finder") ??
+    data.apps[0];
+  return { app, named };
+};
+
+// What the address names: the path's slug, or an old link's bundle ID in the hash.
+export const routeFromLocation = () =>
+  location.hash.length > 1
+    ? decodeURIComponent(location.hash.slice(1))
+    : decodeURIComponent(location.pathname.split("/").filter(Boolean)[0] ?? "");
