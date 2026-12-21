@@ -1,7 +1,7 @@
 // One app's page: its head, hidden content and link-preview image.
 import { appTitle, releaseNote, releaseTitle } from "../../src/lib/names.ts";
 import { releaseSlug } from "../../src/lib/releases.ts";
-import { describe, historyOf, span } from "./history.mjs";
+import { describe, historyOf, kept, span } from "./history.mjs";
 import { head, page } from "./html.mjs";
 import { ogImage } from "./og-image.mjs";
 import { pick } from "./og-pick.mjs";
@@ -64,7 +64,7 @@ export async function writeAppPage(a, prev, next) {
     `<ol>`,
     ...h.shipped.map(({ v, icon }, j) => {
       const label = `<a href="/${releaseSlug(v)}/">${esc(releaseTitle(v))}</a> (${esc(releaseNote(v))})`;
-      return j === 0 || !icon.same
+      return !kept(h.shipped, j)
         ? `<li><img src="/${icon.thumb}" alt="${esc(`${a.name} icon in ${releaseTitle(v)}`)}" width="96" height="96" loading="lazy" /> ${label}</li>`
         : `<li>${label}: unchanged</li>`;
     }),

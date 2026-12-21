@@ -1,6 +1,7 @@
 import type { Version, App, Data } from "@/lib/catalog";
 import { short } from "@/lib/names";
 import { PARENT } from "@/lib/parents";
+import { latestRelease } from "@/lib/releases";
 import { GROUPS, type Group, KINDS, PLACE } from "@/lib/sections";
 
 // The app at the top of a kid's chain, when it is in the archive.
@@ -12,7 +13,7 @@ const parentOf = (a: App): App | undefined => {
   return p;
 };
 
-// The newest release's apps first, as such; with a `release` (the release filter's), every app by
+// The newest release's apps first (its betas don't count), as such; with a `release` (the release filter's), every app by
 // what it was in that release, where it lived then, the ones people open (Finder included) as "Apps".
 const groupOf = (a: App, versions: Version[], release?: string): Group => {
   const up = parentOf(a);
@@ -22,7 +23,7 @@ const groupOf = (a: App, versions: Version[], release?: string): Group => {
   const placed = PLACE[a.id];
   if (placed && (current || !placed.startsWith("Current"))) return placed;
   if (!current && placed === "Current apps") return "Apps";
-  const now = a.icons[versions[versions.length - 1].key];
+  const now = a.icons[latestRelease(versions)?.key ?? ""];
   // Still shipping: the apps people open (where macOS keeps its apps, and Finder), and the rest
   // (helpers, agents, the apps inside other apps), shut until asked for.
   if (current && now)

@@ -4,13 +4,15 @@
 export type Version = {
   key: string;
   brand: string;
-  name: string;
+  name?: string; // its codename; a beta has one only when it had its own (Kodiak)
   version: string;
   build: string;
   year: number;
   source?: "verified" | "unverified";
   label?: string; // short name where the key isn't one ("DP3", "Public Beta")
-  prerelease?: boolean; // a developer release, preview or public beta, not a shipping release
+  // A beta (a developer release or preview, a seed, a public beta): the key of the release it led
+  // to. An app's history shows a beta only where its icon was a design of its own (releases.ts).
+  of?: string;
 };
 export const KIND_NOTE = {
   system: "System icon (not an app bundle)",
@@ -33,7 +35,7 @@ export type Icon = Image & {
   from?: { version: string; build: string }; // set in columns merged from several builds
   origin?: "recovery" | "installer"; // only on the installer's own system, not installed
   bundleId?: string; // when it differs from its row's: the id the app had in that version
-  same?: boolean; // looks the same as the app's icon in the release just before
+  design: number; // which of the app's designs it is; icons that look alike share one
 };
 export type App = {
   id: string;

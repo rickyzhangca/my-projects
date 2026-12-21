@@ -1,38 +1,60 @@
 #!/usr/bin/env python3
-"""Add or update a release in icons/versions.json, kept in release order.
+"""Add or update a release, or a beta, in icons/versions.json, kept in the order they came out.
 
-usage: add-version.py <key> <name> <version> <build> <year> [<source>]
+usage: add-version.py <key> <name> <version> <build> <year> [<source>] [--of <release> --label <label>]
   e.g. add-version.py 10.15 Catalina 10.15.7 19H15 2019
+       add-version.py 26-beta1 "" "26.0 beta 1" 25A5279m 2025 --of 26 --label "26 beta 1"
 
 source says where the installer came from, when not from Apple's own servers:
   verified    a copy from elsewhere whose apps all carry Apple's intact code signature
   unverified  a copy from elsewhere that predates code signing (10.0–10.4): nothing proves it
 
+A beta (a developer release or preview, a seed, a public beta) names with --of the key of the
+release it led to; the site shows its icon only where it was a design of its own. Its name is its
+own codename, if it had one (Kodiak for the Public Beta); give "" for none. It goes just
+before that release, after its earlier betas; a release goes after the betas that led to it.
+Entries already listed keep their place (the early previews sit between releases by date).
+
 The brand follows Apple's naming at the time: "Mac OS X" through 10.7, "OS X" for 10.8–10.11,
 "macOS" from 10.12 on; "Mac OS X Server" for the Rhapsody-based Server 1.x (keys server-1.2).
+A beta takes its release's brand.
 """
 import json
 import os
 import sys
 
-key, name, version, build, year = sys.argv[1:6]
-source = sys.argv[6] if len(sys.argv) > 6 else None
+args = sys.argv[1:]
+opts = {}
+for flag in ("--of", "--label"):
+    if flag in args:
+        i = args.index(flag)
+        opts[flag[2:]] = args[i + 1]
+        del args[i:i + 2]
+key, name, version, build, year = args[:5]
+source = args[5] if len(args) > 5 else None
 assert source in (None, "verified", "unverified"), source
 path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "icons", "versions.json")
 # Mac OS X Server 1.x (Rhapsody, 1999) comes before 10.0: its keys are "server-<version>".
 order = lambda k: (9, *map(int, k[7:].split("."))) if k.startswith("server-") else tuple(int(x) for x in k.split("."))
-major = order(key)
-brand = ("Mac OS X Server" if key.startswith("server-") else "macOS" if major >= (10, 12)
+release = opts.get("of", key)
+major = order(release)
+brand = ("Mac OS X Server" if release.startswith("server-") else "macOS" if major >= (10, 12)
          else "OS X" if major >= (10, 8) else "Mac OS X")
 
-versions = json.load(open(path))
-versions = [v for v in versions if v["key"] != key]
-entry = {"key": key, "brand": brand, "name": name, "version": version, "build": build, "year": int(year)}
+versions = [v for v in json.load(open(path)) if v["key"] != key]
+assert name or "of" in opts, "a release needs its name"
+entry = {"key": key, **({"of": opts["of"]} if "of" in opts else {}), "brand": brand,
+         **({"name": name} if name else {}), "version": version, "build": build, "year": int(year)}
+if "label" in opts:
+    entry["label"] = opts["label"]
 if source:
     entry["source"] = source
-versions.append(entry)
-for v in versions:
-    v.setdefault("brand", "macOS")
-versions.sort(key=lambda v: order(v["key"]))
+# The release an entry belongs to: its own key, or a beta's release.
+of = lambda v: order(v.get("of", v["key"]))
+if "of" in opts:  # before its release, or else before the first entry of a later release
+    at = next((i for i, v in enumerate(versions) if v["key"] == release or of(v) > major), len(versions))
+else:  # before the first entry of a later release
+    at = next((i for i, v in enumerate(versions) if of(v) > major), len(versions))
+versions.insert(at, entry)
 json.dump(versions, open(path, "w"), indent=1)
 print(" ".join(v["key"] for v in versions))

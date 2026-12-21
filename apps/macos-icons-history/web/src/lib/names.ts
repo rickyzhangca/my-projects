@@ -109,7 +109,7 @@ const TITLE: Record<string, string> = {
 type Release = {
   key: string;
   brand: string;
-  name: string;
+  name?: string;
   year: number;
   label?: string;
 };
@@ -118,11 +118,10 @@ export const brandOf = (v: Release) =>
   v.brand.replace(/^Mac OS X Server$/, "Server");
 // "Mac OS X 10.3", "Rhapsody DR1", "macOS 27".
 export const releaseTitle = (v: Release) => `${brandOf(v)} ${short(v)}`;
-// A release's codename and year ("Cheetah, 2001"); the stage names early builds carry instead of a
-// codename ("Developer Preview") say nothing their version doesn't, so those show the year alone.
-const STAGE_NAMES = new Set(["Developer Release", "Developer Preview"]);
+// A release's codename and year ("Cheetah, 2001"); the year alone for a beta without a codename of
+// its own (Public Beta had one, Kodiak; the others go by their release's, or a stage name).
 export const releaseNote = (v: Release) =>
-  STAGE_NAMES.has(v.name) ? `${v.year}` : `${v.name}, ${v.year}`;
+  v.name ? `${v.name}, ${v.year}` : `${v.year}`;
 
 // A page's title, the same in the static page and once the app runs.
 export const SITE_NAME = "macOS Icon History";

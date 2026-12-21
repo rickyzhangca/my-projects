@@ -1,5 +1,6 @@
 // Builds the site's data from the extracted icons.
-//   ../icons/versions.json            [{ key, name, version, build, year }]
+//   ../icons/versions.json            [{ key, brand, name, version, build, year, of? }], oldest
+//                                     first; a beta's `of` is the key of the release it led to
 //   ../icons/<key>/manifest.jsonl     one record per app, written by tools/extract-icons
 //   ../icons/<key>/*.webp             full-resolution lossless originals
 // Writes public/data/icons.json, public/thumbs/<key>/<file>.webp (512 px, for the grid) and
@@ -13,7 +14,7 @@ import sharp from "sharp";
 
 import { displayName, slugsFor } from "../src/lib/names.ts";
 import { dropDuplicateRows } from "./build-data/dedupe.mjs";
-import { looksSame } from "./build-data/look-alike.mjs";
+import { numberDesigns } from "./build-data/designs.mjs";
 import { mergeRenamedRows } from "./build-data/merge.mjs";
 import { iconsDir, pub } from "./build-data/paths.mjs";
 
@@ -133,19 +134,10 @@ await rm(path.join(pub, "full"), { force: true });
 mergeRenamedRows(apps, shipped);
 await dropDuplicateRows(apps);
 
-// Mark icons that look the same as the app's icon in the release just before (`same: true`), so the
-// grid can merge their cells (look-alike.mjs says what counts as the same).
-let unchanged = 0;
-for (const a of apps.values())
-  for (let i = 1; i < shipped.length; i++) {
-    const prev = a.icons[shipped[i - 1].key],
-      icon = a.icons[shipped[i].key];
-    if (prev && icon && (await looksSame(prev, icon))) {
-      icon.same = true;
-      unchanged++;
-    }
-  }
-console.log(`${unchanged} icons unchanged from the release before`);
+// Number each app's designs, so the site can merge the releases that kept one and show only the
+// betas whose icon was a design of its own.
+const changes = await numberDesigns(apps, shipped);
+console.log(`${changes} icons changed from the one just before`);
 
 for (const a of apps.values()) {
   delete a.names;

@@ -1,4 +1,5 @@
-// Release pages: one for each release, at /<slug>/, with every app that shipped in it. Plain
+// Release pages: one for each release and beta, at /<slug>/, with every app that shipped in it,
+// and which of them an app's history shows. Plain
 // TypeScript importing only names.ts, like it, so the prerender (Node, which strips the types)
 // writes the same addresses, titles and notes the site shows.
 import { releaseNote, releaseTitle, short } from "./names.ts";
@@ -6,11 +7,12 @@ import { releaseNote, releaseTitle, short } from "./names.ts";
 type Release = {
   key: string;
   brand: string;
-  name: string;
+  name?: string;
   year: number;
   label?: string;
+  of?: string;
 };
-type Shipped = { icons: Record<string, { same?: boolean }> };
+type Shipped = { icons: Record<string, { design: number }> };
 
 const slugPart = (s: string) =>
   s
@@ -27,10 +29,35 @@ export const releaseFor = <V extends Release>(versions: V[], slug: string) =>
 export const releasePageTitle = (v: Release) =>
   `${releaseTitle(v)} app icons (${releaseNote(v)})`;
 
+/** The release before the one at `i`, betas skipped: what a release or a beta is measured against. */
+const releaseBefore = (versions: Release[], i: number) =>
+  versions.slice(0, i).findLast((v) => v.of === undefined);
+/** The newest release, betas left out. */
+export const latestRelease = <V extends Release>(versions: V[]) =>
+  versions.findLast((v) => v.of === undefined);
+
 /**
- * What an app's icon did in the release at `i`: "new", not in the release before (first shipped, or
- * back after a gap); "updated", unlike its icon in the release before; or nothing. The first
- * release has nothing before it to differ from.
+ * Whether an app's history shows the release at `i`. Every release has its place, shipped or not;
+ * a beta only where the app's icon there was a design of its own, unlike the icon in the release
+ * before and the one the beta led to (`of`): a design tried out and dropped, or a new app's first.
+ */
+export const showsIn = (a: Shipped, versions: Release[], i: number) => {
+  const v = versions[i];
+  if (v.of === undefined) return true;
+  const icon = a.icons[v.key];
+  if (!icon) return false;
+  return ![releaseBefore(versions, i)?.key, v.of].some(
+    (k) => k !== undefined && a.icons[k]?.design === icon.design
+  );
+};
+/** The releases an app's history shows, oldest first. */
+export const columnsOf = <V extends Release>(a: Shipped, versions: V[]) =>
+  versions.filter((_, i) => showsIn(a, versions, i));
+
+/**
+ * What an app's icon did in the release (or beta) at `i`, against the release before it: "new",
+ * not in it (first shipped, or back after a gap); "updated", unlike its icon there; or nothing.
+ * The first release has nothing before it to differ from, nor do the betas before it.
  */
 export type Change = "new" | "updated" | undefined;
 export const changeIn = (
@@ -38,10 +65,12 @@ export const changeIn = (
   versions: Release[],
   i: number
 ): Change => {
-  const icon = a.icons[versions[i].key];
-  if (!icon || i === 0) return undefined;
-  if (!a.icons[versions[i - 1].key]) return "new";
-  return icon.same ? undefined : "updated";
+  const icon = a.icons[versions[i].key],
+    before = releaseBefore(versions, i);
+  if (!icon || !before) return undefined;
+  const then = a.icons[before.key];
+  if (!then) return "new";
+  return icon.design === then.design ? undefined : "updated";
 };
 
 /** A release's icons in words: "157 icons, 12 new and 11 updated". */

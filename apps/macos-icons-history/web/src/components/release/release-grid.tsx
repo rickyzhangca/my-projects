@@ -1,6 +1,7 @@
 import { IconForbidFilled } from "@tabler/icons-react";
 import { memo, useMemo, useRef, useState } from "react";
 
+import { BetaHatch } from "@/components/release/beta-hatch";
 import { IconImage } from "@/components/release/icon-image";
 import { ReleasePopover } from "@/components/release/release-popover";
 import type { Version, App } from "@/lib/catalog";
@@ -50,8 +51,9 @@ function ReleaseGrid({ app, versions }: { app: App; versions: Version[] }) {
             onPointerEnter={(e) => {
               if (e.pointerType === "mouse") setHover(p.id);
             }}
-            className={`relative flex flex-col justify-center gap-3 border-r border-b border-black/10 p-3 max-md:gap-2 max-md:p-2 ${p.seam ? "border-b-transparent" : ""} ${p.row === 0 ? "border-t" : ""} ${p.col === 0 ? "border-l" : ""} ${p.corners.map((c) => ROUND[c]).join(" ")} ${on ? "bg-white" : ""}`}
+            className={`relative isolate flex flex-col justify-center gap-3 border-r border-b border-black/10 p-3 max-md:gap-2 max-md:p-2 ${p.seam ? "border-b-transparent" : ""} ${p.row === 0 ? "border-t" : ""} ${p.col === 0 ? "border-l" : ""} ${p.corners.map((c) => ROUND[c]).join(" ")} ${on ? "bg-white" : ""}`}
           >
+            <BetaHatch versions={vs} />
             <div
               className={`pointer-events-none -mx-3 grid h-24 max-md:-mx-2 max-md:h-20 ${ic ? "" : "opacity-50"}`}
               style={columns}

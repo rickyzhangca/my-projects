@@ -3,6 +3,7 @@ import path from "node:path";
 
 import sharp from "sharp";
 
+import { kept } from "./history.mjs";
 import { pub } from "./paths.mjs";
 
 // Up to `n` of the designs, evenly picked, always with the first and the last.
@@ -51,7 +52,7 @@ export async function pick(list, n, shipped) {
   const life = list.map((d) => {
     let j = shipped.findIndex((r) => r.v === d.v) + 1;
     const from = j;
-    while (j < shipped.length && shipped[j].icon.same) j++;
+    while (j < shipped.length && kept(shipped, j)) j++;
     return j - from + 1;
   });
   const byYear = new Map();

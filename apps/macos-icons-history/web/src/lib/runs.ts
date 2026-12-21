@@ -1,7 +1,9 @@
 import type { Version, Icon, App } from "@/lib/catalog";
 import { short } from "@/lib/names";
+import { columnsOf } from "@/lib/releases";
 
-// Runs of releases whose icon didn't change share one cell: no borders between them and one
+// An app's history has a cell for every release, and for each beta whose icon was its own design
+// (columnsOf). Runs of them whose icon didn't change share one cell: no borders between them and one
 // popover for the run, but each release keeps its own icon and label. A run that wraps past the
 // end of a row is split into one piece per row, each opening the run's popover.
 type Run = { versions: Version[]; icon?: Icon };
@@ -31,10 +33,10 @@ export const ROUND: Record<Corner, string> = {
 
 export const runsOf = (app: App, versions: Version[]): Run[] => {
   const runs: Run[] = [];
-  for (const v of versions) {
+  for (const v of columnsOf(app, versions)) {
     const ic = app.icons[v.key],
       last = runs.at(-1);
-    if (last && ic?.same && last.icon) last.versions.push(v);
+    if (ic && last?.icon?.design === ic.design) last.versions.push(v);
     else runs.push({ versions: [v], icon: ic });
   }
   return runs;
