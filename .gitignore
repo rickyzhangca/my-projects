@@ -15,6 +15,9 @@ apps/macos-icons-history/skeletons
 apps/macos-icons-history/logs
 apps/macos-icons-history/installers
 apps/macos-icons-history/work
+# Icon images are Apple's: generated locally by `pnpm data`, never committed.
+apps/macos-icons-history/web/public/thumbs
+apps/macos-icons-history/web/public/mini
 # Built from tools/*.m and tools/*.c
 apps/macos-icons-history/tools/extract-icons
 apps/macos-icons-history/tools/pbzdec

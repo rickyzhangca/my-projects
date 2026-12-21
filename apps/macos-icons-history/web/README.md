@@ -14,6 +14,8 @@ pnpm preview        # serve dist/ to check the built site
 
 `pnpm data` reads the extracted archive in `../icons` (see `../tools`). It reuses thumbnails that already exist: delete one to have it made again.
 
+The icons are Apple's and are not in git: `public/thumbs` and `public/mini` exist only where `pnpm data` has run, so build and deploy from that machine.
+
 ## Deploying
 
 Upload `dist/` to a static host. It is about 140 MB in some 11,200 files, so it fits Cloudflare Pages' free plan (20,000 files, 25 MiB a file), which also has no bandwidth charge.

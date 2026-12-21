@@ -65,7 +65,7 @@ Run from the repository root unless noted.
 
 ## macos-icons-history data
 
-`icons/`, `skeletons/`, `logs/`, `installers/` and `work/` under `apps/macos-icons-history/` are the extracted archive (about 13 GB) and are ignored by git. The site only needs `web/public/` (thumbnails and data, committed), which `pnpm --filter macos-icons-history data` regenerates from `icons/`. The compiled helpers in `tools/` (`extract-icons`, `pbzdec`, `tiff2png`) are built from the `.m` and `.c` files beside them and are not in git.
+`icons/`, `skeletons/`, `logs/`, `installers/` and `work/` under `apps/macos-icons-history/` are the extracted archive (about 13 GB) and are ignored by git. The site needs `web/public/`, which `pnpm --filter macos-icons-history data` regenerates from `icons/`. Only `web/public/data/` is committed: the icon images in `web/public/thumbs/` and `web/public/mini/` are Apple's and stay out of git, so the site is built and deployed from a machine that has them. Never commit an icon image or any other file extracted from macOS. The compiled helpers in `tools/` (`extract-icons`, `pbzdec`, `tiff2png`) are built from the `.m` and `.c` files beside them and are not in git.
 
 ## Commits
 
