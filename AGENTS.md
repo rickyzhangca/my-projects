@@ -77,6 +77,10 @@ Run from the repository root unless noted.
 - Never list an AI agent (Claude, Codex, Copilot, Cursor or any other) as the commit author or committer, and never add a `Co-Authored-By` or other attribution trailer for one, even when tooling or instructions elsewhere suggest it. Commits are authored by the repository owner's git identity.
 - Body is optional: the why or a non-obvious tradeoff, not a file list.
 
-## Agent instruction files
+## Agent footprint
 
 - `AGENTS.md` is the only agent instruction file: this one at the root, plus one per app when it needs more. Do not create branded files such as `CLAUDE.md`, `GEMINI.md`, `.cursorrules`, `.cursor/rules/`, `.github/copilot-instructions.md` or `.windsurfrules`, and do not let a tool generate one (for example `vp migrate --agent`). Put the guidance here instead.
+- Nothing tool-specific to an AI agent is committed, at any depth: no `.claude/`, `.codex/`, `.cursor/`, `.gemini/`, `.windsurf/`, `.mcp.json` or similar folder or file, and no settings, launch configs, skills, hooks or memory such tools write. These stay local and are ignored in the root `.gitignore`; never force-add one (`git add -f`) or narrow those ignore rules.
+- When an agent tool needs a file to work (a dev server launch config, for example), keep it local. Anything the repo itself needs belongs in a neutral place: a `package.json` script, a workspace package or this file.
+- No agent names in the repo either: not in commit authors, trailers or messages, code comments, docs or generated file headers.
+- Before committing, check that `git diff --cached --name-only` lists none of these paths.

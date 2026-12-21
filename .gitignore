@@ -23,3 +23,23 @@ apps/macos-icons-history/tools/extract-icons
 apps/macos-icons-history/tools/pbzdec
 apps/macos-icons-history/tools/tiff2png
 __pycache__
+
+# Agent tools' own files stay local (see AGENTS.md, "Agent footprint").
+.claude/
+.codex/
+.cursor/
+.gemini/
+.windsurf/
+.aider*
+.continue/
+.cline*
+.roo/
+.kiro/
+.junie/
+.amazonq/
+.mcp.json
+CLAUDE.md
+GEMINI.md
+.cursorrules
+.windsurfrules
+.github/copilot-instructions.md
