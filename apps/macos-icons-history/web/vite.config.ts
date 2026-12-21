@@ -30,6 +30,37 @@ export default defineConfig({
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },
+  // Every page needs all of it at once, so splitting saves nothing on a first visit; it is split by
+  // how often each part changes, so a deploy that changes only the site's own code leaves the
+  // libraries and the glass, already cached (immutable, see public/_headers), as they were.
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: "react",
+              test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/,
+              priority: 30,
+            },
+            // (Not the sheets' presentation, which @ui-sdk loads only when a sheet opens.)
+            {
+              name: "libs",
+              test: (id) =>
+                id.includes("node_modules") &&
+                !id.includes("sheet-presentation"),
+              priority: 20,
+            },
+            {
+              name: "glass",
+              test: /src[\\/]components[\\/](liquid-glass|icon-popover)[\\/]/,
+              priority: 10,
+            },
+          ],
+        },
+      },
+    },
+  },
   server: {
     // Thousands of generated images; nothing in them needs a reload.
     watch: {
