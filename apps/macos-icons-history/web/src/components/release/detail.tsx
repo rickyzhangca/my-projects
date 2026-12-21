@@ -1,6 +1,7 @@
 import { PopoverClose, PopoverTitle } from "@ui-sdk/react/popover";
 import { useState } from "react";
 
+import { GlassTabs } from "@/components/icon-popover/glass-tabs";
 import {
   type Version,
   KIND_NOTE,
@@ -43,31 +44,39 @@ export function Detail({ app, run }: { app: App; run: Version[] }) {
           style={icon.px <= 48 ? { imageRendering: "pixelated" } : undefined}
         />
       </div>
+      {/* The light styles in one row, the dark ones in the next: each GlassTabs, whose glass slides
+          to the chosen one (the fork, which bends the icons under it), made to hold icons (rounded
+          square cells, so the glass is square too, and no gaps) on a plate as light or as dark as
+          its icons. Only the row with the shown style has a selection. */}
       {styles.length > 1 && (
-        <div
-          className="flex flex-wrap justify-center gap-1"
-          role="radiogroup"
-          aria-label="Variant"
-        >
-          {styles.map((st) => {
-            const img = imageFor(icon, st.value);
-            const on = current === img;
+        // As close to the picture as the rows are to each other: -mt-2 takes the column's gap-3 to gap-1.
+        <div className="-mt-2 flex flex-col items-center gap-1">
+          {[false, true].map((dark) => {
+            const row = styles.filter((st) => st.dark === dark);
+            if (!row.length) return null;
             return (
-              <button
-                key={st.value}
-                type="button"
-                role="radio"
-                aria-checked={on}
-                title={st.label}
-                onClick={() => setShown(st.value)}
-                className={`cursor-pointer rounded-lg p-1 outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${on ? "bg-blue-500/20 ring-1 ring-blue-500/50" : "hover:bg-black/5"} ${st.dark ? "bg-neutral-800" : ""}`}
-              >
-                <img
-                  src={`${import.meta.env.BASE_URL}${img.thumb}`}
-                  alt={st.label}
-                  className="size-8 object-contain"
-                />
-              </button>
+              <GlassTabs
+                key={`${dark}`}
+                aria-label={dark ? "Dark styles" : "Light styles"}
+                value={row.some((st) => st.value === shown) ? shown : null}
+                onValueChange={setShown}
+                size="lg"
+                options={row.map((st) => ({
+                  value: st.value,
+                  "aria-label": st.label,
+                  label: null,
+                  icon: (
+                    <img
+                      src={`${import.meta.env.BASE_URL}${imageFor(icon, st.value).thumb}`}
+                      alt=""
+                      title={st.label}
+                      className="size-8 object-contain"
+                    />
+                  ),
+                }))}
+                highlightClassName={dark ? "bg-neutral-600" : "bg-white"}
+                className={`!gap-0 rounded-[14px] !p-0.5 [&_[data-glass-highlight]]:!rounded-xl [&_[role=radio]]:!h-10 [&_[role=radio]]:!rounded-xl [&_[role=radio]]:!px-1 ${dark ? "!bg-neutral-800" : ""}`}
+              />
             );
           })}
         </div>
