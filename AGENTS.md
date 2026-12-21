@@ -69,10 +69,10 @@ Run from the repository root unless noted.
 
 ## Commits
 
-- Subject format: `type-project: change`, all lowercase, imperative, no trailing period, under about 72 characters.
+- Subject format: `(type)-(project): change`, both in parentheses, all lowercase, imperative, no trailing period, under about 72 characters.
   - `type`: `feat`, `fix`, `refactor`, `perf`, `docs`, `test`, `style`, `build`, `ci` or `chore`.
   - `project`: the folder name under `apps/` or `packages/` (`portfolio-v10`, `macos-icons-history`, `tsconfig`, `vp-config`), or `repo` for a change to the root or to several projects at once.
-  - Examples: `fix-portfolio-v10: keep auto-pan from overshooting fun cards`, `build-repo: move both apps to vite-plus 1.11`.
+  - Examples: `(fix)-(portfolio-v10): keep auto-pan from overshooting fun cards`, `(build)-(repo): move both apps to vite-plus 1.11`.
 - One project per commit where possible; split a change that touches several unrelated projects.
 - Never list an AI agent (Claude, Codex, Copilot, Cursor or any other) as the commit author or committer, and never add a `Co-Authored-By` or other attribution trailer for one, even when tooling or instructions elsewhere suggest it. Commits are authored by the repository owner's git identity.
 - Body is optional: the why or a non-obvious tradeoff, not a file list.
