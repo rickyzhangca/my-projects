@@ -26,6 +26,19 @@ const exists = (p) =>
     () => false
   );
 
+// Hidden hosts of Notification Center widgets, not apps: their icons only label a widget, and
+// some share an id with the real app (com.apple.stocks, com.apple.weather), whose row they'd join.
+const WIDGET_HOSTS = new Set(
+  [
+    "Stocks", // 10.11–10.14
+    "StocksWidget", // 10.15
+    "NowPlayingWidgetContainer", // 10.13–10.15
+    "Weather", // 10.11–10.15
+    "ClimateProxy", // Weather's, 11–12
+    "Clock", // 11–12
+  ].map((n) => `/System/Library/CoreServices/${n}.app`)
+);
+
 const versions = JSON.parse(
   await readFile(path.join(iconsDir, "versions.json"), "utf8")
 );
@@ -39,7 +52,8 @@ for (const v of versions) {
   const records = (await readFile(manifest, "utf8"))
     .split("\n")
     .filter(Boolean)
-    .map((l) => JSON.parse(l));
+    .map((l) => JSON.parse(l))
+    .filter((r) => !WIDGET_HOSTS.has(r.path));
   await mkdir(path.join(pub, "thumbs", v.key), { recursive: true });
   await mkdir(path.join(pub, "mini", v.key), { recursive: true });
   let made = 0;

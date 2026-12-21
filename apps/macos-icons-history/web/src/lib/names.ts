@@ -94,8 +94,6 @@ const TITLE: Record<string, string> = {
     "Screen Sharing Live Activity",
   "com.apple.Recovery-Springboard": "Recovery",
   "com.apple.InstallHelper": "Install Helper",
-  "com.apple.stocks @ /System/Library/CoreServices/Stocks.app":
-    "Stocks (Mojave)",
   "com.apple.iTunesHelper @ /Applications/iTunes.app/Contents/MacOS/iTunesHelper.app":
     "iTunes Helper (Leopard)",
   "com.apple.inputmethod.Tamil": "Tamil Input Method",

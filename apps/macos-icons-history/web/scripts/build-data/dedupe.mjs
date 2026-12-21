@@ -1,7 +1,7 @@
 // A bundle id that appears more than once in one release was split into rows by path above. Most
-// such copies are the same app installed twice (10.3 ships AppleWorks 6 once per language, 10.14
-// has two Stocks.app): when a split row's icons look the same as another row's of the same id in
-// the same releases, drop it, keeping the main row, else the English copy, else the shortest path.
+// such copies are the same app installed twice (10.3 ships AppleWorks 6 once per language): when
+// a split row's icons look the same as another row's of the same id in the same releases, drop it,
+// keeping the main row, else the English copy, else the shortest path.
 import { looksSame } from "./look-alike.mjs";
 
 const rank = (a) =>

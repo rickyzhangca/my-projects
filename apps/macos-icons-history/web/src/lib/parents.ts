@@ -37,13 +37,6 @@ const CURRENT: Family[] = [
   ],
   ["com.apple.iCal", ["com.apple.CalendarFileHandler"]],
   [
-    "com.apple.stocks",
-    [
-      "com.apple.stocks @ /System/Library/CoreServices/Stocks.app",
-      "com.apple.stocks-widget-container",
-    ],
-  ],
-  [
     "com.apple.Image_Capture",
     ["com.apple.AirScanScanner", "com.apple.BuildWebPage", "com.apple.MakePDF"],
   ],
