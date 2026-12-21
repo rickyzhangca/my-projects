@@ -3,7 +3,27 @@ import { fileURLToPath } from "node:url";
 import babel from "@rolldown/plugin-babel";
 import tailwindcss from "@tailwindcss/vite";
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";
-import { defineConfig, lazyPlugins } from "vite-plus";
+import { defineConfig, lazyPlugins, type Plugin } from "vite-plus";
+
+// Google Tag Manager (which loads Google Analytics), in built pages only, and not run on a local
+// host (a preview of the build): only visits to the real site are counted. The prerendered pages are made from the built shell, so they get it too.
+const GTM_ID = "GTM-5553MZXD";
+const gtm: Plugin = {
+  name: "gtm",
+  apply: "build",
+  transformIndexHtml: () => [
+    {
+      tag: "script",
+      injectTo: "head-prepend",
+      children: `if(!/^(localhost|127\\.0\\.0\\.1|\\[::1\\])$|\\.(localhost|test)$/.test(location.hostname))(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${GTM_ID}');`,
+    },
+    {
+      tag: "noscript",
+      injectTo: "body-prepend",
+      children: `<iframe src="https://www.googletagmanager.com/ns.html?id=${GTM_ID}" height="0" width="0" style="display:none;visibility:hidden"></iframe>`,
+    },
+  ],
+};
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -27,5 +47,6 @@ export default defineConfig({
     react(),
     babel({ presets: [reactCompilerPreset()] }),
     tailwindcss(),
+    gtm,
   ]),
 });
