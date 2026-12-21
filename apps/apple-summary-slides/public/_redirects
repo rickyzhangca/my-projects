@@ -1,0 +1,2 @@
+# Share cards cached before the image moved to the CDN still ask for it here.
+/og.webp https://apple-summary-slides-images.b-cdn.net/og.webp 301

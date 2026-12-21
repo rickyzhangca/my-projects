@@ -5,6 +5,8 @@ import { CDN_URL, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "./site";
 const KEYWORDS =
   "apple, summary, slides, products, events, wwdc, tiles, cards, iphone, ipad, mac, macbook, vision, bento, wrapped, keynote, announcements, archive";
 
+const SHARE_IMAGE = `${CDN_URL}/og.webp`;
+
 // React Router renders only the deepest route's meta, so every page repeats these.
 const SHARED: MetaDescriptor[] = [
   { content: KEYWORDS, name: "keywords" },
@@ -13,10 +15,14 @@ const SHARED: MetaDescriptor[] = [
   { content: "website", property: "og:type" },
   { content: "en_US", property: "og:locale" },
   { content: SITE_NAME, property: "og:site_name" },
-  { content: `${CDN_URL}/og.webp`, property: "og:image" },
+  { content: SHARE_IMAGE, property: "og:image" },
+  { content: "image/webp", property: "og:image:type" },
   { content: "1200", property: "og:image:width" },
   { content: "630", property: "og:image:height" },
+  { content: SITE_NAME, property: "og:image:alt" },
   { content: "summary_large_image", name: "twitter:card" },
+  { content: SHARE_IMAGE, name: "twitter:image" },
+  { content: SITE_NAME, name: "twitter:image:alt" },
   { content: "@rickyrickyriri", name: "twitter:creator" },
 ];
 
