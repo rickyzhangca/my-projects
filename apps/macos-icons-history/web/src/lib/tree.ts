@@ -1,7 +1,7 @@
 import type { Version, App, Data } from "@/lib/catalog";
 import { short } from "@/lib/names";
 import { PARENT } from "@/lib/parents";
-import { GROUPS, type Group, PLACE } from "@/lib/sections";
+import { GROUPS, type Group, KINDS, PLACE } from "@/lib/sections";
 
 // The app at the top of a kid's chain, when it is in the archive.
 let BY_ID = new Map<string, App>();
@@ -12,18 +12,26 @@ const parentOf = (a: App): App | undefined => {
   return p;
 };
 
-const groupOf = (a: App, versions: Version[]): Group => {
+// The newest release's apps first, as such; with a `release` (the release filter's), every app by
+// what it was in that release, where it lived then, the ones people open (Finder included) as "Apps".
+const groupOf = (a: App, versions: Version[], release?: string): Group => {
   const up = parentOf(a);
-  if (up) return groupOf(up, versions);
-  if (PLACE[a.id]) return PLACE[a.id];
+  if (up) return groupOf(up, versions, release);
+  const current = !release;
+  const then = release ? a.icons[release] : undefined;
+  const placed = PLACE[a.id];
+  if (placed && (current || !placed.startsWith("Current"))) return placed;
+  if (!current && placed === "Current apps") return "Apps";
   const now = a.icons[versions[versions.length - 1].key];
   // Still shipping: the apps people open (where macOS keeps its apps, and Finder), and the rest
   // (helpers, agents, the apps inside other apps), shut until asked for.
-  if (now) return isApp(now.path) ? "Current apps" : "Current others";
+  if (current && now)
+    return isApp(now.path) ? "Current apps" : "Current others";
   if (a.kind === "widget") return "Dashboard Widgets";
   if (a.kind === "system") return "System Icons";
-  if (latestIcon(a, versions)?.origin) return "Installer & Recovery";
-  const p = a.path.replace(
+  if ((then ?? latestIcon(a, versions))?.origin) return "Installer & Recovery";
+  const path = then?.path ?? a.path;
+  const p = path.replace(
     /^\/System\/Cryptexes\/App(?=\/)|^\/Library\/Apple(?=\/System\/)/,
     ""
   ); // Safari's cryptex; Apple's /Library copy of system files
@@ -33,7 +41,8 @@ const groupOf = (a: App, versions: Version[]): Group => {
     )
   )
     return "Utilities";
-  if (/^(\/System)?\/Applications\//.test(p)) return "Applications";
+  if (/^(\/System)?\/Applications\//.test(p) || (!current && isApp(path)))
+    return "Apps";
   if (
     /^(\/System)?\/Developer\/|^\/Library\/Application Support\/Shark\/|^\/usr\//.test(
       p
@@ -130,6 +139,20 @@ export const buildTree = (data: Data): Section[] => {
     name,
     nodes: familiesOf(
       data.apps.filter((a) => groupOf(a, data.versions) === name)
+    ),
+  })).filter((g) => g.nodes.length);
+};
+
+/**
+ * The apps that shipped in one release (`key`), in sections by what they are (KINDS): what the
+ * sidebar lists while its release filter is on.
+ */
+export const releaseTree = (data: Data, key: string): Section[] => {
+  const apps = data.apps.filter((a) => a.icons[key]);
+  return KINDS.map((name) => ({
+    name,
+    nodes: familiesOf(
+      apps.filter((a) => groupOf(a, data.versions, key) === name)
     ),
   })).filter((g) => g.nodes.length);
 };

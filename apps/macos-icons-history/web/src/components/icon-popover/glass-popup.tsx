@@ -262,21 +262,34 @@ export type GlassMorphTune = Partial<typeof MORPH_BASE> & {
    * the page. It takes the same shape, motion and fades as the glass would.
    */
   frost?: boolean
-  /** The quick tempo's pace for this popup (× the spring time), in place of QUICK.morph. */
+  /** The quick tempo's pace for this popup (× the spring time), in place of QUICK.morph (or, FORK, QUICK.stretch). */
   pace?: { open: number; close: number }
   /** Opened or closed by a key (Enter, Space, Escape), it moves as it does from a pointer, rather than being there or gone at once. */
   keyMotion?: boolean
+  /** How much of the control's drop shadow its glass draws (× the 0.12 it has otherwise): 0 for a control that sits flush, as a search field's neighbour does. Default 1. */
+  controlShadow?: number
+  /** How much of the backdrop the control's glass covers with its tint, in place of TINT (0.6): 0.74 matches a GlassInput beside it. */
+  controlTint?: number
+  /** A control painted in its own colour (`data-glass-fill`) lends it to the surface too (default). `false`: the surface keeps the page's glass and tone. */
+  fillSurface?: boolean
+  /** The surface's glass in place of CARD's: a heavier frost (`blur`, `frostMix` 1: none of the sharp page through) and tint, keeping its shape and its neck (which `frost` gives up). */
+  card?: Partial<Pick<typeof CARD, 'tint' | 'blur' | 'frostMix'>>
 }
 
 // FORK (icon popover): liquid-glass's glass-popup, changed for a popover that an app icon becomes.
 // - GlassMorphTune: per-popup MORPH values, the control's own corners (`cornerStart`), a fade of the
 //   glass and its shadow at both ends of the way (`edgeFade`), an earlier end to a soft close
 //   (`landAt`) and a cap on the opening's first step (`firstStep`).
+// - `controlShadow`, `controlTint`, `fillSurface` and `pace` for a stretch: the sidebar's release
+//   filter, a round control flush beside a search field, filled while a release is chosen, whose
+//   list stays the page's glass, frosted harder (`card`).
 // - The hero: an element of the content marked `data-glass-hero` (the card's big icon) lies exactly
 //   over the control (the icon in the grid) while the glass is the control's size, and rides the
 //   glass out to its own place: the icon itself grows into the card, and the card draws back into
 //   the icon, ending as the icon. The rest of the content fades by --glass-out on its own.
 function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: GlassPopupFrom, tune?: GlassMorphTune) {
+  // (FORK: `card` frosts the surface harder.)
+  const CARD_ = { ...CARD, ...tune?.card }
   const MORPH = tune ? { ...MORPH_BASE, ...tune } : MORPH_BASE
   const cornerStart = tune?.cornerStart
   /** Its own tempo (the `tempo` prop), if it has one; else the page's (see GlassTempo in engine.ts). */
@@ -389,7 +402,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
   /** How much of the tint covers the control: Button's, or all of it on a control painted in its own colour. */
   let cover = TINT
   /** And how much covers the surface: the card's, or nearly all of it under a painted control, so the list keeps its colour. */
-  let cardCover = CARD.tint
+  let cardCover = CARD_.tint
   /** The surface's own tint colour: Card's, or the control's on a control painted in its own colour. */
   let cardTint: Rgb = [1, 1, 1]
   /** The glass reads as light (dark text on it, a black hairline) or dark. */
@@ -596,13 +609,13 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
   /** The surface's glass, whichever way it comes out: Card's tint, frost, colour and bend, and the hairline at its edge. */
   const surfaceGlass = () => ({
     frost: cardCover,
-    blur: CARD.blur,
-    bendCurve: CARD.bendCurve,
-    bendDepth: CARD.bendDepth,
+    blur: CARD_.blur,
+    bendCurve: CARD_.bendCurve,
+    bendDepth: CARD_.bendDepth,
     borderAlpha: lightTone ? LINE.alpha : LINE.darkAlpha,
     borderWidth: LINE.width,
     color: cardTint,
-    saturation: CARD.saturation,
+    saturation: CARD_.saturation,
     borderShade: lightTone ? 0 : 1,
   })
 
@@ -982,12 +995,13 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
       blob: s.blob,
       bevel: DESIGN_HEIGHT * 0.42,
       // The engine scales the shadow with `strength`, so both leave together as the card arrives.
-      shadow: 0.12 * lerp(0.55, 1, s.t),
+      // (FORK: `controlShadow` scales it, down to none.)
+      shadow: (tune?.controlShadow ?? 1) * 0.12 * lerp(0.55, 1, s.t),
       shadowSoftness: 34 * lerp(0.6, 1, s.t),
       shadowOffset: 22 * lerp(0.5, 1, s.t),
       strength: 1 - card,
       // (Only the surface is frosted, so its rim's frost can be set for the whole lens.)
-      tune: { bendCurve: lerp(1.6, CARD.bendCurve, card), bendDepth: lerp(1, CARD.bendDepth, card), saturation: lerp(1, CARD.saturation, card), frostEdge: CARD.frostEdge, fresnel: 1 - card },
+      tune: { bendCurve: lerp(1.6, CARD_.bendCurve, card), bendDepth: lerp(1, CARD_.bendDepth, card), saturation: lerp(1, CARD_.saturation, card), frostEdge: CARD_.frostEdge, fresnel: 1 - card },
       color: card > 0 ? mixRgb(tint, cardTint, card) : tint,
       border: card > 0 ? (lightTone ? [0, 0, 0] : [1, 1, 1]) : undefined,
       borderAlpha: card > 0 ? card * (lightTone ? LINE.alpha : LINE.darkAlpha) : undefined,
@@ -1087,8 +1101,8 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
         blurCenter: 0.35,
         blurEdge: 2.2,
         frost: lerp(cover, cardCover, card),
-        blur: CARD.blur * card,
-        blurMix: CARD.frostMix,
+        blur: CARD_.blur * card,
+        blurMix: CARD_.frostMix,
       },
       screenX: s.body.cx,
       screenY: s.body.cy,
@@ -1128,10 +1142,11 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     const s = engine.resolveColor(surfaceColorOf(host.parentElement))
     surface = [s[0], s[1], s[2]]
     let light = 0.2126 * s[0] + 0.7152 * s[1] + 0.0722 * s[2] > 0.5
+    const pageLight = light
     tint = light ? [1, 1, 1] : [0, 0, 0]
-    cover = TINT
-    cardCover = light ? CARD.tint : CARD.darkTint
-    cardTint = light ? [1, 1, 1] : CARD.dark
+    cover = tune?.controlTint ?? TINT
+    cardCover = light ? CARD_.tint : CARD_.darkTint
+    cardTint = light ? [1, 1, 1] : CARD_.dark
     if ('glassFill' in host.dataset) {
       // A control painted in its own CSS background (`data-glass-fill`, as a tinted
       // GlassButtonGroup is): the glass takes that colour whole, and the surface follows it.
@@ -1143,16 +1158,21 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
       if (fill[3] > 0.02) {
         tint = [fill[0], fill[1], fill[2]]
         cover = 1
-        cardCover = FILLED
-        cardTint = tint
+        if (tune?.fillSurface !== false) {
+          cardCover = FILLED
+          cardTint = tint
+        }
         light = 0.2126 * tint[0] + 0.7152 * tint[1] + 0.0722 * tint[2] > 0.5
       }
     }
-    lightTone = light
+    // (FORK: with `fillSurface: false` the surface, its edge and its content keep the page's tone.)
+    const own = tune?.fillSurface === false ? pageLight : light
+    lightTone = own
     const tone = light ? 'light' : 'dark'
     if (host.dataset.glassTone !== tone) host.dataset.glassTone = tone
     if (content) {
-      if (content.dataset.glassTone !== tone) content.dataset.glassTone = tone
+      const cardTone = own ? 'light' : 'dark'
+      if (content.dataset.glassTone !== cardTone) content.dataset.glassTone = cardTone
       panelRadius = parseFloat(getComputedStyle(content).borderTopLeftRadius) || 24
       // The layout width, not --anchor-width: the surface is exactly as wide as its anchor.
       const width = `${host.offsetWidth}px`
@@ -1227,7 +1247,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
       // Quick (QUICK in engine.ts): the same motion played faster, in place by 250 ms and gone by 200.
       if (goal && tune?.firstStep && open.x < 0.5) dt = Math.min(dt, tune.firstStep)
       if (quick()) {
-        const pace = morphs ? (tune?.pace ?? QUICK.morph) : QUICK.stretch
+        const pace = tune?.pace ?? (morphs ? QUICK.morph : QUICK.stretch)
         dt *= goal ? pace.open : pace.close
       }
       // A morphing surface may stay as it is for a moment before it goes back in (MORPH.closeDelay).

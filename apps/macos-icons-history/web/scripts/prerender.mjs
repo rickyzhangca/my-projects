@@ -1,6 +1,7 @@
 // Static pages for search engines and link previews, written after `vp build` into dist:
 //   dist/index.html            the home page
-//   dist/<slug>/index.html     one page per app, so each has its own address, title and description
+//   dist/<slug>/index.html     one page per app, so each has its own address, title and description,
+//                              and one per release (/macos-26/), with every app that shipped in it
 //   dist/404.html              what the host serves for an unknown address (not indexed)
 //   dist/og/<slug>.png         1200 × 630 link-preview images: the app's icon designs in order
 //   dist/sitemap.xml, dist/robots.txt, the PNG favicons and dist/site.webmanifest
@@ -11,12 +12,14 @@
 //
 // SITE_URL (default https://macos-icon-history.rickyzhang.me) is the address it will be served at.
 import { homeTitle, releaseTitle, yearSpan } from "../src/lib/names.ts";
+import { releaseSlug } from "../src/lib/releases.ts";
 import { writeAppPage } from "./prerender/app-page.mjs";
 import { apps, historyOf, span, versions } from "./prerender/history.mjs";
 import { head, page } from "./prerender/html.mjs";
 import { ogImage } from "./prerender/og-image.mjs";
 import { pick } from "./prerender/og-pick.mjs";
 import { esc, home, NAME, SITE, website, write } from "./prerender/paths.mjs";
+import { writeReleasePage } from "./prerender/release-page.mjs";
 import { writeSiteFiles } from "./prerender/site-files.mjs";
 
 const releases = `${releaseTitle(versions[0])} (${versions[0].year}) to ${releaseTitle(versions.at(-1))} (${versions.at(-1).year})`;
@@ -25,6 +28,7 @@ const sitemap = [];
 const sorted = [...apps].sort((a, b) => a.name.localeCompare(b.name));
 for (const [i, a] of sorted.entries())
   sitemap.push(await writeAppPage(a, sorted[i - 1], sorted[i + 1]));
+for (const i of versions.keys()) sitemap.push(await writeReleasePage(i));
 
 // The home page: the whole archive, linked.
 {
@@ -52,6 +56,11 @@ for (const [i, a] of sorted.entries())
       const h = historyOf(a);
       return `<li><a href="/${a.slug}/">${esc(a.name)}</a> (${span(h)})</li>`;
     }),
+    `</ul><h2>Releases</h2><ul>`,
+    ...versions.map(
+      (v) =>
+        `<li><a href="/${releaseSlug(v)}/">${esc(releaseTitle(v))}</a> (${v.year})</li>`
+    ),
     `</ul></main>`,
   ].join("");
   await write(
@@ -90,5 +99,5 @@ await write(
 await writeSiteFiles(sitemap);
 
 console.log(
-  `prerendered ${sorted.length} app pages, the home page and 404.html for ${SITE}`
+  `prerendered ${sorted.length} app pages, ${versions.length} release pages, the home page and 404.html for ${SITE}`
 );

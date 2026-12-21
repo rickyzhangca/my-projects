@@ -1,5 +1,6 @@
 // One app's page: its head, hidden content and link-preview image.
 import { appTitle, releaseNote, releaseTitle } from "../../src/lib/names.ts";
+import { releaseSlug } from "../../src/lib/releases.ts";
 import { describe, historyOf, span } from "./history.mjs";
 import { head, page } from "./html.mjs";
 import { ogImage } from "./og-image.mjs";
@@ -62,10 +63,10 @@ export async function writeAppPage(a, prev, next) {
       : `<p>Bundle ID: ${esc([a.bundleId, ...(a.aliases ?? [])].join(", "))}</p>`,
     `<ol>`,
     ...h.shipped.map(({ v, icon }, j) => {
-      const label = `${releaseTitle(v)} (${releaseNote(v)})`;
+      const label = `<a href="/${releaseSlug(v)}/">${esc(releaseTitle(v))}</a> (${esc(releaseNote(v))})`;
       return j === 0 || !icon.same
-        ? `<li><img src="/${icon.thumb}" alt="${esc(`${a.name} icon in ${releaseTitle(v)}`)}" width="96" height="96" loading="lazy" /> ${esc(label)}</li>`
-        : `<li>${esc(label)}: unchanged</li>`;
+        ? `<li><img src="/${icon.thumb}" alt="${esc(`${a.name} icon in ${releaseTitle(v)}`)}" width="96" height="96" loading="lazy" /> ${label}</li>`
+        : `<li>${label}: unchanged</li>`;
     }),
     `</ol>`,
     `<nav><a href="/">All apps</a>`,

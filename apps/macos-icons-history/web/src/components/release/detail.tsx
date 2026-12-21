@@ -11,6 +11,9 @@ import {
   imageFor,
   SOURCE_LABEL,
 } from "@/lib/catalog";
+import { releaseTitle } from "@/lib/names";
+import { followLink } from "@/lib/navigation";
+import { releaseSlug } from "@/lib/releases";
 import { span } from "@/lib/runs";
 
 export function Detail({ app, run }: { app: App; run: Version[] }) {
@@ -57,7 +60,7 @@ export function Detail({ app, run }: { app: App; run: Version[] }) {
                 aria-checked={on}
                 title={st.label}
                 onClick={() => setShown(st.value)}
-                className={`cursor-pointer rounded-lg p-1 outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${on ? "bg-sky-500/20 ring-1 ring-sky-500/50" : "hover:bg-black/5"} ${st.dark ? "bg-neutral-800" : ""}`}
+                className={`cursor-pointer rounded-lg p-1 outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${on ? "bg-blue-500/20 ring-1 ring-blue-500/50" : "hover:bg-black/5"} ${st.dark ? "bg-neutral-800" : ""}`}
               >
                 <img
                   src={`${import.meta.env.BASE_URL}${img.thumb}`}
@@ -90,6 +93,23 @@ export function Detail({ app, run }: { app: App; run: Version[] }) {
             <dd>{ORIGIN_NOTE[icon.origin]}</dd>
           </>
         )}
+        <dt className="opacity-60">
+          {run.length > 1 ? "Releases" : "Release"}
+        </dt>
+        <dd>
+          {run.map((v, i) => (
+            <span key={v.key}>
+              {i > 0 && ", "}
+              <a
+                href={`/${releaseSlug(v)}/`}
+                onClick={followLink}
+                className="rounded-sm text-blue-600 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-blue-500 in-data-[glass-tone=dark]:text-blue-400"
+              >
+                {releaseTitle(v)}
+              </a>
+            </span>
+          ))}
+        </dd>
         <dt className="opacity-60">App version</dt>
         <dd>
           {appVersions.length ? span(appVersions[0], appVersions.at(-1)!) : "—"}
@@ -118,7 +138,7 @@ export function Detail({ app, run }: { app: App; run: Version[] }) {
         <dd>{SOURCE_LABEL[icon.source] ?? icon.source}</dd>
       </dl>
       <div className="flex">
-        <PopoverClose className="inline-flex h-10 flex-1 cursor-pointer items-center justify-center rounded-full bg-black/5 px-5 text-sm font-semibold transition-[background-color,scale] duration-150 outline-none select-none hover:bg-black/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3291FF] active:scale-[0.97]">
+        <PopoverClose className="inline-flex h-10 flex-1 cursor-pointer items-center justify-center rounded-full bg-black/5 px-5 text-sm font-semibold transition-[background-color,scale] duration-150 outline-none select-none hover:bg-black/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 active:scale-[0.97]">
           Close
         </PopoverClose>
       </div>

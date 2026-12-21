@@ -9,26 +9,43 @@ import {
 } from "react";
 
 import { Heading } from "@/components/heading";
+import { ReleaseApps } from "@/components/release/release-apps";
 import { History } from "@/components/release/release-grid";
 import { Sidebar } from "@/components/sidebar/sidebar";
+import { ALL } from "@/components/sidebar/version-filter";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import type { App } from "@/lib/catalog";
-import { appTitle, homeTitle } from "@/lib/names";
 import { scrollToOption, appFor } from "@/lib/navigation";
-import { buildTree, filterTree } from "@/lib/tree";
+import { headingFor } from "@/lib/page-heading";
+import { releaseFor } from "@/lib/releases";
+import { buildTree, filterTree, releaseTree } from "@/lib/tree";
 import { useArchive } from "@/lib/use-archive";
 import { useCollapsed } from "@/lib/use-collapsed";
 import { useNarrow } from "@/lib/use-narrow";
+import { usePageTitle } from "@/lib/use-page-title";
 
 export default function App() {
   const { appId, data, failed, reveal, setAppId } = useArchive();
   const [query, setQuery] = useState("");
+  const [release, setRelease] = useState(ALL); // the sidebar's release filter
   const listRef = useRef<HTMLDivElement>(null); // the sidebar's scrolling viewport
+  const mainRef = useRef<HTMLElement>(null);
+  // A release's page (/macos-26/), opened from an app's history or a link; the sidebar is left as
+  // it was, to go to any app from there.
+  const page = data ? releaseFor(data.versions, appId) : undefined;
 
   // The sidebar's tree: sections, apps, and under an app the ones named after it (iCloud Drive,
   // iCloud+ under iCloud), always shown. Built once; a search only filters it.
   const tree = useMemo(() => (data ? buildTree(data) : []), [data]);
-  const groups = useMemo(() => filterTree(tree, query), [tree, query]);
+  // A release filter lists that release's apps, by kind (as its page does); a search filters either.
+  const groups = useMemo(() => {
+    const base = data && release !== ALL ? releaseTree(data, release) : tree;
+    return filterTree(base, query);
+  }, [data, tree, query, release]);
+  const sections = useMemo(
+    () => (data && page ? releaseTree(data, page.key) : []),
+    [data, page]
+  );
 
   const { collapsed, toggle } = useCollapsed();
   // On a narrow screen the sidebar is a drawer over the page, shut until asked for.
@@ -37,13 +54,21 @@ export default function App() {
   // Replaced, not pushed: stepping through the list with the arrow keys would fill the history.
   const choose = useCallback(
     (a: App) => {
-      history.replaceState(null, "", `/${a.slug}/`);
+      // From a release's page, a step of its own in the history, as the page was one.
+      history[page ? "pushState" : "replaceState"](null, "", `/${a.slug}/`);
       setAppId(a.slug);
       setDrawer(false);
     },
-    [setAppId]
+    [setAppId, page]
   );
-  const searching = query.trim() !== "";
+  // Into or out of a release's page, the column starts at its top.
+  useEffect(() => {
+    mainRef.current
+      ?.querySelector("[data-slot=scroll-area-viewport]")
+      ?.scrollTo({ top: 0 });
+  }, [page?.key]);
+  // A search or a release filter opens every section, so nothing it finds is hidden in a fold.
+  const searching = query.trim() !== "" || release !== ALL;
   const isOpen = (name: string) => searching || !collapsed.has(name);
   // The rows the sidebar shows, in order: what the arrow keys step through.
   const apps = useMemo(
@@ -59,7 +84,7 @@ export default function App() {
   // Bring the chosen app into view in the sidebar on load and when the hash changes. The app is
   // read when that happens, not watched: a click in the sidebar leaves the list where it is.
   const revealChosen = useEffectEvent(() => {
-    if (data)
+    if (data && !page)
       scrollToOption(listRef.current, appFor(data, appId).app.id, "center");
   });
   useEffect(() => {
@@ -68,21 +93,7 @@ export default function App() {
     return () => cancelAnimationFrame(f);
   }, [data, reveal]);
 
-  // The tab's title follows the app, and an old hash link or an unknown address is rewritten to
-  // the page it shows (the home page stays at /).
-  useEffect(() => {
-    if (!data) return;
-    const { app, named } = appFor(data, appId);
-    const years = data.versions
-      .filter((v) => app.icons[v.key])
-      .map((v) => v.year);
-    document.title = named
-      ? appTitle(app.name, years[0], years.at(-1)!)
-      : homeTitle(data.versions[0].year);
-    const want = named ? `/${app.slug}/` : "/";
-    if (location.pathname !== want || location.hash)
-      history.replaceState(null, "", want);
-  }, [data, appId]);
+  usePageTitle(data, appId, page);
 
   if (!data)
     return (
@@ -98,6 +109,8 @@ export default function App() {
 
   const versions = data.versions;
   const { app } = appFor(data, appId);
+  const at = page ? versions.indexOf(page) : -1;
+  const heading = headingFor(data, app, page, sections);
   const move = (step: number) => {
     const i = apps.findIndex((a) => a.id === app.id);
     const next =
@@ -112,7 +125,7 @@ export default function App() {
     <div className="flex h-dvh flex-col text-neutral-900">
       <div className="flex min-h-0 flex-1">
         <Sidebar
-          activeId={app.id}
+          activeId={page ? "" : app.id}
           drawer={drawer}
           groups={groups}
           isOpen={isOpen}
@@ -122,8 +135,10 @@ export default function App() {
           onClose={() => setDrawer(false)}
           onMove={move}
           onQuery={setQuery}
+          onRelease={setRelease}
           onToggle={toggle}
           query={query}
+          release={release}
           versions={versions}
         />
 
@@ -131,19 +146,23 @@ export default function App() {
             column is pulled past its ends; the column is hidden under it and fades in below it. */}
         <div className="relative min-w-0 flex-1">
           <ScrollArea
-            render={<main />}
+            render={<main ref={mainRef} />}
             className="h-full"
             viewportClassName="scroll-fade-under [--fade:32px]"
           >
             <div className="px-4 pb-8 md:px-8">
               <div aria-hidden className="h-[160px] max-md:h-[180px]" />
-              <History app={app} versions={versions} />
+              {page ? (
+                <ReleaseApps sections={sections} versions={versions} at={at} />
+              ) : (
+                <History app={app} versions={versions} />
+              )}
               <footer className="w-full pt-8 text-center text-xs text-neutral-500">
                 Unofficial fan archive. Icons solely remain © Apple Inc.
               </footer>
             </div>
           </ScrollArea>
-          <Heading app={app} narrow={narrow} versions={versions} />
+          <Heading {...heading} narrow={narrow} />
           {narrow && (
             <button
               type="button"

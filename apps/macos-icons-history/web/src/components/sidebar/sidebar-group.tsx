@@ -20,6 +20,7 @@ export const SidebarGroup = memo(function SidebarGroup({
   versions,
   onToggle,
   onChoose,
+  at,
 }: {
   g: Section;
   open: boolean;
@@ -27,18 +28,54 @@ export const SidebarGroup = memo(function SidebarGroup({
   versions: Version[];
   onToggle: (name: string) => void;
   onChoose: (a: App) => void;
+  /** The release filter's release: its icons, and names alone, with no span of releases under them. */
+  at?: string;
 }) {
-  const sub = !g.name.startsWith("Current");
+  const current = g.name.startsWith("Current");
+  const sub = !at && !current;
+  const rows = g.nodes.map(({ app: a, kids }) => (
+    <li key={a.id} role="none" className={BRANCH2}>
+      <AppRow
+        a={a}
+        on={a.id === selected}
+        big
+        sub={sub}
+        at={at}
+        versions={versions}
+        onChoose={onChoose}
+      />
+      {kids.length > 0 && (
+        <ul
+          role="group"
+          aria-label={`${a.name} and related`}
+          className={LEVEL3}
+        >
+          {kids.map((k) => (
+            <li key={k.id} role="none" className={BRANCH3}>
+              <AppRow
+                a={k}
+                on={k.id === selected}
+                sub={sub}
+                at={at}
+                versions={versions}
+                onChoose={onChoose}
+              />
+            </li>
+          ))}
+        </ul>
+      )}
+    </li>
+  ));
   return (
     <li role="presentation">
       {/* Sticky, so it needs a fill to hide the rows scrolling under it: the sidebar card's own. */}
       <button
         onClick={() => onToggle(g.name)}
         aria-expanded={open}
-        className="sticky top-0 z-10 flex w-full cursor-pointer items-center gap-1 bg-white pt-3 pr-2 pb-1 pl-1 text-left font-semibold text-neutral-500 outline-none focus-visible:text-sky-600"
+        className="sticky top-0 z-10 flex w-full cursor-pointer items-center gap-1 bg-white pt-3 pr-2 pb-1 pl-1 text-left font-semibold text-neutral-500 outline-none focus-visible:text-blue-600"
       >
         <Chevron open={open} />
-        {sub
+        {!current
           ? g.name
           : `${g.name === "Current apps" ? "Apps" : "Others"} in ${brandOf(versions.at(-1)!)} ${short(versions.at(-1)!)}`}{" "}
         <span className="ml-auto font-normal">
@@ -46,37 +83,7 @@ export const SidebarGroup = memo(function SidebarGroup({
         </span>
       </button>
       <Fold open={open} label={g.name} className={LEVEL2}>
-        {g.nodes.map(({ app: a, kids }) => (
-          <li key={a.id} role="none" className={BRANCH2}>
-            <AppRow
-              a={a}
-              on={a.id === selected}
-              big
-              sub={sub}
-              versions={versions}
-              onChoose={onChoose}
-            />
-            {kids.length > 0 && (
-              <ul
-                role="group"
-                aria-label={`${a.name} and related`}
-                className={LEVEL3}
-              >
-                {kids.map((k) => (
-                  <li key={k.id} role="none" className={BRANCH3}>
-                    <AppRow
-                      a={k}
-                      on={k.id === selected}
-                      sub={sub}
-                      versions={versions}
-                      onChoose={onChoose}
-                    />
-                  </li>
-                ))}
-              </ul>
-            )}
-          </li>
-        ))}
+        {rows}
       </Fold>
     </li>
   );

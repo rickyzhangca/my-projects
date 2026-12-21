@@ -2,6 +2,7 @@ import type { RefObject } from "react";
 
 import { GlassInput } from "@/components/liquid-glass/glass-input";
 import { SidebarGroup } from "@/components/sidebar/sidebar-group";
+import { ALL, VersionFilter } from "@/components/sidebar/version-filter";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import type { App, Version } from "@/lib/catalog";
 import type { Section } from "@/lib/tree";
@@ -20,8 +21,10 @@ interface SidebarProps {
   onClose: () => void;
   onMove: (step: number) => void;
   onQuery: (query: string) => void;
+  onRelease: (release: string) => void;
   onToggle: (name: string) => void;
   query: string;
+  release: string;
   versions: Version[];
 }
 
@@ -37,8 +40,10 @@ export function Sidebar({
   onClose,
   onMove,
   onQuery,
+  onRelease,
   onToggle,
   query,
+  release,
   versions,
 }: SidebarProps) {
   return (
@@ -57,19 +62,27 @@ export function Sidebar({
         onKeyDown={(e) => e.key === "Escape" && onClose()}
         className={`relative z-10 m-2 mr-0 flex w-72 shrink-0 flex-col overflow-hidden rounded-2xl bg-white text-[13px] shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_rgb(0_0_0/0.06)] max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-40 max-md:w-[min(20rem,calc(100vw-3rem))] max-md:transition-transform max-md:duration-200 ${drawer ? "" : "max-md:-translate-x-[calc(100%+1rem)]"}`}
       >
-        <div className="px-3 pt-4 pb-1">
+        {/* Above the list: the search field's and the filter's glass swell past this box. */}
+        <div className="relative z-20 px-3 pt-4 pb-1">
           <h1 className="mb-4 px-1.5 text-[15px] font-semibold">
             macOS Icon History
           </h1>
-          <GlassInput
-            optics={NO_SHADOW}
-            aria-label="Search apps"
-            placeholder="Search apps or bundle IDs"
-            value={query}
-            onValueChange={(v) => onQuery(String(v))}
-            className="w-full"
-            inputClassName="text-[13px]"
-          />
+          <div className="flex items-center gap-2">
+            <GlassInput
+              optics={NO_SHADOW}
+              aria-label="Search apps"
+              placeholder="Search apps"
+              value={query}
+              onValueChange={(v) => onQuery(String(v))}
+              className="min-w-0 flex-1"
+              inputClassName="text-[13px]"
+            />
+            <VersionFilter
+              versions={versions}
+              value={release}
+              onChange={onRelease}
+            />
+          </div>
         </div>
         {/* The bar sits 4 px in from the card's edge and its rows stop short of it; the list fades
           where it runs on, below the sticky heading. */}
@@ -107,13 +120,16 @@ export function Sidebar({
                     : null
                 }
                 versions={versions}
+                at={release === ALL ? undefined : release}
                 onToggle={onToggle}
                 onChoose={onChoose}
               />
             ))}
             {groups.length === 0 && (
               <li className="px-2 py-8 text-center text-neutral-500">
-                No apps match “{query}”.
+                {query.trim()
+                  ? `No apps match “${query}”.`
+                  : "No apps in this release."}
               </li>
             )}
           </ul>

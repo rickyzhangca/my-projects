@@ -1,9 +1,10 @@
 // Sidebar sections. First every app still in the newest release; the rest, gone from macOS, by
-// where the app lived in its last release (or what it is).
+// where the app lived in its last release (or what it is). Under the release filter, every app of
+// that release by where it lived or what it is, from "Apps" on (KINDS).
 export const GROUPS = [
   "Current apps",
   "Current others",
-  "Applications",
+  "Apps",
   "Utilities",
   "System",
   "Installer & Recovery",
@@ -14,6 +15,7 @@ export const GROUPS = [
   "Other",
 ] as const;
 export type Group = (typeof GROUPS)[number];
+export const KINDS = GROUPS.filter((g) => !g.startsWith("Current"));
 
 // Curated by hand, by how people see these apps rather than where they are installed.
 // PLACE: the section an app belongs in, where its path says otherwise.
@@ -81,9 +83,9 @@ export const PLACE: Record<string, Group> = {
   "com.apple.SystemImageUtility": "Utilities",
   "com.apple.StorageManagementLauncher": "Utilities",
   "com.apple.StartupDisk": "Utilities",
-  "com.apple.SoftwareUpdate": "Applications",
-  "com.apple.rhapsody.Workspace": "Applications",
-  "com.apple.rhapsody.Viewer": "Applications",
+  "com.apple.SoftwareUpdate": "Apps",
+  "com.apple.rhapsody.Workspace": "Apps",
+  "com.apple.rhapsody.Viewer": "Apps",
   "com.apple.mail.TimeMachineHelper": "System",
   // Notes that came with the system.
   "com.apple.License": "Installer & Recovery",

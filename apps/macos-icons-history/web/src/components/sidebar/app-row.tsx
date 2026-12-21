@@ -11,6 +11,7 @@ export const AppRow = memo(function AppRow({
   on,
   big = false,
   sub,
+  at,
   versions,
   onChoose,
 }: {
@@ -18,10 +19,12 @@ export const AppRow = memo(function AppRow({
   on: boolean;
   big?: boolean;
   sub: boolean;
+  /** The release the list is filtered to: the app's icon there, not its newest. */
+  at?: string;
   versions: Version[];
   onChoose: (a: App) => void;
 }) {
-  const icon = latestIcon(a, versions);
+  const icon = (at && a.icons[at]) || latestIcon(a, versions);
   const size = big ? "size-8" : "size-6";
   return (
     <div

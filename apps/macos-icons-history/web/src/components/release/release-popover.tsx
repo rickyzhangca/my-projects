@@ -148,7 +148,7 @@ export function ReleasePopover({ app, run }: { app: App; run: Version[] }) {
             // (From the keyboard an open card closes: it never slides.)
             if ((e.key === "Enter" || e.key === " ") && !open.current) aim();
           }}
-          className="absolute inset-0 cursor-pointer rounded-[inherit] outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-inset"
+          className="absolute inset-0 cursor-pointer rounded-[inherit] outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-inset"
         >
           <span
             ref={host}

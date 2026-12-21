@@ -79,6 +79,21 @@ export const piecesOf = (runs: Run[], cols: number): Piece[] => {
   return pieces;
 };
 
+/** The outer corners of a plain grid that cell `i` of `n`, `cols` a row, holds (as a piece does). */
+export const cornersOf = (i: number, n: number, cols: number): Corner[] => {
+  const row = Math.floor(i / cols),
+    col = i % cols,
+    lastRow = Math.floor((n - 1) / cols);
+  const ends = col === cols - 1 || i === n - 1;
+  const out: Corner[] = [];
+  if (row === 0 && col === 0) out.push("tl");
+  if (row === 0 && ends) out.push("tr");
+  if (row === lastRow && col === 0) out.push("bl");
+  if (i === n - 1 || (n % cols !== 0 && row === lastRow - 1 && ends))
+    out.push("br");
+  return out;
+};
+
 export const rangeLabel = (vs: Version[]) => {
   const a = vs[0],
     b = vs.at(-1)!;

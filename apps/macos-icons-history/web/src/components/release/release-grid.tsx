@@ -1,11 +1,12 @@
 import { IconForbidFilled } from "@tabler/icons-react";
-import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useMemo, useRef, useState } from "react";
 
 import { IconImage } from "@/components/release/icon-image";
 import { ReleasePopover } from "@/components/release/release-popover";
 import type { Version, App } from "@/lib/catalog";
 import { brandOf, releaseNote, releaseTitle, short } from "@/lib/names";
-import { minCell, ROUND, runsOf, piecesOf } from "@/lib/runs";
+import { ROUND, runsOf, piecesOf } from "@/lib/runs";
+import { useCols } from "@/lib/use-cols";
 
 // Memoised: a sidebar fold or a search leaves the main column alone.
 export const History = memo(function History({
@@ -20,22 +21,8 @@ export const History = memo(function History({
 
 function ReleaseGrid({ app, versions }: { app: App; versions: Version[] }) {
   const ref = useRef<HTMLUListElement>(null);
-  const [cols, setCols] = useState(6);
+  const cols = useCols(ref);
   const [hover, setHover] = useState<number | null>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const ro = new ResizeObserver(([e]) =>
-      setCols(
-        Math.max(
-          1,
-          Math.floor(e.contentRect.width / minCell(e.contentRect.width))
-        )
-      )
-    );
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
   const pieces = useMemo(
     () => piecesOf(runsOf(app, versions), cols),
     [app, versions, cols]
