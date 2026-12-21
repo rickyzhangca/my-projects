@@ -274,6 +274,8 @@ export type GlassMorphTune = Partial<typeof MORPH_BASE> & {
   fillSurface?: boolean
   /** The surface's glass in place of CARD's: a heavier frost (`blur`, `frostMix` 1: none of the sharp page through) and tint, keeping its shape and its neck (which `frost` gives up). */
   card?: Partial<Pick<typeof CARD, 'tint' | 'blur' | 'frostMix'>>
+  /** The control's glass at rest in place of the kit's: GlassInput's OPTICS (inner, reflection, caustic and rim a quarter or so of the kit's, vivid colour) and its frost, so a control beside a field is the field's material. The surface keeps its own as it grows. */
+  controlOptics?: { inner?: number; reflection?: number; caustic?: number; rim?: number; mirror?: number; saturation?: number; blur?: number; outline?: { alpha: number; width: number } }
 }
 
 // FORK (icon popover): liquid-glass's glass-popup, changed for a popover that an app icon becomes.
@@ -282,7 +284,8 @@ export type GlassMorphTune = Partial<typeof MORPH_BASE> & {
 //   (`landAt`) and a cap on the opening's first step (`firstStep`).
 // - `controlShadow`, `controlTint`, `fillSurface` and `pace` for a stretch: the sidebar's release
 //   filter, a round control flush beside a search field, filled while a release is chosen, whose
-//   list stays the page's glass, frosted harder (`card`).
+//   list stays the page's glass, frosted harder (`card`); and the control's own optics
+//   (`controlOptics`), to match a GlassInput beside it.
 // - The hero: an element of the content marked `data-glass-hero` (the card's big icon) lies exactly
 //   over the control (the icon in the grid) while the glass is the control's size, and rides the
 //   glass out to its own place: the icon itself grows into the card, and the card draws back into
@@ -980,6 +983,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
 
   /** `card`: 0 draws the control's glass (the surface melted into it wears its own), 1 the surface alone. */
   const lensFor = (box: Box, s: NonNullable<ReturnType<typeof shape>>, page: Page, repaint: () => void, card = 0): Omit<GlassLens, 'left' | 'top'> => {
+    const co = tune?.controlOptics
     // A swollen control's bevel and shadow swell with it, on both canvases alike.
     const unit = (s.a.height * s.sc) / DESIGN_HEIGHT
     return {
@@ -1001,12 +1005,26 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
       shadowOffset: 22 * lerp(0.5, 1, s.t),
       strength: 1 - card,
       // (Only the surface is frosted, so its rim's frost can be set for the whole lens.)
-      tune: { bendCurve: lerp(1.6, CARD_.bendCurve, card), bendDepth: lerp(1, CARD_.bendDepth, card), saturation: lerp(1, CARD_.saturation, card), frostEdge: CARD_.frostEdge, fresnel: 1 - card },
+      // (FORK: `controlOptics` sets the control's end of each.)
+      tune: {
+        bendCurve: lerp(1.6, CARD_.bendCurve, card),
+        bendDepth: lerp(1, CARD_.bendDepth, card),
+        saturation: lerp(co?.saturation ?? 1, CARD_.saturation, card),
+        frostEdge: CARD_.frostEdge,
+        fresnel: 1 - card,
+        inner: lerp(co?.inner ?? 1, 1, card),
+        reflection: lerp(co?.reflection ?? 1, 1, card),
+        caustic: lerp(co?.caustic ?? 1, 1, card),
+        rim: lerp(co?.rim ?? 1, 1, card),
+        mirror: lerp(co?.mirror ?? 1, 1, card),
+      },
       color: card > 0 ? mixRgb(tint, cardTint, card) : tint,
       border: card > 0 ? (lightTone ? [0, 0, 0] : [1, 1, 1]) : undefined,
       borderAlpha: card > 0 ? card * (lightTone ? LINE.alpha : LINE.darkAlpha) : undefined,
       borderWidth: card > 0 ? LINE.width : undefined,
       surface,
+      // (FORK: `controlOptics.outline`, GlassInput's dark line on the control's very edge, gone as the surface takes over.)
+      outline: co?.outline && card < 1 ? { color: [0, 0, 0], alpha: co.outline.alpha * (1 - card), width: co.outline.width } : undefined,
       edgeClear: 0.2,
       cursorLight: card < 0.5,
       // The light may spill past the surface's edge, never past the control's.
@@ -1101,7 +1119,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
         blurCenter: 0.35,
         blurEdge: 2.2,
         frost: lerp(cover, cardCover, card),
-        blur: CARD_.blur * card,
+        blur: lerp(co?.blur ?? 0, CARD_.blur, card),
         blurMix: CARD_.frostMix,
       },
       screenX: s.body.cx,

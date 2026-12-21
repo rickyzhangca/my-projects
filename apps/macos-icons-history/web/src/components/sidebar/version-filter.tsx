@@ -29,6 +29,18 @@ export const ALL = "all";
 const TUNE: GlassMorphTune = {
   controlShadow: 0,
   controlTint: 0.74, // GlassInput's
+  // GlassInput's OPTICS, frost and edge line, so the button is the search field's material (the
+  // line is what shows its edge on the white sidebar).
+  controlOptics: {
+    inner: 0.25,
+    reflection: 0.25,
+    caustic: 0.25,
+    rim: 0.75,
+    mirror: 0.25,
+    saturation: 2,
+    blur: 3.5,
+    outline: { alpha: 0.13, width: 0.85 },
+  },
   fillSurface: false,
   // Frosted as the page's popovers are, as glass: `frost` would paint a CSS card in its place,
   // which follows the surface but not the neck it swells out on.
