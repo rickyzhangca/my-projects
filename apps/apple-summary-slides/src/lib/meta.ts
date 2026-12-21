@@ -1,6 +1,6 @@
 import type { MetaDescriptor } from "react-router";
 
-import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "./site";
+import { CDN_URL, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "./site";
 
 const KEYWORDS =
   "apple, summary, slides, products, events, wwdc, tiles, cards, iphone, ipad, mac, macbook, vision, bento, wrapped, keynote, announcements, archive";
@@ -13,7 +13,7 @@ const SHARED: MetaDescriptor[] = [
   { content: "website", property: "og:type" },
   { content: "en_US", property: "og:locale" },
   { content: SITE_NAME, property: "og:site_name" },
-  { content: `${SITE_URL}/og.webp`, property: "og:image" },
+  { content: `${CDN_URL}/og.webp`, property: "og:image" },
   { content: "1200", property: "og:image:width" },
   { content: "630", property: "og:image:height" },
   { content: "summary_large_image", name: "twitter:card" },

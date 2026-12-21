@@ -25,9 +25,8 @@ apps/macos-icons-history/tools/tiff2png
 __pycache__
 .react-router
 
-# apple-summary-slides: Apple's slides, served from the CDN, never committed.
+# apple-summary-slides: Apple's slides live on Bunny Storage; keep any local copies here.
 apps/apple-summary-slides/slides
-apps/apple-summary-slides/public/og.webp
 
 # Agent tools' own files stay local (see AGENTS.md, "Agent footprint").
 .claude/

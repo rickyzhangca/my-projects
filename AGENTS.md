@@ -66,7 +66,7 @@ Run from the repository root unless noted.
 
 ## Apple's material
 
-Both Apple apps show Apple's artwork, which never goes in git, history included: not an icon, slide, screenshot or any other file extracted from macOS or an Apple event, and no picture made from them (the slides' `og.webp` is one). It stays on the machine that builds and deploys, ignored in the root `.gitignore`, or on a CDN.
+Both Apple apps show Apple's artwork, which never goes in git, history included: not an icon, slide, screenshot or any other file extracted from macOS or an Apple event, and no picture made from them (the slides' share image is one). It lives on a CDN, or on the machine that builds and deploys, ignored in the root `.gitignore`.
 
 ## macos-icons-history data
 
@@ -74,7 +74,7 @@ Both Apple apps show Apple's artwork, which never goes in git, history included:
 
 ## apple-summary-slides data
 
-The slide images are served from Bunny CDN (`apple-summary-slides-images.b-cdn.net`), so a build needs none of them. `apps/apple-summary-slides/slides/` keeps the source images locally, named `[Event]-[Product]-[Title].webp`; after uploading new ones to the CDN, `pnpm --filter apple-summary-slides slides` rewrites `src/data/slides.json` from them. `public/og.webp` is local too, so deploy (`pnpm --filter apple-summary-slides deploy`, Cloudflare Pages) from a machine that has it.
+The slide images, the event and product thumbnails and the share image `og.webp` live only on Bunny Storage (zone `apple-summary-slides-images`, served at `apple-summary-slides-images.b-cdn.net`), so the repository builds anywhere. `src/data/slides.json` is generated from the zone's `slides/` folder, never edited by hand: `pnpm --filter apple-summary-slides slides` rewrites it, and given files uploads them first (`--to events` or `--to products` for thumbnails). It uses the `bunny` CLI's login and fails when an event or product has no thumbnail. Slides are named `[Event]-[Product]-[Title].webp`. `pnpm --filter apple-summary-slides deploy` uploads a build to Cloudflare Pages by hand.
 
 ## Commits
 
