@@ -32,7 +32,9 @@
 }
 
 /* The same fade, for a column with a heading laid over its top (outside it): everything above
-   --fade-from is hidden under the heading, and what scrolls up to it fades out over --fade. */
+   --fade-from is hidden under the heading, and what scrolls up to it fades out over --fade, once
+   the column has scrolled past --fade-after (the heading has finished shrinking by then). The
+   mask stays still while the heading shrinks, so it never trails the scroll. */
 .scroll-fade-under {
   mask-image: linear-gradient(
     to bottom,
@@ -40,7 +42,11 @@
     #000
       calc(
         var(--fade-from, 0px) +
-          min(var(--fade, 28px), var(--scroll-area-overflow-y-start, 0px))
+          clamp(
+            0px,
+            var(--scroll-area-overflow-y-start, 0px) - var(--fade-after, 0px),
+            var(--fade, 28px)
+          )
       ),
     #000
       calc(
