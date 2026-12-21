@@ -69,33 +69,33 @@ it("warms one still, idles one more, and holds the GPU screen until the selected
   const runIdle = () => {
     idleCallbacks.shift()?.({ didTimeout: false, timeRemaining: () => 20 });
   };
-  const fpsr = mossProjects[0].slides[0].src;
-  const fprints = mossProjects[1].slides[0].src;
-  const [slides] = mossProjects[8].slides;
+  const first = mossProjects[0].slides[0].src;
+  const second = mossProjects[1].slides[0].src;
+  const [slides] = mossProjects[9].slides;
   if (slides.kind !== "video" || !slides.poster) {
     throw new Error("The Slides project needs a video poster");
   }
 
   warmMossWorld();
   expect(rendererMocks.warmMossRenderer).toHaveBeenCalledOnce();
-  expect(stillRequests()).toEqual([fpsr]);
+  expect(stillRequests()).toEqual([first]);
 
   render(<MossWorld initialIndex={0} onRequestClose={vi.fn()} />);
   await waitFor(() => expect(renderer.resize).toHaveBeenCalled());
-  expect(stillRequests()).toEqual([fpsr]);
-  const firstFrame = await resolveStill(fpsr);
+  expect(stillRequests()).toEqual([first]);
+  const firstFrame = await resolveStill(first);
   expect(renderer.setActiveMedia).toHaveBeenLastCalledWith(
     expect.objectContaining({ image: firstFrame }),
     null
   );
 
   runIdle();
-  expect(stillRequests()).toEqual([fpsr, fprints]);
+  expect(stillRequests()).toEqual([first, second]);
   expect(videoSrc).not.toHaveBeenCalled();
 
   const slidesButton = screen.getByRole("button", { name: "Slides" });
   fireEvent.focus(slidesButton);
-  expect(stillRequests()).toEqual([fpsr, fprints, slides.poster]);
+  expect(stillRequests()).toEqual([first, second, slides.poster]);
   expect(videoSrc).not.toHaveBeenCalled();
   expect(slidesButton.getAttribute("aria-current")).toBeNull();
 

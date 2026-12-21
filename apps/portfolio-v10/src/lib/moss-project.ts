@@ -31,7 +31,7 @@ export interface MossProject {
 }
 
 /** Total number of fun-project stations in Moss World. */
-export const MOSS_STATION_COUNT = 9;
+export const MOSS_STATION_COUNT = 10;
 
 const normalizeCount = (count: number): number =>
   Number.isFinite(count) ? Math.max(0, Math.floor(count)) : 0;

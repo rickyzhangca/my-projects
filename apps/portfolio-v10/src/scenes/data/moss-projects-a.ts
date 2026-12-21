@@ -1,17 +1,35 @@
 import figKiwiContent from "@/assets/fun-projects/content/fig-kiwi.webp";
 import fprintsContent from "@/assets/fun-projects/content/fprints.webp";
 import fpsrContent from "@/assets/fun-projects/content/fpsr.webp";
+import macosIconHistoryContent from "@/assets/fun-projects/content/macos-icon-history.webp";
 import summarySlidesContent from "@/assets/fun-projects/content/summary-slides.webp";
 import svgouiContent from "@/assets/fun-projects/content/svgoui.webp";
 import appleIcon from "@/assets/fun-projects/icons/apple-light.webp";
 import fprintsIcon from "@/assets/fun-projects/icons/fprints-light.webp";
 import fpsrIcon from "@/assets/fun-projects/icons/fpsr-light.webp";
 import kiwiIcon from "@/assets/fun-projects/icons/kiwi-light.webp";
+import macosIcon from "@/assets/fun-projects/icons/macos-light.webp";
 import svgoIcon from "@/assets/fun-projects/icons/svgo-light.webp";
 import type { MossProject } from "@/lib/moss-project";
 
-/** First half of the 9-project catalogue for Moss World. */
+/** First half of the 10-project catalogue for Moss World. */
 export const mossProjectsA: readonly MossProject[] = [
+  {
+    glowColor: [0.36, 0.55, 0.95],
+    icon: macosIcon,
+    id: "macos-icon-history",
+    slides: [
+      {
+        kind: "image",
+        label: "Finder icons, 1997 to today",
+        src: macosIconHistoryContent,
+      },
+    ],
+    summary: "All macOS app icons since 1997.",
+    title: "macOS Icon History",
+    url: "https://macos-icon-history.rickyzhang.me/",
+    year: 2026,
+  },
   {
     glowColor: [0.85, 0.56, 0.24],
     icon: fpsrIcon,

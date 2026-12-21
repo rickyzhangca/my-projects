@@ -86,10 +86,10 @@ describe("MossWorld", () => {
   it("links the project title to its destination, shows its year and keeps fallback glass", async () => {
     const onRequestClose = vi.fn();
     const { unmount } = render(
-      <MossWorld initialIndex={2} onRequestClose={onRequestClose} />
+      <MossWorld initialIndex={3} onRequestClose={onRequestClose} />
     );
 
-    const [, , project] = mossProjects;
+    const [, , , project] = mossProjects;
     expect(screen.getByText(project.title)).not.toBeNull();
     expect(screen.getByText(project.summary)).not.toBeNull();
     expect(screen.getByText(String(project.year))).not.toBeNull();
@@ -130,21 +130,21 @@ describe("MossWorld", () => {
     expect(pauseLampMock).toHaveBeenCalledWith(false, "moss-world");
   });
 
-  it("switches projects via the 9-icon dock, arrow keys, and digit keys", () => {
+  it("switches projects via the 10-icon dock, arrow keys, and digit keys", () => {
     const onRequestClose = vi.fn();
     render(<MossWorld initialIndex={0} onRequestClose={onRequestClose} />);
 
     expect(screen.getByText(mossProjects[0].title)).not.toBeNull();
 
-    // All 9 mini app icons render in the dock with aria-current on the active project.
+    // All 10 mini app icons render in the dock with aria-current on the active project.
     const dockButtons = document.querySelectorAll<HTMLButtonElement>(
       "[data-moss-dock-item]"
     );
-    expect(dockButtons.length).toBe(9);
+    expect(dockButtons.length).toBe(10);
     expect(dockButtons[0]?.getAttribute("aria-current")).toBe("true");
     expect(dockButtons[4]?.getAttribute("aria-current")).toBeNull();
 
-    // Clicking icon 5 ("fig-kiwi-toolbox") switches directly.
+    // Clicking icon 5 switches directly.
     fireEvent.click(
       screen.getByRole("button", { name: mossProjects[4].title })
     );
@@ -152,14 +152,14 @@ describe("MossWorld", () => {
     expect(dockButtons[4]?.getAttribute("aria-current")).toBe("true");
     expect(dockButtons[0]?.getAttribute("aria-current")).toBeNull();
 
-    // Jump to project 1, then wrap backward to project 9 via ArrowLeft.
+    // Jump to project 1, then wrap backward to project 10 via ArrowLeft.
     fireEvent.keyDown(window, { key: "1" });
     expect(screen.getByText(mossProjects[0].title)).not.toBeNull();
     fireEvent.keyDown(window, { key: "ArrowLeft" });
-    expect(screen.getByText(mossProjects[8].title)).not.toBeNull();
-    expect(dockButtons[8]?.getAttribute("aria-current")).toBe("true");
+    expect(screen.getByText(mossProjects[9].title)).not.toBeNull();
+    expect(dockButtons[9]?.getAttribute("aria-current")).toBe("true");
 
-    // ArrowRight wraps forward from 9 to 1.
+    // ArrowRight wraps forward from 10 to 1.
     fireEvent.keyDown(window, { key: "ArrowRight" });
     expect(screen.getByText(mossProjects[0].title)).not.toBeNull();
     expect(dockButtons[0]?.getAttribute("aria-current")).toBe("true");
@@ -171,7 +171,7 @@ describe("MossWorld", () => {
   });
 
   it("shows one picture per project on the fallback screen", async () => {
-    render(<MossWorld initialIndex={7} onRequestClose={vi.fn()} />);
+    render(<MossWorld initialIndex={8} onRequestClose={vi.fn()} />);
 
     await waitFor(() => {
       expect(

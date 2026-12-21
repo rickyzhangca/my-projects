@@ -38,8 +38,8 @@ test("Moss World loads project media only for the open screen and navigation int
 
   const plane = page.getByRole("button", { name: "Toggle fun projects" });
   await plane.locator("[data-paper-plane]").hover();
-  await expect.poll(() => [...requested]).toContain("fpsr.webp");
-  expect([...requested]).toEqual(["fpsr.webp"]);
+  await expect.poll(() => [...requested]).toContain("macos-icon-history.webp");
+  expect([...requested]).toEqual(["macos-icon-history.webp"]);
 
   // The centred iPad's dock lies where the plane was: a pointer left there
   // would prefetch that dock icon's project.
@@ -47,19 +47,23 @@ test("Moss World loads project media only for the open screen and navigation int
   await plane.press("Enter");
   const moss = page.getByRole("dialog", { name: "Moss World" });
   await expect(
-    moss.getByRole("img", { name: "FPSR — Blueprint layout renderer" })
+    moss.getByRole("img", {
+      name: "macOS Icon History — Finder icons, 1997 to today",
+    })
   ).toBeVisible();
-  await expect.poll(() => [...requested]).toContain("fprints.webp");
-  expect([...requested]).toEqual(["fpsr.webp", "fprints.webp"]);
+  await expect.poll(() => [...requested]).toContain("fpsr.webp");
+  expect([...requested]).toEqual(["macos-icon-history.webp", "fpsr.webp"]);
 
   await moss.getByRole("button", { name: "Mirror Actual Size" }).hover();
   await expect.poll(() => [...requested]).toContain("after-mirror.webp");
   expect([...requested]).toEqual([
+    "macos-icon-history.webp",
     "fpsr.webp",
-    "fprints.webp",
     "after-mirror.webp",
   ]);
-  await expect(moss.getByRole("heading", { name: "FPSR" })).toBeVisible();
+  await expect(
+    moss.getByRole("heading", { name: "macOS Icon History" })
+  ).toBeVisible();
 
   const slides = moss.getByRole("button", { exact: true, name: "Slides" });
   await slides.focus();

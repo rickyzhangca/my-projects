@@ -4,6 +4,9 @@ import { MOSS_STATION_COUNT } from "@/lib/moss-project";
 
 import type { MossWorldRefs } from "./moss-world-refs";
 
+/** Digit keys 1 to 9 jump to the first nine stations. */
+const DIGIT_STATIONS = Math.min(9, MOSS_STATION_COUNT);
+
 interface KeyboardOptions {
   handleStepProject: (delta: number) => void;
   refs: MossWorldRefs;
@@ -45,9 +48,10 @@ export const useMossKeyboard = ({
         handleStepProject(-1);
         return;
       }
-      if (event.key >= "1" && event.key <= String(MOSS_STATION_COUNT)) {
+      const digit = Number(event.key);
+      if (Number.isInteger(digit) && digit >= 1 && digit <= DIGIT_STATIONS) {
         event.preventDefault();
-        selectProject(Number(event.key) - 1);
+        selectProject(digit - 1);
         return;
       }
       if (event.key === "+" || event.key === "=") {

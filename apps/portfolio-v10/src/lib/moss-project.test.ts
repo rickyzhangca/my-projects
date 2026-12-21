@@ -14,7 +14,7 @@ import { mossProjects } from "@/scenes/data/moss-projects";
 const HTTPS_URL = /^https:\/\//u;
 
 describe("mossProjects catalogue", () => {
-  it("fills all nine Moss World stations", () => {
+  it("fills all ten Moss World stations", () => {
     expect(mossProjects).toHaveLength(MOSS_STATION_COUNT);
   });
 
@@ -53,7 +53,7 @@ describe("mossProjects catalogue", () => {
       }
     }
 
-    const slidesProject = mossProjects.at(8);
+    const slidesProject = mossProjects.find(({ id }) => id === "slides");
     expect(slidesProject?.slides[0]?.kind).toBe("video");
     if (slidesProject?.slides[0]?.kind === "video") {
       expect(slidesProject.slides[0].poster).toBeTruthy();
