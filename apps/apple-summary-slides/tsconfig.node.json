@@ -1,0 +1,7 @@
+{
+  "extends": "@my-projects/tsconfig/node.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo"
+  },
+  "include": ["vite.config.ts", "react-router.config.ts", "scripts/**/*.ts"]
+}

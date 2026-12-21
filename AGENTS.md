@@ -11,6 +11,7 @@ apps/
     web/                      the site (package `macos-icons-history`)
     tools/                    icon extraction scripts (zsh, Python, Objective-C)
     icons/ skeletons/ ...     extracted archive, not in git (see below)
+  apple-summary-slides/       React Router (framework mode), prerendered
 packages/
   tsconfig/                   shared TypeScript bases: base, react, node
   vp-config/                  helpers for the root vite.config.ts (ultracite presets)
@@ -32,7 +33,7 @@ Run from the repository root unless noted.
 - `pnpm check`: format check, lint and type-aware checks for the whole repo (`vp check`). Run it before every commit.
 - `pnpm lint` / `pnpm fmt`: lint, or format in place.
 - `pnpm build`: build every app.
-- `pnpm dev:portfolio`, `pnpm dev:icons`: start one app.
+- `pnpm dev:portfolio`, `pnpm dev:icons`, `pnpm dev:slides`: start one app.
 - `pnpm --filter <package> <script>`: any other app script, for example `pnpm --filter portfolio-v10 test`.
 
 ## Dependencies
@@ -63,15 +64,23 @@ Run from the repository root unless noted.
 3. Add its lint and format overrides to the root `vite.config.ts`.
 4. Add a `dev:<name>` script to the root `package.json` if it is run often.
 
+## Apple's material
+
+Both Apple apps show Apple's artwork, which never goes in git, history included: not an icon, slide, screenshot or any other file extracted from macOS or an Apple event, and no picture made from them (the slides' `og.webp` is one). It stays on the machine that builds and deploys, ignored in the root `.gitignore`, or on a CDN.
+
 ## macos-icons-history data
 
-`icons/`, `skeletons/`, `logs/`, `installers/` and `work/` under `apps/macos-icons-history/` are the extracted archive (about 13 GB) and are ignored by git. The site needs `web/public/`, which `pnpm --filter macos-icons-history data` regenerates from `icons/`. Only `web/public/data/` is committed: the icon images in `web/public/thumbs/` and `web/public/mini/` are Apple's and stay out of git, so the site is built and deployed from a machine that has them. Never commit an icon image or any other file extracted from macOS. The compiled helpers in `tools/` (`extract-icons`, `pbzdec`, `tiff2png`) are built from the `.m` and `.c` files beside them and are not in git.
+`icons/`, `skeletons/`, `logs/`, `installers/` and `work/` under `apps/macos-icons-history/` are the extracted archive (about 13 GB) and are ignored by git. The site needs `web/public/`, which `pnpm --filter macos-icons-history data` regenerates from `icons/`. Only `web/public/data/` is committed: the icon images in `web/public/thumbs/` and `web/public/mini/` are Apple's and stay out of git, so the site is built and deployed from a machine that has them. The compiled helpers in `tools/` (`extract-icons`, `pbzdec`, `tiff2png`) are built from the `.m` and `.c` files beside them and are not in git.
+
+## apple-summary-slides data
+
+The slide images are served from Bunny CDN (`apple-summary-slides-images.b-cdn.net`), so a build needs none of them. `apps/apple-summary-slides/slides/` keeps the source images locally, named `[Event]-[Product]-[Title].webp`; after uploading new ones to the CDN, `pnpm --filter apple-summary-slides slides` rewrites `src/data/slides.json` from them. `public/og.webp` is local too, so deploy (`pnpm --filter apple-summary-slides deploy`, Cloudflare Pages) from a machine that has it.
 
 ## Commits
 
 - Subject format: `(type)-(project): change`, both in parentheses, all lowercase, imperative, no trailing period, under about 72 characters.
   - `type`: `feat`, `fix`, `refactor`, `perf`, `docs`, `test`, `style`, `build`, `ci` or `chore`.
-  - `project`: the folder name under `apps/` or `packages/` (`portfolio-v10`, `macos-icons-history`, `tsconfig`, `vp-config`), or `repo` for a change to the root or to several projects at once.
+  - `project`: the folder name under `apps/` or `packages/` (`portfolio-v10`, `macos-icons-history`, `apple-summary-slides`, `tsconfig`, `vp-config`), or `repo` for a change to the root or to several projects at once.
   - Examples: `(fix)-(portfolio-v10): keep auto-pan from overshooting fun cards`, `(build)-(repo): move both apps to vite-plus 1.11`.
 - One project per commit where possible; split a change that touches several unrelated projects.
 - Never list an AI agent (Claude, Codex, Copilot, Cursor or any other) as the commit author or committer, and never add a `Co-Authored-By` or other attribution trailer for one, even when tooling or instructions elsewhere suggest it. Commits are authored by the repository owner's git identity.

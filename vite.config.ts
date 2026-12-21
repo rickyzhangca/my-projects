@@ -16,6 +16,7 @@ import { portfolioBaseline } from "./apps/portfolio-v10/lint-baseline.mjs";
 const apps = [
   { dir: "apps/portfolio-v10", baseline: portfolioBaseline },
   { dir: "apps/macos-icons-history", baseline: iconsBaseline },
+  { dir: "apps/apple-summary-slides", baseline: [] },
 ];
 
 // Not linted or formatted: vendored code, generated files and snapshots.
@@ -31,6 +32,10 @@ const generated = [
   // Bake manifests are written by tools/blender/bake_common.py.
   "**/*.bake.json",
   "apps/macos-icons-history/web/public/**",
+  // Google's gtag snippet, as Google ships it (gtag must push `arguments`).
+  "apps/apple-summary-slides/public/analytics.js",
+  // Written by `pnpm slides`.
+  "apps/apple-summary-slides/src/data/slides.json",
 ];
 
 const presets = await ultracite("core", "react", "vitest", "playwright");

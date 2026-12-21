@@ -1,0 +1,742 @@
+[
+  {
+    "event": "Apple Event September 2026",
+    "product": "AirPods",
+    "title": "AirPods 5"
+  },
+  {
+    "event": "Apple Event September 2026",
+    "product": "Apple Watch",
+    "title": "Apple Watch Ultra 4"
+  },
+  {
+    "event": "Apple Event September 2026",
+    "product": "Apple Watch",
+    "title": "Health and Fitness"
+  },
+  {
+    "event": "Apple Event September 2026",
+    "product": "Apple Watch",
+    "title": "[Apple Event September 2025]-[Apple Watch]-[Apple Watch Series 12"
+  },
+  {
+    "event": "Apple Event September 2026",
+    "product": "iPhone",
+    "title": "iPhone 18 Pro"
+  },
+  {
+    "event": "Apple Event September 2026",
+    "product": "iPhone",
+    "title": "iPhone Duo"
+  },
+  {
+    "event": "WWDC 2026",
+    "product": "AI",
+    "title": "Apple Intelligence 2026 Features"
+  },
+  {
+    "event": "WWDC 2026",
+    "product": "AI",
+    "title": "Apple Intelligence 2026"
+  },
+  {
+    "event": "Apple Event September 2025",
+    "product": "AirPods",
+    "title": "AirPods Pro 3"
+  },
+  {
+    "event": "Apple Event September 2025",
+    "product": "Apple Watch",
+    "title": "Apple Watch SE 3"
+  },
+  {
+    "event": "Apple Event September 2025",
+    "product": "Apple Watch",
+    "title": "Apple Watch Series 11"
+  },
+  {
+    "event": "Apple Event September 2025",
+    "product": "Apple Watch",
+    "title": "Apple Watch Ultra 3"
+  },
+  {
+    "event": "Apple Event September 2025",
+    "product": "iPhone",
+    "title": "iPhone 17 Air Camera"
+  },
+  {
+    "event": "Apple Event September 2025",
+    "product": "iPhone",
+    "title": "iPhone 17 Air"
+  },
+  {
+    "event": "Apple Event September 2025",
+    "product": "iPhone",
+    "title": "iPhone 17 Pro"
+  },
+  {
+    "event": "Apple Event September 2025",
+    "product": "iPhone",
+    "title": "iPhone 17"
+  },
+  {
+    "event": "WWDC 2025",
+    "product": "Apple Watch",
+    "title": "watchOS 26"
+  },
+  {
+    "event": "WWDC 2025",
+    "product": "Developers",
+    "title": "Platforms State of the Union"
+  },
+  {
+    "event": "WWDC 2025",
+    "product": "Mac",
+    "title": "macOS 26"
+  },
+  {
+    "event": "WWDC 2025",
+    "product": "TV and Home",
+    "title": "tvOS 26"
+  },
+  {
+    "event": "WWDC 2025",
+    "product": "Vision",
+    "title": "visionOS 26"
+  },
+  {
+    "event": "WWDC 2025",
+    "product": "iPad",
+    "title": "iPadOS 26"
+  },
+  {
+    "event": "WWDC 2025",
+    "product": "iPhone",
+    "title": "iOS 26"
+  },
+  {
+    "event": "Apple Announcement February 2025",
+    "product": "iPhone",
+    "title": "iPhone 16e"
+  },
+  {
+    "event": "Apple Announcement October 2024",
+    "product": "Mac",
+    "title": "Mac Mini M4"
+  },
+  {
+    "event": "Apple Announcement October 2024",
+    "product": "Mac",
+    "title": "MacBook Pro 14 and 16 M4"
+  },
+  {
+    "event": "Apple Announcement October 2024",
+    "product": "Mac",
+    "title": "iMac M4"
+  },
+  {
+    "event": "Apple Event September 2024",
+    "product": "AirPods",
+    "title": "AirPods 4"
+  },
+  {
+    "event": "Apple Event September 2024",
+    "product": "AirPods",
+    "title": "AirPods Pro Hearing Aid"
+  },
+  {
+    "event": "Apple Event September 2024",
+    "product": "Apple Watch",
+    "title": "Apple Watch Series 10"
+  },
+  {
+    "event": "Apple Event September 2024",
+    "product": "Apple Watch",
+    "title": "Apple Watch Ultra 3"
+  },
+  {
+    "event": "Apple Event September 2024",
+    "product": "iPhone",
+    "title": "iPhone 16 Camera"
+  },
+  {
+    "event": "Apple Event September 2024",
+    "product": "iPhone",
+    "title": "iPhone 16 Pro"
+  },
+  {
+    "event": "Apple Event September 2024",
+    "product": "iPhone",
+    "title": "iPhone 16"
+  },
+  {
+    "event": "WWDC 2024",
+    "product": "AI",
+    "title": "Apple Intelligence"
+  },
+  {
+    "event": "WWDC 2024",
+    "product": "Apple Watch",
+    "title": "watchOS 11"
+  },
+  {
+    "event": "WWDC 2024",
+    "product": "Developers",
+    "title": "Platforms State of the Union"
+  },
+  {
+    "event": "WWDC 2024",
+    "product": "Developers",
+    "title": "Swift UI - Crafting Expereinces"
+  },
+  {
+    "event": "WWDC 2024",
+    "product": "Developers",
+    "title": "Swift UI - Fresh Apps"
+  },
+  {
+    "event": "WWDC 2024",
+    "product": "Developers",
+    "title": "Swift UI - Windowing"
+  },
+  {
+    "event": "WWDC 2024",
+    "product": "Mac",
+    "title": "macOS 15"
+  },
+  {
+    "event": "WWDC 2024",
+    "product": "TV and Home",
+    "title": "Audio and Home"
+  },
+  {
+    "event": "WWDC 2024",
+    "product": "Vision",
+    "title": "visionOS 2"
+  },
+  {
+    "event": "WWDC 2024",
+    "product": "iPad",
+    "title": "iPadOS 18"
+  },
+  {
+    "event": "Apple Event May 2024",
+    "product": "iPad",
+    "title": "Apple M4 Family"
+  },
+  {
+    "event": "Apple Event May 2024",
+    "product": "iPad",
+    "title": "Apple Pencil Pro"
+  },
+  {
+    "event": "Apple Event May 2024",
+    "product": "iPad",
+    "title": "iPad Air 2024"
+  },
+  {
+    "event": "Apple Event May 2024",
+    "product": "iPad",
+    "title": "iPad Pro 2024"
+  },
+  {
+    "event": "Apple Event October 2023",
+    "product": "Mac",
+    "title": "Apple M3 Family"
+  },
+  {
+    "event": "Apple Event October 2023",
+    "product": "Mac",
+    "title": "Macbook Pro 14 and 16 (2023)"
+  },
+  {
+    "event": "Apple Event October 2023",
+    "product": "Mac",
+    "title": "iMac (2023)"
+  },
+  {
+    "event": "Apple Event September 2023",
+    "product": "Apple Watch",
+    "title": "Apple Watch Series 9"
+  },
+  {
+    "event": "Apple Event September 2023",
+    "product": "Apple Watch",
+    "title": "Apple Watch Ultra 2"
+  },
+  {
+    "event": "Apple Event September 2023",
+    "product": "iPhone",
+    "title": "iPhone 15 Camera"
+  },
+  {
+    "event": "Apple Event September 2023",
+    "product": "iPhone",
+    "title": "iPhone 15 Pro"
+  },
+  {
+    "event": "Apple Event September 2023",
+    "product": "iPhone",
+    "title": "iPhone 15"
+  },
+  {
+    "event": "WWDC 2023",
+    "product": "Apple Watch",
+    "title": "watchOS 10"
+  },
+  {
+    "event": "WWDC 2023",
+    "product": "Developers",
+    "title": "New in Swift UI 1"
+  },
+  {
+    "event": "WWDC 2023",
+    "product": "Developers",
+    "title": "New in Swift UI 2"
+  },
+  {
+    "event": "WWDC 2023",
+    "product": "Mac",
+    "title": "Apple M2 Ultra Chip"
+  },
+  {
+    "event": "WWDC 2023",
+    "product": "Mac",
+    "title": "Mac Pro (2023)"
+  },
+  {
+    "event": "WWDC 2023",
+    "product": "Mac",
+    "title": "Mac Studio (2023)"
+  },
+  {
+    "event": "WWDC 2023",
+    "product": "Mac",
+    "title": "Macbook Air 15"
+  },
+  {
+    "event": "WWDC 2023",
+    "product": "Mac",
+    "title": "macOS 13"
+  },
+  {
+    "event": "WWDC 2023",
+    "product": "TV and Home",
+    "title": "Audio and Home"
+  },
+  {
+    "event": "WWDC 2023",
+    "product": "iPad",
+    "title": "iPadOS 17"
+  },
+  {
+    "event": "WWDC 2023",
+    "product": "iPhone",
+    "title": "iOS 17"
+  },
+  {
+    "event": "Apple Event September 2022",
+    "product": "AirPods",
+    "title": "AirPods Pro 2nd Generation"
+  },
+  {
+    "event": "Apple Event September 2022",
+    "product": "AirPods",
+    "title": "AirPods Pro Environmental Goals"
+  },
+  {
+    "event": "Apple Event September 2022",
+    "product": "Apple Watch",
+    "title": "Apple Watch SE (2022)"
+  },
+  {
+    "event": "Apple Event September 2022",
+    "product": "Apple Watch",
+    "title": "Apple Watch Series 8"
+  },
+  {
+    "event": "Apple Event September 2022",
+    "product": "Apple Watch",
+    "title": "Apple Watch Ultra"
+  },
+  {
+    "event": "Apple Event September 2022",
+    "product": "iPhone",
+    "title": "iPhone 14 Display"
+  },
+  {
+    "event": "Apple Event September 2022",
+    "product": "iPhone",
+    "title": "iPhone 14 Pro Environmental Goals"
+  },
+  {
+    "event": "Apple Event September 2022",
+    "product": "iPhone",
+    "title": "iPhone 14 Pro"
+  },
+  {
+    "event": "Apple Event September 2022",
+    "product": "iPhone",
+    "title": "iPhone 14"
+  },
+  {
+    "event": "WWDC 2022",
+    "product": "Apple Watch",
+    "title": "watchOS 9"
+  },
+  {
+    "event": "WWDC 2022",
+    "product": "Mac",
+    "title": "Apple M2 Chip"
+  },
+  {
+    "event": "WWDC 2022",
+    "product": "Mac",
+    "title": "Macbook Air (2022)"
+  },
+  {
+    "event": "WWDC 2022",
+    "product": "Mac",
+    "title": "Macbook Environmental Goals"
+  },
+  {
+    "event": "WWDC 2022",
+    "product": "Mac",
+    "title": "Macbook Pro 13 (2022)"
+  },
+  {
+    "event": "WWDC 2022",
+    "product": "iPad",
+    "title": "iPadOS 16"
+  },
+  {
+    "event": "WWDC 2022",
+    "product": "iPhone",
+    "title": "iOS 16"
+  },
+  {
+    "event": "Apple Event March 2022",
+    "product": "Mac",
+    "title": "Apple M1 Ultra Chip"
+  },
+  {
+    "event": "Apple Event March 2022",
+    "product": "Mac",
+    "title": "Mac Studio Environmental Goals"
+  },
+  {
+    "event": "Apple Event March 2022",
+    "product": "Mac",
+    "title": "Mac Studio"
+  },
+  {
+    "event": "Apple Event March 2022",
+    "product": "Mac",
+    "title": "Studio Display Environmental Goals"
+  },
+  {
+    "event": "Apple Event March 2022",
+    "product": "Mac",
+    "title": "Studio Display"
+  },
+  {
+    "event": "Apple Event March 2022",
+    "product": "iPad",
+    "title": "iPad Air (2022)"
+  },
+  {
+    "event": "Apple Event March 2022",
+    "product": "iPhone",
+    "title": "iPhone SE (2022)"
+  },
+  {
+    "event": "Apple Event March 2022",
+    "product": "iPhone",
+    "title": "iPhone SE Environmental Goals"
+  },
+  {
+    "event": "Apple Event October 2021",
+    "product": "AirPods",
+    "title": "AirPods 3rd Generation"
+  },
+  {
+    "event": "Apple Event October 2021",
+    "product": "Mac",
+    "title": "Macbook 14 and 16 (2021)"
+  },
+  {
+    "event": "Apple Event October 2021",
+    "product": "Mac",
+    "title": "Macbook 14 and 16 Environmental Goals"
+  },
+  {
+    "event": "Apple Event September 2021",
+    "product": "Apple Watch",
+    "title": "Apple Fitness+"
+  },
+  {
+    "event": "Apple Event September 2021",
+    "product": "Apple Watch",
+    "title": "Apple Watch Series 7"
+  },
+  {
+    "event": "Apple Event September 2021",
+    "product": "iPad",
+    "title": "iPad (2021)"
+  },
+  {
+    "event": "Apple Event September 2021",
+    "product": "iPad",
+    "title": "iPad Environmental Goals"
+  },
+  {
+    "event": "Apple Event September 2021",
+    "product": "iPad",
+    "title": "iPad Mini (2021)"
+  },
+  {
+    "event": "Apple Event September 2021",
+    "product": "iPad",
+    "title": "iPadOS 15"
+  },
+  {
+    "event": "Apple Event September 2021",
+    "product": "iPhone",
+    "title": "iPhone 13 Pro"
+  },
+  {
+    "event": "Apple Event September 2021",
+    "product": "iPhone",
+    "title": "iPhone 13"
+  },
+  {
+    "event": "WWDC 2021",
+    "product": "AirPods",
+    "title": "New features Coming to AirPods Family"
+  },
+  {
+    "event": "WWDC 2021",
+    "product": "Apple Watch",
+    "title": "Health"
+  },
+  {
+    "event": "WWDC 2021",
+    "product": "Apple Watch",
+    "title": "watchOS 8"
+  },
+  {
+    "event": "WWDC 2021",
+    "product": "Mac",
+    "title": "macOS 12"
+  },
+  {
+    "event": "WWDC 2021",
+    "product": "TV and Home",
+    "title": "Home"
+  },
+  {
+    "event": "WWDC 2021",
+    "product": "iPad",
+    "title": "iPadOS 15"
+  },
+  {
+    "event": "WWDC 2021",
+    "product": "iPhone",
+    "title": "iOS 15"
+  },
+  {
+    "event": "Apple Event April 2021",
+    "product": "Mac",
+    "title": "iMac (2021)"
+  },
+  {
+    "event": "Apple Event April 2021",
+    "product": "Mac",
+    "title": "iMac Environmental Goals"
+  },
+  {
+    "event": "Apple Event April 2021",
+    "product": "TV and Home",
+    "title": "Apple TV 4K (2021)"
+  },
+  {
+    "event": "Apple Event April 2021",
+    "product": "TV and Home",
+    "title": "Apple TV 4K Environmental Goals"
+  },
+  {
+    "event": "Apple Event April 2021",
+    "product": "iPad",
+    "title": "Liquid XDR Display"
+  },
+  {
+    "event": "Apple Event April 2021",
+    "product": "iPad",
+    "title": "iPad Pro 2021"
+  },
+  {
+    "event": "Apple Event April 2021",
+    "product": "iPad",
+    "title": "iPad Pro Environmental Goals"
+  },
+  {
+    "event": "Apple Event April 2021",
+    "product": "iPhone",
+    "title": "AirTag"
+  },
+  {
+    "event": "Apple Event November 2020",
+    "product": "Mac",
+    "title": "Apple M1 Chip (1)"
+  },
+  {
+    "event": "Apple Event November 2020",
+    "product": "Mac",
+    "title": "Apple M1 Chip (2)"
+  },
+  {
+    "event": "Apple Event November 2020",
+    "product": "Mac",
+    "title": "Mac Mini (2021)"
+  },
+  {
+    "event": "Apple Event November 2020",
+    "product": "Mac",
+    "title": "Macbook Air (2021)"
+  },
+  {
+    "event": "Apple Event November 2020",
+    "product": "Mac",
+    "title": "Macbook Pro 13 (2021)"
+  },
+  {
+    "event": "Apple Event November 2020",
+    "product": "Mac",
+    "title": "New M1 Mac Family Environmental Goals"
+  },
+  {
+    "event": "Apple Event November 2020",
+    "product": "Mac",
+    "title": "New M1 Mac Family"
+  },
+  {
+    "event": "Apple Event October 2020",
+    "product": "TV and Home",
+    "title": "HomePod Mini"
+  },
+  {
+    "event": "Apple Event October 2020",
+    "product": "iPhone",
+    "title": "iPhone 12 Pro and 12 Pro Max"
+  },
+  {
+    "event": "Apple Event October 2020",
+    "product": "iPhone",
+    "title": "iPhone 12 and 12 Mini"
+  },
+  {
+    "event": "Apple Event September 2020",
+    "product": "Apple Watch",
+    "title": "Apple Watch SE (2020)"
+  },
+  {
+    "event": "Apple Event September 2020",
+    "product": "Apple Watch",
+    "title": "Apple Watch Series 6"
+  },
+  {
+    "event": "Apple Event September 2020",
+    "product": "iPad",
+    "title": "Apple A14 Chip"
+  },
+  {
+    "event": "Apple Event September 2020",
+    "product": "iPad",
+    "title": "New iPads Environmental Goals"
+  },
+  {
+    "event": "Apple Event September 2020",
+    "product": "iPad",
+    "title": "iPad (2020)"
+  },
+  {
+    "event": "Apple Event September 2020",
+    "product": "iPad",
+    "title": "iPad Air (2020)"
+  },
+  {
+    "event": "Apple Event September 2020",
+    "product": "iPad",
+    "title": "iPadOS 14"
+  },
+  {
+    "event": "WWDC 2020",
+    "product": "Apple Watch",
+    "title": "watchOS 7"
+  },
+  {
+    "event": "WWDC 2020",
+    "product": "Mac",
+    "title": "Apple Silicon"
+  },
+  {
+    "event": "WWDC 2020",
+    "product": "Mac",
+    "title": "macOS 11"
+  },
+  {
+    "event": "WWDC 2020",
+    "product": "TV and Home",
+    "title": "New Home Features"
+  },
+  {
+    "event": "WWDC 2020",
+    "product": "iPad",
+    "title": "iPadOS 14"
+  },
+  {
+    "event": "WWDC 2020",
+    "product": "iPhone",
+    "title": "iOS 14"
+  },
+  {
+    "event": "Apple Event September 2019",
+    "product": "Apple Store",
+    "title": "Store experience"
+  },
+  {
+    "event": "Apple Event September 2019",
+    "product": "Apple Watch",
+    "title": "Apple Watch Series 5 and watchOS 6"
+  },
+  {
+    "event": "Apple Event September 2019",
+    "product": "iPad",
+    "title": "iPad (2019) and iPadOS 13"
+  },
+  {
+    "event": "Apple Event September 2019",
+    "product": "iPhone",
+    "title": "iPhone 11 Camera System"
+  },
+  {
+    "event": "Apple Event September 2019",
+    "product": "iPhone",
+    "title": "iPhone 11 Pro (1)"
+  },
+  {
+    "event": "Apple Event September 2019",
+    "product": "iPhone",
+    "title": "iPhone 11 Pro (2)"
+  },
+  {
+    "event": "Apple Event September 2019",
+    "product": "iPhone",
+    "title": "iPhone 11 Pro Camera System"
+  },
+  {
+    "event": "Apple Event September 2019",
+    "product": "iPhone",
+    "title": "iPhone 11"
+  }
+]
