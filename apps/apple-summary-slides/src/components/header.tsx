@@ -21,7 +21,7 @@ export const Header = () => (
           target="_blank"
         >
           <img alt="Figma" height={20} src="/figma.svg" width={20} />
-          14.2K
+          22K
         </a>
       </div>
     </div>
