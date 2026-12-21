@@ -1,4 +1,10 @@
-import { type CSSProperties, memo, useEffect, useRef } from "react";
+import {
+  type CSSProperties,
+  type WheelEvent,
+  memo,
+  useEffect,
+  useRef,
+} from "react";
 
 import { IconImage } from "@/components/release/icon-image";
 import type { Icon } from "@/lib/catalog";
@@ -10,8 +16,9 @@ import type { Icon } from "@/lib/catalog";
 // shrinks. The column keeps LIFT + FULL px clear for it at the top (see App), and is masked out
 // above the heading's lower edge and faded in below it (scroll-fade-under, --fade-from), so the
 // heading needs no backing of its own: its lower edge falls one pixel per pixel scrolled, keeping
-// to the grid's top, then the grid slides away under it. It takes no pointer: a wheel over it
-// scrolls the column beneath.
+// to the grid's top, then the grid slides away under it. It takes no pointer, so a wheel over it
+// scrolls the column beneath, except on its two lines of text, which can be selected and pass
+// their wheel on to the column.
 const COMPACT = 68;
 const sizes = (narrow: boolean) => {
   const full = narrow ? 128 : 160,
@@ -43,6 +50,7 @@ export const Heading = memo(function Heading({
   narrow: boolean;
 }) {
   const heading = useRef<HTMLDivElement>(null);
+  const column = useRef<HTMLElement | null>(null);
   // How far the heading has shrunk, from the column's scroll, written to the element holding both
   // (the heading reads --t, the column's mask --fade-from).
   useEffect(() => {
@@ -51,6 +59,7 @@ export const Heading = memo(function Heading({
       "[data-slot=scroll-area-viewport]"
     );
     if (!box || !scroller) return;
+    column.current = scroller;
     const { full, lift, shrink } = sizes(narrow);
     const update = () => {
       const t = Math.min(1, Math.max(0, scroller.scrollTop / shrink));
@@ -64,6 +73,12 @@ export const Heading = memo(function Heading({
     scroller.addEventListener("scroll", update, { passive: true });
     return () => scroller.removeEventListener("scroll", update);
   }, [narrow]);
+  // A wheel over the text scrolls the column as it would anywhere else on the heading.
+  const passWheel = (e: WheelEvent) => {
+    const unit = e.deltaMode === 1 ? 16 : 1; // lines (Firefox), not pixels
+    column.current?.scrollBy({ left: e.deltaX * unit, top: e.deltaY * unit });
+  };
+  const text = "pointer-events-auto w-fit max-w-full truncate select-text";
   return (
     <div
       ref={heading}
@@ -78,11 +93,15 @@ export const Heading = memo(function Heading({
         />
       )}
       <div className="min-w-0 flex-1">
-        <h2 className="truncate text-[calc(30px-12px*var(--t,0))] leading-[1.2] font-semibold tracking-tight">
+        <h2
+          onWheel={passWheel}
+          className={`${text} text-[calc(30px-12px*var(--t,0))] leading-[1.2] font-semibold tracking-tight`}
+        >
           {title}
         </h2>
         <p
-          className={`mt-[calc(4px-2px*var(--t,0))] truncate text-xs text-neutral-500 ${mono ? "font-mono" : ""}`}
+          onWheel={passWheel}
+          className={`${text} mt-[calc(4px-2px*var(--t,0))] text-xs text-neutral-500 ${mono ? "font-mono" : ""}`}
         >
           {label}
         </p>
