@@ -122,12 +122,21 @@ def check(b):
         shutil.rmtree(os.path.dirname(copy), ignore_errors=True)
 
 
+def only_linked(path):
+    """Whether the only signature is the placeholder the linker puts on arm64 code, which names no
+    signer and seals no files: such a bundle (Script Editor's applet template in 11) was never signed."""
+    if os.path.exists(os.path.join(path, 'Contents', '_CodeSignature')):
+        return False
+    info = subprocess.run(['codesign', '-dvv', path], capture_output=True, text=True).stderr
+    return 'adhoc,linker-signed' in info and 'Sealed Resources=none' in info
+
+
 def check_at(b, path):
     r = subprocess.run(['codesign', '--verify', '--no-strict', '-R', APPLE, path],
                        capture_output=True, text=True)
     if r.returncode != 0:
         msg = ' '.join(r.stderr.split())
-        if 'not signed at all' in msg:
+        if 'not signed at all' in msg or only_linked(path):
             return b, 'UNSIGNED', ''
         # Files outside the seal that the installer adds later (XProtect's rules in CoreTypes),
         # sealed files absent from the medium (CheckForOSX in 10.6's DVD installer), or sealed files

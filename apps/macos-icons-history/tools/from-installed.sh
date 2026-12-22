@@ -37,6 +37,7 @@ echo "  $(gzcat "$WORK/all-paths.txt.gz" | wc -l | tr -d ' ') paths"
 # 2. The files an icon needs: the same patterns as extract-legacy.sh (* also matches "/").
 PATTERNS=(
   '*.app/Contents/Info.plist' '*.app/Contents/Info-macos.plist'
+  '*.app/Contents/Resources'  # where it is a symlink into the host app
   '*.app/Contents/Resources/*.icns' '*.app/Contents/Resources/*.car'
   '*.app/Contents/Resources/*.tif' '*.app/Contents/Resources/*.tiff'
   '*CoreTypes.bundle/Contents/Resources/*.icns'
