@@ -36,7 +36,11 @@ function ScrollArea({
           viewportClassName
         )}
       >
-        {children}
+        {/* Watched for its height: without it the fades and the bar's thumb keep their old measure when
+            the content grows or shrinks. (No wider than the view, so that long names are cut short.) */}
+        <ScrollAreaPrimitive.Content style={{ minWidth: 0 }}>
+          {children}
+        </ScrollAreaPrimitive.Content>
       </ScrollAreaPrimitive.Viewport>
       <ScrollBar className={scrollbarClassName} />
       <ScrollAreaPrimitive.Corner />
