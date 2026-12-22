@@ -17,6 +17,7 @@ export const GLASS_MORPH: GlassMorphTune = {
   kick: 0,
   firstStep: 1 / 60,
   contentFade: 0.12,
+  contentLight: 0.3, // a glint on the icon: at full strength it washed out to white
   contentBlur: 0, // the hero stays sharp: it is the icon
   zoom: 1,
   drop: 10,

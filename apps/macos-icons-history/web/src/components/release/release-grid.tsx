@@ -2,12 +2,14 @@ import { IconForbidFilled } from "@tabler/icons-react";
 import { memo, useMemo, useRef, useState } from "react";
 
 import { BetaHatch } from "@/components/release/beta-hatch";
+import { Detail } from "@/components/release/detail";
 import { IconImage } from "@/components/release/icon-image";
 import { ReleasePopover } from "@/components/release/release-popover";
 import type { Version, App } from "@/lib/catalog";
 import { brandOf, releaseNote, releaseTitle, short } from "@/lib/names";
 import { ROUND, runsOf, piecesOf } from "@/lib/runs";
 import { useCols } from "@/lib/use-cols";
+import { useOrigin } from "@/lib/use-origin";
 
 // Memoised: a sidebar fold or a search leaves the main column alone.
 export const History = memo(function History({
@@ -23,6 +25,7 @@ export const History = memo(function History({
 function ReleaseGrid({ app, versions }: { app: App; versions: Version[] }) {
   const ref = useRef<HTMLUListElement>(null);
   const cols = useCols(ref);
+  const origin = useOrigin(ref, app, versions);
   const [hover, setHover] = useState<number | null>(null);
   const pieces = useMemo(
     () => piecesOf(runsOf(app, versions), cols),
@@ -38,7 +41,8 @@ function ReleaseGrid({ app, versions }: { app: App; versions: Version[] }) {
     >
       {pieces.map((p, i) => {
         const { run, versions: vs } = p,
-          ic = run.icon;
+          ic = run.icon,
+          lit = vs.findIndex((v) => v.key === origin);
         const on = hover === p.id && !!ic;
         const columns = {
           gridTemplateColumns: `repeat(${vs.length}, minmax(0, 1fr))`,
@@ -101,7 +105,23 @@ function ReleaseGrid({ app, versions }: { app: App; versions: Version[] }) {
                 style={{ left: `${p.seam * 100}%` }}
               />
             )}
-            {ic && <ReleasePopover app={app} run={run.versions} />}
+            {lit >= 0 && (
+              // The release this history was opened from: lit under its icon, then let go.
+              <div
+                aria-hidden
+                data-origin=""
+                className="origin-glow pointer-events-none absolute inset-y-0 -z-10 rounded-[inherit]"
+                style={{
+                  left: `${(lit / vs.length) * 100}%`,
+                  width: `${100 / vs.length}%`,
+                }}
+              />
+            )}
+            {ic && (
+              <ReleasePopover app={app} run={run.versions}>
+                <Detail app={app} run={run.versions} />
+              </ReleasePopover>
+            )}
           </li>
         );
       })}

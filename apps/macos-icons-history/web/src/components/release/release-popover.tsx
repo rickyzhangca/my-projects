@@ -1,24 +1,22 @@
-import { Popover, PopoverContent, PopoverTrigger } from "@ui-sdk/react/popover";
-import { useRef, useState } from "react";
+import { Popover, PopoverTrigger } from "@ui-sdk/react/popover";
+import { type ReactNode, useRef, useState } from "react";
 
 import {
   GlassPopupAnchor,
   GlassPopupContext,
-  GlassPopupSurface,
   useGlassPopup,
 } from "@/components/icon-popover/glass-popup";
-import { Detail } from "@/components/release/detail";
 import {
   PANEL_W,
   EDGE,
   GLASS_MORPH,
   SLIDE,
 } from "@/components/release/popover-tune";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { ReleaseCard } from "@/components/release/release-card";
 import type { Version, App } from "@/lib/catalog";
 import { rangeLabel } from "@/lib/runs";
 
-// A run's details, in a frosted popover that the clicked icon becomes.
+// A run's details (`children`), in a frosted popover that the clicked icon becomes.
 //
 // The popover's control is a box laid over that icon, of its size and corners, so the card grows out
 // of the icon itself rather than out of the whole cell. Tuned for this (GLASS_MORPH, and the fork in
@@ -33,13 +31,30 @@ import { rangeLabel } from "@/lib/runs";
 // slides up rather than scroll, and scrolls only when the window can't hold it. In a merged cell,
 // pressing another of its icons while the card is open slides the card over to it (SLIDE).
 
-export function ReleasePopover({ app, run }: { app: App; run: Version[] }) {
+export function ReleasePopover({
+  app,
+  run,
+  children,
+}: {
+  app: App;
+  run: Version[];
+  children: ReactNode;
+}) {
   const glass = useGlassPopup({
     opening: "morph",
     from: "top",
     tempo: "quick",
     morph: GLASS_MORPH,
   });
+  // The glass is there only while the cell is pointed at, focused or open: the engine goes over
+  // every glass on the page at each move of the mouse, and a release's page has close to 200 cells.
+  const [armed, setArmed] = useState(false);
+  const busy = useRef(false); // open, or still closing
+  const arm = () => setArmed(true);
+  const disarm = () => {
+    if (!busy.current && !trigger.current?.matches(":hover, :focus"))
+      setArmed(false);
+  };
   const trigger = useRef<HTMLButtonElement>(null);
   const host = useRef<HTMLSpanElement>(null);
   const col = useRef(0);
@@ -137,12 +152,21 @@ export function ReleasePopover({ app, run }: { app: App; run: Version[] }) {
           }
           moving.current = false;
           open.current = next;
+          if (next) busy.current = true;
           if (!next) slide.current = { x: 0, v: 0, at: 0 };
+        }}
+        onOpenChangeComplete={(next) => {
+          busy.current = next;
+          if (!next) disarm();
         }}
       >
         <PopoverTrigger
           ref={trigger}
           aria-label={`${app.name}, ${rangeLabel(run)}`}
+          onPointerEnter={arm}
+          onPointerLeave={disarm}
+          onFocus={arm}
+          onBlur={disarm}
           onPointerDown={(e) => aim(e.clientX)}
           onKeyDown={(e) => {
             // (From the keyboard an open card closes: it never slides.)
@@ -155,34 +179,12 @@ export function ReleasePopover({ app, run }: { app: App; run: Version[] }) {
             aria-hidden
             className="pointer-events-none absolute top-3 left-3 size-24 rounded-[22px] [&>canvas]:invisible"
           >
-            <GlassPopupAnchor popup={glass} />
+            {armed && <GlassPopupAnchor popup={glass} />}
           </span>
         </PopoverTrigger>
-        <PopoverContent
-          anchor={anchor}
-          side="right"
-          align="start"
-          sideOffset={0}
-          collisionPadding={EDGE}
-          data-glass-popup=""
-          data-glass-skip=""
-          className="group/glass z-50 flex max-h-(--available-height) w-80 max-w-[calc(100vw-1rem)] flex-col rounded-[26px] p-2 text-[15px] text-neutral-900 outline-none data-[glass-tone=dark]:text-white"
-        >
-          <GlassPopupSurface popup={glass} />
-          <GlassPopupContext.Provider value={null}>
-            <div data-glass-list="" className="flex min-h-0 flex-1 flex-col">
-              <ScrollArea
-                className="flex min-h-0 flex-1 flex-col"
-                viewportClassName="min-h-0 flex-1"
-              >
-                {/* Everything but the hero fades with the card's content; the hero is the icon itself. */}
-                <div className="flex flex-col gap-3 p-2 [&>:not([data-hero-box])]:opacity-(--glass-out)">
-                  <Detail app={app} run={run} />
-                </div>
-              </ScrollArea>
-            </div>
-          </GlassPopupContext.Provider>
-        </PopoverContent>
+        <ReleaseCard glass={glass} anchor={anchor}>
+          {children}
+        </ReleaseCard>
       </Popover>
     </GlassPopupContext.Provider>
   );

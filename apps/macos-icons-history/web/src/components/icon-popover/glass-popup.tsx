@@ -266,6 +266,8 @@ export type GlassMorphTune = Partial<typeof MORPH_BASE> & {
   pace?: { open: number; close: number }
   /** Opened or closed by a key (Enter, Space, Escape), it moves as it does from a pointer, rather than being there or gone at once. */
   keyMotion?: boolean
+  /** How much of the light that opens the surface falls on its content (its brightness and white bloom). 0: none. Default 1. */
+  contentLight?: number
   /** How much of the control's drop shadow its glass draws (× the 0.12 it has otherwise): 0 for a control that sits flush, as a search field's neighbour does. Default 1. */
   controlShadow?: number
   /** How much of the backdrop the control's glass covers with its tint, in place of TINT (0.6): 0.74 matches a GlassInput beside it. */
@@ -282,6 +284,7 @@ export type GlassMorphTune = Partial<typeof MORPH_BASE> & {
 // - GlassMorphTune: per-popup MORPH values, the control's own corners (`cornerStart`), a fade of the
 //   glass and its shadow at both ends of the way (`edgeFade`), an earlier end to a soft close
 //   (`landAt`) and a cap on the opening's first step (`firstStep`).
+// - `contentLight`: how much of the opening's light falls on the content.
 // - `controlShadow`, `controlTint`, `fillSurface` and `pace` for a stretch: the sidebar's release
 //   filter, a round control flush beside a search field, filled while a release is chosen, whose
 //   list stays the page's glass, frosted harder (`card`); and the control's own optics
@@ -926,7 +929,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     // (A light kept to the control never reaches the surface's content.)
     // (FORK: closing, what is left of the light on the content goes with the content, by --glass-out,
     // so the hero lands on the icon unlit.)
-    set(list, '--glass-list-lit', m && s.lit?.blob ? litAt(m.cx - s.body.cx, m.cy - s.body.cy, isOpen() ? 1 : out) : '', '')
+    set(list, '--glass-list-lit', m && s.lit?.blob ? litAt(m.cx - s.body.cx, m.cy - s.body.cy, (isOpen() ? 1 : out) * (tune?.contentLight ?? 1)) : '', '')
     const way = isOpen() ? 1 : 0
     if (way !== heroWay) {
       heroWay = way

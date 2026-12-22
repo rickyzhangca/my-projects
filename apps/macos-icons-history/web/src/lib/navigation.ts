@@ -55,21 +55,28 @@ export const routeFromLocation = () =>
     : decodeURIComponent(location.pathname.split("/").filter(Boolean)[0] ?? "");
 
 // Open a page of the site in place, as a link would (useArchive hears it as it hears Back).
-export const go = (path: string) => {
-  history.pushState(null, "", path);
+// `state` stays with that step of the history: the release an app's history was opened from.
+type From = { release: string };
+export const go = (path: string, state: From | null = null) => {
+  history.pushState(state, "", path);
   dispatchEvent(new PopStateEvent("popstate"));
 };
 // A plain click on a link to a page of the site opens it in place; a modified one (a new tab) is
 // left to the browser.
-export const followLink = (e: {
-  metaKey: boolean;
-  ctrlKey: boolean;
-  shiftKey: boolean;
-  altKey: boolean;
-  preventDefault: () => void;
-  currentTarget: { getAttribute: (n: string) => string | null };
-}) => {
+export const followLink = (
+  e: {
+    metaKey: boolean;
+    ctrlKey: boolean;
+    shiftKey: boolean;
+    altKey: boolean;
+    preventDefault: () => void;
+    currentTarget: { getAttribute: (n: string) => string | null };
+  },
+  state?: From
+) => {
   if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   e.preventDefault();
-  go(e.currentTarget.getAttribute("href") ?? "/");
+  go(e.currentTarget.getAttribute("href") ?? "/", state);
 };
+/** The release this page was opened from, if it was (see `go`). */
+export const cameFrom = () => (history.state as From | null)?.release;

@@ -30,7 +30,7 @@ export const releasePageTitle = (v: Release) =>
   `${releaseTitle(v)} app icons (${releaseNote(v)})`;
 
 /** The release before the one at `i`, betas skipped: what a release or a beta is measured against. */
-const releaseBefore = (versions: Release[], i: number) =>
+export const releaseBefore = <V extends Release>(versions: V[], i: number) =>
   versions.slice(0, i).findLast((v) => v.of === undefined);
 /** The newest release, betas left out. */
 export const latestRelease = <V extends Release>(versions: V[]) =>
@@ -53,6 +53,20 @@ export const showsIn = (a: Shipped, versions: Release[], i: number) => {
 /** The releases an app's history shows, oldest first. */
 export const columnsOf = <V extends Release>(a: Shipped, versions: V[]) =>
   versions.filter((_, i) => showsIn(a, versions, i));
+
+/**
+ * Where an app's history shows its icon of the release `key`: there, or for a beta left out of it,
+ * at the nearest release before with that design, else the one after, else the one it led to.
+ */
+export const shownAt = (a: Shipped, versions: Release[], key: string) => {
+  const at = versions.findIndex((v) => v.key === key);
+  if (at < 0 || showsIn(a, versions, at)) return versions[at]?.key;
+  const same = (v: Release, i: number) =>
+    showsIn(a, versions, i) && a.icons[v.key]?.design === a.icons[key]?.design;
+  const before = versions.findLast((v, i) => i < at && same(v, i));
+  const after = versions.find((v, i) => i > at && same(v, i));
+  return (before ?? after)?.key ?? versions[at].of;
+};
 
 /**
  * What an app's icon did in the release (or beta) at `i`, against the release before it: "new",
