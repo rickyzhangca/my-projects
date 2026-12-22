@@ -15,12 +15,13 @@ import type { Version } from "@/lib/catalog";
 import { GLASS } from "@/lib/glass";
 import { releaseTitle } from "@/lib/names";
 
-// The release filter's rows, the newest release first. A release with betas is one row that opens
-// a submenu of itself and them, beside the menu; where there is no room beside it (`inline`, on a
-// phone) they unfold in the list, under the row, rather than cover it.
+// The release filter's rows, the newest release first, each a row of its own. A release's betas are
+// under it, in one row ("macOS 27 betas") that opens a submenu of them beside the menu; where there
+// is no room beside it (`inline`, on a phone) they unfold in the list, under the row, rather than
+// cover it.
 export const ALL = "all";
 
-// (`data-chosen` on a row that holds the chosen release out of sight.)
+// (`data-chosen` on a row that holds the chosen beta out of sight.)
 const ROW =
   "relative flex h-8 shrink-0 cursor-pointer items-center justify-between gap-3 rounded-[10px] px-2.5 outline-none select-none active:bg-black/[0.1] data-[highlighted]:bg-black/[0.04] data-[open]:bg-black/[0.04] data-[checked]:bg-black/[0.08] data-chosen:bg-black/[0.08]";
 const SUBMENU =
@@ -74,83 +75,87 @@ export function VersionOptions({
   className: string;
 }) {
   const newest = [...versions].reverse();
+  // The rows: a release, then its betas' if it has any.
+  const rows = newest
+    .filter((v) => v.of === undefined)
+    .flatMap((v) => {
+      const betas = newest.filter((b) => b.of === v.key);
+      return betas.length ? [{ v }, { v, betas }] : [{ v }];
+    });
   const chosen = versions.find((v) => v.key === value);
   const [unfolded, setUnfolded] = useState(chosen?.of); // (`inline`)
   return (
     <MenuRadioGroup value={value} onValueChange={onPick} className={className}>
       <Option i={0} />
-      {newest
-        .filter((v) => v.of === undefined)
-        .map((v, n) => {
-          const i = n + 1;
-          const betas = newest.filter((b) => b.of === v.key);
-          if (betas.length === 0)
-            return <Option key={v.key} version={v} i={i} />;
-          const holds = value === v.key || chosen?.of === v.key;
-          const open = inline && unfolded === v.key;
-          const row = {
-            "data-glass-item": "",
-            "data-chosen": holds && !open ? "" : undefined,
-            style: place(i),
-            className: ROW,
-          };
-          const name = <span className="truncate">{versionLabel(v)}</span>;
-          const options = (indent = "") =>
-            [v, ...betas].map((b) => (
-              <Option key={b.key} version={b} i={i} className={indent} />
-            ));
-          if (inline)
-            return (
-              <div key={v.key} className="contents">
-                <MenuItem
-                  {...row}
-                  closeOnSelect={false}
-                  aria-expanded={open}
-                  onSelect={() => setUnfolded(open ? undefined : v.key)}
-                >
-                  {name}
-                  <IconChevronRight
-                    className={`size-3.5 shrink-0 text-neutral-500 transition-transform duration-150 ${open ? "rotate-90" : ""}`}
-                  />
-                </MenuItem>
-                {open && options("ps-6")}
-              </div>
-            );
+      {rows.map(({ v, betas }: { v: Version; betas?: Version[] }, n) => {
+        const i = n + 1;
+        if (!betas) return <Option key={v.key} version={v} i={i} />;
+        const key = `${v.key} betas`;
+        const holds = chosen?.of === v.key;
+        const open = inline && unfolded === v.key;
+        const row = {
+          "data-glass-item": "",
+          "data-chosen": holds && !open ? "" : undefined,
+          style: place(i),
+          className: ROW,
+        };
+        const name = <span className="truncate">{releaseTitle(v)} betas</span>;
+        const options = (indent = "") =>
+          betas.map((b) => (
+            <Option key={b.key} version={b} i={i} className={indent} />
+          ));
+        if (inline)
           return (
-            <MenuSub key={v.key}>
-              <MenuSubTrigger {...row}>
-                {name}
-                <IconChevronRight className="size-3.5 shrink-0 text-neutral-500" />
-              </MenuSubTrigger>
-              {/* From the row, 6 px inside its menu: 8 px clear of the menu, their first rows level. */}
-              <MenuSubContent
-                data-glass-skip=""
-                sideOffset={14}
-                alignOffset={-6}
-                render={
-                  <GlassCard
-                    tint={GLASS.tint}
-                    blur={GLASS.blur}
-                    optics={{
-                      ...SURFACE_CARD.optics,
-                      frostMix: GLASS.frostMix,
-                      shadowAdapt: 1,
-                    }}
-                    className={SUBMENU}
-                  />
-                }
+            <div key={key} className="contents">
+              <MenuItem
+                {...row}
+                closeOnSelect={false}
+                aria-expanded={open}
+                onSelect={() => setUnfolded(open ? undefined : v.key)}
               >
-                <MenuRadioGroup
-                  value={value}
-                  onValueChange={onPick}
-                  className="flex flex-col"
-                >
-                  {options()}
-                </MenuRadioGroup>
-              </MenuSubContent>
-            </MenuSub>
+                {name}
+                <IconChevronRight
+                  className={`size-3.5 shrink-0 text-neutral-500 transition-transform duration-150 ${open ? "rotate-90" : ""}`}
+                />
+              </MenuItem>
+              {open && options("ps-6")}
+            </div>
           );
-        })}
+        return (
+          <MenuSub key={key}>
+            <MenuSubTrigger {...row}>
+              {name}
+              <IconChevronRight className="size-3.5 shrink-0 text-neutral-500" />
+            </MenuSubTrigger>
+            {/* From the row, 6 px inside its menu: 8 px clear of the menu, their first rows level. */}
+            <MenuSubContent
+              data-glass-skip=""
+              sideOffset={14}
+              alignOffset={-6}
+              render={
+                <GlassCard
+                  tint={GLASS.tint}
+                  blur={GLASS.blur}
+                  optics={{
+                    ...SURFACE_CARD.optics,
+                    frostMix: GLASS.frostMix,
+                    shadowAdapt: 1,
+                  }}
+                  className={SUBMENU}
+                />
+              }
+            >
+              <MenuRadioGroup
+                value={value}
+                onValueChange={onPick}
+                className="flex flex-col"
+              >
+                {options()}
+              </MenuRadioGroup>
+            </MenuSubContent>
+          </MenuSub>
+        );
+      })}
     </MenuRadioGroup>
   );
 }
