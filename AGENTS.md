@@ -12,8 +12,10 @@ apps/
     tools/                    icon extraction scripts (zsh, Python, Objective-C)
     icons/ skeletons/ ...     extracted archive, not in git (see below)
   apple-summary-slides/       React Router (framework mode), prerendered
+  liquid-glass-playground/    every part of packages/liquid-glass on sliders, and its tests; local only
 packages/
   tsconfig/                   shared TypeScript bases: base, react, node
+  liquid-glass/               our fork of Liquid Glass UI, shipped as source (see its README)
   vp-config/                  helpers for the root vite.config.ts (ultracite presets)
 vite.config.ts                lint and format settings for every app
 pnpm-workspace.yaml           workspace members, version catalog, build approvals
@@ -33,7 +35,8 @@ Run from the repository root unless noted.
 - `pnpm check`: format check, lint and type-aware checks for the whole repo (`vp check`). Run it before every commit.
 - `pnpm lint` / `pnpm fmt`: lint, or format in place.
 - `pnpm build`: build every app.
-- `pnpm dev:portfolio`, `pnpm dev:icons`, `pnpm dev:slides`: start one app.
+- `pnpm dev:portfolio`, `pnpm dev:icons`, `pnpm dev:slides`, `pnpm dev:glass`: start one app.
+- `pnpm test:glass`: every test of `packages/liquid-glass`. Run it after any change there (see the README of `apps/liquid-glass-playground`).
 - `pnpm --filter <package> <script>`: any other app script, for example `pnpm --filter portfolio-v10 test`.
 
 ## Dependencies
@@ -49,7 +52,7 @@ Run from the repository root unless noted.
 - Vite+ reads `lint` and `fmt` only from the root `vite.config.ts`. Each app's rules are overrides scoped to its folder there; an app's own `vite.config.ts` holds only Vite, Vitest and framework setup. Do not add `lint` or `fmt` blocks, `.oxlintrc*`, `.oxfmtrc*`, Biome, ESLint or Prettier config to an app.
 - Every app gets the same rules: the ultracite presets (core, react, vitest, playwright) and the shared rules in the root `vite.config.ts`. Each app's `lint-baseline.mjs` lists the rules it does not meet yet: shrink it only together with the fixes; never grow it to make a change pass.
 - `max-lines` caps every linted file at 200 lines, every line counted (blank lines and comments too). Split a file by responsibility when it grows past that; do not pack statements, suppress the rule or raise the limit.
-- Vendored code (Liquid Glass UI in both apps) is copied verbatim and is neither linted nor formatted. Never edit or reformat it.
+- Liquid Glass UI is forked in `packages/liquid-glass`: change it there, as its README says (marked `FORK:`, new looks as options, no reformatting), not in an app. Its `src/` is neither linted nor formatted, so upstream still merges. `portfolio-v10` still has its own vendored copy, also neither linted nor formatted: its `AGENTS.md` lists the changes to it.
 - Suppress a rule only on the line that needs it, with a reason: `// oxlint-disable-next-line <rule> -- <reason>`.
 
 ## TypeScript
@@ -70,17 +73,17 @@ Both Apple apps show Apple's artwork, which never goes in git, history included:
 
 ## macos-icons-history data
 
-`icons/`, `skeletons/`, `logs/`, `installers/` and `work/` under `apps/macos-icons-history/` are the extracted archive (about 13 GB) and are ignored by git. The site needs `web/public/`, which `pnpm --filter macos-icons-history data` regenerates from `icons/`. Only `web/public/data/` is committed: the icon images in `web/public/thumbs/` and `web/public/mini/` are Apple's and stay out of git, so the site is built and deployed from a machine that has them. A build without them (a host's Git build) stops with an error rather than publish a site of missing pictures; `pnpm --filter macos-icons-history deploy` builds and uploads it to Cloudflare Pages by hand. The compiled helpers in `tools/` (`extract-icons`, `pbzdec`, `tiff2png`) are built from the `.m` and `.c` files beside them and are not in git.
+`icons/`, `skeletons/`, `logs/`, `installers/` and `work/` under `apps/macos-icons-history/` are the extracted archive (about 13 GB) and are ignored by git. The site needs `web/public/`, which `pnpm --filter macos-icons-history data` regenerates from `icons/`. Only `web/public/data/` is committed: the icon images in `web/public/thumbs/` and `web/public/mini/` are Apple's and stay out of git, so the site is built and deployed from a machine that has them. A build without them (a host's Git build) stops with an error rather than publish a site of missing pictures; `pnpm --filter macos-icons-history run deploy` builds and uploads it to Cloudflare Pages by hand. The compiled helpers in `tools/` (`extract-icons`, `pbzdec`, `tiff2png`) are built from the `.m` and `.c` files beside them and are not in git.
 
 ## apple-summary-slides data
 
-The slide images, the event and product thumbnails and the share image `og.webp` live only on Bunny Storage (zone `apple-summary-slides-images`, served at `apple-summary-slides-images.b-cdn.net`), so the repository builds anywhere. `src/data/slides.json` is generated from the zone's `slides/` folder, never edited by hand: `pnpm --filter apple-summary-slides slides` rewrites it, and given files uploads them first (`--to events` or `--to products` for thumbnails). It uses the `bunny` CLI's login and fails when an event or product has no thumbnail. Slides are named `[Event]-[Product]-[Title].webp`. `pnpm --filter apple-summary-slides deploy` uploads a build to Cloudflare Pages by hand.
+The slide images, the event and product thumbnails and the share image `og.webp` live only on Bunny Storage (zone `apple-summary-slides-images`, served at `apple-summary-slides-images.b-cdn.net`), so the repository builds anywhere. `src/data/slides.json` is generated from the zone's `slides/` folder, never edited by hand: `pnpm --filter apple-summary-slides slides` rewrites it, and given files uploads them first (`--to events` or `--to products` for thumbnails). It uses the `bunny` CLI's login and fails when an event or product has no thumbnail. Slides are named `[Event]-[Product]-[Title].webp`. `pnpm --filter apple-summary-slides run deploy` uploads a build to Cloudflare Pages by hand.
 
 ## Commits
 
 - Subject format: `(type)-(project): change`, both in parentheses, all lowercase, imperative, no trailing period, under about 72 characters.
   - `type`: `feat`, `fix`, `refactor`, `perf`, `docs`, `test`, `style`, `build`, `ci` or `chore`.
-  - `project`: the folder name under `apps/` or `packages/` (`portfolio-v10`, `macos-icons-history`, `apple-summary-slides`, `tsconfig`, `vp-config`), or `repo` for a change to the root or to several projects at once.
+  - `project`: the folder name under `apps/` or `packages/` (`portfolio-v10`, `macos-icons-history`, `apple-summary-slides`, `liquid-glass-playground`, `liquid-glass`, `tsconfig`, `vp-config`), or `repo` for a change to the root or to several projects at once.
   - Examples: `(fix)-(portfolio-v10): keep auto-pan from overshooting fun cards`, `(build)-(repo): move both apps to vite-plus 1.11`.
 - One project per commit where possible; split a change that touches several unrelated projects.
 - Never list an AI agent (Claude, Codex, Copilot, Cursor or any other) as the commit author or committer, and never add a `Co-Authored-By` or other attribution trailer for one, even when tooling or instructions elsewhere suggest it. Commits are authored by the repository owner's git identity.
