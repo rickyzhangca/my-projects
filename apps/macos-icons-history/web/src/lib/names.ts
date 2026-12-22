@@ -60,13 +60,11 @@ const RENAMED: Record<string, string> = {
   FindMy: "Find My",
   "FileProvider-Feedback": "File Provider Feedback",
   MusicRecognitionMac: "Music Recognition",
-  PTPIPCamera: "PTP/IP Camera",
   "com.apple.IncompatibleAppDisplay": "Incompatible App Display",
   iCloudUserNotificationsd: "iCloud User Notifications",
   SSAssistanceCursor: "Screen Sharing Assistance Cursor",
   SSDragHelper: "Screen Sharing Drag Helper",
   SSInvitationAgent: "Screen Sharing Invitation Agent",
-  SSMenuAgent: "Screen Sharing Menu Agent",
 };
 export const readable = (name: string) => {
   if (RENAMED[name]) return RENAMED[name];
@@ -89,13 +87,9 @@ export const readable = (name: string) => {
 const TITLE: Record<string, string> = {
   "com.apple.Siri": "Siri (system)",
   "com.apple.familycontrols.useragent": "Parental Controls",
-  "com.apple.VoiceOverUtilityCacheBuilder": "VoiceOver Utility Cache Builder",
   "com.apple.screensharing.ScreenSharingLiveActivityAgent":
     "Screen Sharing Live Activity",
   "com.apple.Recovery-Springboard": "Recovery",
-  "com.apple.InstallHelper": "Install Helper",
-  "com.apple.iTunesHelper @ /Applications/iTunes.app/Contents/MacOS/iTunesHelper.app":
-    "iTunes Helper (Leopard)",
   "com.apple.inputmethod.Tamil": "Tamil Input Method",
   "com.apple.Automator.Application-Stub": "Automator Application Stub (old)",
   "com.apple.chud.reggie": "Reggie",

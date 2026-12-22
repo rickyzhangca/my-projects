@@ -19,7 +19,6 @@ const CURRENT: Family[] = [
     ],
   ],
   ["com.apple.dock", ["com.apple.trash", "com.apple.trash.full"]],
-  ["com.apple.weather", ["com.apple.weather.menu"]],
   ["com.apple.Passwords", ["com.apple.Passwords.MenuBarExtra"]],
   ["com.apple.siri.launcher", ["com.apple.Siri"]],
   [
@@ -28,17 +27,20 @@ const CURRENT: Family[] = [
   ],
   [
     "com.apple.VoiceOver",
-    [
-      "com.apple.VoiceOverUtility",
-      "com.apple.VoiceOverQuickstart",
-      "com.apple.ScreenReaderUIServer",
-      "com.apple.VoiceOverUtilityCacheBuilder",
-    ],
+    ["com.apple.VoiceOverUtility", "com.apple.VoiceOverQuickstart"],
   ],
   ["com.apple.iCal", ["com.apple.CalendarFileHandler"]],
   [
     "com.apple.Image_Capture",
-    ["com.apple.AirScanScanner", "com.apple.BuildWebPage", "com.apple.MakePDF"],
+    [
+      "com.apple.AirScanScanner",
+      "com.apple.AutoImporter",
+      "com.apple.BuildSlideShow",
+      "com.apple.BuildWebPage",
+      "com.apple.ImageCaptureExtension",
+      "com.apple.ImageCaptureScripting",
+      "com.apple.MakePDF",
+    ],
   ],
   [
     "com.apple.Recovery-Springboard",
@@ -52,23 +54,12 @@ const CURRENT: Family[] = [
   [
     "com.apple.ProblemReporter",
     [
-      "com.apple.DiagnosticsReporter",
       "com.apple.EnhancedLogging",
       "com.apple.FileProvider-Feedback",
       "com.apple.DiagnosticsModeAssistant",
     ],
   ],
   ["com.apple.games", ["com.apple.GameTrampoline"]],
-  [
-    "com.apple.ImageCaptureService",
-    [
-      "com.apple.ImageCaptureExtension",
-      "com.apple.ImageCaptureScripting",
-      "com.apple.AutoImporter",
-      "com.apple.BuildSlideShow",
-    ],
-  ],
-  ["com.apple.AddressBook.abd", ["com.apple.AddressBook.sync"]],
   ["com.apple.PodcastCapture", ["com.apple.PodcastPublisher"]],
   ["com.apple.FirmwarePasswordUtility", ["com.apple.OpenFirmwarePassword"]],
   [
@@ -121,7 +112,6 @@ const CURRENT: Family[] = [
     "com.apple.AppleScriptUtility",
     [
       "com.apple.ScriptMenuApp",
-      "com.apple.FolderActionsDispatcher",
       "com.apple.ScriptEditor.id.cocoa-applet-template",
       "com.apple.ScriptEditor.id.droplet-with-settable-properties-template",
       "com.apple.ScriptEditor.id.file-processing-droplet-template",
@@ -140,7 +130,6 @@ const CURRENT: Family[] = [
       "com.apple.Calibration-Assistant",
     ],
   ],
-  ["com.apple.QuickLookDaemon", ["com.apple.quicklook.qlmanage"]],
   [
     "com.apple.syncserver",
     [

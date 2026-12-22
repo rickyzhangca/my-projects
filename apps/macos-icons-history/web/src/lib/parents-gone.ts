@@ -2,20 +2,10 @@ import type { Family } from "@/lib/parents";
 
 // The PARENT families (parents.ts) of apps gone from macOS.
 export const GONE: Family[] = [
-  [
-    "com.apple.iTunes",
-    [
-      "com.apple.iTunesHelper",
-      "com.apple.iTunesHelper @ /Applications/iTunes.app/Contents/MacOS/iTunesHelper.app",
-    ],
-  ],
+  ["com.apple.iTunes", ["com.apple.iTunesHelper"]],
   [
     "com.apple.dashboardlauncher",
-    [
-      "com.apple.dashboard.client",
-      "com.apple.dashboard.installer",
-      "com.apple.dashboard.widgetadvisory",
-    ],
+    ["com.apple.dashboard.client", "com.apple.dashboard.installer"],
   ],
   ["com.apple.garageband", ["com.apple.GarageBand Getting Started"]],
   ["com.apple.iDVD", ["com.apple.iDVD Getting Started"]],
@@ -33,7 +23,6 @@ export const GONE: Family[] = [
     "com.apple.InterfaceBuilder3",
     ["com.apple.IBCarbonSimulator", "com.apple.IBCocoaSimulator"],
   ],
-  ["com.apple.quicktimeplayer", ["com.apple.DefaultQuickTimePlayer"]],
   [
     "com.apple.java.JavaPreferences",
     [
@@ -72,25 +61,13 @@ export const GONE: Family[] = [
     ],
   ],
   ["com.apple.AirPortBaseStationAgent", ["com.apple.airport.diskagent"]],
-  ["com.apple.iChatAgent", ["com.apple.imagent"]],
+  ["com.apple.MobileSMS", ["com.apple.imagent"]],
   [
     "com.apple.PTPCamera",
     [
-      "com.apple.PTPIPCamera",
       "com.apple.Type1Camera",
-      "com.apple.Type1Scanner",
-      "com.apple.Type2Camera",
-      "com.apple.Type3Camera",
-      "com.apple.Type4Camera",
-      "com.apple.Type5Camera",
-      "com.apple.Type6Camera",
-      "com.apple.Type7Camera",
-      "com.apple.Type8Camera",
       "com.apple.MassStorage",
       "com.apple.MassStorageCamera",
-      "com.apple.TWAINBridge",
-      "com.apple.BluetoothCamera",
-      "com.apple.VirtualScanner",
     ],
   ],
 ];

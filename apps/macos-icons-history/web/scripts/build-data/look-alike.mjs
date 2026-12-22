@@ -53,6 +53,15 @@ const lookOf = (icon, name) =>
   name === "light-v4"
     ? (icon.variants?.[name]?.thumb ?? icon.thumb)
     : (icon.variants?.[name] ?? icon.variants?.[REPEATS[name]])?.thumb;
+const alike = async (p, q) => {
+  const { mean, block } = difference(
+    await fingerprint(p),
+    await fingerprint(q)
+  );
+  return mean < 1.25 && block < 5;
+};
+/** Whether the icons' default appearances look the same, whatever the others do. */
+export const sameDefaultLook = (x, y) => alike(x.thumb, y.thumb);
 export const looksSame = async (x, y) => {
   const images = [[x.thumb, y.thumb]];
   const names = new Set([
@@ -64,12 +73,6 @@ export const looksSame = async (x, y) => {
     if (!pair[0] || !pair[1]) return false;
     images.push(pair);
   }
-  for (const [p, q] of images) {
-    const { mean, block } = difference(
-      await fingerprint(p),
-      await fingerprint(q)
-    );
-    if (mean >= 1.25 || block >= 5) return false;
-  }
+  for (const [p, q] of images) if (!(await alike(p, q))) return false;
   return true;
 };

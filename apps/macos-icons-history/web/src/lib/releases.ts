@@ -40,21 +40,19 @@ export const latestRelease = <V extends Release>(versions: V[]) =>
 
 /**
  * Whether an app's history shows the release at `i`. Every release has its place, shipped or not;
- * a beta only where the app's icon there was a design of its own, unlike the icon in the release
- * before and the one the beta led to (`of`): a design tried out and dropped, or a new app's first.
- * One the release first came with (`shipped`) is not, even if a later update changed it. A design
- * several betas in a row kept shows only in the first of them.
+ * a beta only where the app's icon there was a design of its own, unlike the one the beta led to
+ * (`of`) and any before it: a design tried out and dropped, or a new app's first. One the release
+ * first came with (`shipped`) is not, even if a later update changed it. Nor is an old design a beta
+ * still had after an update to the release before replaced it (Remote Desktop Message in 27 beta 1).
+ * A design several betas kept shows only in the first of them.
  */
 export const showsIn = (a: Shipped, versions: Release[], i: number) => {
   const v = versions[i];
   if (v.of === undefined) return true;
   const icon = a.icons[v.key];
   if (!icon || icon.shipped) return false;
-  const last = versions[i - 1];
-  const betaBefore = last?.of === v.of ? last?.key : undefined;
-  return ![releaseBefore(versions, i)?.key, betaBefore, v.of].some(
-    (k) => k !== undefined && a.icons[k]?.design === icon.design
-  );
+  const same = (k: string) => a.icons[k]?.design === icon.design;
+  return !same(v.of) && !versions.slice(0, i).some((b) => same(b.key));
 };
 /** The releases an app's history shows, oldest first. */
 export const columnsOf = <V extends Release>(a: Shipped, versions: V[]) =>

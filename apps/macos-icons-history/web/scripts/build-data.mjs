@@ -1,7 +1,8 @@
 // Builds the site's data from the extracted icons.
 //   ../icons/versions.json            [{ key, brand, name, version, build, year, of? }], oldest
 //                                     first; a beta's `of` is the key of the release it led to,
-//                                     a release's `first` its first build (first-builds.mjs)
+//                                     a release's `first` its first build, or several builds
+//                                     only compared with (first-builds.mjs)
 //   ../icons/<key>/manifest.jsonl     one record per app, written by tools/extract-icons
 //   ../icons/<key>/*.webp             full-resolution lossless originals
 // Writes public/data/icons.json, public/thumbs (512 px, for the grid) and public/mini (64 px, for
@@ -16,6 +17,7 @@ import sharp from "sharp";
 
 import { displayName, slugsFor } from "../src/lib/names.ts";
 import { dropDuplicateRows } from "./build-data/dedupe.mjs";
+import { markDefaultLooks } from "./build-data/default-look.mjs";
 import { numberDesigns } from "./build-data/designs.mjs";
 import {
   settleFirstBuilds,
@@ -24,6 +26,7 @@ import {
 import { mergeRenamedRows } from "./build-data/merge.mjs";
 import { iconsDir, imagesDir, pub } from "./build-data/paths.mjs";
 import { publishImages } from "./build-data/publish-images.mjs";
+import { dropRepeats } from "./build-data/repeats.mjs";
 
 const THUMB = 512;
 const MINI = 64;
@@ -47,6 +50,14 @@ const WIDGET_HOSTS = new Set(
   ].map((n) => `/System/Library/CoreServices/${n}.app`)
 );
 
+// Left out of a release's betas: a placeholder never finished and a beta's own installer.
+const NOT_FROM_BETAS = {
+  "10.10": [
+    "com.apple.AmbientDisplayUI",
+    "com.apple.InstallAssistant.OSX10Seed1",
+  ],
+};
+
 const versions = withFirstBuilds(
   JSON.parse(await readFile(path.join(iconsDir, "versions.json"), "utf8"))
 );
@@ -61,7 +72,8 @@ for (const v of versions) {
     .split("\n")
     .filter(Boolean)
     .map((l) => JSON.parse(l))
-    .filter((r) => !WIDGET_HOSTS.has(r.path));
+    .filter((r) => !WIDGET_HOSTS.has(r.path))
+    .filter((r) => !NOT_FROM_BETAS[v.of]?.includes(r.bundleId));
   const dirs = { thumbs: `thumbs/${v.key}`, mini: `mini/${v.key}` };
   await mkdir(path.join(imagesDir, dirs.thumbs), { recursive: true });
   await mkdir(path.join(imagesDir, dirs.mini), { recursive: true });
@@ -141,11 +153,13 @@ await rm(path.join(pub, "full"), { force: true });
 
 mergeRenamedRows(apps, shipped);
 await dropDuplicateRows(apps);
+dropRepeats(apps);
 
 // Number each app's designs, so the site can merge the releases that kept one and show only the
 // betas whose icon was a design of its own.
 const changes = await numberDesigns(apps, shipped);
 console.log(`${changes} icons changed from the one just before`);
+await markDefaultLooks(apps, shipped);
 const shown = settleFirstBuilds(apps, shipped);
 
 for (const a of apps.values()) {
