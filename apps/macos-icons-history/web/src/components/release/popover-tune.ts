@@ -1,7 +1,11 @@
 import type { GlassMorphTune } from "@/components/icon-popover/glass-popup";
 
-export const PANEL_W = 320;
+const PANEL_W = 320;
+const WIDE_W = 480; // two icons side by side, each about twice the grid's
 export const EDGE = 12;
+/** How wide a card is, as ReleaseCard sets it: `wide` when it compares two icons, and never wider than the window. */
+export const panelWidth = (wide: boolean) =>
+  Math.min(wide ? WIDE_W : PANEL_W, innerWidth - 2 * EDGE);
 export const GLASS_MORPH: GlassMorphTune = {
   frost: true,
   cornerStart: 22, // a 96 px icon's corner

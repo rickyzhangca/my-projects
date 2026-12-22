@@ -7,9 +7,9 @@ import {
   useGlassPopup,
 } from "@/components/icon-popover/glass-popup";
 import {
-  PANEL_W,
   EDGE,
   GLASS_MORPH,
+  panelWidth,
   SLIDE,
 } from "@/components/release/popover-tune";
 import { ReleaseCard } from "@/components/release/release-card";
@@ -34,10 +34,12 @@ import { rangeLabel } from "@/lib/runs";
 export function ReleasePopover({
   app,
   run,
+  wide = false,
   children,
 }: {
   app: App;
   run: Version[];
+  wide?: boolean; // two icons in it: a wider card
   children: ReactNode;
 }) {
   const glass = useGlassPopup({
@@ -86,11 +88,12 @@ export function ReleasePopover({
   const placeOf = (c: number) => {
     const r = trigger.current?.getBoundingClientRect() ?? new DOMRect();
     const w = r.width / cols();
+    const card = panelWidth(wide);
     const left =
       trigger.current?.closest("main")?.getBoundingClientRect().left ?? 0;
     return Math.min(
-      Math.max(r.left + w * (c + 0.5) - PANEL_W / 2, left + EDGE),
-      innerWidth - EDGE - PANEL_W
+      Math.max(r.left + w * (c + 0.5) - card / 2, left + EDGE),
+      innerWidth - EDGE - card
     );
   };
   // A zero-width line where the card's left edge goes, as tall as the cell. Popover reads it again on
@@ -182,7 +185,7 @@ export function ReleasePopover({
             {armed && <GlassPopupAnchor popup={glass} />}
           </span>
         </PopoverTrigger>
-        <ReleaseCard glass={glass} anchor={anchor}>
+        <ReleaseCard glass={glass} anchor={anchor} wide={wide}>
           {children}
         </ReleaseCard>
       </Popover>

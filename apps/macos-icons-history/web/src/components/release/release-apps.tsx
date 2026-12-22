@@ -104,7 +104,12 @@ function KindGrid({
                 {CHANGE[change].label}
               </StillBadge>
             )}
-            <ReleasePopover app={a} run={[v]}>
+            <ReleasePopover
+              key={`${change === "updated" && !!before}`} // the card keeps the width it began with
+              app={a}
+              run={[v]}
+              wide={change === "updated" && !!before}
+            >
               <Detail
                 app={a}
                 run={[v]}
