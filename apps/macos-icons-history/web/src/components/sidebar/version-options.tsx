@@ -1,3 +1,5 @@
+import { GlassCard } from "@my-projects/liquid-glass/glass-card";
+import { SURFACE_CARD } from "@my-projects/liquid-glass/glass-popup";
 import { IconChevronRight } from "@tabler/icons-react";
 import {
   MenuItem,
@@ -9,9 +11,8 @@ import {
 } from "@ui-sdk/react/menu";
 import { type CSSProperties, useState } from "react";
 
-import { SURFACE_CARD } from "@/components/icon-popover/glass-popup";
-import { GlassCard } from "@/components/liquid-glass/glass-card";
 import type { Version } from "@/lib/catalog";
+import { GLASS } from "@/lib/glass";
 import { releaseTitle } from "@/lib/names";
 
 // The release filter's rows, the newest release first. A release with betas is one row that opens
@@ -19,19 +20,11 @@ import { releaseTitle } from "@/lib/names";
 // phone) they unfold in the list, under the row, rather than cover it.
 export const ALL = "all";
 
-/** The glass of the list, and of a submenu beside it: its rim bends the page as a rounded bezel does. */
-export const GLASS = {
-  tint: 0.7,
-  blur: 10,
-  frostMix: 1,
-  bezel: { refraction: 2.6, dispersion: 0.6, rimShine: 0.7 },
-};
-
 // (`data-chosen` on a row that holds the chosen release out of sight.)
 const ROW =
   "relative flex h-8 shrink-0 cursor-pointer items-center justify-between gap-3 rounded-[10px] px-2.5 outline-none select-none active:bg-black/[0.1] data-[highlighted]:bg-black/[0.04] data-[open]:bg-black/[0.04] data-[checked]:bg-black/[0.08] data-chosen:bg-black/[0.08]";
 const SUBMENU =
-  "w-56 origin-(--transform-origin) overflow-visible! rounded-2xl p-1.5 text-[13px] text-neutral-900 outline-none transition-[opacity,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] data-[ending-style]:scale-[0.97] data-[ending-style]:opacity-0 data-[ending-style]:duration-100 data-[starting-style]:scale-[0.97] data-[starting-style]:opacity-0 motion-reduce:transition-none";
+  "w-56 origin-(--transform-origin) overflow-visible! rounded-smooth-16 p-1.5 text-[13px] text-neutral-900 outline-none transition-[opacity,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] data-[ending-style]:scale-[0.97] data-[ending-style]:opacity-0 data-[ending-style]:duration-100 data-[starting-style]:scale-[0.97] data-[starting-style]:opacity-0 motion-reduce:transition-none";
 
 export const versionLabel = (v: Version) =>
   v.name ? `${releaseTitle(v)}, ${v.name}` : releaseTitle(v);
@@ -140,10 +133,8 @@ export function VersionOptions({
                     blur={GLASS.blur}
                     optics={{
                       ...SURFACE_CARD.optics,
-                      ...GLASS.bezel,
-                      bendMode: "bezel",
-                      bendDepth: undefined, // as wide as the list's
                       frostMix: GLASS.frostMix,
+                      shadowAdapt: 1,
                     }}
                     className={SUBMENU}
                   />

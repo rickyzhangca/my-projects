@@ -1,8 +1,17 @@
-import { GlassTabs } from "@/components/icon-popover/glass-tabs";
+import { GlassTabs } from "@my-projects/liquid-glass/glass-tabs";
+
 import { type Icon, imageFor, STYLES } from "@/lib/catalog";
 
+// The glass over the icons bends them only at its rim, and is unlit: the kit's lights are white and
+// washed the icons out, worst on the dark row. It gives as it moves, as a drop would.
+const LENS = {
+  even: true,
+  light: false,
+  stretch: 1,
+};
+
 // The light styles in one row, the dark ones in the next: each GlassTabs, whose glass slides
-// to the chosen one (the fork, which bends the icons under it), made to hold icons (rounded
+// to the chosen one (which bends the icons under it), made to hold icons (rounded
 // square cells, so the glass is square too, and no gaps) on a plate as light or as dark as
 // its icons. Only the row with the shown style has a selection.
 export function StyleTabs({
@@ -31,6 +40,7 @@ export function StyleTabs({
             value={row.some((st) => st.value === shown) ? shown : null}
             onValueChange={onShow}
             size="lg"
+            lens={LENS}
             options={row.map((st) => ({
               value: st.value,
               "aria-label": st.label,
@@ -45,7 +55,7 @@ export function StyleTabs({
               ),
             }))}
             highlightClassName={dark ? "bg-neutral-600" : "bg-white"}
-            className={`!gap-0 rounded-[14px] !p-0.5 [&_[data-glass-highlight]]:!rounded-xl [&_[role=radio]]:!h-10 [&_[role=radio]]:!rounded-xl [&_[role=radio]]:!px-1 ${dark ? "!bg-neutral-800" : ""}`}
+            className={`rounded-smooth-14 [&_[data-glass-highlight]]:!rounded-smooth-12 [&_[role=radio]]:!rounded-smooth-12 !gap-0 !p-0.5 [&_[role=radio]]:!h-10 [&_[role=radio]]:!px-1 ${dark ? "!bg-neutral-800" : ""}`}
           />
         );
       })}

@@ -1,28 +1,27 @@
-import { IconFilter2 } from "@tabler/icons-react";
-import { Menu, MenuContent, MenuTrigger } from "@ui-sdk/react/menu";
-import { useRef } from "react";
-
 import {
   type GlassMorphTune,
   GlassPopupAnchor,
   GlassPopupSurface,
   useGlassPopup,
-} from "@/components/icon-popover/glass-popup";
+} from "@my-projects/liquid-glass/glass-popup";
+import { IconFilter2 } from "@tabler/icons-react";
+import { Menu, MenuContent, MenuTrigger } from "@ui-sdk/react/menu";
+import { useRef } from "react";
+
 import {
-  GLASS,
   versionLabel,
   VersionOptions,
 } from "@/components/sidebar/version-options";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import type { Version } from "@/lib/catalog";
+import { GLASS } from "@/lib/glass";
 
 // The sidebar's release filter: GlassSelect's list, swelling out of a round filter button beside
 // the search field on a neck that thins and snaps (GlassSelect itself only comes with a labelled,
-// full-width button). On the icon popover's fork of the popup, for its FORK options: the button is
-// the search field's material (its tint, no drop shadow of its own), filled with blue while a
-// release is chosen, and the list keeps the page's frosted glass whatever the button's colour.
-// "all" lists every app; a release lists the apps that shipped in it. A menu and not a select, for
-// the submenus the betas are in.
+// full-width button). Tuned (GlassMorphTune) so the button is the search field's material (its
+// tint, no drop shadow of its own), filled with blue while a release is chosen, and the list keeps
+// the page's frosted glass whatever the button's colour. "all" lists every app; a release lists the
+// apps that shipped in it. A menu and not a select, for the submenus the betas are in.
 
 const TUNE: GlassMorphTune = {
   controlShadow: 0,
@@ -43,6 +42,7 @@ const TUNE: GlassMorphTune = {
   // Frosted as the page's popovers are, as glass: `frost` would paint a CSS card in its place,
   // which follows the surface but not the neck it swells out on.
   card: GLASS,
+  shadowAdapt: 1,
   pace: { open: 2.8, close: 1.5 }, // quick's stretch is 2.12 and 1.12
 };
 
@@ -110,7 +110,7 @@ export function VersionFilter({
         side="bottom"
         align="start" // out over the page, clear of the sidebar's list
         sideOffset={10}
-        className="w-64 rounded-2xl p-1.5 text-[13px] text-neutral-900 outline-none"
+        className="rounded-smooth-16 w-64 p-1.5 text-[13px] text-neutral-900 outline-none"
       >
         <GlassPopupSurface popup={popup} />
         <div data-glass-list="" className="rounded-[10px]">

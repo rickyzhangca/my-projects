@@ -3,7 +3,7 @@ import { imageFor, styleOf } from "@/lib/catalog";
 
 /** The plate behind a popover's icon or icons; it fades with the card, the icon on it does not. */
 export const PLATE =
-  "relative isolate rounded-2xl before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:opacity-(--glass-out) before:transition-colors";
+  "relative isolate rounded-smooth-16 before:absolute before:inset-0 before:-z-10 before:rounded-smooth-inherit before:opacity-(--glass-out) before:transition-colors";
 
 /**
  * An icon in a style, large. The `hero` is the one the popover grows out of: the grid's own icon,

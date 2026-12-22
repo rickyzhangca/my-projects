@@ -309,6 +309,9 @@ importers:
       '@base-ui/react':
         specifier: 'catalog:'
         version: 1.10.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@my-projects/liquid-glass':
+        specifier: workspace:*
+        version: link:../../../packages/liquid-glass
       '@tabler/icons-react':
         specifier: ^3.60.0
         version: 3.60.0(react@19.3.1)

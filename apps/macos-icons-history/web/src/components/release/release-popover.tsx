@@ -1,11 +1,11 @@
-import { Popover, PopoverTrigger } from "@ui-sdk/react/popover";
-import { type ReactNode, useRef, useState } from "react";
-
 import {
   GlassPopupAnchor,
   GlassPopupContext,
   useGlassPopup,
-} from "@/components/icon-popover/glass-popup";
+} from "@my-projects/liquid-glass/glass-popup";
+import { Popover, PopoverTrigger } from "@ui-sdk/react/popover";
+import { type ReactNode, useRef, useState } from "react";
+
 import {
   EDGE,
   GLASS_MORPH,
@@ -16,15 +16,14 @@ import { ReleaseCard } from "@/components/release/release-card";
 import type { Version, App } from "@/lib/catalog";
 import { rangeLabel } from "@/lib/runs";
 
-// A run's details (`children`), in a frosted popover that the clicked icon becomes.
+// A run's details (`children`), in a glass popover that the clicked icon becomes.
 //
 // The popover's control is a box laid over that icon, of its size and corners, so the card grows out
-// of the icon itself rather than out of the whole cell. Tuned for this (GLASS_MORPH, and the fork in
-// components/icon-popover): the card's big icon (data-glass-hero) lies exactly over the grid's icon
-// while the card is the icon's size and rides it out to its place, so the icon itself grows into the
-// card and the card draws back into it, ending as the icon. The card keeps the icon's rounded-square
-// corners all the way to its own and is frosted, not glass; it fades in as it leaves the icon and out
-// as it lands, and the rest of the contents fade with it.
+// of the icon itself rather than out of the whole cell. Tuned for this (GLASS_MORPH): the card's big
+// icon (data-glass-hero) lies exactly over the grid's icon while the card is the icon's size and
+// rides it out to its place, so the icon itself grows into the card and the card draws back into it,
+// ending as the icon. The card keeps the icon's rounded-square corners all the way to its own; it
+// fades in as it leaves the icon and out as it lands, and the rest of the contents fade with it.
 //
 // Placed beside a zero-width anchor at the clicked column, so the card is centred on that icon
 // (kept inside the main column) with its top on the cell's top; when the room below is short it

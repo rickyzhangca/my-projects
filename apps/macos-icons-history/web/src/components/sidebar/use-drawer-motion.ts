@@ -1,12 +1,12 @@
-import { useLayoutEffect, useRef } from "react";
-
 import {
   clamp,
   lerp,
   smooth,
   type Spring,
   stepSpring,
-} from "@/components/liquid-glass/engine";
+} from "@my-projects/liquid-glass/engine";
+import { fitCorner } from "@my-projects/liquid-glass/glass-corner";
+import { useLayoutEffect, useRef } from "react";
 
 // The drawer's way out of the glass button it is opened by, and back into it, on the glass's own
 // kind of springs, so it can be turned round half way without a jump. Its plate (the frosted
@@ -25,6 +25,10 @@ const CLOSE = {
 const BUTTON = { at: 12, size: 40 };
 /** The drawer's corners, px. Where it fills the screen it loses them as it arrives. */
 const RADIUS = 26;
+/** The curve of `rounded-smooth-*` (index.css), where the browser has it: k, and × the radius. */
+const SMOOTH = CSS.supports("corner-shape: superellipse(1.72)")
+  ? { curve: 1.72, reach: 1.54 }
+  : { curve: 1, reach: 1 };
 /** The longest step, s: the first frame is a long one, and would skip the start. */
 const STEP = 1 / 40;
 
@@ -66,7 +70,15 @@ export function useDrawerMotion(narrow: boolean, open: boolean) {
       glass.style.translate = `${at}px ${top}px`;
       glass.style.width = `${width}px`;
       glass.style.height = `${height}px`;
-      glass.style.borderRadius = `${r}px`;
+      // (Its content is clipped to the circle as round: `clip-path` has no other corner.)
+      const { radius, curve } = fitCorner(
+        r * SMOOTH.reach,
+        SMOOTH.curve,
+        Math.min(width, height) / 2
+      );
+      glass.style.borderRadius = `${radius}px`;
+      if (SMOOTH.curve > 1)
+        glass.style.setProperty("corner-shape", `superellipse(${curve})`);
       // Filling the screen it has no edge to draw.
       glass.style.boxShadow = fills && h.x >= 1 ? "none" : "";
       glass.style.opacity = `${smooth(0, 0.12, w.x)}`;
@@ -83,6 +95,7 @@ export function useDrawerMotion(narrow: boolean, open: boolean) {
       glass.style.width = "";
       glass.style.height = "";
       glass.style.borderRadius = "";
+      glass.style.removeProperty("corner-shape");
       box.style.clipPath = "";
     };
 

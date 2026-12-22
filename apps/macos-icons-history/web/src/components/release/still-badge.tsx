@@ -1,13 +1,12 @@
-import { useEffect, useRef } from "react";
-
 import {
   getGlassEngine,
   type GlassLens,
   type GlassView,
   rgbCss,
   surfaceColorOf,
-} from "@/components/liquid-glass/engine";
-import { GlassStyles } from "@/components/liquid-glass/glass-layer";
+} from "@my-projects/liquid-glass/engine";
+import { GlassStyles } from "@my-projects/liquid-glass/glass-layer";
+import { useEffect, useRef } from "react";
 
 // GlassBadge's lens under a word that stands still (on the glass, not in it: the rim bent the
 // letters' tails into specks along its edge). GlassBadge itself always scrolls its text and

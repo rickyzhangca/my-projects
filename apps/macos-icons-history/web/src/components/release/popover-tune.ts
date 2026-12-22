@@ -1,4 +1,6 @@
-import type { GlassMorphTune } from "@/components/icon-popover/glass-popup";
+import type { GlassMorphTune } from "@my-projects/liquid-glass/glass-popup";
+
+import { GLASS } from "@/lib/glass";
 
 const PANEL_W = 320;
 const WIDE_W = 480; // two icons side by side, each about twice the grid's
@@ -7,7 +9,8 @@ export const EDGE = 12;
 export const panelWidth = (wide: boolean) =>
   Math.min(wide ? WIDE_W : PANEL_W, innerWidth - 2 * EDGE);
 export const GLASS_MORPH: GlassMorphTune = {
-  frost: true,
+  card: GLASS,
+  shadowAdapt: 1, // deeper over icons and text, fainter over blank page
   cornerStart: 22, // a 96 px icon's corner
   seed: 1,
   // Popover's springs, calmed: the side that grows the most without a bounce, the other with a hint
@@ -21,7 +24,7 @@ export const GLASS_MORPH: GlassMorphTune = {
   kick: 0,
   firstStep: 1 / 60,
   contentFade: 0.12,
-  contentLight: 0.3, // a glint on the icon: at full strength it washed out to white
+  contentLight: 0, // no flash of light over the icon as the card opens
   contentBlur: 0, // the hero stays sharp: it is the icon
   zoom: 1,
   drop: 10,

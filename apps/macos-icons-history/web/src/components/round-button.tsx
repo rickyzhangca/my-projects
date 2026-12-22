@@ -1,9 +1,8 @@
-import type { ReactNode } from "react";
-
 import {
   GlassLayer,
   type GlassOptics,
-} from "@/components/liquid-glass/glass-layer";
+} from "@my-projects/liquid-glass/glass-layer";
+import type { ReactNode } from "react";
 
 // The search field's material (GlassInput's OPTICS) without its shadow, as the filter button beside
 // it has: on the sidebar, its dark edge line is what shows the button.
@@ -19,17 +18,14 @@ const FLUSH: GlassOptics = {
   outlineWidth: 0.85,
   shadow: 0,
 };
-// Over the page: a shadow, and a rim that bends what passes under it as the menus' does.
+// Over the page: a shadow, and a line of light on its rim as the menus have.
 const FLOATING: GlassOptics = {
   ...FLUSH,
-  bendMode: "bezel",
-  bendDepth: 0.6,
-  refraction: 2.6,
-  dispersion: 0.5,
   rimShine: 0.6,
   saturation: 1.5,
   outlineAlpha: 0.1,
   shadow: 1,
+  shadowAdapt: 1, // deeper over text and icons, fainter over blank page
 };
 
 /** A round glass button with an icon: over the page with a shadow, or `flush` on a panel, in

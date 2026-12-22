@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "@my-projects/liquid-glass/styles.css";
 /* Generated images (public/full links to ../icons) hold no class names; scanning them made every
    extraction trigger a CSS rebuild. */
 @source not "../public";
@@ -8,6 +9,21 @@
     -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue",
     sans-serif;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Corners that ease into the edges beside them, as the system's do, as round as `rounded-[<n>px]`:
+   glass reads them off its element and draws the same curve (glass-corner.ts has the numbers).
+   Circles where a browser has no corner-shape. `rounded-smooth-inherit`: the parent's. */
+@utility rounded-smooth-* {
+  border-radius: calc(--value(integer) * 1px);
+  @supports (corner-shape: superellipse(1.72)) {
+    border-radius: calc(--value(integer) * 1.54px);
+    corner-shape: superellipse(1.72);
+  }
+}
+@utility rounded-smooth-inherit {
+  border-radius: inherit;
+  corner-shape: inherit;
 }
 
 /* Not inherited: it changes as the list scrolls, and would restyle every row in it. */

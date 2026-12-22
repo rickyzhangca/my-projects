@@ -53,7 +53,7 @@ export default defineConfig({
             },
             {
               name: "glass",
-              test: /src[\\/]components[\\/](liquid-glass|icon-popover)[\\/]/,
+              test: /packages[\\/]liquid-glass[\\/]/,
               priority: 10,
             },
           ],

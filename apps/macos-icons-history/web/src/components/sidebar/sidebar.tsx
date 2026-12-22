@@ -1,7 +1,7 @@
+import { GlassInput } from "@my-projects/liquid-glass/glass-input";
 import { IconX } from "@tabler/icons-react";
 import type { RefObject } from "react";
 
-import { GlassInput } from "@/components/liquid-glass/glass-input";
 import { RoundButton } from "@/components/round-button";
 import { AppList } from "@/components/sidebar/app-list";
 import { useDrawerMotion } from "@/components/sidebar/use-drawer-motion";
@@ -16,7 +16,7 @@ const NO_SHADOW = { shadow: 0 };
 // Where the drawer lies: inset from the window, over the button in its corner. On a phone held
 // upright, too narrow to leave room beside it to press, it fills the screen and has a close button.
 const DRAWER =
-  "fixed top-2 left-2 z-40 h-[calc(100dvh-1rem)] w-80 rounded-[26px] max-[28rem]:top-0 max-[28rem]:left-0 max-[28rem]:h-dvh max-[28rem]:w-full max-[28rem]:rounded-none";
+  "fixed top-2 left-2 z-40 h-[calc(100dvh-1rem)] w-80 rounded-smooth-26 max-[28rem]:top-0 max-[28rem]:left-0 max-[28rem]:h-dvh max-[28rem]:w-full max-[28rem]:rounded-none";
 
 interface SidebarProps {
   activeId: string;
@@ -91,7 +91,7 @@ export function Sidebar({
         className={
           narrow
             ? `${DRAWER} invisible flex flex-col overflow-hidden text-[13px]`
-            : "relative z-10 m-2 mr-0 flex w-72 shrink-0 flex-col overflow-hidden rounded-2xl bg-white text-[13px] shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_rgb(0_0_0/0.06)]"
+            : "rounded-smooth-16 relative z-10 m-2 mr-0 flex w-72 shrink-0 flex-col overflow-hidden bg-white text-[13px] shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_rgb(0_0_0/0.06)]"
         }
       >
         {/* Above the list: the search field's and the filter's glass swell past this box. */}

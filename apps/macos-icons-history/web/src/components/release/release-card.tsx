@@ -1,11 +1,11 @@
-import { PopoverContent } from "@ui-sdk/react/popover";
-import type { ReactNode } from "react";
-
 import {
   type GlassPopup,
   GlassPopupContext,
   GlassPopupSurface,
-} from "@/components/icon-popover/glass-popup";
+} from "@my-projects/liquid-glass/glass-popup";
+import { PopoverContent } from "@ui-sdk/react/popover";
+import type { ReactNode } from "react";
+
 import { EDGE } from "@/components/release/popover-tune";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
@@ -30,7 +30,7 @@ export function ReleaseCard({
       collisionPadding={EDGE}
       data-glass-popup=""
       data-glass-skip=""
-      className={`group/glass z-50 flex max-h-(--available-height) max-w-[calc(100vw-1.5rem)] flex-col rounded-[26px] p-2 text-[15px] text-neutral-900 outline-none data-[glass-tone=dark]:text-white ${wide ? "w-120" : "w-80"}`}
+      className={`group/glass rounded-smooth-26 z-50 flex max-h-(--available-height) max-w-[calc(100vw-1.5rem)] flex-col p-2 text-[15px] text-neutral-900 outline-none data-[glass-tone=dark]:text-white ${wide ? "w-120" : "w-80"}`}
     >
       <GlassPopupSurface popup={glass} />
       <GlassPopupContext.Provider value={null}>

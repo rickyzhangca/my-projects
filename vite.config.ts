@@ -23,11 +23,6 @@ const apps = [
 const generated = [
   // Liquid Glass UI is vendored verbatim; update it from upstream, never by hand.
   "apps/portfolio-v10/src/components/liquid-glass/**",
-  "apps/macos-icons-history/web/src/components/liquid-glass/**",
-  // Forks of it, kept in its style so upstream changes can be carried over.
-  "apps/macos-icons-history/web/src/components/icon-popover/glass-popup.tsx",
-  "apps/macos-icons-history/web/src/components/icon-popover/glass-lens.tsx",
-  "apps/macos-icons-history/web/src/components/icon-popover/glass-tabs.tsx",
   // Our fork of it, kept in its style so upstream changes merge (its README).
   "packages/liquid-glass/src/**",
   "apps/portfolio-v10/e2e/visual/__snapshots__/**",
