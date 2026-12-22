@@ -3,6 +3,7 @@ import { memo, useRef } from "react";
 import { Detail } from "@/components/release/detail";
 import { IconImage } from "@/components/release/icon-image";
 import { ReleasePopover } from "@/components/release/release-popover";
+import { StillBadge } from "@/components/release/still-badge";
 import type { App, Version } from "@/lib/catalog";
 import { releaseTitle } from "@/lib/names";
 import { changeIn, releaseBefore } from "@/lib/releases";
@@ -12,8 +13,8 @@ import { useCols } from "@/lib/use-cols";
 
 // New icons in orange, updated ones in blue; an icon as it was in the release before goes unmarked.
 const CHANGE = {
-  new: { label: "New", tone: "text-orange-600" },
-  updated: { label: "Updated", tone: "text-blue-600" },
+  new: { label: "New", tone: "bg-orange-500" },
+  updated: { label: "Updated", tone: "bg-blue-500" },
 } as const;
 
 // A release's page: every app that shipped in it, with its icon there, in the sidebar's sections,
@@ -74,7 +75,7 @@ function KindGrid({
   return (
     <ul
       ref={ref}
-      className="grid auto-rows-fr"
+      className="grid"
       style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
     >
       {apps.map((a, i) => {
@@ -85,7 +86,7 @@ function KindGrid({
         return (
           <li
             key={a.id}
-            className={`relative flex flex-col justify-center border-r border-b border-black/10 p-3 hover:bg-white max-md:p-2 ${i < cols ? "border-t" : ""} ${i % cols === 0 ? "border-l" : ""} ${corners}`}
+            className={`relative border-r border-b border-black/10 px-3 pt-8 pb-5 hover:bg-white max-md:px-2 max-md:pb-3 ${i < cols ? "border-t" : ""} ${i % cols === 0 ? "border-l" : ""} ${corners}`}
           >
             <div className="pointer-events-none flex flex-col items-center gap-3 text-center max-md:gap-2">
               <IconImage
@@ -93,17 +94,16 @@ function KindGrid({
                 name={`${a.name} icon in ${releaseTitle(v)}`}
                 className="size-24 max-md:size-20"
               />
-              <span className="flex flex-col items-center">
-                <span className="line-clamp-2 text-xs font-medium">
-                  {a.name}
-                </span>
-                {change && (
-                  <span className={`text-[11px] ${CHANGE[change].tone}`}>
-                    {CHANGE[change].label}
-                  </span>
-                )}
-              </span>
+              <span className="line-clamp-2 text-xs font-medium">{a.name}</span>
             </div>
+            {change && (
+              // In the corner, above the icon, so the names of a row stay on one line.
+              <StillBadge
+                className={`absolute top-2 right-2 text-white ${CHANGE[change].tone}`}
+              >
+                {CHANGE[change].label}
+              </StillBadge>
+            )}
             <ReleasePopover app={a} run={[v]}>
               <Detail
                 app={a}
