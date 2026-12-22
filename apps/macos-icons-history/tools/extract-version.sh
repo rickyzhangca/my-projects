@@ -3,7 +3,16 @@
 #
 # usage: extract-version.sh "<Install macOS X.app>" <versionKey>
 #        extract-version.sh <SharedSupport.dmg> <versionKey>
-#        extract-version.sh --from-skeleton <versionKey>   (re-run from skeletons/<key>, no installer)
+#        extract-version.sh <folder> <versionKey>   (an OTA update's members, as ota-fetch.py
+#                                                    leaves them: <folder>/AssetData/payloadv2/...)
+#        extract-version.sh --from-skeleton <versionKey> [<render>]
+#            (re-run from skeletons/<key>, no installer; <render> is a folder holding the icons/ and
+#             manifest.jsonl that extract-icons wrote elsewhere)
+#
+# IconServices draws Icon Composer icons (macOS 26 on) in the running system's own style: macOS 27
+# lights macOS 26's glass from above instead of at 45 degrees. So run extract-icons on the major
+# version the icons belong to (a virtual machine will do, a fresh one per build: LaunchServices
+# badges apps it remembers from deleted folders) and pass its output as <render>.
 #
 # Streams the installer's payload (pbz*-compressed Apple Archive chunks inside the update zip
 # inside SharedSupport.dmg) and unpacks only each app's Info.plist, .icns and Assets.car, so the
@@ -14,6 +23,7 @@ set -euo pipefail
 
 INSTALLER=$1
 KEY=$2
+RENDER=${3:-}
 HERE=${0:A:h}
 PROJECT=${HERE:h}
 # The skeleton (Info.plists + icon files, a few hundred MB) is kept for good, so a later change to
@@ -25,18 +35,27 @@ if [[ $INSTALLER == --from-skeleton ]]; then
   [[ -d $WORK/root && -f $WORK/all-paths.txt.gz ]] || { echo "no skeleton at $WORK" >&2; exit 1; }
   echo "macOS $KEY: exporting from the kept skeleton"
 else
-# Either an "Install macOS X.app" or its SharedSupport.dmg on its own (what we keep for 11–13,
-# taken out of Apple's InstallAssistant.pkg).
-if [[ $INSTALLER == *.dmg ]]; then DMG=$INSTALLER; else DMG="$INSTALLER/Contents/SharedSupport/SharedSupport.dmg"; fi
-[[ -f $DMG ]] || { echo "no SharedSupport.dmg in $INSTALLER" >&2; exit 1; }
-
-MNT=$(mktemp -d /tmp/shared-support.XXXX)
-hdiutil attach -nobrowse -readonly -mountpoint "$MNT" "$DMG" >/dev/null 2>&1
-trap 'hdiutil detach "$MNT" >/dev/null 2>&1 || true' EXIT
-
-ZIP=$(ls "$MNT"/com_apple_MobileAsset_MacSoftwareUpdate/*.zip | head -1)
-CHUNKS=($(unzip -Z1 "$ZIP" | grep -E '^AssetData/payloadv2/payload\.[0-9]+$' | sort))
-echo "macOS $KEY: ${#CHUNKS} payload chunks in ${ZIP:t}"
+# The update's members: in the zip inside SharedSupport.dmg ("Install macOS X.app", or the dmg on
+# its own as we keep it for 11–13, taken out of Apple's InstallAssistant.pkg), or in a folder
+# (betas, from their OTA update: ota-fetch.py).
+if [[ -d $INSTALLER/AssetData ]]; then
+  ZIP=
+  members() { (cd "$INSTALLER" && find AssetData -type f) }
+  member() { cat "$INSTALLER/$1" }
+  FROM=${INSTALLER:t}
+else
+  if [[ $INSTALLER == *.dmg ]]; then DMG=$INSTALLER; else DMG="$INSTALLER/Contents/SharedSupport/SharedSupport.dmg"; fi
+  [[ -f $DMG ]] || { echo "no SharedSupport.dmg in $INSTALLER" >&2; exit 1; }
+  MNT=$(mktemp -d /tmp/shared-support.XXXX)
+  hdiutil attach -nobrowse -readonly -mountpoint "$MNT" "$DMG" >/dev/null 2>&1
+  trap 'hdiutil detach "$MNT" >/dev/null 2>&1 || true' EXIT
+  ZIP=$(ls "$MNT"/com_apple_MobileAsset_MacSoftwareUpdate/*.zip | head -1)
+  members() { unzip -Z1 "$ZIP" }
+  member() { unzip -p "$ZIP" "$1" }
+  FROM=${ZIP:t}
+fi
+CHUNKS=($(members | grep -E '^AssetData/payloadv2/payload\.[0-9]+$' | sort))
+echo "macOS $KEY: ${#CHUNKS} payload chunks in $FROM"
 
 rm -rf "$WORK" && mkdir -p "$WORK/root" "$WORK/lists"
 # Only what an icon needs: each bundle's Info.plist and its Resources-level .icns / Assets.car.
@@ -45,16 +64,16 @@ rm -rf "$WORK" && mkdir -p "$WORK/root" "$WORK/lists"
 REGEX='(\.app/Contents/(Info\.plist|Resources|Resources/[^/]*\.(icns|car|tiff?))|CoreTypes\.bundle/Contents/Resources/[^/]*\.icns)$'
 
 # Hard links are not in the archive under their own path: pull their sources in the same pass.
-unzip -p "$ZIP" AssetData/payloadv2/links.txt > "$WORK/links.txt"
+member AssetData/payloadv2/links.txt > "$WORK/links.txt"
 python3 -I "$HERE/links.py" plan "$WORK/links.txt" "$REGEX" "$WORK/link-sources.txt" "$WORK/link-pairs.tsv"
 
 # Decoded Apple Archive stream of one payload chunk. pbzx (xz chunks, up to macOS 26) needs our
 # decoder; newer pbz* streams (pbzm in 27) aa reads itself.
 chunk() {
-  if [[ $(unzip -p "$ZIP" "$1" | head -c 4) == pbzx ]]; then
-    unzip -p "$ZIP" "$1" | python3 -I "$HERE/pbzx.py"
+  if [[ $(member "$1" | head -c 4) == pbzx ]]; then
+    member "$1" | python3 -I "$HERE/pbzx.py"
   else
-    unzip -p "$ZIP" "$1"
+    member "$1"
   fi
 }
 
@@ -71,9 +90,9 @@ python3 -I "$HERE/links.py" apply "$WORK/link-pairs.tsv" "$WORK/root"
 # Safari (and a few helpers) ship in the app cryptex, a RIDIFF10 patch against an empty image.
 # ipsw (brew install ipsw) applies it; we then copy just the icon files out of the result.
 : > "$WORK/lists/cryptex-app.txt"
-if unzip -Z1 "$ZIP" AssetData/payloadv2/image_patches/cryptex-app >/dev/null 2>&1; then
+if members | grep -qx AssetData/payloadv2/image_patches/cryptex-app; then
   echo "  patching app cryptex (Safari)"
-  unzip -p "$ZIP" AssetData/payloadv2/image_patches/cryptex-app > "$WORK/cryptex-app"
+  member AssetData/payloadv2/image_patches/cryptex-app > "$WORK/cryptex-app"
   (cd "$WORK" && ipsw ota patch rsr --cryptex cryptex-app >/dev/null)
   CX=$(mktemp -d /tmp/cryptex-app.XXXX)
   hdiutil attach -nobrowse -readonly -mountpoint "$CX" "$WORK/cryptex-app.dmg" >/dev/null 2>&1
@@ -103,7 +122,7 @@ if [[ -s $WORK/icon-refs.txt ]]; then
   echo
   python3 -I "$HERE/icon-refs.py" "$WORK/root" "$WORK/all-paths.txt.gz" "$WORK/icon-refs.txt"
 fi
-hdiutil detach "$MNT" >/dev/null 2>&1 || true
+if [[ -n $ZIP ]]; then hdiutil detach "$MNT" >/dev/null 2>&1 || true; fi
 fi
 
 # Exporting registers the skeleton's apps with LaunchServices and edits their plists (stub
@@ -111,7 +130,9 @@ fi
 EXPORT=$PROJECT/work/$KEY
 rm -rf "$EXPORT" && mkdir -p "$EXPORT" && cp -Rc "$WORK/root" "$EXPORT/root"
 rm -rf "$EXPORT/icons"
-if ! "$HERE/extract-icons" "$EXPORT/root" "$EXPORT/icons" > "$EXPORT/manifest.jsonl" 2> "$EXPORT/extract.err"; then
+if [[ -n $RENDER ]]; then
+  cp -Rc "$RENDER/icons" "$RENDER/manifest.jsonl" "$EXPORT/"
+elif ! "$HERE/extract-icons" "$EXPORT/root" "$EXPORT/icons" > "$EXPORT/manifest.jsonl" 2> "$EXPORT/extract.err"; then
   echo "macOS $KEY: extract-icons failed; icons/$KEY left unchanged, details in $EXPORT/extract.err" >&2
   exit 1
 fi
