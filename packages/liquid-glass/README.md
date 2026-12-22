@@ -1,0 +1,47 @@
+# Liquid Glass
+
+The repository's own fork of [Liquid Glass UI](https://liquidglass.onemorethink.dev/) (`bilalgursen/liquid-glass`, MIT, see `LICENSE`): the glass the apps draw their controls, menus and cards with. It holds only the files an app uses; copy another over from upstream when one is needed, at the commit in `package.json`.
+
+`macos-icons-history` uses it. `portfolio-v10` still has its own vendored copy, with changes of its own.
+
+## Using it
+
+```tsx
+import { GlassLayer } from "@my-projects/liquid-glass/glass-layer";
+```
+
+```css
+@import "tailwindcss";
+@import "@my-projects/liquid-glass/styles.css"; /* the kit's class names, for Tailwind */
+```
+
+It ships as source: the app's own build compiles it. A new file needs a line in `exports`.
+
+## Changing it
+
+- Change the source here rather than copying a file into an app. Mark each change with a `FORK:` comment, and list it at the top of the file.
+- A change to the look or the motion is an option that is off by default, so no app changes by surprise. The one exception is the bend, which is ours by default (see below). Fixes apply to every app.
+- Try it in the playground (`pnpm dev:glass`) and run its tests (`pnpm test:glass`); `apps/liquid-glass-playground/README.md` has the steps. A new option gets a control there.
+- Keep upstream's code style, and do not reformat, rename or move what you are not changing: `src/` is neither linted nor formatted, and files may be long, so that upstream's changes still merge.
+
+What the fork adds so far:
+
+- All glass bends as a rounded bezel by default, with the numbers in `glass-bezel.ts`: layers and fields, cards, popups with their controls, and the lens of tabs. Upstream's own bends are still there and tested: `optics.bendMode` `"edge"` (a layer's or a field's) or `"radial"` (a card's), and `bezel: false` for a lens, `morph.card` and `morph.controlOptics`. An app moving here from upstream or from a copy of its own changes its look unless it asks for them.
+- `GlassLens`, and `GlassTabs` through `lens`: `even`, `light` and `stretch` (it gives as it moves, `glass-flex.ts`). Pictures show in the lens, it is measured rightly inside a popover that opens scaled, and it lands once.
+- `GlassLayer`, and `GlassCard`, through `optics.shadowAdapt`, and popups through `morph.shadowAdapt`: the shadow follows what is under the glass (`glass-adapt.ts`).
+- Corners: glass takes the curve of its host's corners, not only their radius (`corner-shape: superellipse(k)`, `glass-corner.ts`), and pictures of the page show it. Without `corner-shape`, corners are circles as upstream's.
+- `useGlassPopup({ morph })`: `GlassMorphTune`, one popup's own motion, corners, frost and optics. An element marked `data-glass-hero` grows out of the control into its place.
+
+## Following upstream
+
+```bash
+pnpm --filter @my-projects/liquid-glass upstream --diff
+```
+
+shows what we changed. To bring in a newer release (`main`, or a tag or commit given after it), as a three-way merge of each file:
+
+```bash
+pnpm --filter @my-projects/liquid-glass upstream
+```
+
+Settle any conflicts left in the files, run `pnpm test:glass`, then build and look at every app that uses the package.

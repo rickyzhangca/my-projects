@@ -1,0 +1,43 @@
+{
+  "name": "@my-projects/liquid-glass",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./dom-snapshot": "./src/dom-snapshot.ts",
+    "./engine": "./src/engine.ts",
+    "./glass-bezel": "./src/glass-bezel.ts",
+    "./glass-card": "./src/glass-card.tsx",
+    "./glass-corner": "./src/glass-corner.ts",
+    "./glass-flex": "./src/glass-flex.ts",
+    "./glass-input": "./src/glass-input.tsx",
+    "./glass-layer": "./src/glass-layer.tsx",
+    "./glass-lens": "./src/glass-lens.tsx",
+    "./glass-popup": "./src/glass-popup.tsx",
+    "./glass-tabs": "./src/glass-tabs.tsx",
+    "./styles.css": "./src/styles.css"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "upstream": "node scripts/upstream.mjs"
+  },
+  "devDependencies": {
+    "@my-projects/tsconfig": "workspace:*",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:"
+  },
+  "peerDependencies": {
+    "@ui-sdk/core": "catalog:",
+    "@ui-sdk/react": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "upstream": {
+    "repository": "bilalgursen/liquid-glass",
+    "directory": "src/components/liquid-glass",
+    "commit": "eb79ea775ff7f099145a2731c4468dc756337fbf"
+  }
+}

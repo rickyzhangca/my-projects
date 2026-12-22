@@ -28,6 +28,8 @@ const generated = [
   "apps/macos-icons-history/web/src/components/icon-popover/glass-popup.tsx",
   "apps/macos-icons-history/web/src/components/icon-popover/glass-lens.tsx",
   "apps/macos-icons-history/web/src/components/icon-popover/glass-tabs.tsx",
+  // Our fork of it, kept in its style so upstream changes merge (its README).
+  "packages/liquid-glass/src/**",
   "apps/portfolio-v10/e2e/visual/__snapshots__/**",
   // Bake manifests are written by tools/blender/bake_common.py.
   "**/*.bake.json",
