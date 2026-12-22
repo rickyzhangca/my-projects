@@ -19,8 +19,13 @@ import { releaseTitle } from "@/lib/names";
 // phone) they unfold in the list, under the row, rather than cover it.
 export const ALL = "all";
 
-/** The glass of the list, and of a submenu beside it. */
-export const GLASS = { tint: 0.74, blur: 24, frostMix: 1 };
+/** The glass of the list, and of a submenu beside it: its rim bends the page as a rounded bezel does. */
+export const GLASS = {
+  tint: 0.7,
+  blur: 10,
+  frostMix: 1,
+  bezel: { refraction: 2.6, dispersion: 0.6, rimShine: 0.7 },
+};
 
 // (`data-chosen` on a row that holds the chosen release out of sight.)
 const ROW =
@@ -54,7 +59,7 @@ function Option({
         {version ? versionLabel(version) : "All"}
       </span>
       {version && (
-        <span className="shrink-0 text-neutral-500 tabular-nums">
+        <span className="shrink-0 text-neutral-600 tabular-nums">
           {version.year}
         </span>
       )}
@@ -135,6 +140,9 @@ export function VersionOptions({
                     blur={GLASS.blur}
                     optics={{
                       ...SURFACE_CARD.optics,
+                      ...GLASS.bezel,
+                      bendMode: "bezel",
+                      bendDepth: undefined, // as wide as the list's
                       frostMix: GLASS.frostMix,
                     }}
                     className={SUBMENU}

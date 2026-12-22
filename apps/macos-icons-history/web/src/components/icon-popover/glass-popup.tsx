@@ -275,7 +275,10 @@ export type GlassMorphTune = Partial<typeof MORPH_BASE> & {
   /** A control painted in its own colour (`data-glass-fill`) lends it to the surface too (default). `false`: the surface keeps the page's glass and tone. */
   fillSurface?: boolean
   /** The surface's glass in place of CARD's: a heavier frost (`blur`, `frostMix` 1: none of the sharp page through) and tint, keeping its shape and its neck (which `frost` gives up). */
-  card?: Partial<Pick<typeof CARD, 'tint' | 'blur' | 'frostMix'>>
+  card?: Partial<Pick<typeof CARD, 'tint' | 'blur' | 'frostMix'>> & {
+    /** The surface bends as a rounded bezel does, with GlassOptics' own numbers (`bendMode: 'bezel'`), so a GlassCard beside it can match. */
+    bezel?: { refraction: number; dispersion: number; rimShine: number }
+  }
   /** The control's glass at rest in place of the kit's: GlassInput's OPTICS (inner, reflection, caustic and rim a quarter or so of the kit's, vivid colour) and its frost, so a control beside a field is the field's material. The surface keeps its own as it grows. */
   controlOptics?: { inner?: number; reflection?: number; caustic?: number; rim?: number; mirror?: number; saturation?: number; blur?: number; outline?: { alpha: number; width: number } }
 }
@@ -287,7 +290,7 @@ export type GlassMorphTune = Partial<typeof MORPH_BASE> & {
 // - `contentLight`: how much of the opening's light falls on the content.
 // - `controlShadow`, `controlTint`, `fillSurface` and `pace` for a stretch: the sidebar's release
 //   filter, a round control flush beside a search field, filled while a release is chosen, whose
-//   list stays the page's glass, frosted harder (`card`); and the control's own optics
+//   list stays the page's glass, with its own frost and bend (`card`); and the control's own optics
 //   (`controlOptics`), to match a GlassInput beside it.
 // - The hero: an element of the content marked `data-glass-hero` (the card's big icon) lies exactly
 //   over the control (the icon in the grid) while the glass is the control's size, and rides the
@@ -624,6 +627,14 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     saturation: CARD_.saturation,
     borderShade: lightTone ? 0 : 1,
   })
+
+  /** FORK: the surface's bezel, as wide as GlassLayer makes a card's (0.3 of its shorter side, 36 px at most). */
+  const bezelOf = ({ hx, hy }: { hx: number; hy: number }, amount: number) => {
+    const bezel = tune?.card?.bezel
+    if (!bezel || amount <= 0) return undefined
+    const depth = Math.min(0.6 * Math.min(hx, hy), 36)
+    return { depth, bend: bezel.refraction * 0.5 * depth * amount, split: 0.2 * bezel.dispersion, shine: bezel.rimShine * amount }
+  }
 
   /** Everything both canvases need, in viewport px. */
   const measure = () => {
@@ -1124,6 +1135,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
         frost: lerp(cover, cardCover, card),
         blur: lerp(co?.blur ?? 0, CARD_.blur, card),
         blurMix: CARD_.frostMix,
+        bezel: bezelOf(s.blob ?? s.body, s.blob ? 1 : card),
       },
       screenX: s.body.cx,
       screenY: s.body.cy,

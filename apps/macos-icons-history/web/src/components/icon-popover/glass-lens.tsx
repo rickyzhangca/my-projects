@@ -5,6 +5,12 @@
 //   and again on each press, so the first drag after opening has a full-size lens in place.
 // - `even`: the lens swells as much across as up and down while it travels, so on square or
 //   round options it stays round (the kit's +12 % / +35 % suits wide text labels).
+// - The travelling lens bends as a rounded bezel does (BEZEL, the engine's own bezel mode), so an
+//   icon stays sharp in its middle and folds over at its rim.
+// - No light in the lens: the kit's press light and its flash on landing are white, sized for the
+//   page behind (a light one), and washed out the icons, worst on the dark row.
+// - A lens lands once: its spring overshoots by more than the 6 % that counts as travelling, so it
+//   opened again and landed (and flashed) a second time.
 // Otherwise verbatim.
 
 import { useEffect, useRef } from 'react'
@@ -18,6 +24,8 @@ const OPTION_UNITS = 80
 const OPTICS = (OPTION_UNITS * 1.35) / 120
 /** The lens swells while it travels: width +12 %, height +35 %. */
 const TRAVEL_W = 0.12
+/** FORK: the lens's bezel: its width (× half the lens, `most` px at most), the pull at the very edge (× half the lens), the colour split along it and the light on its rim. */
+const BEZEL = { depth: 0.5, most: 14, pull: 0.7, split: 0.1, shine: 0.5 }
 const TRAVEL_H = 0.35
 /** A press on another option is held this long (ms) before glass appears under it; a quicker click sends the lens travelling. */
 const HOLD = 100
@@ -287,7 +295,8 @@ export function GlassLens({ value, orientation, disabled = false, even = false }
         if (!active && el) selectedColor = getComputedStyle(el).color
       }, 400)
     }
-    let wasTraveling = false
+    /** FORK: the target the lens has reached. */
+    let landedOn: Box | null = null
     const start = () => {
       if (active || !target) return
       place(target)
@@ -321,10 +330,11 @@ export function GlassLens({ value, orientation, disabled = false, even = false }
         const d = stepSpring(mh, goal.h, spring, dt)
         const f = goal.r !== null && stepSpring(mr, goal.r, spring, dt)
         // The lens stays clear until it is within 6 % of an option's size along its axis from its target.
-        const traveling = !dragging && Math.hypot(mx.x - goal.x, my.x - goal.y) > (vertical ? target.h : target.w) * 0.06
-        // A lens that arrives by itself is lit softly as it lands (the engine's rule, above GLOW).
-        if (wasTraveling && !traveling && !pressed && !apart && !leaving) engine.light(view, { brief: true })
-        wasTraveling = traveling
+        // (FORK: and stays landed until it is dragged or sent elsewhere, however far it overshoots.)
+        const near = Math.hypot(mx.x - goal.x, my.x - goal.y) <= (vertical ? target.h : target.w) * 0.06
+        if (dragging || landedOn !== target) landedOn = null
+        if (!dragging && near) landedOn = target
+        const traveling = !dragging && !landedOn
         // Glass apart from the selection stays clear, on its way out too.
         const open = pressed || traveling || apart
         if (!open || leaving) delete root.dataset.glassTraveling
@@ -400,12 +410,13 @@ export function GlassLens({ value, orientation, disabled = false, even = false }
             refract: lerp(6, 37, pc) * OPTICS * lerp(0.06, 1, pc),
             magnify: 0.12 * pc,
             dispersion: 0.12 * pc,
+            bezel: { depth: Math.min(BEZEL.most, BEZEL.depth * Math.min(hx, hy)), bend: BEZEL.pull * Math.min(hx, hy) * pc, split: BEZEL.split, shine: BEZEL.shine * pc },
             blurCenter: lerp(0.35, 4, frost),
             blurEdge: lerp(2.2, 4, frost),
             frost,
           },
           cursorLight: true,
-          pointerLight: true,
+          pointerLight: false, // (FORK: see the header.)
           // What the lens's rim mirrors while it travels (clear): the page around the options.
           reflection: {
             height: tall,
