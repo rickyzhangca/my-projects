@@ -1,6 +1,7 @@
 // Builds the site's data from the extracted icons.
 //   ../icons/versions.json            [{ key, brand, name, version, build, year, of? }], oldest
-//                                     first; a beta's `of` is the key of the release it led to
+//                                     first; a beta's `of` is the key of the release it led to,
+//                                     a release's `first` its first build (first-builds.mjs)
 //   ../icons/<key>/manifest.jsonl     one record per app, written by tools/extract-icons
 //   ../icons/<key>/*.webp             full-resolution lossless originals
 // Writes public/data/icons.json, public/thumbs/<key>/<file>.webp (512 px, for the grid) and
@@ -15,6 +16,11 @@ import sharp from "sharp";
 import { displayName, slugsFor } from "../src/lib/names.ts";
 import { dropDuplicateRows } from "./build-data/dedupe.mjs";
 import { numberDesigns } from "./build-data/designs.mjs";
+import {
+  imageDirs,
+  settleFirstBuilds,
+  withFirstBuilds,
+} from "./build-data/first-builds.mjs";
 import { mergeRenamedRows } from "./build-data/merge.mjs";
 import { iconsDir, pub } from "./build-data/paths.mjs";
 
@@ -40,8 +46,8 @@ const WIDGET_HOSTS = new Set(
   ].map((n) => `/System/Library/CoreServices/${n}.app`)
 );
 
-const versions = JSON.parse(
-  await readFile(path.join(iconsDir, "versions.json"), "utf8")
+const versions = withFirstBuilds(
+  JSON.parse(await readFile(path.join(iconsDir, "versions.json"), "utf8"))
 );
 const apps = new Map(); // bundleId -> { bundleId, name, icons: { [versionKey]: {...} } }
 const shipped = [];
@@ -55,8 +61,9 @@ for (const v of versions) {
     .filter(Boolean)
     .map((l) => JSON.parse(l))
     .filter((r) => !WIDGET_HOSTS.has(r.path));
-  await mkdir(path.join(pub, "thumbs", v.key), { recursive: true });
-  await mkdir(path.join(pub, "mini", v.key), { recursive: true });
+  const dirs = imageDirs(v);
+  await mkdir(path.join(pub, dirs.thumbs), { recursive: true });
+  await mkdir(path.join(pub, dirs.mini), { recursive: true });
   let made = 0;
   // A bundle id normally names one app, but a few appear twice in one release (e.g. two
   // "iCloud Drive" bundles); those rows are told apart by path.
@@ -70,7 +77,7 @@ for (const v of versions) {
   // re-extracting a version so none is stale.
   const thumbFor = async (file) => {
     const thumbName = file.replace(/\.(png|webp)$/, ".webp");
-    const thumb = path.join(pub, "thumbs", v.key, thumbName);
+    const thumb = path.join(pub, dirs.thumbs, thumbName);
     if (!(await exists(thumb))) {
       await sharp(path.join(iconsDir, v.key, file))
         // Never enlarged: a 48 px Rhapsody or 128 px Jaguar icon stays at its native size.
@@ -79,19 +86,19 @@ for (const v of versions) {
         .toFile(thumb);
       made++;
     }
-    return `thumbs/${v.key}/${thumbName}`;
+    return `${dirs.thumbs}/${thumbName}`;
   };
   // The sidebar's icon, small enough that all of them load at once (a few KB each); reused like thumbnails.
   const miniFor = async (file) => {
     const miniName = file.replace(/\.(png|webp)$/, ".webp");
-    const mini = path.join(pub, "mini", v.key, miniName);
+    const mini = path.join(pub, dirs.mini, miniName);
     if (!(await exists(mini))) {
       await sharp(path.join(iconsDir, v.key, file))
         .resize(MINI, MINI, { fit: "inside", withoutEnlargement: true })
         .webp({ quality: 90, alphaQuality: 100 })
         .toFile(mini);
     }
-    return `mini/${v.key}/${miniName}`;
+    return `${dirs.mini}/${miniName}`;
   };
   for (const r of records) {
     if (!r.icon) continue;
@@ -138,6 +145,7 @@ await dropDuplicateRows(apps);
 // betas whose icon was a design of its own.
 const changes = await numberDesigns(apps, shipped);
 console.log(`${changes} icons changed from the one just before`);
+const shown = settleFirstBuilds(apps, shipped);
 
 for (const a of apps.values()) {
   delete a.names;
@@ -150,6 +158,6 @@ for (const a of sorted) a.slug = slugs.get(a.id);
 await mkdir(path.join(pub, "data"), { recursive: true });
 await writeFile(
   path.join(pub, "data", "icons.json"),
-  JSON.stringify({ versions: shipped, apps: sorted })
+  JSON.stringify({ versions: shown, apps: sorted })
 );
-console.log(`${sorted.length} apps across ${shipped.length} versions`);
+console.log(`${sorted.length} apps across ${shown.length} versions`);

@@ -45,12 +45,25 @@ const difference = (a, b) => {
     block: Math.max(...blocks) / (BLOCK * BLOCK * 4),
   };
 };
+// The exporter leaves out an appearance that came out identical to another, but dark renders vary by
+// a hair from run to run, so an app can have "dark-v1" in one build and not in the next. One that is
+// missing is the look it repeats.
+const REPEATS = { "dark-v1": "dark", "dark-v4": "dark" };
+const lookOf = (icon, name) =>
+  name === "light-v4"
+    ? (icon.variants?.[name]?.thumb ?? icon.thumb)
+    : (icon.variants?.[name] ?? icon.variants?.[REPEATS[name]])?.thumb;
 export const looksSame = async (x, y) => {
   const images = [[x.thumb, y.thumb]];
-  const xv = Object.keys(x.variants ?? {}).sort(),
-    yv = Object.keys(y.variants ?? {}).sort();
-  if (xv.join() !== yv.join()) return false;
-  for (const k of xv) images.push([x.variants[k].thumb, y.variants[k].thumb]);
+  const names = new Set([
+    ...Object.keys(x.variants ?? {}),
+    ...Object.keys(y.variants ?? {}),
+  ]);
+  for (const k of names) {
+    const pair = [lookOf(x, k), lookOf(y, k)];
+    if (!pair[0] || !pair[1]) return false;
+    images.push(pair);
+  }
   for (const [p, q] of images) {
     const { mean, block } = difference(
       await fingerprint(p),

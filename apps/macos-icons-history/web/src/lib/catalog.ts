@@ -36,6 +36,7 @@ export type Icon = Image & {
   origin?: "recovery" | "installer"; // only on the installer's own system, not installed
   bundleId?: string; // when it differs from its row's: the id the app had in that version
   design: number; // which of the app's designs it is; icons that look alike share one
+  shipped?: true; // a beta's icon that its release first came with, though the latest update may not
 };
 export type App = {
   id: string;
