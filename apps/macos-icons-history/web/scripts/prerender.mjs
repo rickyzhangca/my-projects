@@ -11,6 +11,8 @@
 // and link previews read it as it is.
 //
 // SITE_URL (default https://macos-icon-history.rickyzhang.me) is the address it will be served at.
+import path from "node:path";
+
 import { homeTitle, releaseTitle, yearSpan } from "../src/lib/names.ts";
 import { releaseSlug } from "../src/lib/releases.ts";
 import { writeAppPage } from "./prerender/app-page.mjs";
@@ -18,9 +20,26 @@ import { apps, historyOf, span, versions } from "./prerender/history.mjs";
 import { head, page } from "./prerender/html.mjs";
 import { ogImage } from "./prerender/og-image.mjs";
 import { pick } from "./prerender/og-pick.mjs";
-import { esc, home, NAME, SITE, website, write } from "./prerender/paths.mjs";
+import {
+  esc,
+  exists,
+  home,
+  NAME,
+  pub,
+  SITE,
+  website,
+  write,
+} from "./prerender/paths.mjs";
 import { writeReleasePage } from "./prerender/release-page.mjs";
 import { writeSiteFiles } from "./prerender/site-files.mjs";
+
+// The icons are Apple's and not in git, so a build from a fresh clone (a host's Git build) has none.
+if (!(await exists(path.join(pub, "thumbs")))) {
+  console.error(
+    "public/thumbs is missing: the icons are not in git. Run `pnpm data` first, and build and deploy from a machine that has them."
+  );
+  process.exit(1);
+}
 
 const releases = `${releaseTitle(versions[0])} (${versions[0].year}) to ${releaseTitle(versions.at(-1))} (${versions.at(-1).year})`;
 const sitemap = [];

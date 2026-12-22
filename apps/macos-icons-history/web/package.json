@@ -7,6 +7,7 @@
     "dev": "vp dev",
     "build": "tsc -b && vp build && node scripts/prerender.mjs",
     "data": "node scripts/build-data.mjs",
+    "deploy": "pnpm build && pnpm dlx wrangler@4 pages deploy dist --project-name macos-icons-history",
     "lint": "vp lint",
     "preview": "vp preview"
   },
