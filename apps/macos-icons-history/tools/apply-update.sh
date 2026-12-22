@@ -34,13 +34,14 @@ hdiutil attach -nobrowse -readonly -noverify -noautofsck -mountpoint "$MNT" "$IN
 # Bundle packages anywhere on the image (the updater, and packages nested in it such as
 # SIUExtras.pkg). An archive that is a small file naming another ("../Archive.pax.gz") is a link
 # the image kept as text: the archive it names is taken on its own.
-ARCHIVES=("${(@f)$(find "$MNT" -name '*.pax.gz' -type f -size +1k | sort)}")
+# The image's .Trashes can't be read, so searches leave it out.
+ARCHIVES=("${(@f)$(find "$MNT" -name .Trashes -prune -o -name '*.pax.gz' -type f -size +1k -print | sort)}")
 [[ -n ${ARCHIVES[1]:-} ]] || ARCHIVES=()
 
 # Flat packages (10.5 and later updaters): signed by Apple, each sub-package's Payload (a gzip'd
 # cpio archive) taken out to $TMP. Their certificates have since expired; accept those only when
 # the chain is Apple's own, as extract-legacy does.
-for pkg in "${(@f)$(find "$MNT" -maxdepth 2 -name '*.pkg' -type f)}"; do
+for pkg in "${(@f)$(find "$MNT" -maxdepth 2 -name .Trashes -prune -o -name '*.pkg' -type f -print)}"; do
   [[ -n $pkg ]] || continue
   sig=$(pkgutil --check-signature "$pkg" || true)
   if ! grep -q 'Status: signed Apple Software' <<< "$sig" &&
@@ -55,7 +56,18 @@ for pkg in "${(@f)$(find "$MNT" -maxdepth 2 -name '*.pkg' -type f)}"; do
     n=$((n + 1)); mkdir -p "$TMP/flat/$n"
     (cd "$TMP/flat/$n" && xar -xf "$pkg" "$member")
     mv "$TMP/flat/$n/$member" "$TMP/flat/$n/Payload.pax.gz"
+    # Yosemite's updates are pbzx-compressed, which bsdtar can't read.
+    if [[ $(head -c 4 "$TMP/flat/$n/Payload.pax.gz") == pbzx ]]; then
+      python3 -I "$HERE/pbzx.py" < "$TMP/flat/$n/Payload.pax.gz" > "$TMP/flat/$n/Payload.cpio"
+      mv "$TMP/flat/$n/Payload.cpio" "$TMP/flat/$n/Payload.pax.gz"
+    fi
     ARCHIVES+=("$TMP/flat/$n/Payload.pax.gz")
+  done
+  # The files the update deletes are named in its Scripts.
+  for member in "${(@f)$(xar -tf "$pkg" | grep -E '(^|/)Scripts$')}"; do
+    [[ -n $member ]] || continue
+    s=$TMP/scripts/${pkg:t}/${member:h}; mkdir -p "$s"
+    (cd "$s" && xar -xf "$pkg" "$member" && bsdtar -xf "$member" 'Tools/cleanList*' './Tools/cleanList*' 2>/dev/null) || true
   done
 done
 (( ${#ARCHIVES} )) || { echo "no package archives in $INPUT" >&2; exit 1; }
@@ -83,6 +95,8 @@ for a in $ARCHIVES; do
     echo "failed extracting $a:" >&2; grep -vE "$benign" "$TMP/x.err" | head >&2; exit 1
   fi
 done
+CLEAN=("${(@f)$(find "$TMP" -path "$TMP/scripts/*" -name 'cleanList*' -type f)}")
+[[ -z ${CLEAN[1]:-} ]] || python3 -I "$HERE/clean-list.py" "$WORK/root" "$TMP/paths.txt" $CLEAN
 sort -u "$TMP/paths.txt" | gzip -9c > "$WORK/all-paths.txt.gz"
 
 # Same as extract-legacy: Info-macos.plist stands in for a missing Info.plist.
