@@ -11,7 +11,10 @@
 
 #import <AppKit/AppKit.h>
 #import <dlfcn.h>
+#import <mach-o/fat.h>
+#import <mach-o/loader.h>
 #import <objc/message.h>
+#import <sys/stat.h>
 
 static NSString *gRoot;
 static int gFailed;  // apps whose icon could not be had faithfully (the exit status says so)
@@ -322,6 +325,29 @@ static void emit(NSDictionary *d) {
   fflush(stdout);
 }
 
+// A stand-in executable for a skeleton app: a copy of /usr/bin/true, marked as a Mac Catalyst binary
+// when the app is one. IconServices goes by the executable's platform: given a plain macOS one, it
+// skips a Catalyst app's icon layers and draws the catalog's flattened fallback instead (blank, or
+// shrunk onto a grey plate, in the macOS 26 betas and 26.0).
+static BOOL writeStub(NSString *path, BOOL catalyst) {
+  NSMutableData *d = [NSMutableData dataWithContentsOfFile:@"/usr/bin/true"];
+  if (!d) return NO;
+  if (catalyst) {
+    uint8_t *b = d.mutableBytes;
+    const struct fat_header *fat = (const void *)b;
+    BOOL isFat = OSSwapBigToHostInt32(fat->magic) == FAT_MAGIC;
+    const struct fat_arch *arch = (const void *)(fat + 1);
+    for (uint32_t i = 0, n = isFat ? OSSwapBigToHostInt32(fat->nfat_arch) : 1; i < n; i++) {
+      struct mach_header_64 *h = (void *)(b + (isFat ? OSSwapBigToHostInt32(arch[i].offset) : 0));
+      if (h->magic != MH_MAGIC_64) return NO;
+      struct load_command *lc = (void *)(h + 1);
+      for (uint32_t c = 0; c < h->ncmds; c++, lc = (void *)((uint8_t *)lc + lc->cmdsize))
+        if (lc->cmd == LC_BUILD_VERSION) ((struct build_version_command *)lc)->platform = PLATFORM_MACCATALYST;
+    }
+  }
+  return [d writeToFile:path atomically:YES] && chmod(path.fileSystemRepresentation, 0755) == 0;
+}
+
 static void processApp(NSString *app, NSString *outDir) {
   NSString *contents = [app stringByAppendingPathComponent:@"Contents"];
   NSDictionary *info = [NSDictionary dictionaryWithContentsOfFile:[contents stringByAppendingPathComponent:@"Info.plist"]];
@@ -388,7 +414,11 @@ static void processApp(NSString *app, NSString *outDir) {
       NSString *exePath = [macos stringByAppendingPathComponent:exe];
       if (![[NSFileManager defaultManager] fileExistsAtPath:exePath]) {
         [[NSFileManager defaultManager] createDirectoryAtPath:macos withIntermediateDirectories:YES attributes:nil error:nil];
-        [[NSFileManager defaultManager] copyItemAtPath:@"/usr/bin/true" toPath:exePath error:nil];
+        // Catalyst apps' catalogs, and only theirs, are built for "macosx-ios" (checked against the
+        // real executables of macOS 27).
+        BOOL catalyst = [assetutilInfo(car).firstObject[@"Platform"] isEqual:@"macosx-ios"];
+        if (catalyst) rec[@"catalyst"] = @YES;
+        if (!writeStub(exePath, catalyst)) { fprintf(stderr, "extract-icons: %s: no stub written\n", rel.UTF8String); gFailed++; }
       }
     }
     // Likewise an app that asks for a newer macOS than the one doing the rendering (27.3 apps on
@@ -442,7 +472,12 @@ static void processApp(NSString *app, NSString *outDir) {
     CGImageRef isLight = renderISIcon(app, 0, 0, NO, px);
     double lv = isLight ? imageDiff(isLight, img) : 999;
     rec[@"variantCheckDiff"] = @(round(lv * 10) / 10);
-    if (lv > 6) rec[@"variantCheck"] = @"IconServices light render differs from the checked render";
+    // They differ when the first one carries a badge the twin check missed (a full disk did that).
+    if (lv > 6) {
+      rec[@"variantCheck"] = @"IconServices light render differs from the checked render";
+      fprintf(stderr, "extract-icons: %s: two light renders differ by %.1f\n", rel.UTF8String, lv);
+      gFailed++;
+    }
     else {
       NSMutableArray *kept = [NSMutableArray arrayWithObject:(__bridge id)img];
       for (size_t i = 0; i < sizeof kVariants / sizeof *kVariants; i++) {
