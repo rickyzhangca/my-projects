@@ -5,6 +5,7 @@ import { SidebarGroup } from "@/components/sidebar/sidebar-group";
 import { ALL, VersionFilter } from "@/components/sidebar/version-filter";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import type { App, Version } from "@/lib/catalog";
+import { followLink } from "@/lib/navigation";
 import type { Section } from "@/lib/tree";
 
 // The search field's glass without its drop shadow.
@@ -19,6 +20,7 @@ interface SidebarProps {
   narrow: boolean;
   onChoose: (a: App) => void;
   onClose: () => void;
+  onHome: () => void;
   onMove: (step: number) => void;
   onQuery: (query: string) => void;
   onRelease: (release: string) => void;
@@ -38,6 +40,7 @@ export function Sidebar({
   narrow,
   onChoose,
   onClose,
+  onHome,
   onMove,
   onQuery,
   onRelease,
@@ -65,7 +68,17 @@ export function Sidebar({
         {/* Above the list: the search field's and the filter's glass swell past this box. */}
         <div className="relative z-20 px-3 pt-4 pb-1">
           <h1 className="mb-4 px-1.5 text-[15px] font-semibold">
-            macOS Icon History
+            <a
+              href="/"
+              onClick={(e) => {
+                followLink(e);
+                // Not when it opens in a new tab: this page stays as it is.
+                if (e.defaultPrevented) onHome();
+              }}
+              className="rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+            >
+              macOS Icon History
+            </a>
           </h1>
           <div className="flex items-center gap-2">
             <GlassInput

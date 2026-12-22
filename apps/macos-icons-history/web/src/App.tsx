@@ -15,9 +15,9 @@ import { Sidebar } from "@/components/sidebar/sidebar";
 import { ALL } from "@/components/sidebar/version-filter";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import type { App } from "@/lib/catalog";
-import { scrollToOption, appFor } from "@/lib/navigation";
+import { appFor, go, scrollToOption } from "@/lib/navigation";
 import { headingFor } from "@/lib/page-heading";
-import { releaseFor } from "@/lib/releases";
+import { releaseFor, releaseSlug } from "@/lib/releases";
 import { buildTree, filterTree, releaseTree } from "@/lib/tree";
 import { useArchive } from "@/lib/use-archive";
 import { useCollapsed } from "@/lib/use-collapsed";
@@ -61,6 +61,20 @@ export default function App() {
     },
     [setAppId, page]
   );
+  // Filtering by a release opens its page too; back to "All", the page stays as it is.
+  const filterBy = (key: string) => {
+    setRelease(key);
+    const v = data?.versions.find((r) => r.key === key);
+    if (!v) return;
+    if (v !== page) go(`/${releaseSlug(v)}/`);
+    setDrawer(false);
+  };
+  // The home page starts afresh: every app listed, nothing searched for.
+  const reset = () => {
+    setQuery("");
+    setRelease(ALL);
+    setDrawer(false);
+  };
   // Into or out of a release's page, the column starts at its top.
   useEffect(() => {
     mainRef.current
@@ -135,7 +149,8 @@ export default function App() {
           onClose={() => setDrawer(false)}
           onMove={move}
           onQuery={setQuery}
-          onRelease={setRelease}
+          onHome={reset}
+          onRelease={filterBy}
           onToggle={toggle}
           query={query}
           release={release}

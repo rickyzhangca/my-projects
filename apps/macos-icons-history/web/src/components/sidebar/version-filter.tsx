@@ -6,7 +6,7 @@ import {
   SelectList,
   SelectTrigger,
 } from "@ui-sdk/react/select";
-import type { CSSProperties } from "react";
+import { type CSSProperties, useRef } from "react";
 
 import {
   type GlassMorphTune,
@@ -63,24 +63,36 @@ export function VersionFilter({
   onChange: (value: string) => void;
 }) {
   const popup = useGlassPopup({ tempo: "quick", morph: TUNE });
+  const changed = useRef(false); // since the list opened
   const options = [
-    { value: ALL, label: "All" },
-    ...[...versions]
-      .reverse()
-      .map((v) => ({ value: v.key, label: `${releaseTitle(v)} (${v.year})` })),
+    { value: ALL, label: "All", year: undefined },
+    ...[...versions].reverse().map((v) => ({
+      value: v.key,
+      label: v.name ? `${releaseTitle(v)}, ${v.name}` : releaseTitle(v),
+      year: v.year,
+    })),
   ];
+  const chosen = options.find((o) => o.value === value);
   const on = value !== ALL;
   return (
     <Select
       value={value}
-      onValueChange={(v: unknown) => onChange((v as string | null) ?? ALL)}
+      onValueChange={(v: unknown) => {
+        changed.current = true;
+        onChange((v as string | null) ?? ALL);
+      }}
+      onOpenChange={(open, { reason }) => {
+        if (open) changed.current = false;
+        // The release already chosen, picked again: no change of value, but its page is asked for.
+        else if (reason === "item-press" && !changed.current) onChange(value);
+      }}
     >
       <SelectTrigger
         data-glass-host=""
         data-glass-fill={on ? "" : undefined}
         aria-label={
           on
-            ? `Release: ${options.find((o) => o.value === value)?.label}`
+            ? `Release: ${chosen?.label}, ${chosen?.year}`
             : "Filter by release"
         }
         className={`relative grid size-10 shrink-0 cursor-pointer place-items-center rounded-full outline-none select-none focus-visible:ring-2 focus-visible:ring-blue-500 ${on ? "bg-blue-500 text-white" : "border border-black/10 bg-white/70 text-neutral-600"}`}
@@ -108,9 +120,14 @@ export function VersionFilter({
                   key={o.value}
                   value={o.value}
                   style={{ "--glass-i": i } as CSSProperties}
-                  className="relative flex h-8 cursor-pointer items-center truncate rounded-[10px] px-2.5 outline-none select-none active:bg-black/[0.1] data-[highlighted]:bg-black/[0.04] data-[selected]:bg-black/[0.08]"
+                  className="relative flex h-8 cursor-pointer items-center justify-between gap-3 rounded-[10px] px-2.5 outline-none select-none active:bg-black/[0.1] data-[highlighted]:bg-black/[0.04] data-[selected]:bg-black/[0.08]"
                 >
-                  {o.label}
+                  <span className="truncate">{o.label}</span>
+                  {o.year && (
+                    <span className="shrink-0 text-neutral-500 tabular-nums">
+                      {o.year}
+                    </span>
+                  )}
                 </SelectItem>
               ))}
             </SelectList>
