@@ -12,7 +12,7 @@
 # IconServices draws Icon Composer icons (macOS 26 on) in the running system's own style: macOS 27
 # lights macOS 26's glass from above instead of at 45 degrees. So run extract-icons on the major
 # version the icons belong to (a virtual machine will do, a fresh one per build: LaunchServices
-# badges apps it remembers from deleted folders) and pass its output as <render>.
+# badges apps it remembers from deleted folders) with --macos 26, and pass its output as <render>.
 #
 # Streams the installer's payload (pbz*-compressed Apple Archive chunks inside the update zip
 # inside SharedSupport.dmg) and unpacks only each app's Info.plist, .icns and Assets.car, so the
@@ -24,7 +24,6 @@ set -euo pipefail
 INSTALLER=$1
 KEY=$2
 RENDER=${3:-}
-[[ $KEY == 11(|[.-]*) ]] && BIG_SUR=(--big-sur) || BIG_SUR=()
 HERE=${0:A:h}
 PROJECT=${HERE:h}
 # The skeleton (Info.plists + icon files, a few hundred MB) is kept for good, so a later change to
@@ -133,7 +132,7 @@ rm -rf "$EXPORT" && mkdir -p "$EXPORT" && cp -Rc "$WORK/root" "$EXPORT/root"
 rm -rf "$EXPORT/icons"
 if [[ -n $RENDER ]]; then
   cp -Rc "$RENDER/icons" "$RENDER/manifest.jsonl" "$EXPORT/"
-elif ! "$HERE/extract-icons" "$EXPORT/root" "$EXPORT/icons" $BIG_SUR > "$EXPORT/manifest.jsonl" 2> "$EXPORT/extract.err"; then
+elif ! "$HERE/extract-icons" "$EXPORT/root" "$EXPORT/icons" --macos "${KEY%%[.-]*}" > "$EXPORT/manifest.jsonl" 2> "$EXPORT/extract.err"; then
   echo "macOS $KEY: extract-icons failed; icons/$KEY left unchanged, details in $EXPORT/extract.err" >&2
   exit 1
 fi

@@ -1,12 +1,14 @@
 // extract-icons: export the highest-fidelity app icon for every .app under a macOS system root.
 //
-// usage: extract-icons <systemRoot> <outDir> [--big-sur]   (--big-sur: the root is macOS 11)
+// usage: extract-icons <systemRoot> <outDir> [--macos <major>]   (the release the root holds: 11, 12, ...)
 //
 // Strategy per app:
 //   * Icon Composer icons (Assets.car has an IconImageStack, macOS 26+): rendered by IconServices
 //     at 2048 px, because they are vector layers plus glass effects drawn at runtime.
 //   * Everything else: the largest stored bitmap, from the .icns or the Assets.car "Icon Image"
 //     renditions, written out as-is (never re-rendered, so the modern OS cannot add a squircle plate).
+//     Only iPad-format icons get the tile the system draws them on: on macOS 11-15 see tiledIcon,
+//     and from 26 on IconServices renders them as it does Icon Composer's.
 // Writes <outDir>/<bundleId>.png and prints one JSON object per app to stdout.
 
 #import <AppKit/AppKit.h>
@@ -17,7 +19,7 @@
 #import <sys/stat.h>
 
 static NSString *gRoot;
-static BOOL gBigSur;  // the root is macOS 11: see bigSurIcon
+static int gMajor;  // the release the root holds (11, 12, ...), 0 when not given
 static int gFailed;  // apps whose icon could not be had faithfully (the exit status says so)
 
 static BOOL writePNG(CGImageRef img, NSString *path) {
@@ -51,6 +53,7 @@ static NSArray *assetutilInfo(NSString *car) {
 
 // Largest "Icon Image" rendition for name in the catalog (Aqua / no appearance only).
 static CGImageRef largestCarImageFor(NSString *car, NSString *name, NSString *wantAppearance, int *outPx);
+static long gIdiom;  // what the last image largestCarImageFor returned is for: 0 any, 1 iPhone, 2 iPad, 6 the App Store
 static CGImageRef largestCarImage(NSString *car, NSString *name, int *outPx) {
   return largestCarImageFor(car, name, nil, outPx);
 }
@@ -76,6 +79,7 @@ static CGImageRef largestCarImageFor(NSString *car, NSString *name, NSString *wa
   if (!cat) return NULL;
   NSArray *imgs = ((id (*)(id, SEL, id))objc_msgSend)(cat, NSSelectorFromString(@"imagesWithName:"), name);
   CGImageRef best = NULL; int bestPx = 0;
+  gIdiom = 0;
   for (id ni in imgs) {
     if (![ni respondsToSelector:NSSelectorFromString(@"image")]) continue;
     if ([ni respondsToSelector:NSSelectorFromString(@"appearance")]) {
@@ -90,11 +94,16 @@ static CGImageRef largestCarImageFor(NSString *car, NSString *name, NSString *wa
       NSString *n = ((id (*)(id, SEL))objc_msgSend)(ni, NSSelectorFromString(@"name"));
       if ([n isKindOfClass:[NSString class]] && ![n isEqualToString:name]) continue;
     }
+    // From macOS 12 an icon can come mirrored for right-to-left languages too (Contacts, Stickies):
+    // direction 4 is that one, 5 the usual one.
+    if ([ni respondsToSelector:NSSelectorFromString(@"layoutDirection")] &&
+        ((long (*)(id, SEL))objc_msgSend)(ni, NSSelectorFromString(@"layoutDirection")) == 4) continue;
     CGImageRef im = ((CGImageRef (*)(id, SEL))objc_msgSend)(ni, NSSelectorFromString(@"image"));
     if (!im) continue;
     int px = (int)CGImageGetWidth(im);
     if ((size_t)px != CGImageGetHeight(im)) continue;  // app icons are square; atlases are not
-    if (px > bestPx) { if (best) CGImageRelease(best); best = CGImageRetain(im); bestPx = px; }
+    if (px > bestPx) { if (best) CGImageRelease(best); best = CGImageRetain(im); bestPx = px;
+      gIdiom = [ni respondsToSelector:NSSelectorFromString(@"idiom")] ? ((long (*)(id, SEL))objc_msgSend)(ni, NSSelectorFromString(@"idiom")) : 0; }
   }
   *outPx = bestPx;
   return best;
@@ -352,6 +361,8 @@ static BOOL writeStub(NSString *path, BOOL catalyst) {
 // macOS 11, called 10.16 for most of its development, kept an app's Catalina icon under its usual
 // name and the redrawn one beside it with "-1016" added, in the catalog or as an .icns, and showed
 // that one. Most were renamed by the last betas; a few (Contacts, Setup Assistant) shipped that way.
+// macOS 12, 13 and 14 still show the "-1016" icon where there is one (AirPort Utility, Panel Editor,
+// Ticket Viewer); 15 and 26 show the plain name's. Each checked in the system itself, 11 apart.
 static void bigSurIcon(NSString *res, NSString *car, NSString **iconName, NSString **iconFile) {
   if (*iconName) {
     NSString *n = [*iconName stringByAppendingString:@"-1016"];
@@ -363,6 +374,53 @@ static void bigSurIcon(NSString *res, NSString *car, NSString **iconName, NSStri
   NSString *f = [base stringByAppendingString:@"-1016.icns"];
   if ([[NSFileManager defaultManager] fileExistsAtPath:[res stringByAppendingPathComponent:f]]) { *iconName = nil; *iconFile = f; }
 }
+
+// The outline of Apple's app icons: a rounded rectangle whose corners ease into the sides, as
+// UIBezierPath draws it. Points are offsets from a corner, in radii.
+static CGPathRef newTilePath(CGRect b, CGFloat r) {
+  static const CGFloat p[][2] = {
+    { 1.52866471, 0 }, { 1.08849323, 0 }, { 0.86840689, 0 }, { 0.66993427, 0.06549600 },
+    { 0.63149399, 0.07491100 }, { 0.37282392, 0.16905899 }, { 0.16906013, 0.37282401 }, { 0.07491176, 0.63149399 },
+    { 0, 0.86840701 }, { 0, 1.08849299 }, { 0, 1.52866483 } };
+  CGPoint q[11];
+  CGMutablePathRef m = CGPathCreateMutable();
+  for (int side = 0; side < 4; side++) {
+    CGAffineTransform t = CGAffineTransformRotate(CGAffineTransformMakeTranslation(CGRectGetMidX(b), CGRectGetMidY(b)), -M_PI_2 * side);
+    for (int i = 0; i < 11; i++) q[i] = CGPointMake(b.size.width / 2 - p[i][0] * r, b.size.width / 2 - p[i][1] * r);
+    if (side) CGPathAddLineToPoint(m, &t, q[0].x, q[0].y); else CGPathMoveToPoint(m, &t, q[0].x, q[0].y);
+    CGPathAddCurveToPoint(m, &t, q[1].x, q[1].y, q[2].x, q[2].y, q[3].x, q[3].y);
+    CGPathAddLineToPoint(m, &t, q[4].x, q[4].y);
+    CGPathAddCurveToPoint(m, &t, q[5].x, q[5].y, q[6].x, q[6].y, q[7].x, q[7].y);
+    CGPathAddCurveToPoint(m, &t, q[8].x, q[8].y, q[9].x, q[9].y, q[10].x, q[10].y);
+  }
+  CGPathCloseSubpath(m);
+  return m;
+}
+
+// An icon made for iPhone or iPad fills its square, and macOS 11-15 draw it smaller, on the standard
+// tile with its shadow (Screen Time, Books 7 in macOS 15). The numbers are measured from what
+// macOS 12-15 draw, all four alike; 11 is taken to be the same.
+static CGImageRef tiledIcon(CGImageRef art, int px) {
+  int n = MIN(1024, (int)lround(px * 1024 / 824.0));
+  CGFloat u = n / 1024.0;
+  CGRect tile = CGRectMake(100 * u, 100 * u, 824 * u, 824 * u);
+  CGColorSpaceRef cs = CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
+  CGContextRef c = CGBitmapContextCreate(NULL, n, n, 8, 0, cs, (CGBitmapInfo)kCGImageAlphaPremultipliedLast);
+  CGContextSetInterpolationQuality(c, kCGInterpolationHigh);
+  CGPathRef path = newTilePath(tile, 184 * u);
+  CGColorRef shadow = CGColorCreate(cs, (CGFloat[]){ 0, 0, 0, 0.29 });
+  CGContextSetShadowWithColor(c, CGSizeMake(0, -20 * u), 17 * u, shadow);
+  CGContextBeginTransparencyLayer(c, NULL);
+  CGContextAddPath(c, path);
+  CGContextClip(c);
+  CGContextDrawImage(c, tile, art);
+  CGContextEndTransparencyLayer(c);
+  CGImageRef out = CGBitmapContextCreateImage(c);
+  CGColorRelease(shadow); CGPathRelease(path); CGContextRelease(c); CGColorSpaceRelease(cs);
+  return out;
+}
+
+static const double kTileDiff = 12;  // imageDiff between a rendered iPad-format icon and its flat tile
 
 static void processApp(NSString *app, NSString *outDir) {
   NSString *contents = [app stringByAppendingPathComponent:@"Contents"];
@@ -412,7 +470,7 @@ static void processApp(NSString *app, NSString *outDir) {
         if ([a[@"Name"] isEqual:n] && [a[@"AssetType"] hasPrefix:@"Icon"]) { iconName = n; rec[@"iconNameFromFile"] = @YES; break; }
     }
   }
-  if (gBigSur) {
+  if (gMajor >= 11 && gMajor <= 14) {
     NSString *was = iconName ?: iconFile;
     bigSurIcon(res, car, &iconName, &iconFile);
     if (![(iconName ?: iconFile) ?: @"" isEqual:was ?: @""]) rec[@"iconNamed"] = iconName ?: iconFile;
@@ -423,6 +481,14 @@ static void processApp(NSString *app, NSString *outDir) {
   if (hasCar) {
     for (NSDictionary *a in assetutilInfo(car))
       if ([a[@"AssetType"] isEqual:@"IconImageStack"] && [a[@"Name"] isEqual:iconName]) { composer = YES; break; }
+  }
+  // macOS 26 on also draw an iPad-format icon themselves, on a glass-edged tile, in every style.
+  int flatPx = 0;  // as with tiledIcon, the record gives the size of the picture the app holds
+  CGImageRef flatTile = NULL;  // roughly what such an icon must look like, to check the render by
+  if (!composer && hasCar && gMajor >= 26) {
+    CGImageRef flat = largestCarImage(car, iconName, &flatPx);
+    if (flat && gIdiom) { composer = YES; flatTile = tiledIcon(flat, flatPx); }
+    if (flat) CGImageRelease(flat);
   }
 
   CGImageRef img = NULL; int px = 0; NSString *source = nil;
@@ -457,7 +523,28 @@ static void processApp(NSString *app, NSString *outDir) {
     // in place (it happened in bursts while other installs were running). Detect it directly: render
     // a twin of this app that has no executable, which LaunchServices always badges, and compare.
     // A render that matches the badged twin is retried under a fresh bundle id (skeletons only).
-    if (gRoot.length) {
+    // For an iPad-format icon the system first hands back a blank document, and so it does for the
+    // twin. Its look is known, so wait until the render is that.
+    if (gRoot.length && flatTile) {
+      double b = imageDiff(img, flatTile);
+      for (int i = 0; b > kTileDiff && i < 20; i++) {
+        [NSThread sleepForTimeInterval:0.5];
+        CGImageRef again = renderISIcon(app, 0, 0, NO, px);  // NSWorkspace would repeat its first answer
+        if (!again) continue;
+        CGImageRelease(img);
+        img = again;
+        b = imageDiff(img, flatTile);
+      }
+      rec[@"tileDiff"] = @(round(b * 10) / 10);
+      if (b > kTileDiff) {
+        CGImageRelease(img); CGImageRelease(flatTile);
+        rec[@"error"] = @"the render is not the app's icon on its tile";
+        rec[@"icon"] = [NSNull null];
+        gFailed++;
+        emit(rec);
+        return;
+      }
+    } else if (gRoot.length) {
       CGImageRef badged = renderBadgedTwin(app, bid);
       double b = badged ? imageDiff(img, badged) : 999;
       int attempt = 0;
@@ -513,7 +600,8 @@ static void processApp(NSString *app, NSString *outDir) {
     if (isLight) CGImageRelease(isLight);
     // For reference, how far the render is from the catalog's own flattened fallback bitmap.
     int fbPx = 0;
-    CGImageRef fallback = largestCarImage(car, iconName, &fbPx);
+    CGImageRef fallback = flatTile ? NULL : largestCarImage(car, iconName, &fbPx);
+    if (flatTile) { CGImageRelease(flatTile); px = flatPx; source = @"assets.car"; }
     if (fallback) {
       rec[@"fallbackDiff"] = @(round(imageDiff(img, fallback) * 10) / 10);
       CGImageRelease(fallback);
@@ -521,6 +609,7 @@ static void processApp(NSString *app, NSString *outDir) {
   } else {
     int carPx = 0, icnsPx = 0;
     CGImageRef carImg = hasCar ? largestCarImage(car, iconName, &carPx) : NULL;
+    BOOL tile = carImg && gIdiom && gMajor >= 11 && gMajor <= 15;
     CGImageRef icnsImg = NULL;
     if (iconFile) {
       // Usually a name in Resources ("AppIcon" means AppIcon.icns), but it can be another image
@@ -548,6 +637,7 @@ static void processApp(NSString *app, NSString *outDir) {
     if (icnsImg && isBlank(icnsImg)) { CGImageRelease(icnsImg); icnsImg = NULL; icnsPx = 0; rec[@"skippedBlank"] = @"icns"; }
     if (carImg && carPx >= icnsPx) { img = carImg; px = carPx; source = @"assets.car"; if (icnsImg) CGImageRelease(icnsImg); }
     else if (icnsImg) { img = icnsImg; px = icnsPx; source = @"icns"; if (carImg) CGImageRelease(carImg); }
+    if (tile && img == carImg) { img = tiledIcon(carImg, px); CGImageRelease(carImg); rec[@"tiled"] = @YES; }
   }
   if (img && isBlank(img)) rec[@"blank"] = @YES;
   if (!img) { rec[@"icon"] = [NSNull null]; emit(rec); return; }
@@ -592,7 +682,7 @@ static void scan(NSString *dir, NSMutableArray *apps) {
 
 int main(int argc, const char **argv) {
   @autoreleasepool {
-    if (argc < 3) { fprintf(stderr, "usage: extract-icons <systemRoot> <outDir>\n"); return 1; }
+    if (argc < 3) { fprintf(stderr, "usage: extract-icons <systemRoot> <outDir> [--macos <major>]\n"); return 1; }
     dlopen("/System/Library/PrivateFrameworks/CoreUI.framework/CoreUI", RTLD_NOW);
     [NSApplication sharedApplication];
     gRoot = [@(argv[1]) stringByStandardizingPath];
@@ -604,7 +694,7 @@ int main(int argc, const char **argv) {
       return 1;
     }
     NSString *outDir = @(argv[2]);
-    gBigSur = argc > 3 && !strcmp(argv[3], "--big-sur");
+    if (argc > 4 && !strcmp(argv[3], "--macos")) gMajor = atoi(argv[4]);
     [[NSFileManager defaultManager] createDirectoryAtPath:outDir withIntermediateDirectories:YES attributes:nil error:nil];
     NSMutableArray *apps = [NSMutableArray array];
     // An extracted skeleton holds only app bundles, so walk all of it. On the live system (root "/")
