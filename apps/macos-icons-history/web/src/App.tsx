@@ -12,7 +12,7 @@ import { Heading } from "@/components/heading";
 import { ReleaseApps } from "@/components/release/release-apps";
 import { History } from "@/components/release/release-grid";
 import { Sidebar } from "@/components/sidebar/sidebar";
-import { ALL } from "@/components/sidebar/version-filter";
+import { ALL } from "@/components/sidebar/version-options";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import type { App } from "@/lib/catalog";
 import { appFor, go, scrollToOption } from "@/lib/navigation";
@@ -61,12 +61,12 @@ export default function App() {
     },
     [setAppId, page]
   );
-  // Filtering by a release opens its page too; back to "All", the page stays as it is.
+  // Filtering by a release opens its page too, and "All" the home page.
   const filterBy = (key: string) => {
     setRelease(key);
     const v = data?.versions.find((r) => r.key === key);
-    if (!v) return;
-    if (v !== page) go(`/${releaseSlug(v)}/`);
+    const path = v ? `/${releaseSlug(v)}/` : "/";
+    if (location.pathname !== path) go(path);
     setDrawer(false);
   };
   // The home page starts afresh: every app listed, nothing searched for.

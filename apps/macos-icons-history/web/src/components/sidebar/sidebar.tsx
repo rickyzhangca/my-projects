@@ -2,7 +2,8 @@ import type { RefObject } from "react";
 
 import { GlassInput } from "@/components/liquid-glass/glass-input";
 import { SidebarGroup } from "@/components/sidebar/sidebar-group";
-import { ALL, VersionFilter } from "@/components/sidebar/version-filter";
+import { VersionFilter } from "@/components/sidebar/version-filter";
+import { ALL } from "@/components/sidebar/version-options";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import type { App, Version } from "@/lib/catalog";
 import { followLink } from "@/lib/navigation";
@@ -93,6 +94,7 @@ export function Sidebar({
             <VersionFilter
               versions={versions}
               value={release}
+              narrow={narrow}
               onChange={onRelease}
             />
           </div>
