@@ -4,8 +4,9 @@
 //                                     a release's `first` its first build (first-builds.mjs)
 //   ../icons/<key>/manifest.jsonl     one record per app, written by tools/extract-icons
 //   ../icons/<key>/*.webp             full-resolution lossless originals
-// Writes public/data/icons.json, public/thumbs/<key>/<file>.webp (512 px, for the grid) and
-// public/mini/<key>/<file>.webp (64 px, for the sidebar's 24–32 px icons at 2×).
+// Writes public/data/icons.json, public/thumbs (512 px, for the grid) and public/mini (64 px, for
+// the sidebar's 24–32 px icons at 2×), each picture once (publish-images.mjs), from a cache of every
+// release's in ../work/images/<thumbs|mini>/<key>/<file>.webp.
 // The lossless originals stay in ../icons, the archive: the site is built from its thumbnails.
 // Each app gets its display name and URL slug here (src/lib/names.ts), as the site shows them.
 import { readFile, mkdir, writeFile, access, rm } from "node:fs/promises";
@@ -17,13 +18,12 @@ import { displayName, slugsFor } from "../src/lib/names.ts";
 import { dropDuplicateRows } from "./build-data/dedupe.mjs";
 import { numberDesigns } from "./build-data/designs.mjs";
 import {
-  imageDirs,
   settleFirstBuilds,
   withFirstBuilds,
 } from "./build-data/first-builds.mjs";
-import { versionImages } from "./build-data/image-versions.mjs";
 import { mergeRenamedRows } from "./build-data/merge.mjs";
-import { iconsDir, pub } from "./build-data/paths.mjs";
+import { iconsDir, imagesDir, pub } from "./build-data/paths.mjs";
+import { publishImages } from "./build-data/publish-images.mjs";
 
 const THUMB = 512;
 const MINI = 64;
@@ -62,9 +62,9 @@ for (const v of versions) {
     .filter(Boolean)
     .map((l) => JSON.parse(l))
     .filter((r) => !WIDGET_HOSTS.has(r.path));
-  const dirs = imageDirs(v);
-  await mkdir(path.join(pub, dirs.thumbs), { recursive: true });
-  await mkdir(path.join(pub, dirs.mini), { recursive: true });
+  const dirs = { thumbs: `thumbs/${v.key}`, mini: `mini/${v.key}` };
+  await mkdir(path.join(imagesDir, dirs.thumbs), { recursive: true });
+  await mkdir(path.join(imagesDir, dirs.mini), { recursive: true });
   let made = 0;
   // A bundle id normally names one app, but a few appear twice in one release (e.g. two
   // "iCloud Drive" bundles); those rows are told apart by path.
@@ -74,11 +74,11 @@ for (const v of versions) {
   // Files under /System/Library/Templates/Data are copied to / when macOS installs; show that path.
   for (const r of records)
     r.path = r.path.replace(/^\/System\/Library\/Templates\/Data(?=\/)/, "");
-  // Thumbnails are named after their original and reused if present; delete public/thumbs after
+  // Thumbnails are named after their original and reused if present; delete ../work/images/*/<key> after
   // re-extracting a version so none is stale.
   const thumbFor = async (file) => {
     const thumbName = file.replace(/\.(png|webp)$/, ".webp");
-    const thumb = path.join(pub, dirs.thumbs, thumbName);
+    const thumb = path.join(imagesDir, dirs.thumbs, thumbName);
     if (!(await exists(thumb))) {
       await sharp(path.join(iconsDir, v.key, file))
         // Never enlarged: a 48 px Rhapsody or 128 px Jaguar icon stays at its native size.
@@ -92,7 +92,7 @@ for (const v of versions) {
   // The sidebar's icon, small enough that all of them load at once (a few KB each); reused like thumbnails.
   const miniFor = async (file) => {
     const miniName = file.replace(/\.(png|webp)$/, ".webp");
-    const mini = path.join(pub, dirs.mini, miniName);
+    const mini = path.join(imagesDir, dirs.mini, miniName);
     if (!(await exists(mini))) {
       await sharp(path.join(iconsDir, v.key, file))
         .resize(MINI, MINI, { fit: "inside", withoutEnlargement: true })
@@ -156,7 +156,7 @@ for (const a of apps.values()) {
 const sorted = [...apps.values()].sort((a, b) => a.name.localeCompare(b.name));
 const slugs = slugsFor(sorted);
 for (const a of sorted) a.slug = slugs.get(a.id);
-await versionImages(sorted);
+await publishImages(sorted);
 await mkdir(path.join(pub, "data"), { recursive: true });
 await writeFile(
   path.join(pub, "data", "icons.json"),

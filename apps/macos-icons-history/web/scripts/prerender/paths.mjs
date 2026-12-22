@@ -22,8 +22,8 @@ export const exists = (p) =>
     () => true,
     () => false
   );
-/** The file behind an image's address, which ends in a version ("?v=..."). */
-export const imageFile = (address) => path.join(pub, address.split("?")[0]);
+/** The file behind an image's address. */
+export const imageFile = (address) => path.join(pub, address);
 export const esc = (s) =>
   String(s)
     .replace(/&/g, "&amp;")

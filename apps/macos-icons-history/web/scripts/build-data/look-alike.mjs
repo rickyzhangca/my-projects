@@ -5,7 +5,7 @@ import path from "node:path";
 
 import sharp from "sharp";
 
-import { pub } from "./paths.mjs";
+import { imagesDir } from "./paths.mjs";
 
 const FP = 64,
   BLOCK = 8;
@@ -14,7 +14,7 @@ const fingerprint = (thumb) => {
   if (!fingerprints.has(thumb))
     fingerprints.set(
       thumb,
-      sharp(path.join(pub, thumb))
+      sharp(path.join(imagesDir, thumb))
         .resize(FP, FP, {
           fit: "contain",
           background: { r: 0, g: 0, b: 0, alpha: 0 },

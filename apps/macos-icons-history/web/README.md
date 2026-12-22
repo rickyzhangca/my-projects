@@ -12,18 +12,20 @@ pnpm build          # typecheck, build, then prerender the static pages into dis
 pnpm preview        # serve dist/ to check the built site
 ```
 
-`pnpm data` reads the extracted archive in `../icons` (see `../tools`). It reuses thumbnails that already exist: delete one to have it made again.
+`pnpm data` reads the extracted archive in `../icons` (see `../tools`). It keeps every release's thumbnails in `../work/images` and reuses them: after extracting a release again, delete its folders there. The site gets each different picture once, named after its contents, so an icon kept for ten releases is one file.
+
+After adding a release, `../tools/share-copies.py` lets the archive's identical files share their disk space.
 
 The icons are Apple's and are not in git: `public/thumbs` and `public/mini` exist only where `pnpm data` has run, so build and deploy from that machine.
 
 ## Deploying
 
-Upload `dist/` to a static host. It is about 140 MB in some 11,200 files, so it fits Cloudflare Pages' free plan (20,000 files, 25 MiB a file), which also has no bandwidth charge.
+Upload `dist/` to a static host. It is about 80 MB in some 6,200 files, so it fits Cloudflare Pages' free plan (20,000 files, 25 MiB a file), which also has no bandwidth charge.
 
 - Build command `pnpm build`, output directory `dist`.
 - `SITE_URL` sets the address the pages and sitemap name (default `https://macos-icon-history.rickyzhang.me`).
 - Every app has its own page at `/<slug>/`; `dist/404.html` answers any other address. Addresses from before (`/#com.apple.finder`) still open the right app.
-- `public/_headers` (Cloudflare Pages and Netlify read it) sets caching: built assets are immutable, icons are cached for a week, the data is always revalidated.
+- `public/_headers` (Cloudflare Pages and Netlify read it) sets caching: built assets and icons are immutable (their names change with their contents), the data is always revalidated.
 
 ## What the build makes
 

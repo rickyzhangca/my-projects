@@ -9,11 +9,11 @@
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
-# Icons keep their names when re-extracted, but their addresses carry a version (?v=) that changes.
+# So are the icons: each is named after its contents.
 /thumbs/*
-  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+  Cache-Control: public, max-age=31536000, immutable
 /mini/*
-  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+  Cache-Control: public, max-age=31536000, immutable
 /og/*
   Cache-Control: public, max-age=86400
 

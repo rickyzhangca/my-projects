@@ -3,21 +3,6 @@
 // not pass for a design only the beta had, a release in versions.json can name its first build,
 //   "first": "26.0"      the key of an extracted icons/<key>
 // which is numbered along with the others (designs.mjs) and then left out of the site's data.
-import path from "node:path";
-
-import { iconsDir, pub } from "./paths.mjs";
-
-// Its thumbnails are only compared, never served: they stay in work/, outside the site.
-const compareDir = path.relative(pub, path.join(iconsDir, "../work/compare"));
-/** Where a version's thumbnails go, relative to public/. */
-export const imageDirs = (v) =>
-  v.hidden
-    ? {
-        thumbs: path.join(compareDir, "thumbs", v.key),
-        mini: path.join(compareDir, "mini", v.key),
-      }
-    : { thumbs: `thumbs/${v.key}`, mini: `mini/${v.key}` };
-
 /** The versions to read, each first build just before its release. */
 export const withFirstBuilds = (versions) =>
   versions.flatMap(({ first, ...v }) =>

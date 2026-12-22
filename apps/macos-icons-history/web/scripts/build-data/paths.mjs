@@ -8,3 +8,5 @@ export const web = path.resolve(
 );
 export const iconsDir = path.resolve(web, "../icons");
 export const pub = path.join(web, "public");
+/** Every release's pictures at the site's sizes, <thumbs|mini>/<key>/<file>: a cache. */
+export const imagesDir = path.resolve(web, "../work/images");
