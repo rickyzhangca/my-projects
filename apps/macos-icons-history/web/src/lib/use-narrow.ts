@@ -12,3 +12,6 @@ export function useNarrow() {
   }, []);
   return narrow;
 }
+
+/** Whether the drawer fills the screen, with no page beside it (the sidebar's max-[28rem]). */
+export const drawerFills = () => matchMedia("(width < 28rem)").matches;

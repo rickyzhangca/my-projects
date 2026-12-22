@@ -1,16 +1,22 @@
+import { IconX } from "@tabler/icons-react";
 import type { RefObject } from "react";
 
 import { GlassInput } from "@/components/liquid-glass/glass-input";
-import { SidebarGroup } from "@/components/sidebar/sidebar-group";
+import { RoundButton } from "@/components/round-button";
+import { AppList } from "@/components/sidebar/app-list";
+import { useDrawerMotion } from "@/components/sidebar/use-drawer-motion";
 import { VersionFilter } from "@/components/sidebar/version-filter";
-import { ALL } from "@/components/sidebar/version-options";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import type { App, Version } from "@/lib/catalog";
 import { followLink } from "@/lib/navigation";
 import type { Section } from "@/lib/tree";
 
 // The search field's glass without its drop shadow.
 const NO_SHADOW = { shadow: 0 };
+
+// Where the drawer lies: inset from the window, over the button in its corner. On a phone held
+// upright, too narrow to leave room beside it to press, it fills the screen and has a close button.
+const DRAWER =
+  "fixed top-2 left-2 z-40 h-[calc(100dvh-1rem)] w-80 rounded-[26px] max-[28rem]:top-0 max-[28rem]:left-0 max-[28rem]:h-dvh max-[28rem]:w-full max-[28rem]:rounded-none";
 
 interface SidebarProps {
   activeId: string;
@@ -50,25 +56,57 @@ export function Sidebar({
   release,
   versions,
 }: SidebarProps) {
+  const { panel, plate, scrim } = useDrawerMotion(narrow, drawer);
   return (
     <>
-      {/* Floating: a card inset from the window's edges, its rows clipped to its corners. */}
-      {narrow && drawer && (
-        <div
-          aria-hidden
-          onClick={onClose}
-          className="fixed inset-0 z-30 bg-black/20"
-        />
+      {/* As a drawer it is frosted glass that grows out of its button (useDrawerMotion): the scrim
+          and the plate are its own, and the column over them is clipped to the plate's shape. */}
+      {narrow && (
+        <>
+          <div
+            ref={scrim}
+            data-drawer=""
+            aria-hidden
+            onClick={onClose}
+            className={`invisible fixed inset-0 z-30 bg-black/10 ${drawer ? "" : "pointer-events-none"}`}
+          />
+          <div
+            ref={plate}
+            data-drawer=""
+            aria-hidden
+            className={`${DRAWER} invisible bg-white/88 shadow-[inset_0_0_0_0.5px_rgb(0_0_0/0.08),inset_0_0.5px_0_rgb(255_255_255/0.9),0_16px_48px_rgb(0_0_0/0.16)] backdrop-blur-[40px] backdrop-saturate-150`}
+          />
+        </>
       )}
+      {/* Floating: a card inset from the window's edges, its rows clipped to its corners. */}
       <aside
+        ref={panel}
+        data-drawer=""
         inert={narrow && !drawer}
         aria-label="Apps"
-        onKeyDown={(e) => e.key === "Escape" && onClose()}
-        className={`relative z-10 m-2 mr-0 flex w-72 shrink-0 flex-col overflow-hidden rounded-2xl bg-white text-[13px] shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_rgb(0_0_0/0.06)] max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-40 max-md:w-[min(20rem,calc(100vw-3rem))] max-md:transition-transform max-md:duration-200 ${drawer ? "" : "max-md:-translate-x-[calc(100%+1rem)]"}`}
+        // (An Escape the filter's menu has taken shuts only the menu.)
+        onKeyDown={(e) =>
+          e.key === "Escape" && !e.defaultPrevented && onClose()
+        }
+        className={
+          narrow
+            ? `${DRAWER} invisible flex flex-col overflow-hidden text-[13px]`
+            : "relative z-10 m-2 mr-0 flex w-72 shrink-0 flex-col overflow-hidden rounded-2xl bg-white text-[13px] shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_rgb(0_0_0/0.06)]"
+        }
       >
         {/* Above the list: the search field's and the filter's glass swell past this box. */}
         <div className="relative z-20 px-3 pt-4 pb-1">
-          <h1 className="mb-4 px-1.5 text-[15px] font-semibold">
+          {narrow && (
+            <RoundButton
+              label="Close"
+              flush
+              onClick={onClose}
+              className="top-4 right-3 hidden max-[28rem]:grid"
+            >
+              <IconX />
+            </RoundButton>
+          )}
+          <h1 className="mb-4 px-1.5 text-[15px] font-semibold max-[28rem]:flex max-[28rem]:h-10 max-[28rem]:items-center">
             <a
               href="/"
               onClick={(e) => {
@@ -99,56 +137,19 @@ export function Sidebar({
             />
           </div>
         </div>
-        {/* The bar sits 4 px in from the card's edge and its rows stop short of it; the list fades
-          where it runs on, below the sticky heading. */}
-        <ScrollArea
-          viewportRef={listRef}
-          className="min-h-0 flex-1"
-          viewportClassName="scroll-fade [--fade-from:34px]"
-          scrollbarClassName="my-1 me-1 data-[orientation=vertical]:h-auto"
-        >
-          <ul
-            role="listbox"
-            aria-label="Apps"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-                e.preventDefault();
-                onMove(e.key === "ArrowDown" ? 1 : -1);
-              }
-            }}
-            className="ps-2 pe-4 pb-3 outline-none"
-          >
-            {/* One component per section, memoised: a fold or a choice re-renders only the sections it touches. */}
-            {groups.map((g) => (
-              <SidebarGroup
-                key={g.name}
-                g={g}
-                open={isOpen(g.name)}
-                selected={
-                  g.nodes.some(
-                    (n) =>
-                      n.app.id === activeId ||
-                      n.kids.some((k) => k.id === activeId)
-                  )
-                    ? activeId
-                    : null
-                }
-                versions={versions}
-                at={release === ALL ? undefined : release}
-                onToggle={onToggle}
-                onChoose={onChoose}
-              />
-            ))}
-            {groups.length === 0 && (
-              <li className="px-2 py-8 text-center text-neutral-500">
-                {query.trim()
-                  ? `No apps match “${query}”.`
-                  : "No apps in this release."}
-              </li>
-            )}
-          </ul>
-        </ScrollArea>
+        <AppList
+          activeId={activeId}
+          groups={groups}
+          isOpen={isOpen}
+          listRef={listRef}
+          narrow={narrow}
+          onChoose={onChoose}
+          onMove={onMove}
+          onToggle={onToggle}
+          query={query}
+          release={release}
+          versions={versions}
+        />
       </aside>
     </>
   );

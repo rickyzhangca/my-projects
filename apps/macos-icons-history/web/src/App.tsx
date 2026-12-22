@@ -1,16 +1,10 @@
 import { IconLayoutSidebar } from "@tabler/icons-react";
-import {
-  useCallback,
-  useEffect,
-  useEffectEvent,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { Heading } from "@/components/heading";
 import { ReleaseApps } from "@/components/release/release-apps";
 import { History } from "@/components/release/release-grid";
+import { RoundButton } from "@/components/round-button";
 import { Sidebar } from "@/components/sidebar/sidebar";
 import { ALL } from "@/components/sidebar/version-options";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -21,8 +15,9 @@ import { releaseFor, releaseSlug } from "@/lib/releases";
 import { buildTree, filterTree, releaseTree } from "@/lib/tree";
 import { useArchive } from "@/lib/use-archive";
 import { useCollapsed } from "@/lib/use-collapsed";
-import { useNarrow } from "@/lib/use-narrow";
+import { drawerFills, useNarrow } from "@/lib/use-narrow";
 import { usePageTitle } from "@/lib/use-page-title";
+import { useReveal } from "@/lib/use-reveal";
 
 export default function App() {
   const { appId, data, failed, reveal, setAppId } = useArchive();
@@ -67,7 +62,7 @@ export default function App() {
     const v = data?.versions.find((r) => r.key === key);
     const path = v ? `/${releaseSlug(v)}/` : "/";
     if (location.pathname !== path) go(path);
-    setDrawer(false);
+    if (!drawerFills()) setDrawer(false); // else its list, now filtered, is what one sees
   };
   // The home page starts afresh: every app listed, nothing searched for.
   const reset = () => {
@@ -95,18 +90,13 @@ export default function App() {
     [groups, collapsed, searching]
   );
 
-  // Bring the chosen app into view in the sidebar on load and when the hash changes. The app is
-  // read when that happens, not watched: a click in the sidebar leaves the list where it is.
-  const revealChosen = useEffectEvent(() => {
-    if (data && !page)
-      scrollToOption(listRef.current, appFor(data, appId).app.id, "center");
+  useReveal({
+    app: data && !page ? appFor(data, appId).app.id : "",
+    listRef,
+    ready: Boolean(data),
+    release,
+    reveal,
   });
-  useEffect(() => {
-    if (!data) return;
-    const f = requestAnimationFrame(revealChosen);
-    return () => cancelAnimationFrame(f);
-  }, [data, reveal]);
-
   usePageTitle(data, appId, page);
 
   if (!data)
@@ -159,7 +149,11 @@ export default function App() {
 
         {/* The app's heading lies over the scrolling column, not in it, so it stays still when the
             column is pulled past its ends; the column is hidden under it and fades in below it. */}
-        <div className="relative min-w-0 flex-1">
+        <div
+          // Under the open drawer, out of the glass's picture (it knows no CSS blur, so shows it sharp).
+          data-glass-skip={narrow && drawer ? "" : undefined}
+          className="relative min-w-0 flex-1"
+        >
           <ScrollArea
             render={<main ref={mainRef} />}
             className="h-full"
@@ -179,15 +173,14 @@ export default function App() {
           </ScrollArea>
           <Heading {...heading} narrow={narrow} />
           {narrow && (
-            <button
-              type="button"
+            <RoundButton
+              label="Show apps"
+              expanded={drawer}
               onClick={() => setDrawer(true)}
-              aria-label="Show apps"
-              aria-expanded={drawer}
-              className="absolute top-3 left-3 z-30 grid size-10 place-items-center rounded-full bg-white text-neutral-600 shadow-[0_1px_2px_rgb(0_0_0/0.06),0_4px_12px_rgb(0_0_0/0.08)]"
+              className="top-3 left-3 z-30 grid"
             >
-              <IconLayoutSidebar className="size-5" />
-            </button>
+              <IconLayoutSidebar />
+            </RoundButton>
           )}
         </div>
       </div>
