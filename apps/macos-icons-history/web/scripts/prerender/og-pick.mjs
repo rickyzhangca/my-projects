@@ -1,10 +1,8 @@
 // Which of an app's designs its link-preview image shows.
-import path from "node:path";
-
 import sharp from "sharp";
 
 import { kept } from "./history.mjs";
-import { pub } from "./paths.mjs";
+import { imageFile } from "./paths.mjs";
 
 // Up to `n` of the designs, evenly picked, always with the first and the last.
 // The design eras of the Mac's icons, by the year a release came out.
@@ -23,7 +21,7 @@ const lookOf = async (thumb) => {
   if (!looks.has(thumb))
     looks.set(
       thumb,
-      await sharp(path.join(pub, thumb))
+      await sharp(imageFile(thumb))
         .resize(24, 24, {
           fit: "contain",
           background: { r: 0, g: 0, b: 0, alpha: 0 },

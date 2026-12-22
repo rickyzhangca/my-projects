@@ -5,7 +5,7 @@ import path from "node:path";
 
 import sharp from "sharp";
 
-import { cache, dist, esc, exists, pub, SITE } from "./paths.mjs";
+import { cache, dist, esc, exists, imageFile, SITE } from "./paths.mjs";
 
 await mkdir(cache, { recursive: true });
 await mkdir(path.join(dist, "og"), { recursive: true });
@@ -55,7 +55,7 @@ export async function ogImage(file, { title, subtitle, strip }) {
     const y0 = Math.max(300, subBase + 50);
     const icons = await Promise.all(
       strip.map(async (s, i) => {
-        const file = path.join(pub, s.thumb);
+        const file = imageFile(s.thumb);
         const { width } = await sharp(file).metadata();
         return {
           // A small early icon is enlarged pixel by pixel, as it was drawn, not smoothed.

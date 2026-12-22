@@ -21,6 +21,7 @@ import {
   settleFirstBuilds,
   withFirstBuilds,
 } from "./build-data/first-builds.mjs";
+import { versionImages } from "./build-data/image-versions.mjs";
 import { mergeRenamedRows } from "./build-data/merge.mjs";
 import { iconsDir, pub } from "./build-data/paths.mjs";
 
@@ -155,6 +156,7 @@ for (const a of apps.values()) {
 const sorted = [...apps.values()].sort((a, b) => a.name.localeCompare(b.name));
 const slugs = slugsFor(sorted);
 for (const a of sorted) a.slug = slugs.get(a.id);
+await versionImages(sorted);
 await mkdir(path.join(pub, "data"), { recursive: true });
 await writeFile(
   path.join(pub, "data", "icons.json"),
