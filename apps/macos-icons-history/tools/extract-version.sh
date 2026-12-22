@@ -24,6 +24,7 @@ set -euo pipefail
 INSTALLER=$1
 KEY=$2
 RENDER=${3:-}
+[[ $KEY == 11(|[.-]*) ]] && BIG_SUR=(--big-sur) || BIG_SUR=()
 HERE=${0:A:h}
 PROJECT=${HERE:h}
 # The skeleton (Info.plists + icon files, a few hundred MB) is kept for good, so a later change to
@@ -132,7 +133,7 @@ rm -rf "$EXPORT" && mkdir -p "$EXPORT" && cp -Rc "$WORK/root" "$EXPORT/root"
 rm -rf "$EXPORT/icons"
 if [[ -n $RENDER ]]; then
   cp -Rc "$RENDER/icons" "$RENDER/manifest.jsonl" "$EXPORT/"
-elif ! "$HERE/extract-icons" "$EXPORT/root" "$EXPORT/icons" > "$EXPORT/manifest.jsonl" 2> "$EXPORT/extract.err"; then
+elif ! "$HERE/extract-icons" "$EXPORT/root" "$EXPORT/icons" $BIG_SUR > "$EXPORT/manifest.jsonl" 2> "$EXPORT/extract.err"; then
   echo "macOS $KEY: extract-icons failed; icons/$KEY left unchanged, details in $EXPORT/extract.err" >&2
   exit 1
 fi

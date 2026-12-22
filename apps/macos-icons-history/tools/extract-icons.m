@@ -1,6 +1,6 @@
 // extract-icons: export the highest-fidelity app icon for every .app under a macOS system root.
 //
-// usage: extract-icons <systemRoot> <outDir>
+// usage: extract-icons <systemRoot> <outDir> [--big-sur]   (--big-sur: the root is macOS 11)
 //
 // Strategy per app:
 //   * Icon Composer icons (Assets.car has an IconImageStack, macOS 26+): rendered by IconServices
@@ -17,6 +17,7 @@
 #import <sys/stat.h>
 
 static NSString *gRoot;
+static BOOL gBigSur;  // the root is macOS 11: see bigSurIcon
 static int gFailed;  // apps whose icon could not be had faithfully (the exit status says so)
 
 static BOOL writePNG(CGImageRef img, NSString *path) {
@@ -348,6 +349,21 @@ static BOOL writeStub(NSString *path, BOOL catalyst) {
   return [d writeToFile:path atomically:YES] && chmod(path.fileSystemRepresentation, 0755) == 0;
 }
 
+// macOS 11, called 10.16 for most of its development, kept an app's Catalina icon under its usual
+// name and the redrawn one beside it with "-1016" added, in the catalog or as an .icns, and showed
+// that one. Most were renamed by the last betas; a few (Contacts, Setup Assistant) shipped that way.
+static void bigSurIcon(NSString *res, NSString *car, NSString **iconName, NSString **iconFile) {
+  if (*iconName) {
+    NSString *n = [*iconName stringByAppendingString:@"-1016"];
+    for (NSDictionary *a in assetutilInfo(car))
+      if ([a[@"Name"] isEqual:n] && [a[@"AssetType"] hasPrefix:@"Icon"]) { *iconName = n; *iconFile = nil; return; }
+  }
+  NSString *base = (*iconFile ?: *iconName).stringByDeletingPathExtension;
+  if (!base || [base hasPrefix:@"/"]) return;
+  NSString *f = [base stringByAppendingString:@"-1016.icns"];
+  if ([[NSFileManager defaultManager] fileExistsAtPath:[res stringByAppendingPathComponent:f]]) { *iconName = nil; *iconFile = f; }
+}
+
 static void processApp(NSString *app, NSString *outDir) {
   NSString *contents = [app stringByAppendingPathComponent:@"Contents"];
   NSDictionary *info = [NSDictionary dictionaryWithContentsOfFile:[contents stringByAppendingPathComponent:@"Info.plist"]];
@@ -395,6 +411,11 @@ static void processApp(NSString *app, NSString *outDir) {
       for (NSDictionary *a in assetutilInfo(car))
         if ([a[@"Name"] isEqual:n] && [a[@"AssetType"] hasPrefix:@"Icon"]) { iconName = n; rec[@"iconNameFromFile"] = @YES; break; }
     }
+  }
+  if (gBigSur) {
+    NSString *was = iconName ?: iconFile;
+    bigSurIcon(res, car, &iconName, &iconFile);
+    if (![(iconName ?: iconFile) ?: @"" isEqual:was ?: @""]) rec[@"iconNamed"] = iconName ?: iconFile;
   }
   BOOL hasCar = iconName && [[NSFileManager defaultManager] fileExistsAtPath:car];
 
@@ -583,6 +604,7 @@ int main(int argc, const char **argv) {
       return 1;
     }
     NSString *outDir = @(argv[2]);
+    gBigSur = argc > 3 && !strcmp(argv[3], "--big-sur");
     [[NSFileManager defaultManager] createDirectoryAtPath:outDir withIntermediateDirectories:YES attributes:nil error:nil];
     NSMutableArray *apps = [NSMutableArray array];
     // An extracted skeleton holds only app bundles, so walk all of it. On the live system (root "/")
