@@ -170,6 +170,9 @@ catalogs:
     '@base-ui/react':
       specifier: ^1.10.0
       version: 1.10.0
+    '@playwright/test':
+      specifier: ^1.65.1
+      version: 1.66.1
     '@react-router/dev':
       specifier: 8.5.2
       version: 8.5.2
@@ -294,6 +297,67 @@ importers:
       tailwindcss:
         specifier: 'catalog:'
         version: 4.3.5
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vite:
+        specifier: 'catalog:'
+        version: '@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1)'
+      vite-plus:
+        specifier: 'catalog:'
+        version: 1.11.1(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(playwright@1.66.1)(typescript@7.0.2)(yaml@2.9.1)
+
+  apps/liquid-glass-playground:
+    dependencies:
+      '@my-projects/liquid-glass':
+        specifier: workspace:*
+        version: link:../../packages/liquid-glass
+      '@tailwindcss/vite':
+        specifier: 'catalog:'
+        version: 4.3.5(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1))
+      '@ui-sdk/core':
+        specifier: 'catalog:'
+        version: 0.1.0-beta.13
+      '@ui-sdk/react':
+        specifier: 'catalog:'
+        version: 0.1.0-beta.13(@types/react@19.3.4)(@ui-sdk/core@0.1.0-beta.13)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+      tailwindcss:
+        specifier: 'catalog:'
+        version: 4.3.5
+    devDependencies:
+      '@babel/core':
+        specifier: 'catalog:'
+        version: 8.1.9
+      '@my-projects/tsconfig':
+        specifier: workspace:*
+        version: link:../../packages/tsconfig
+      '@playwright/test':
+        specifier: 'catalog:'
+        version: 1.66.1
+      '@rolldown/plugin-babel':
+        specifier: 'catalog:'
+        version: 0.3.2(@babel/core@8.1.9)(@babel/runtime@8.1.8)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1))(rolldown@1.5.1)
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.12
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+      '@vitejs/plugin-react':
+        specifier: 'catalog:'
+        version: 6.3.1(@rolldown/plugin-babel@0.3.2(@babel/core@8.1.9)(@babel/runtime@8.1.8)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1))(rolldown@1.5.1))(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1))(babel-plugin-react-compiler@1.0.0)
+      babel-plugin-react-compiler:
+        specifier: 'catalog:'
+        version: 1.0.0
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
@@ -438,7 +502,7 @@ importers:
         specifier: workspace:*
         version: link:../../packages/tsconfig
       '@playwright/test':
-        specifier: ^1.65.1
+        specifier: 'catalog:'
         version: 1.66.1
       '@react-router/dev':
         specifier: 'catalog:'

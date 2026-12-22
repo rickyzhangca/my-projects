@@ -1,0 +1,42 @@
+{
+  "name": "liquid-glass-playground",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -b && vp build",
+    "dev": "vp dev --port 5180 --strictPort",
+    "preview": "vp preview --port 5181 --strictPort",
+    "test": "pnpm test:unit && pnpm build && playwright test",
+    "test:unit": "vp test run",
+    "test:e2e": "pnpm build && playwright test --project=chromium --project=webkit",
+    "test:visual": "pnpm build && playwright test --project=visual",
+    "test:visual:update": "pnpm build && playwright test --project=visual --update-snapshots=changed",
+    "test:report": "playwright show-report",
+    "perf": "pnpm build && node tests/perf/run.ts",
+    "perf:baseline": "pnpm build && node tests/perf/baseline.ts"
+  },
+  "dependencies": {
+    "@my-projects/liquid-glass": "workspace:*",
+    "@tailwindcss/vite": "catalog:",
+    "@ui-sdk/core": "catalog:",
+    "@ui-sdk/react": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "tailwindcss": "catalog:"
+  },
+  "devDependencies": {
+    "@babel/core": "catalog:",
+    "@my-projects/tsconfig": "workspace:*",
+    "@playwright/test": "catalog:",
+    "@rolldown/plugin-babel": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "babel-plugin-react-compiler": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

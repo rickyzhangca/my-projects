@@ -1,0 +1,49 @@
+@import "tailwindcss";
+@import "@my-projects/liquid-glass/styles.css";
+@import "./rounded.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+  font-family:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue",
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+:root.dark {
+  color-scheme: dark;
+}
+
+body {
+  background: #f4f5f8;
+  color: #171717;
+}
+
+.dark body {
+  background: #101114;
+  color: #f5f5f5;
+}
+
+/* The corners a scene sets: as round as a circle of --corner whatever the curve. */
+.rounded-lab {
+  border-radius: var(--corner);
+  @supports (corner-shape: superellipse(1.72)) {
+    border-radius: var(--corner-drawn);
+    corner-shape: superellipse(var(--corner-curve));
+  }
+}
+
+.lab-drift {
+  animation: lab-drift 9s ease-in-out infinite alternate;
+}
+
+@keyframes lab-drift {
+  from {
+    translate: 0;
+  }
+  to {
+    translate: calc(100vw - 6rem);
+  }
+}

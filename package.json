@@ -5,12 +5,14 @@
   "scripts": {
     "build": "pnpm -r --parallel build",
     "check": "vp check",
+    "dev:glass": "pnpm --filter liquid-glass-playground dev",
     "dev:icons": "pnpm --filter macos-icons-history dev",
     "dev:portfolio": "pnpm --filter portfolio-v10 dev",
     "dev:slides": "pnpm --filter apple-summary-slides dev",
     "fmt": "vp fmt",
     "lint": "vp lint",
-    "outdated": "pnpm -r outdated"
+    "outdated": "pnpm -r outdated",
+    "test:glass": "pnpm --filter liquid-glass-playground test"
   },
   "devDependencies": {
     "@my-projects/vp-config": "workspace:*",

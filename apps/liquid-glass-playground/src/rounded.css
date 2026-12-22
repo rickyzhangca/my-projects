@@ -1,0 +1,8 @@
+/* As in the icons site's index.css: corners that ease into their edges. */
+@utility rounded-smooth-* {
+  border-radius: calc(--value(integer) * 1px);
+  @supports (corner-shape: superellipse(1.72)) {
+    border-radius: calc(--value(integer) * 1.54px);
+    corner-shape: superellipse(1.72);
+  }
+}

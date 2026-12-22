@@ -17,6 +17,7 @@ const apps = [
   { dir: "apps/portfolio-v10", baseline: portfolioBaseline },
   { dir: "apps/macos-icons-history", baseline: iconsBaseline },
   { dir: "apps/apple-summary-slides", baseline: [] },
+  { dir: "apps/liquid-glass-playground", baseline: [] },
 ];
 
 // Not linted or formatted: vendored code, generated files and snapshots.
