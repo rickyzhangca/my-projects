@@ -68,8 +68,11 @@ export const offerDeskFlight = (
     const layer = document.createElement("canvas");
     layer.dataset.deskFlight = "";
     layer.setAttribute("data-glass-skip", "");
+    // Five pages wide each way, by a transform of its own: as a box that size
+    // the browser painted it anew, tile by tile, on every frame the camera
+    // moved, and Moss World's opening lost a frame in three to it.
     layer.className =
-      "pointer-events-none absolute top-[-200%] left-[-200%] h-[500%] w-[500%] max-w-none";
+      "pointer-events-none absolute inset-0 h-full w-full scale-500 will-change-transform";
     const context = configureCanvas(layer, gpu);
     drawQuad(gpu, layer, context, backdrop.pipeline, backdrop.bindGroup, {
       height: Math.min(2048, window.innerHeight * 2),
