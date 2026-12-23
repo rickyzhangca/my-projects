@@ -2,8 +2,10 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-/** Matches the placeholder's fade-out transition. */
-const LOADER_EXIT_MS = 300;
+import { LAMP_START_ATTRIBUTE } from "@/lib/color-scheme";
+
+/** Past the placeholder's 300ms fade-out, and the last of the first dusk. */
+const LOADER_EXIT_MS = 500;
 
 export function useRootLoader() {
   // The placeholder stays until the canvas starts its entrance, then fades.
@@ -17,7 +19,11 @@ export function useRootLoader() {
     if (loader !== "leaving") {
       return;
     }
-    const timer = setTimeout(() => setLoader("gone"), LOADER_EXIT_MS);
+    const timer = setTimeout(() => {
+      setLoader("gone");
+      // The lamp room lights the desk from here on.
+      document.documentElement.removeAttribute(LAMP_START_ATTRIBUTE);
+    }, LOADER_EXIT_MS);
     return () => clearTimeout(timer);
   }, [loader]);
 

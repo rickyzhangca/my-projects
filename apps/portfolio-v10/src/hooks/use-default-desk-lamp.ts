@@ -5,7 +5,11 @@ import { isDeskLampSupported } from "@/components/lighting/desk-lamp";
 import { colorSchemeAtom, lightingModeAtom } from "@/context/atoms";
 import type { CanvasEntrancePhase } from "@/hooks/use-canvas-entrance";
 import { resolveLightingMode } from "@/hooks/use-color-scheme";
-import { type ColorScheme, NOCTURNE_START_ATTRIBUTE } from "@/lib/color-scheme";
+import {
+  type ColorScheme,
+  LAMP_START_ATTRIBUTE,
+  NOCTURNE_START_ATTRIBUTE,
+} from "@/lib/color-scheme";
 import type { LightingMode } from "@/lib/lamp-config";
 
 /**
@@ -77,6 +81,7 @@ export const useDefaultDeskLamp = (
   useLayoutEffect(() => {
     if (probe === "none") {
       document.documentElement.removeAttribute(NOCTURNE_START_ATTRIBUTE);
+      document.documentElement.removeAttribute(LAMP_START_ATTRIBUTE);
     }
   }, [probe]);
 
