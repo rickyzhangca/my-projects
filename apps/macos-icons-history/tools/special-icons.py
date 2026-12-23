@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Add first-party icons that act like apps but are no .app bundle (the Dock's Trash, Dashboard
-widgets) to a version's manifest, so they show up as rows of their own next to the apps, and mark
-apps that came from the installer's own system (extra-apps.tsv, written by recovery-apps.py).
+widgets, Launchpad while it was a part of the Dock) to a version's manifest, so they show up as rows
+of their own next to the apps, and mark apps that came from the installer's own system
+(extra-apps.tsv, written by recovery-apps.py).
 
 usage: special-icons.py <skeleton-root> <out-dir>
 
@@ -28,6 +29,8 @@ DOCK = "/System/Library/CoreServices/Dock.app/Contents/Resources/"
 ENTRIES = [
     ("com.apple.trash", "Trash", [CORETYPES + "TrashIcon.icns", DOCK + "trashempty.png"]),
     ("com.apple.trash.full", "Trash (full)", [CORETYPES + "FullTrashIcon.icns", DOCK + "trashfull.png"]),
+    # Lion's first preview, where Launchpad was a part of the Dock and not yet an app.
+    ("com.apple.launchpad.launcher", "Launchpad", [DOCK + "springboard.png"]),
 ]
 
 

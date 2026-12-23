@@ -24,6 +24,7 @@ import {
   withFirstBuilds,
 } from "./build-data/first-builds.mjs";
 import { mergeRenamedRows } from "./build-data/merge.mjs";
+import { NOT_FROM_BETAS } from "./build-data/not-from-betas.mjs";
 import { iconsDir, imagesDir, pub } from "./build-data/paths.mjs";
 import { publishImages } from "./build-data/publish-images.mjs";
 import { dropRepeats } from "./build-data/repeats.mjs";
@@ -49,14 +50,6 @@ const WIDGET_HOSTS = new Set(
     "Clock", // 11–12
   ].map((n) => `/System/Library/CoreServices/${n}.app`)
 );
-
-// Left out of a release's betas: a placeholder never finished and a beta's own installer.
-const NOT_FROM_BETAS = {
-  "10.10": [
-    "com.apple.AmbientDisplayUI",
-    "com.apple.InstallAssistant.OSX10Seed1",
-  ],
-};
 
 const versions = withFirstBuilds(
   JSON.parse(await readFile(path.join(iconsDir, "versions.json"), "utf8"))
@@ -129,7 +122,10 @@ for (const v of versions) {
     app.name = r.name; // newest name and location win (versions are listed oldest first)
     (app.names ??= new Set()).add(r.name.toLowerCase());
     app.path = r.path;
-    if (r.special) app.kind = r.kind ?? "system"; // not an .app: "system" (the Trash) or "widget" (Dashboard)
+    // Not an .app: "system" (the Trash) or "widget" (Dashboard); the newest release tells, as
+    // Launchpad was a part of the Dock before it was an app.
+    if (r.special) app.kind = r.kind ?? "system";
+    else delete app.kind;
     app.icons[v.key] = {
       thumb: await thumbFor(r.icon),
       mini: await miniFor(r.icon),

@@ -115,6 +115,7 @@ PATTERNS=(
   '*CoreTypes.bundle/Contents/Resources/*.icns'
   '*.wdgt/Info.plist' '*.wdgt/Icon.png' '*.wdgt/Icon@2x.png' '*.wdgt/Icon.icns'   # Dashboard widgets (10.4–10.14)
   '*Dock.app/Contents/Resources/trash*.png'   # the Dock's Trash in 10.2–10.3 (CoreTypes has it from 10.4)
+  '*Dock.app/Contents/Resources/springboard.png'   # Launchpad in 10.7's first preview, before it was an app
   '*.app/Contents/Resources/*.rsrc'   # Carbon apps of 10.0–10.4 keep some icons in resource files
 )
 # Take a package's Payload out to $TMP/Payload; returns 1 if it has none (metapackages).
@@ -167,7 +168,7 @@ for p in $PKGS; do
   rm -f "$TMP/Payload"
 done
 echo
-gzip -9c <(cat "$WORK"/lists/*.txt) > "$WORK/all-paths.txt.gz"
+cat "$WORK"/lists/*.txt | gzip -9 > "$WORK/all-paths.txt.gz"
 rm -rf "$WORK/lists"
 
 # The BaseSystem: BaseSystem.dmg inside InstallESD.dmg (whose own root is only a boot shell with a
