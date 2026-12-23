@@ -55,14 +55,6 @@ export const createLayerDraw = ({
   const picture = createPictureLayer(gl, passes.reach, buffers.car, mesh);
   const items = createItemsLayer(gl);
   const glow = createGlowLayer(gl, passes.glow, buffers.empty);
-  const ahead = getWindowSize();
-  warmPasses(
-    gl,
-    passes,
-    { ...buffers, items: items.array },
-    glow,
-    fitCanvas(canvas, ahead, getDensity(ahead))
-  );
   let isClear = true;
   let deskColor: Rgb = [1, 1, 1];
 
@@ -188,9 +180,16 @@ export const createLayerDraw = ({
     }
     gl.depthMask(true);
   };
+  const warm = () => {
+    const ahead = getWindowSize();
+    const size = fitCanvas(canvas, ahead, getDensity(ahead));
+    const arrays = { ...buffers, items: items.array };
+    return warmPasses(gl, passes, arrays, glow, size);
+  };
   return {
     clear,
     draw,
+    warm,
     setDeskColor: (color: Rgb) => {
       deskColor = color;
     },

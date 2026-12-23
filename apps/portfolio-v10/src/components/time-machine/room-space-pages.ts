@@ -3,6 +3,72 @@ import type { Size } from "@/lib/time-machine";
 /** The floor only ever shows the pages blurred. */
 const FLOOR_PAGE: Size = { height: 160, width: 256 };
 
+/**
+ * Puts a canvas the GPU painted into a layer without its pixels ever leaving
+ * the GPU: a layer takes a canvas only by way of the CPU, and reading this
+ * one back held the click up for up to 300ms, until the GPU was through with
+ * all it had to do. A plain texture takes it as it is, and is copied over.
+ */
+const copyToLayer = (
+  gl: WebGL2RenderingContext,
+  picture: HTMLCanvasElement,
+  pages: WebGLTexture | null,
+  layer: number,
+  page: Size
+) => {
+  const plain = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, plain);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, picture);
+  const [from, to] = [gl.createFramebuffer(), gl.createFramebuffer()];
+  gl.bindFramebuffer(gl.READ_FRAMEBUFFER, from);
+  gl.framebufferTexture2D(
+    gl.READ_FRAMEBUFFER,
+    gl.COLOR_ATTACHMENT0,
+    gl.TEXTURE_2D,
+    plain,
+    0
+  );
+  gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, to);
+  gl.framebufferTextureLayer(
+    gl.DRAW_FRAMEBUFFER,
+    gl.COLOR_ATTACHMENT0,
+    pages,
+    0,
+    layer
+  );
+  const { height, width } = picture;
+  const { COLOR_BUFFER_BIT, LINEAR } = gl;
+  gl.blitFramebuffer(
+    ...([0, 0, width, height] as const),
+    ...([0, 0, page.width, page.height] as const),
+    COLOR_BUFFER_BIT,
+    LINEAR
+  );
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.bindTexture(gl.TEXTURE_2D, null);
+  gl.deleteFramebuffer(from);
+  gl.deleteFramebuffer(to);
+  gl.deleteTexture(plain);
+};
+
+/** The same picture at the page's size, smoothed on the way down. */
+const shrink = (picture: HTMLCanvasElement, page: Size) => {
+  if (picture.width <= page.width) {
+    return picture;
+  }
+  const small = document.createElement("canvas");
+  small.width = page.width;
+  small.height = page.height;
+  const context = small.getContext("2d");
+  if (!context) {
+    return picture;
+  }
+  context.imageSmoothingQuality = "high";
+  context.drawImage(picture, 0, 0, page.width, page.height);
+  return small;
+};
+
 /** One small mipmapped layer per window; the present's (0) is its desk. */
 export const createPages = (
   gl: WebGL2RenderingContext,
@@ -59,11 +125,9 @@ export const createPages = (
     },
     /** A picture of exactly what its window shows. */
     setPicture: (layer: number, picture: HTMLCanvasElement) => {
-      if (context) {
-        context.drawImage(picture, 0, 0, page.width, page.height);
-        pictured.add(layer);
-        upload(layer);
-      }
+      copyToLayer(gl, shrink(picture, page), texture, layer, page);
+      gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
+      pictured.add(layer);
     },
     /** Cropped as its window crops it: covering, from the top left. */
     setImage: (layer: number, image: HTMLImageElement, window: Size) => {

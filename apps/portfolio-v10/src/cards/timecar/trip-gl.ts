@@ -3,7 +3,7 @@ import { buildProgram } from "@/lib/webgl-program";
 import fragmentSource from "./trip-shader.glsl?raw";
 
 const VERTEX_SOURCE = `#version 300 es
-in vec2 position;
+layout(location = 0) in vec2 position;
 void main() {
   gl_Position = vec4(position, 0.0, 1.0);
 }`;
@@ -30,7 +30,11 @@ export const createTripGl = async (
   image: HTMLImageElement,
   width: number
 ) => {
-  const program = await buildProgram(gl, "Trip", VERTEX_SOURCE, fragmentSource);
+  const thawSource = fragmentSource.replace("\n", "\n#define THAW\n");
+  const [program, thaw] = await Promise.all([
+    buildProgram(gl, "Trip", VERTEX_SOURCE, fragmentSource),
+    buildProgram(gl, "Thaw", VERTEX_SOURCE, thawSource),
+  ]);
 
   const buffer = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
@@ -41,9 +45,8 @@ export const createTripGl = async (
   );
   const vao = gl.createVertexArray();
   gl.bindVertexArray(vao);
-  const position = gl.getAttribLocation(program, "position");
-  gl.enableVertexAttribArray(position);
-  gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 
   // Premultiplied and mipmapped: the ice reads a coarse level for its edges.
   const padded = padImage(image, width);
@@ -67,5 +70,5 @@ export const createTripGl = async (
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  return { buffer, pad: padded.pad, program, texture, vao };
+  return { buffer, pad: padded.pad, program, texture, thaw, vao };
 };

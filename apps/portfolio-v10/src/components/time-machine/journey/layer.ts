@@ -70,6 +70,7 @@ const buildLayer = async (): Promise<JourneyLayer> => {
     WINDOW_COUNT
   );
   await Promise.all([
+    drawing.warm(),
     // Without them the floor and the wheels are plain.
     loadBakedSheet(gl, UNITS.floor, FLOOR).catch(() => null),
     loadBakedSheet(gl, UNITS.wheel, WHEEL).catch(() => null),

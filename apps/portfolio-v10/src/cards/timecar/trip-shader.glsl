@@ -84,7 +84,7 @@ uniform vec2 uImpact;
 uniform vec2 uSteam;
 uniform sampler2D uCarTexture;
 // The landing's steam, rendered in Blender: a sheet of frames (premultiplied),
-// x cols, y rows, z frames, w 1 once loaded; and the desk it covers, CSS px
+// x cols, y rows, z frames, w to 1 once loaded; and the desk it covers, CSS px
 // from the middle of the car's photo (left, top, width, height). Its red,
 // green and blue are the steam's brightness under each of three suns (and
 // the room's sky), its alpha the steam's coverage.
@@ -1167,9 +1167,24 @@ float smearedShadow(vec2 p) {
   return sum / 4.0;
 }
 
+// The car standing on its spot: all that the journey leaves to this shader.
+// Built with THAW defined, the rest is left out: a GPU makes a shader ready
+// at its first draw, and all of this one held the landing up for 600 ms.
+vec4 thawing(vec2 p) {
+  vec4 color = over(steamShadow(p) * uSteamGrid.w, skid(p));
+  float body = carTexel((p - vec2(uCar.x, 0.0)) / uSize, 0.0).a * shown(p);
+  color *= 1.0 - body * step(0.5, uCar.w);
+  color = over(ice(p), color);
+  color = over(vapourWisps(p), color);
+  return over(sheetSteam(p) * uSteamGrid.w, color);
+}
+
 void main() {
   vec2 pixel = vec2(gl_FragCoord.x, uResolution.y - gl_FragCoord.y);
   vec2 p = pixel / uScale - uOrigin;
+#ifdef THAW
+  outColor = thawing(p);
+#else
   vec4 color = vec4(0.0);
   vec2 newest = p - uTrailShift.xy;
   vec2 older = p - uTrailShift.zw;
@@ -1233,4 +1248,5 @@ void main() {
   color = over(flash, color);
   color = over(rift(p), color);
   outColor = color;
+#endif
 }

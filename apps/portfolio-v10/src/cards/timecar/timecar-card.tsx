@@ -20,6 +20,7 @@ import type { Trip } from "./flux-charge";
 import { type FluxChargeType, loadFluxCharge } from "./load-flux-charge";
 import { TimecarBody } from "./timecar-body";
 import { useTimecarTrip } from "./use-timecar-trip";
+import { useWarmInView } from "./use-warm-in-view";
 
 const WIDTH = 248;
 const HEIGHT = 117;
@@ -78,6 +79,8 @@ export const TimecarCard = ({
         // Without the effect, a click opens the time machine directly.
       });
   }, []);
+
+  useWarmInView(buttonRef, warm);
 
   const handleClick = useCallback(() => {
     if (trip !== "departing" && trip !== "away" && !isBoarding) {
