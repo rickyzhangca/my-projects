@@ -9,6 +9,7 @@ import {
   DATE_LABEL,
   openTimeMachine,
   TRANSFORM_STYLE,
+  stepToNewest,
   versionWindow,
 } from "./time-machine-support";
 
@@ -90,22 +91,28 @@ test("the time machine shrinks the canvas, opens an earlier version and restores
   const controls = page.locator(".canvas-entrance-chrome");
   await expect(controls).toHaveCSS("visibility", "hidden");
 
-  // March 2026 opens centred and focused; the desk peeks in from the left.
+  // The way in ends at the present, centred and focused. A step into the past
+  // brings March 2026 there; the desk peeks in from the left.
   const v9 = versionWindow(page, "v9");
-  await expect.poll(() => centerOffset(page, v9)).toBeLessThan(1.5);
+  await expect(currentWindow(page)).toBeFocused();
+  await expect(
+    dialog.getByRole("button", { name: "Newer version" })
+  ).toBeDisabled();
+  await stepToNewest(page);
   await expect(v9.locator("button")).toBeFocused();
   await expect(
     dialog.getByRole("button", { name: "Newer version" })
   ).toBeEnabled();
   expect((await currentWindow(page).boundingBox())?.x).toBeLessThan(0);
-  // Every window settles to the same size, labelled by when it went live.
+  // Every window settles to the same size, but for the lifted one with the
+  // focus, labelled by when it went live.
   await expect
     .poll(async () => {
       const presentBox = await page
         .locator("[data-time-machine-current]")
         .boundingBox();
       const pastBox = await page
-        .locator('[data-time-machine-window="v9"]')
+        .locator('[data-time-machine-window="v8"]')
         .boundingBox();
       return Math.abs((presentBox?.width ?? 0) - (pastBox?.width ?? 1));
     })

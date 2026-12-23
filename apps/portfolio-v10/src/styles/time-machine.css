@@ -1,0 +1,21 @@
+/*
+ * The time machine's camera over the desk (data-desk-open). Flat on, the page
+ * is all of it that can be seen; from the side the desk goes on past that, so
+ * its items must not be cut off where the page ends. The pictures that dim it
+ * fade out at their own edges (desk-covers.ts); a mask on those, far larger
+ * than the page, made one frame in three late. Only the shadows' has one.
+ */
+@layer utilities {
+  /* Match the layer of !overflow-clip. */
+  [data-desk-open]
+    :is([data-desk-frame], .react-transform-wrapper, [data-lamp-room]) {
+    overflow: visible !important;
+  }
+}
+
+[data-desk-open] [data-desk-shadow-host] > canvas {
+  mask-image:
+    linear-gradient(to right, transparent, black 4% 96%, transparent),
+    linear-gradient(to bottom, transparent, black 4% 96%, transparent);
+  mask-composite: intersect;
+}

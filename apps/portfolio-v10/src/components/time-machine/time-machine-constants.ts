@@ -2,9 +2,21 @@ import { springCss } from "@/lib/spring-css";
 
 import { EARLIER_VERSIONS } from "./versions";
 
-export const CAMERA_KEYS = ["crop", "open", "push", "scale", "x", "y"] as const;
+export const CAMERA_KEYS = [
+  "crop",
+  "open",
+  "pitch",
+  "push",
+  "scale",
+  "x",
+  "y",
+  "yaw",
+] as const;
 
-/** One spring for every value, so the row moves as one camera. */
+/**
+ * One spring for every value, so the row moves as one camera. Coming into the
+ * room and going home are shots of their own (time-machine-shots.ts).
+ */
 export const CAMERA_SPRING = {
   damping: 30,
   mass: 1,
@@ -19,8 +31,6 @@ export const LINE_HEIGHT_PX = 16;
  */
 export const ROOM_FADE_MS = 450;
 export const FADE_MS = 200;
-/** A page has painted shortly after its load event; then it covers the shot. */
-export const FRAME_SETTLE_MS = 150;
 /**
  * The camera's spring is critically damped and within 1% of an opened
  * window by then: its screenshot fades out once the window has landed.
@@ -80,13 +90,17 @@ export const DEPTH_LAYERS = [
  * of the screen is bare room, and every backdrop px is redrawn each frame.
  */
 export const DEPTH_BAND_MARGIN_PX = 40;
-/**
- * The sides blur only within this share of the timeline's zoom: redrawn
- * every frame of a zoom over the moving canvas, they cost a 5K screen about
- * a dozen late frames each way, and nobody reads the sides mid-flight.
- */
-export const DEPTH_ZOOM_RANGE = 0.02;
 export const RIM_OPACITY = 0.25;
+/** How fast a window sinks into the dark, per target distance beyond it. */
+export const DISTANCE_FADE = 1.15;
+/**
+ * Labels and buttons belong to a camera that faces the row: they come in
+ * over the last of its turn, between these radians.
+ */
+export const SQUARED_YAW = 0.01;
+export const TURNED_YAW = 0.12;
+/** The depth of field, over more of it: the lens is seen to focus. */
+export const DEPTH_YAW = 0.42;
 
 /** Side of the step and close buttons, in screen px. */
 export const STEP_BUTTON_PX = 56;
@@ -125,4 +139,5 @@ export const STEP_BUTTON_STYLE = {
 /** Newest first: the timeline runs from the present into the past. */
 export const TIMELINE = [...EARLIER_VERSIONS].reverse();
 export const WINDOW_COUNT = TIMELINE.length + 1;
-export const INITIAL_INDEX = TIMELINE.length > 0 ? 1 : 0;
+/** The way in ends at the present; the past is a step to the right. */
+export const INITIAL_INDEX = 0;

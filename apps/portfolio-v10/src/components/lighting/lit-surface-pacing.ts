@@ -16,6 +16,7 @@ import {
   SATURATED_SHARE,
 } from "./lit-surface-constants";
 import type { PendingDraw } from "./lit-surface-types";
+import { isDrawingWhole } from "./lit-surface-whole";
 
 const pending = new Map<object, PendingDraw>();
 const sideDraws = new Map<object, () => void>();
@@ -103,7 +104,7 @@ export const paceFrame = (time: number, lamp: LampPosition) => {
 
 // Runs after every lamp listener of this frame has queued its redraw. The
 // first surface always draws, so one larger than the budget is not stuck.
-const flushDraws = () => {
+export const flushDraws = () => {
   flushQueued = false;
   const queue = [...pending.entries()].sort(
     (a, b) => b[1].staleness - a[1].staleness || a[1].since - b[1].since
@@ -118,7 +119,11 @@ const flushDraws = () => {
       run();
     }
     for (const [owner, entry] of queue) {
-      if (drawn > 0 && spent + entry.pixels > getPixelBudget()) {
+      if (
+        !isDrawingWhole() &&
+        drawn > 0 &&
+        spent + entry.pixels > getPixelBudget()
+      ) {
         budgetSpent = true;
         wakeLamp();
         return;

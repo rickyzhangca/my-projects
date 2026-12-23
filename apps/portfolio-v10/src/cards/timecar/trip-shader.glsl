@@ -78,7 +78,7 @@ uniform float uOrb;
 // The light ahead's reaction to the motes slamming into it: xy its recoil,
 // px, z its swell (0-1), w its pulse (about 1), which the room's light and
 // its dim share, so the room flickers with it.
-uniform vec4 uImpact;
+uniform vec2 uImpact;
 // The returned car's vents: x how hard they pour steam (0-1), y seconds
 // since they started.
 uniform vec2 uSteam;
@@ -917,8 +917,8 @@ vec4 plasmaFront(vec2 d, float strength, float squeeze) {
   float t = uTime;
   float g = clamp(uOrb, 0.0, 1.25);
   float v = carSpeed();
-  float surge = uImpact.z;
-  float pulse = uImpact.w;
+  float surge = uImpact.x;
+  float pulse = uImpact.y;
   float shown = smoothstep(0.0, 0.05, strength);
   float grown = smoothstep(0.02, 0.2, g);
   float girth = plasmaGirth(g) * (1.0 + 0.12 * surge) * (0.94 + 0.06 * pulse);
@@ -931,7 +931,7 @@ vec4 plasmaFront(vec2 d, float strength, float squeeze) {
   if (far > reach + 40.0) {
     return vec4(0.0);
   }
-  vec2 q = d - uImpact.xy * 0.5;
+  vec2 q = d;
   vec2 s = q / vec2(radius, tall);
   float r = length(s);
   vec4 color = vec4(0.0);
@@ -1010,7 +1010,7 @@ vec4 timeSlice(vec2 d, float open) {
   float knots = 0.65 + 0.55 * noise(vec2(d.y * 0.07 - t * 30.0 * sign(d.y), 3.0)) * noise(vec2(d.y * 0.2, t * 60.0));
   float shiver = 0.88 + 0.12 * noise(vec2(d.y * 0.1, t * 45.0));
   float width = (0.9 + 9.5 * rip * pow(lens, 0.8)) * shiver;
-  float pulse = uImpact.w;
+  float pulse = uImpact.y;
   float span = max(lens, hair * 0.6);
   vec4 color = vec4(0.0);
   // Its light on the desk: wide and deep blue, turning violet far out.

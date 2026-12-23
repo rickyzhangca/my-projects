@@ -15,18 +15,12 @@ export const getChargeBounds = (
   igniteAt: number,
   burning: TripTrails[],
   arriving: boolean,
-  departing: boolean,
-  orbAt?: number
+  departing: boolean
 ): TripBounds => {
   let left = -MARGIN;
   let top = -MARGIN;
   let right = width + MARGIN;
   let bottom = height + MARGIN;
-  if (orbAt !== undefined) {
-    left = Math.min(left, orbAt - 190);
-    top = Math.min(top, height * ORB_Y - 175);
-    bottom = Math.max(bottom, height * ORB_Y + 175);
-  }
   let flashAt: number | undefined;
   if (arriving) {
     flashAt = ARRIVAL.slidePx;

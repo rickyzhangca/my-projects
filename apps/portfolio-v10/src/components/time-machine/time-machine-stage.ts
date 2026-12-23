@@ -1,9 +1,14 @@
 import { animate } from "motion/react";
 import { useEffect, useLayoutEffect } from "react";
 
-import { pauseLamp } from "@/components/lighting/desk-lamp";
 import { clampScroll } from "@/lib/time-machine";
 
+import {
+  type CameraMove,
+  getShot,
+  playShot,
+  springTo,
+} from "./time-machine-camera-shot";
 import {
   APPROACH_SCALE,
   CAMERA_KEYS,
@@ -14,7 +19,9 @@ import {
 import { useTimeMachineFrameWriter } from "./time-machine-frame-writer";
 import { getPose } from "./time-machine-helpers";
 import type { useTimeMachineState } from "./time-machine-state";
+import { startTravel } from "./time-machine-travel";
 import type { TimeMachineProps } from "./time-machine-types";
+import { useCanvasWindow } from "./use-canvas-window";
 
 type Env = TimeMachineProps & ReturnType<typeof useTimeMachineState>;
 
@@ -24,8 +31,10 @@ export const useTimeMachineStage = (env: Env) => {
     canvasWindow,
     closeProgressRef,
     deskColor,
+    endShotRef,
     geometry,
     glideRef,
+    journeyRef,
     onApproachingRef,
     onClosedRef,
     onLandingRef,
@@ -36,31 +45,7 @@ export const useTimeMachineStage = (env: Env) => {
     roomRef,
     scrollRef,
   } = env;
-  // The canvas becomes a window: a fixed desk colour behind it, its own
-  // layer, above the backdrop. Restored as it was when the stage unmounts,
-  // so this runs before the first camera write.
-  useLayoutEffect(() => {
-    const element = canvasWindow.current;
-    if (!element) {
-      return;
-    }
-    const previousStyle = element.getAttribute("style");
-    Object.assign(element.style, {
-      background: deskColor,
-      transformOrigin: "0 0",
-      willChange: "transform",
-      zIndex: "1",
-    } satisfies Partial<CSSStyleDeclaration>);
-    pauseLamp(true);
-    return () => {
-      if (previousStyle === null) {
-        element.removeAttribute("style");
-      } else {
-        element.setAttribute("style", previousStyle);
-      }
-      pauseLamp(false);
-    };
-  }, [canvasWindow, deskColor]);
+  useCanvasWindow(canvasWindow, deskColor);
 
   // Writes every element's place from the camera, once per frame.
   useTimeMachineFrameWriter(env);
@@ -117,15 +102,48 @@ export const useTimeMachineStage = (env: Env) => {
       }
       return;
     }
-    const animations = CAMERA_KEYS.map((key) =>
-      animate(camera[key], pose[key], CAMERA_SPRING)
-    );
+    const travel = startTravel({
+      camera,
+      canvasWindow,
+      geometry,
+      journeyRef,
+      onLanding: () => {
+        closeProgressRef.current = "landed";
+        onLandingRef.current();
+      },
+      phase,
+      pose,
+    });
+    const shot = travel ? null : getShot(camera, phase);
+    let move: CameraMove =
+      travel ??
+      (shot
+        ? playShot(camera, shot, pose, geometry.step)
+        : springTo(camera, pose));
+    if (travel) {
+      endShotRef.current = travel.hurry;
+    } else if (shot && phase === "timeline") {
+      endShotRef.current = (keepsScroll) => {
+        endShotRef.current = null;
+        move.stop();
+        move = springTo(camera, pose, keepsScroll);
+      };
+      move.finished.then(() => {
+        endShotRef.current = null;
+      });
+    }
     let stopCloseProgress: (() => void) | undefined;
     let cancelled = false;
-    if (phase === "closing") {
+    if (travel && phase === "closing") {
+      travel.finished.then(() => {
+        if (!cancelled) {
+          onClosedRef.current();
+        }
+      });
+    } else if (phase === "closing") {
       advanceClose(camera.scale.get());
       stopCloseProgress = camera.scale.on("change", advanceClose);
-      Promise.all(animations).then(() => {
+      move.finished.then(() => {
         if (!cancelled) {
           advanceClose(pose.scale);
           onClosedRef.current();
@@ -136,15 +154,17 @@ export const useTimeMachineStage = (env: Env) => {
       cancelled = true;
       stopCloseProgress?.();
       pushFromAnimation?.stop();
-      for (const animation of animations) {
-        animation.stop();
-      }
+      endShotRef.current = null;
+      move.stop();
     };
   }, [
     camera,
+    canvasWindow,
     closeProgressRef,
+    endShotRef,
     geometry,
     glideRef,
+    journeyRef,
     onApproachingRef,
     onClosedRef,
     onLandingRef,

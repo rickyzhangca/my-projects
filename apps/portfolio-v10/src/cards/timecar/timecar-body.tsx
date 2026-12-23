@@ -1,4 +1,4 @@
-import { type RefObject, useContext, useEffect, useMemo } from "react";
+import { type RefObject, useContext, useEffect, useMemo, useRef } from "react";
 
 import type { TimecarCardContent } from "@/cards/registry";
 import type { CarGlow } from "@/components/lighting/car-glow";
@@ -7,6 +7,7 @@ import {
   LampDeskContext,
   preloadLampTexture,
 } from "@/components/lighting/use-lamp-desk";
+import { onTimecarPictureWanted, putTimecarLayer } from "@/lib/timecar-picture";
 import { tw } from "@/lib/utils";
 
 interface TimecarBodyProps {
@@ -35,6 +36,20 @@ export const TimecarBody = ({
   width,
 }: TimecarBodyProps) => {
   const desk = useContext(LampDeskContext);
+  const imageRef = useRef<HTMLImageElement | null>(null);
+  // The photo itself, until the lamp has drawn the car over it.
+  useEffect(
+    () =>
+      onTimecarPictureWanted(() =>
+        putTimecarLayer("body", imageRef.current, {
+          height,
+          left: 0,
+          top: 0,
+          width,
+        })
+      ),
+    [height, width]
+  );
   const maps = useMemo(
     () => ({
       normal: content.normalMap,
@@ -67,6 +82,7 @@ export const TimecarBody = ({
         decoding="async"
         draggable={false}
         height={height}
+        ref={imageRef}
         sizes={`${width}px`}
         src={content.image}
         srcSet={`${content.image2x} ${width * 2}w, ${content.image} ${width * 3}w`}

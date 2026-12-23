@@ -2,8 +2,8 @@ import { expect } from "@playwright/test";
 
 import { test, waitForCanvasEntrance } from "./fixtures";
 import {
-  centerOffset,
   openTimeMachine,
+  stepToNewest,
   versionWindow,
 } from "./time-machine-support";
 
@@ -28,9 +28,7 @@ test("a window one click opens lights up under the pointer", async ({
   );
   const veilOf = (veil: typeof focusedVeil) =>
     veil.evaluate((element) => Number((element as HTMLElement).style.opacity));
-  await expect
-    .poll(() => centerOffset(page, versionWindow(page, "v9")))
-    .toBeLessThan(1.5);
+  await stepToNewest(page);
   // Safari can show keyboard focus after a programmatic focus from a click.
   // Read only the pointer lift here.
   await versionWindow(page, "v9").locator("button").blur();
@@ -118,6 +116,7 @@ test("the timeline's sides go soft and clear when a version opens", async ({
       })
   );
   await openTimeMachine(page);
+  await stepToNewest(page);
   expect(await sampling).toBe(1);
   const sides = page.locator("[data-time-machine-depth]");
   await expect(sides).toHaveCount(2);
@@ -172,7 +171,7 @@ test("quick presses of a step button add up", async ({ page }) => {
   await expect
     .poll(async () => {
       const box = await page
-        .locator('[data-time-machine-window="2022-05"]')
+        .locator('[data-time-machine-window="2022-12"]')
         .boundingBox();
       return box
         ? Math.abs(box.x + box.width / 2 - viewportWidth / 2)

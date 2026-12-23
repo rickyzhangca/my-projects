@@ -6,14 +6,9 @@ import {
   getArrivalLift,
   getLaunchLift,
 } from "@/lib/flux-charge";
+import { getRumble, getRumbleStrength } from "@/lib/rumble";
 
-import {
-  CUT_FEATHER_PX,
-  MARGIN,
-  ROAD_SHAKE_PX,
-  SHAKE_FROM,
-  SHAKE_PX,
-} from "./charge-config";
+import { CUT_FEATHER_PX, MARGIN, ROAD_SHAKE } from "./charge-config";
 import type { Trip } from "./flux-charge";
 
 interface BodyTransformFrame {
@@ -31,7 +26,7 @@ interface BodyTransformFrame {
 }
 
 export const writeBodyTransform = (
-  canvas: HTMLCanvasElement,
+  canvases: readonly HTMLCanvasElement[],
   bodyRef: RefObject<HTMLDivElement | null>,
   frame: BodyTransformFrame
 ) => {
@@ -48,7 +43,16 @@ export const writeBodyTransform = (
     trip,
     width,
   } = frame;
-  canvas.style.transform = offset === 0 ? "" : `translateX(${offset}px)`;
+  const isRolling = Math.abs(getBlur().reach) > 0.5;
+  // The car and all the light on it shake as one.
+  const shake = reducedMotion
+    ? { turn: 0, x: 0, y: 0 }
+    : getRumble(
+        now,
+        Math.max(getRumbleStrength(level), isRolling ? ROAD_SHAKE : 0)
+      );
+  const place = `translate(${offset + shake.x}px, ${shake.y}px) rotate(${shake.turn}deg)`;
+  const isStill = offset === 0 && shake.x === 0 && shake.y === 0;
   const departing = trip === "departing";
   let cut: number | undefined;
   if (departing) {
@@ -69,8 +73,11 @@ export const writeBodyTransform = (
     const at = MARGIN + cut;
     mask = `linear-gradient(to right, #000 ${at - CUT_FEATHER_PX.outside}px, transparent ${at + CUT_FEATHER_PX.inside}px)`;
   }
-  canvas.style.maskImage = mask;
-  canvas.style.setProperty("-webkit-mask-image", mask);
+  for (const canvas of canvases) {
+    canvas.style.transform = isStill ? "" : place;
+    canvas.style.maskImage = mask;
+    canvas.style.setProperty("-webkit-mask-image", mask);
+  }
   const body = bodyRef.current;
   if (!body) {
     return;
@@ -84,12 +91,6 @@ export const writeBodyTransform = (
   }
   const share = isShown() ? getBlur().share : 1;
   body.style.opacity = share > 0 ? String(1 - share) : "";
-  const shake = reducedMotion
-    ? 0
-    : (SHAKE_PX * Math.max(0, level - SHAKE_FROM)) / (1 - SHAKE_FROM);
-  const moving = Math.abs(getBlur().reach) > 0.5 ? ROAD_SHAKE_PX : 0;
-  const x = offset + (Math.random() * 2 - 1) * shake;
-  const y = (Math.random() * 2 - 1) * (shake + moving);
   let lift = 0;
   if (trip === "departing") {
     lift = getLaunchLift(now - departedAt);
@@ -98,7 +99,7 @@ export const writeBodyTransform = (
   }
   const skew = (Math.atan(lift / (width / 2)) * 180) / Math.PI;
   body.style.transform =
-    x !== 0 || y !== 0 || skew !== 0
-      ? `translate(${x}px, ${y - lift * 0.3}px) skewY(${skew}deg)`
-      : "";
+    isStill && skew === 0
+      ? ""
+      : `translateY(${-lift * 0.3}px) ${place} skewY(${skew}deg)`;
 };

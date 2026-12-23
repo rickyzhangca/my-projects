@@ -20,6 +20,9 @@
 [data-controls-hidden] .canvas-control {
   opacity: 0;
 }
+[data-controls-leaving] .canvas-control {
+  transition: opacity 420ms cubic-bezier(0.4, 0, 0.2, 1);
+}
 [data-controls-map-return] .canvas-control {
   transition-delay: 650ms;
 }

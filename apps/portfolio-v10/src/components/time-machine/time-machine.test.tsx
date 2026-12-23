@@ -21,7 +21,10 @@ import { TIMELINE, WINDOW_COUNT } from "./time-machine-constants";
 
 const SCALE_PATTERN = /scale\(([\d.]+)\)/u;
 
-vi.mock("@/components/lighting/desk-lamp", () => ({ pauseLamp: vi.fn() }));
+vi.mock("@/components/lighting/desk-lamp", () => ({
+  pauseLamp: vi.fn(),
+  syncPausedLampNow: vi.fn(),
+}));
 vi.mock("@my-projects/liquid-glass/engine", async (importOriginal) => {
   const original =
     await importOriginal<typeof import("@my-projects/liquid-glass/engine")>();
@@ -126,7 +129,8 @@ describe("time machine", () => {
       { height: window.innerHeight, width: window.innerWidth },
       WINDOW_COUNT
     ).timelineScale;
-    await waitFor(() => expect(scale()).toBeLessThan(0.95));
+    // Mid-flight the desk is turned in the room, not only scaled.
+    await waitFor(() => expect(canvas.style.transform).toContain("matrix3d"));
     const onClosed = () => events.push("closed");
     rerender(<TimeMachine {...props} onClosed={onClosed} />);
     await waitFor(() => expect(scale()).toBeCloseTo(target, 3), {

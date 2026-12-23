@@ -30,6 +30,8 @@ export interface RoomButtonFrame {
 export interface RoomGlassScene {
   buttons: Record<RoomGlassButtonId, RoomButtonFrame>;
   deskColor: string;
+  /** How far the buttons have come together, 0 to 1. */
+  gathered: number;
   images: (HTMLImageElement | null)[];
   notify: () => void;
   registerView: (id: RoomGlassButtonId, view: GlassView | null) => void;

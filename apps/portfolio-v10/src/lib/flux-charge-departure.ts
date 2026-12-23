@@ -99,60 +99,25 @@ export const getSliceTimes = (carWidth: number, rear: number) => {
 };
 
 /**
- * The parked car's charge starts gathering ahead of its nose from `from` of
- * a full charge, into a ball of light that grows to `size` of its departing
- * size and moves out `lead` of its departing lead.
- */
-export const CHARGE_ORB = { from: 0.16, lead: 0.88, size: 0.88 } as const;
-
-/** A ball of light: how far ahead of the nose, local px, and how grown. */
-export interface OrbState {
-  lead: number;
-  size: number;
-}
-
-/** The ball of light a parked car's charge has gathered, 0 to 1 charged. */
-export const getChargeOrb = (level: number): OrbState => {
-  if (level <= CHARGE_ORB.from) {
-    return { lead: 0, size: 0 };
-  }
-  const share = Math.min(
-    1,
-    Math.max(0, (level - CHARGE_ORB.from) / (1 - CHARGE_ORB.from))
-  );
-  return {
-    lead: DEPARTURE.orbLeadPx * CHARGE_ORB.lead,
-    size: CHARGE_ORB.size * (0.12 + 0.88 * share ** 1.25),
-  };
-};
-
-export const NO_ORB: OrbState = { lead: 0, size: 0 };
-
-/**
  * The ball of light the charge gathers into ahead of the departing car's
  * nose: where it is, local px from the parked nose (negative is ahead), and
- * how grown, 0 to 1. It carries on from the ball the charge had gathered
- * (`charged`), rides ahead of the nose, moving out to its lead, and stops
- * where the slice will open.
+ * how grown, 0 to 1. It starts from the bumper as the car sets off, rides
+ * ahead of the nose, moving out to its lead, and stops where the slice will
+ * open.
  */
-export const getOrb = (
-  elapsed: number,
-  carWidth: number,
-  rear: number,
-  charged: OrbState = NO_ORB
-) => {
+export const getOrb = (elapsed: number, carWidth: number, rear: number) => {
   const { driveFromMs, orbLeadMs, orbLeadPx, slicePx } = DEPARTURE;
   const since = elapsed - driveFromMs;
   if (since < 0) {
-    return { size: charged.size, x: -charged.lead };
+    return { size: 0, x: 0 };
   }
   const { opensAt } = getSliceTimes(carWidth, rear);
   const grown = Math.min(1, since / (opensAt - driveFromMs));
   const out = Math.sin((Math.min(1, since / orbLeadMs) * Math.PI) / 2);
-  const lead = charged.lead + (orbLeadPx - charged.lead) * out;
+  const lead = orbLeadPx * out;
   const nose = getDriveOffset(elapsed, getDriveDistance(carWidth));
   return {
-    size: Math.max(charged.size, grown ** 1.5),
+    size: grown ** 1.5,
     x: Math.max(-slicePx, nose - lead),
   };
 };

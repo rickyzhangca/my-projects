@@ -1,54 +1,68 @@
+import { getHeldLean } from "@/lib/desk-lean";
 import {
-  type Camera,
   type Point,
+  type Rect,
   type Size,
   WINDOW_RADIUS_PX,
 } from "@/lib/time-machine";
+import {
+  getDepth,
+  getLens,
+  getPlaneTransform,
+  isTurned,
+} from "@/lib/time-machine-projection";
 
 import {
-  DEPTH_ZOOM_RANGE,
+  getJourneyChrome,
+  getJourneyLens,
+  getJourneyPose,
+} from "./journey/journey";
+import {
+  DISTANCE_FADE,
   LIFT_PX,
   LIFT_SCALE,
+  SQUARED_YAW,
+  smoothstep,
+  TURNED_YAW,
 } from "./time-machine-constants";
 import type { FrameEnv, FrameValues } from "./time-machine-frame-types";
+import { readPose, toTransform } from "./time-machine-helpers";
 
 export const computeFrameValues = (env: FrameEnv): FrameValues => {
   const {
     camera,
-    depthLeftRef,
-    depthRightRef,
-    geometry,
     glassScene,
+    journeyRef,
     lifts,
     pushFrom,
     reducedMotion,
     viewport,
   } = env;
   glassScene.viewport = viewport;
-  const scale = camera.scale.get();
-  const crop = Math.min(1, Math.max(0, camera.crop.get()));
-  const push = camera.push.get();
-  const view: Camera = { scale, x: camera.x.get(), y: camera.y.get() };
+  const journey = journeyRef.current?.isTravelling ? journeyRef.current : null;
+  const view = journey ? getJourneyPose(journey) : readPose(camera);
+  const { push, scale } = view;
+  const crop = Math.min(1, Math.max(0, view.crop));
+  // The desk still leans as the charging car had it, until the journey starts.
+  const lean = journey ? null : getHeldLean(viewport);
+  const turned = journey !== null || lean !== null || isTurned(view);
+  const lens = journey
+    ? getJourneyLens(journey)
+    : (lean?.lens ?? getLens(viewport, view));
+  const chrome =
+    (journey ? getJourneyChrome(journey) : 1) *
+    smoothstep(0.6, 1, crop) *
+    (1 -
+      smoothstep(
+        SQUARED_YAW,
+        TURNED_YAW,
+        Math.abs(view.yaw) + Math.abs(view.pitch)
+      ));
   const from = pushFrom.get();
   const radius = WINDOW_RADIUS_PX / scale;
-  const opened = Math.min(1, Math.max(0, camera.open.get()));
+  const opened = Math.min(1, Math.max(0, view.open));
   // The veils, rims and lift shadows belong to the timeline alone.
   const timelineLight = crop * (1 - opened);
-  // The depth of field is the timeline's too: it clears as a window
-  // opens or the canvas comes back, and stops filtering once clear.
-  // Each layer fades itself: an opacity below 1 on their parent would
-  // make it their backdrop root, so they would blur nothing until the
-  // fade ended (Safari showed the blur a second late).
-  const zoomed = Math.abs(scale / geometry.timelineScale - 1);
-  const depthLight = timelineLight * Math.max(0, 1 - zoomed / DEPTH_ZOOM_RANGE);
-  for (const side of [depthLeftRef.current, depthRightRef.current]) {
-    if (side) {
-      for (const layer of side.children) {
-        (layer as HTMLElement).style.opacity = String(depthLight);
-      }
-      side.style.visibility = depthLight > 1e-3 ? "" : "hidden";
-    }
-  }
   const motionShare = reducedMotion ? 0 : 1;
 
   /** Window `index`'s lift, as a growth about its centre and a rise. */
@@ -69,12 +83,31 @@ export const computeFrameValues = (env: FrameEnv): FrameValues => {
       }),
     };
   };
+  const moment = journey?.moment;
   return {
+    chrome,
     crop,
     from,
+    getFade: (index: number, rect: Rect) => {
+      // The journey ends at the present: it stands lit from the first.
+      if (!turned || (journey && index === 0)) {
+        return 0;
+      }
+      const depth = getDepth(lens, {
+        x: rect.x + rect.width / 2,
+        y: rect.y + rect.height / 2,
+      });
+      return 1 - Math.exp(-DISTANCE_FADE * Math.max(0, depth - 1));
+    },
     getLift,
+    isOverDesk: moment?.side === "desk",
+    lens,
     motionShare,
     opened,
+    place: (origin: Point, flat: Point, grow: number) =>
+      turned
+        ? getPlaneTransform(viewport, lens, origin)
+        : toTransform(flat.x, flat.y, scale * grow),
     push,
     radius,
     scale,

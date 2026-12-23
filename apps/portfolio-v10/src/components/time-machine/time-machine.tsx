@@ -9,6 +9,7 @@ import { useTimeMachineState } from "./time-machine-state";
 import { useTimeMachineSteps } from "./time-machine-steps";
 import type { TimeMachineProps } from "./time-machine-types";
 
+export { loadJourneyLayer } from "./journey/layer";
 export { warmTimeMachine } from "./time-machine-helpers";
 
 /**

@@ -18,9 +18,11 @@ export const createChargeLoop = ({
     if (isDisposed()) {
       return;
     }
-    const dt = Math.min(0.05, (now - last) / 1000);
+    // The first frame's own time can lie before the start it was asked at.
+    const dt = Math.min(0.05, Math.max(0, now - last) / 1000);
     last = now;
-    if (run(now, dt)) {
+    // No time has gone by in that one: nothing it finds at rest is so yet.
+    if (run(now, dt) || dt === 0) {
       frame = requestAnimationFrame(tick);
     }
   };

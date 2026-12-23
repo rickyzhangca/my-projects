@@ -1,22 +1,15 @@
-import {
-  ARRIVAL,
-  CHARGE_ORB,
-  DEPARTURE,
-  type getSliceTimes,
-} from "@/lib/flux-charge";
+import { ARRIVAL, type getSliceTimes } from "@/lib/flux-charge";
 
 import { drawArc } from "./charge-arcs";
 import type { createChargeAssets } from "./charge-assets";
 import { createBodyLightRenderer } from "./charge-body-light";
 import {
   createBumperEdge,
-  drawBumper,
   getBumperGlow as readBumperGlow,
 } from "./charge-bumper";
-import { createCoilRenderer } from "./charge-coils";
 import { MARGIN } from "./charge-config";
 import type { createChargeEffects } from "./charge-effects";
-import { drawCarLamps, drawTwinkle } from "./charge-lights";
+import type { createEmission, RoomDark } from "./charge-emission";
 import { drawMotes } from "./charge-motes";
 import { drawSliceBolts } from "./charge-slice-bolts";
 import type { ChargeState } from "./charge-state";
@@ -26,6 +19,8 @@ interface PaintDependencies {
   canvas: HTMLCanvasElement;
   context: CanvasRenderingContext2D;
   effects: ReturnType<typeof createChargeEffects>;
+  emission: ReturnType<typeof createEmission>;
+  getRoom: () => RoomDark;
   height: number;
   renderShader: (now: number, offset: number) => boolean;
   slice: ReturnType<typeof getSliceTimes>;
@@ -38,6 +33,8 @@ export const createChargePaint = ({
   canvas,
   context,
   effects,
+  emission,
+  getRoom,
   height,
   renderShader,
   slice,
@@ -45,7 +42,6 @@ export const createChargePaint = ({
   width,
 }: PaintDependencies) => {
   const { getRift, isShown } = effects;
-  const drawCoils = createCoilRenderer(context, width, height);
   const bumperEdge = createBumperEdge(width, height);
   const getBumper = () => bumperEdge(assets.outline.alpha);
   const getBumperGlow = (now: number) =>
@@ -86,19 +82,34 @@ export const createChargePaint = ({
       const landed = now - state.returnedAt - ARRIVAL.appearMs;
       const off = landed - ARRIVAL.slideMs - 1500;
       const on = landed < 0 ? 0 : 1 - Math.min(1, Math.max(0, off / 600));
-      return { heads: on, tails: landed < ARRIVAL.slideMs ? 1 : on * 0.6 };
+      return {
+        heads: Math.max(on, state.level * 0.8),
+        tails:
+          landed < ARRIVAL.slideMs ? 1 : Math.max(on * 0.6, state.level * 0.5),
+      };
     }
     return { heads: state.level * 0.8, tails: state.level * 0.5 };
   };
+  const drawEmission = (now: number) => {
+    const isDriving = state.trip === "departing";
+    emission.draw(
+      {
+        ...getLampLevels(now),
+        drive: isDriving
+          ? Math.min(1, (now - state.departedAt) / slice.noseAt)
+          : 0,
+        level: state.level,
+        now,
+        room: getRoom(),
+        surge: state.impactSurge,
+      },
+      state.pixelRatio
+    );
+  };
   const drawBodyLight = (now: number, offset: number) => {
     const rift = getRift(now);
-    const { heads } = getLampLevels(now);
-    const bumperGlow = getBumperGlow(now);
     renderBodyLight({
       arcs: state.arcs,
-      bumperGlow,
-      getBumper,
-      heads,
       lightMaps: assets.lightMaps,
       now,
       offset,
@@ -136,30 +147,16 @@ export const createChargePaint = ({
     context.lineCap = "round";
     context.lineJoin = "round";
     if (isShown(now)) {
-      const { heads, tails } = getLampLevels(now);
-      drawCarLamps(context, width, height, heads, tails);
+      drawEmission(now);
       drawBodyLight(now, offset);
-      drawCoils(
-        assets.outline.coils,
-        state.pixelRatio,
-        state.level,
-        state.trip === "departing",
-        state.departedAt,
-        slice.noseAt,
-        now
-      );
-      drawBumper(context, getBumper(), getBumperGlow(now));
+    } else {
+      emission.clear();
     }
     drawSlice(now, offset);
     const rift = getRift(now);
-    const parkedLead = DEPARTURE.orbLeadPx * CHARGE_ORB.lead;
-    const focalX = state.trip === "parked" ? -parkedLead : rift.x;
-    drawMotes(context, state.motes, height, focalX, now, offset);
+    drawMotes(context, state.motes, height, rift.x, now, offset);
     for (const arc of state.arcs) {
       drawArc(context, arc, now, assets.outline.alpha, width, height);
-    }
-    for (const twinkle of state.twinkles) {
-      drawTwinkle(context, twinkle, now);
     }
     return renderShader(now, offset);
   };

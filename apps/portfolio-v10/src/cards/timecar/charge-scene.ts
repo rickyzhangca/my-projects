@@ -2,6 +2,7 @@ import type { RefObject } from "react";
 
 import type { CarGlow } from "@/components/lighting/car-glow";
 import type { LampPosition } from "@/components/lighting/desk-lamp";
+import { leanDesk } from "@/lib/desk-lean";
 import type { getSliceTimes } from "@/lib/flux-charge";
 
 import type { createChargeAssets } from "./charge-assets";
@@ -18,10 +19,13 @@ import type { ChargeState } from "./charge-state";
 import { makeChargeTripFrame } from "./charge-trip-frame";
 import type { TripFrame } from "./trip-renderer";
 
+/** Leaving by the desk's own effect, the camera is square again by the slice. */
+const LEAN_OUT_MS = 900;
+
 interface SceneDependencies {
   assets: ReturnType<typeof createChargeAssets>;
   bodyRef: RefObject<HTMLDivElement | null>;
-  canvas: HTMLCanvasElement;
+  canvases: readonly HTMLCanvasElement[];
   effects: ReturnType<typeof createChargeEffects>;
   getBumperGlow: (now: number) => number;
   glow: CarGlow | undefined;
@@ -37,7 +41,7 @@ interface SceneDependencies {
 export const createChargeScene = ({
   assets,
   bodyRef,
-  canvas,
+  canvases,
   effects,
   getBumperGlow,
   glow,
@@ -60,7 +64,6 @@ export const createChargeScene = ({
       getRift: () => getRift(now),
       height,
       igniteAt: slice.igniteAt,
-      impactKick: state.impactKick,
       impactSurge: state.impactSurge,
       isShown: () => isShown(now),
       measureDeskPoint: deskPoint,
@@ -86,7 +89,7 @@ export const createChargeScene = ({
   });
   const writeBody = (now: number, offset: number) => {
     const rift = getRift(now);
-    writeBodyTransform(canvas, bodyRef, {
+    writeBodyTransform(canvases, bodyRef, {
       departedAt: state.departedAt,
       getBlur: () => getBlur(now),
       isShown: () => isShown(now),
@@ -121,7 +124,15 @@ export const createChargeScene = ({
       width,
     });
   };
+  /** The camera leans in with the charge, and out again as it leaves. */
+  const lean = (now: number) => {
+    const leaves = Math.max(0, 1 - (now - state.departedAt) / LEAN_OUT_MS);
+    const share = state.trip === "departing" ? leaves : 1;
+    const charge = state.trip === "away" ? 0 : state.level * share;
+    leanDesk(bodyRef.current?.parentElement ?? null, charge);
+  };
   return {
+    lean,
     measureDeskPoint: deskPoint,
     measureFireLength: fireLength,
     shader,

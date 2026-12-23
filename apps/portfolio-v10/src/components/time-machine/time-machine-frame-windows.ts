@@ -12,6 +12,8 @@ import type { writeFramePresent } from "./time-machine-frame-present";
 import type { FrameEnv, FrameValues } from "./time-machine-frame-types";
 import { getPushedRect, toTransform } from "./time-machine-helpers";
 
+const OFF_SCREEN = "translateX(-400vw)";
+
 export const writeFrameWindows = (
   env: FrameEnv,
   fv: FrameValues,
@@ -29,11 +31,15 @@ export const writeFrameWindows = (
     windowsRef,
   } = env;
   const {
+    chrome,
     crop,
     from,
+    getFade,
     getLift,
+    isOverDesk,
     motionShare,
     opened,
+    place: placePlane,
     push,
     radius,
     scale,
@@ -53,6 +59,9 @@ export const writeFrameWindows = (
     const { grow, light, place } =
       index === 0 ? presentLift : getLift(index, origin, { height, width });
     const lifted = place(origin);
+    // Over the desk, the room's windows are only seen through the slice.
+    const transform =
+      isOverDesk && index > 0 ? OFF_SCREEN : placePlane(rect, lifted, grow);
     if (index > 0) {
       const windowGlass = glassScene.windows[index];
       windowGlass.x = lifted.x;
@@ -64,14 +73,14 @@ export const writeFrameWindows = (
     }
     const element = windowsRef.current[index];
     if (element) {
-      element.style.transform = toTransform(lifted.x, lifted.y, scale * grow);
+      element.style.transform = transform;
       element.style.clipPath = windowClip;
     }
     const button = buttonsRef.current[index];
     if (index === 0 && button) {
       // The canvas is inert; this takes the present's clicks and holds
       // its veil and rim, in the same world units as the past windows.
-      button.style.transform = toTransform(lifted.x, lifted.y, scale * grow);
+      button.style.transform = transform;
       button.style.clipPath =
         timelineLight > 0
           ? `path("${getSquirclePath(
@@ -82,7 +91,14 @@ export const writeFrameWindows = (
     }
     const veil = veilsRef.current[index];
     if (veil) {
-      veil.style.opacity = String(VEIL_OPACITY * timelineLight * (1 - light));
+      // Turned, the row runs off into the dark: the further, the dimmer.
+      const lit =
+        (1 - VEIL_OPACITY * timelineLight * (1 - light)) *
+        (1 - getFade(index, rect) * crop);
+      // The present's is cut to its window, which the desk is still being
+      // cropped to: any sooner, it would leave a brighter frame around it.
+      const fits = index === 0 ? smoothstep(0.85, 1, crop) : 1;
+      veil.style.opacity = String((1 - lit) * fits);
     }
     const rim = rimsRef.current[index];
     if (rim) {
@@ -105,7 +121,7 @@ export const writeFrameWindows = (
     }
     const shadow = shadowsRef.current[index];
     if (shadow) {
-      shadow.style.transform = toTransform(lifted.x, lifted.y, scale * grow);
+      shadow.style.transform = transform;
       shadow.style.opacity = String(timelineLight * light * motionShare);
     }
     const label = labelsRef.current[index];
@@ -120,7 +136,8 @@ export const writeFrameWindows = (
       if (span) {
         // Softly dissolves the date label out before the close glass
         // gathers in its slot, and brings it back as the glass widens away.
-        const labelT = 1 - smoothstep(0, 0.34, opened);
+        // While the camera is turned there is no label at all.
+        const labelT = (1 - smoothstep(0, 0.34, opened)) * chrome;
         span.style.opacity = String(labelT);
         const activeMorph = labelT > 1e-3 && labelT < 0.999;
         span.style.filter = activeMorph

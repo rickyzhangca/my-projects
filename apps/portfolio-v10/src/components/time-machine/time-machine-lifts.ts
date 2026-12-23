@@ -29,6 +29,7 @@ export const useTimeMachineLifts = ({
   pressedRef,
   reducedMotion,
   scrolledAtRef,
+  scrollerRef,
 }: Env) => {
   const phaseRef = useRef(phase);
   const keyboardIndexRef = useRef(keyboardIndex);
@@ -39,6 +40,10 @@ export const useTimeMachineLifts = ({
   const updateLifts = useCallback(() => {
     let hovered: number | null = null;
     const pointer = pointerRef.current;
+    const pointed = pointer && getPointerWindow(pointer.x, pointer.y);
+    if (scrollerRef.current) {
+      scrollerRef.current.style.cursor = pointed === null ? "" : "pointer";
+    }
     clearTimeout(liftTimerRef.current);
     const sinceScroll = performance.now() - scrolledAtRef.current;
     if (sinceScroll < SCROLL_SETTLE_MS) {
@@ -52,15 +57,14 @@ export const useTimeMachineLifts = ({
       Math.abs(camera.x.getVelocity()) * camera.scale.get() >
         SETTLED_SPEED_PX ||
       Math.abs(camera.scale.getVelocity()) > SETTLED_ZOOM_SPEED;
-    if (phaseRef.current === "timeline" && pointer && !isMoving) {
-      const index = getPointerWindow(pointer.x, pointer.y);
+    if (phaseRef.current === "timeline" && pointed !== null && !isMoving) {
       const view = {
         scale: camera.scale.get(),
         x: camera.x.get(),
         y: camera.y.get(),
       };
-      if (index !== null && isWindowInView(geometry, view, index)) {
-        hovered = index;
+      if (isWindowInView(geometry, view, pointed)) {
+        hovered = pointed;
       }
     }
     const focused =
@@ -93,6 +97,7 @@ export const useTimeMachineLifts = ({
     pressedRef,
     reducedMotion,
     scrolledAtRef,
+    scrollerRef,
   ]);
   useEffect(() => {
     phaseRef.current = phase;
@@ -105,6 +110,8 @@ export const useTimeMachineLifts = ({
     const unsubscribe = [
       camera.x.on("change", updateLifts),
       camera.scale.on("change", updateLifts),
+      // The last of a turn: nothing can lift until the camera is square.
+      camera.yaw.on("change", settle),
       camera.x.on("animationComplete", settle),
       camera.scale.on("animationComplete", settle),
     ];

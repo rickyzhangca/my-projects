@@ -16,66 +16,35 @@ export const FLASH_FORKS = [
   { count: 7, reach: 95 },
   { count: 9, reach: 165 },
 ] as const;
-export const LAMPS = {
-  bloom: [
-    { opacity: 0.22, radius: 34 },
-    { opacity: 0.85, radius: 9 },
-  ],
-  heads: [
-    { x: 0.025, y: 0.27 },
-    { x: 0.025, y: 0.74 },
-  ],
-  spill: 26,
-  tails: [
-    { x: 0.955, y: 0.2 },
-    { x: 0.955, y: 0.78 },
-  ],
-} as const;
 export const ROOM_DIM = {
-  carPool: 0.32,
-  clearPx: 50,
-  fullPx: 400,
+  carPool: 0.4,
   inSeconds: 0.22,
+  lastPerSecond: 0.3,
   liftSeconds: 0.3,
   outer: 0.9,
-  outSeconds: 1.1,
-  parked: 0.6,
-  poolMax: 0.42,
+  /** Under this much charge the car goes back under what is left of it. */
+  lowerLevel: 0.2,
+  outSeconds: 0.55,
+  parkedOutSeconds: 0.1,
+  parked: 0.72,
+  poolMax: 0.5,
   poolSeconds: 0.18,
   returnMs: 1000,
-  rgb: [6, 8, 16],
-} as const;
-export const PLASMA_LIGHT = {
-  gradient:
-    "radial-gradient(closest-side, rgba(110, 185, 255, 0.34), rgba(70, 140, 255, 0.22) 26%, rgba(50, 110, 255, 0.1) 55%, rgba(50, 105, 255, 0.03) 80%, rgba(50, 105, 255, 0) 100%)",
-  opacity: 1,
-  radiusPx: 580,
 } as const;
 export const PLASMA_LAMP = { curve: 0.7, weight: 1 } as const;
+/** How much of the plasma's light the parked car gives off, and of its shadows. */
+export const CHARGE_LIGHT = { light: 0.4, shadow: 0.25 } as const;
 export const PLASMA_FLICKER = {
   easeSeconds: 0.04,
   holdMs: { max: 100, min: 30 },
   max: 1.12,
   min: 0.88,
 } as const;
-export const DIM_STOPS = 14;
 export const STEAM_UPLOAD_DELAY_MS = 1500;
-export const COIL_GLOW = { bloom: 8.5, blur: 2.4, pulseGap: 42 } as const;
-export const ROAD_SHAKE_PX = 0.35;
-export const TWINKLE_LIFE_MS = 220;
-export const SHAKE_PX = 0.7;
-export const SHAKE_FROM = 0.6;
-export const BUMPER = {
-  hood: 34,
-  layers: [
-    { opacity: 0.05, rgb: "35, 130, 255", width: 12 },
-    { opacity: 0.09, rgb: "45, 150, 255", width: 8.5 },
-    { opacity: 0.16, rgb: "65, 180, 255", width: 6 },
-    { opacity: 0.28, rgb: "115, 210, 255", width: 4 },
-    { opacity: 0.52, rgb: "185, 238, 255", width: 2.5 },
-    { opacity: 0.95, rgb: "255, 255, 255", width: 1.3 },
-  ],
-} as const;
+/** Gone by the 3D car, that is until the fire it left in the room is out. */
+export const RIDE_UPLOAD_DELAY_MS = 9200;
+/** How hard the road shakes it, of the engine's own at full charge. */
+export const ROAD_SHAKE = 0.6;
 export const MOTE_LOOK = {
   layers: [
     { core: false, opacity: 0.24, width: 7.8 },
@@ -138,6 +107,5 @@ export const GLOW = {
   flash: { color: [0.85, 0.92, 1], strength: 2.4, z: 80 },
   plasma: { color: [0.38, 0.72, 1] },
 } as const;
-export const DIM_SIZE_PX = 40_000;
 export const MAX_TRAILS = 2;
 export const SHADER_DENSITY = 0.75;

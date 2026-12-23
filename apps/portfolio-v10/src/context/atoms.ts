@@ -107,3 +107,6 @@ export type PlaneClearance =
 
 /** Temporary desk clearance driven by paper-plane hover (blockers only) or variant refold. */
 export const planeClearanceAtom = atom<PlaneClearance>(null);
+
+/** From the click on the toy car until its journey has taken over. */
+export const timecarLeavingAtom = atom(false);

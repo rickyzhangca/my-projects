@@ -6,7 +6,7 @@ import {
   centerOffset,
   currentWindow,
   openTimeMachine,
-  versionWindow,
+  stepToNewest,
 } from "./time-machine-support";
 
 test.beforeEach(async ({ page }) => {
@@ -23,6 +23,7 @@ test("an open version steps to its neighbours", async ({ page }) => {
   await expect(
     page.getByRole("dialog", { name: "Time machine" })
   ).toBeAttached();
+  await stepToNewest(page);
   await expect(
     page.locator('[data-time-machine-window="v9"] button')
   ).toBeFocused();
@@ -83,9 +84,7 @@ test("clicking the clipped current window centres it before a second click close
   await openTimeMachine(page);
   const present = currentWindow(page);
   const viewportWidth = page.viewportSize()?.width ?? 0;
-  await expect
-    .poll(() => centerOffset(page, versionWindow(page, "v9")))
-    .toBeLessThan(1.5);
+  await stepToNewest(page);
   const clipped = await present.boundingBox();
   if (!clipped) {
     throw new Error("the present has no box");
@@ -107,7 +106,7 @@ test("clicking the clipped current window centres it before a second click close
   await expect(canvasWindow(page)).not.toHaveAttribute("inert", "");
 });
 
-test("reduced motion lands on the first past era without moving the car", async ({
+test("reduced motion lands on the present without moving the car", async ({
   page,
 }) => {
   test.skip(
@@ -116,27 +115,13 @@ test("reduced motion lands on the first past era without moving the car", async 
   );
   await page.emulateMedia({ reducedMotion: "reduce" });
   const car = await openTimeMachine(page, { dispatch: true });
-  const v9 = versionWindow(page, "v9");
-  await expect(v9.locator("button")).toBeFocused();
-  expect(await centerOffset(page, v9)).toBeLessThan(1.5);
-  const step = await page
+  const present = currentWindow(page);
+  await expect(present).toBeFocused();
+  expect(await centerOffset(page, present)).toBeLessThan(1.5);
+  const scrolled = await page
     .locator("[data-time-machine-scroller]")
-    .evaluate((element) => {
-      const current = document
-        .querySelector("[data-time-machine-current]")
-        ?.getBoundingClientRect();
-      const newest = document
-        .querySelector('[data-time-machine-window="v9"]')
-        ?.getBoundingClientRect();
-      if (!(current && newest)) {
-        throw new Error("The timeline windows are missing");
-      }
-      return (
-        element.scrollTop -
-        (newest.x + newest.width / 2 - current.x - current.width / 2)
-      );
-    });
-  expect(Math.abs(step)).toBeLessThan(1);
+    .evaluate((element) => element.scrollTop);
+  expect(scrolled).toBeLessThan(1);
   // Empty dark space on the timeline is non-interactive; Escape closes directly.
   await page.mouse.click(10, 10);
   await expect(

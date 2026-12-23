@@ -39,11 +39,11 @@ export interface TripFrame {
    */
   clip: { from: number; to: number };
   /**
-   * The light ahead's reaction to the motes slamming into it: kickX/kickY
-   * (px recoil), surge (0-1 swell), and its pulse (its flicker with the
-   * surge, about 1), which the room's light shares.
+   * The light ahead's reaction to the motes landing in it: surge (0-1
+   * swell), and its pulse (its flicker with the surge, about 1), which the
+   * room's light shares.
    */
-  impact?: { kickX: number; kickY: number; pulse: number; surge: number };
+  impact?: { pulse: number; surge: number };
   /**
    * The desk lamp lighting the steam, local px: where it stands over the
    * desk and how high; undefined for the room's daylight.

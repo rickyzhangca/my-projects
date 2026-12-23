@@ -3,11 +3,14 @@ import { useLayoutEffect } from "react";
 
 import { CAMERA_KEYS } from "./time-machine-constants";
 import { writeTimeMachineFrame } from "./time-machine-frame";
+import { mountRoomSpace } from "./time-machine-frame-room";
 import type { FrameEnv } from "./time-machine-frame-types";
+import type { useTimeMachineState } from "./time-machine-state";
 import type { TimeMachineProps } from "./time-machine-types";
 
 type WriterEnv = Omit<FrameEnv, "canvas"> &
-  Pick<TimeMachineProps, "canvasWindow">;
+  Pick<TimeMachineProps, "canvasWindow"> &
+  Pick<ReturnType<typeof useTimeMachineState>, "deskColor" | "roomRef">;
 
 export const useTimeMachineFrameWriter = ({
   buttonsRef,
@@ -18,8 +21,10 @@ export const useTimeMachineFrameWriter = ({
   closeRef,
   depthLeftRef,
   depthRightRef,
+  deskColor,
   geometry,
   glassScene,
+  journeyRef,
   labelsRef,
   lifts,
   newerRef,
@@ -27,6 +32,7 @@ export const useTimeMachineFrameWriter = ({
   pushFrom,
   reducedMotion,
   rimsRef,
+  roomRef,
   shadowsRef,
   veilsRef,
   viewport,
@@ -44,6 +50,7 @@ export const useTimeMachineFrameWriter = ({
       depthRightRef,
       geometry,
       glassScene,
+      journeyRef,
       labelsRef,
       lifts,
       newerRef,
@@ -57,14 +64,17 @@ export const useTimeMachineFrameWriter = ({
       windowsRef,
     };
     const write = () => writeTimeMachineFrame(frameEnv);
-    write();
     const schedule = () => frame.render(write);
+    const unmountRoom = mountRoomSpace(roomRef, deskColor, schedule);
+    write();
     const unsubscribe = [
       ...CAMERA_KEYS.map((key) => camera[key].on("change", schedule)),
       ...lifts.map((lift) => lift.on("change", schedule)),
       pushFrom.on("change", schedule),
+      camera.clock.on("change", schedule),
     ];
     return () => {
+      unmountRoom();
       for (const stop of unsubscribe) {
         stop();
       }
@@ -79,8 +89,10 @@ export const useTimeMachineFrameWriter = ({
     closeRef,
     depthLeftRef,
     depthRightRef,
+    deskColor,
     geometry,
     glassScene,
+    journeyRef,
     labelsRef,
     lifts,
     newerRef,
@@ -88,6 +100,7 @@ export const useTimeMachineFrameWriter = ({
     pushFrom,
     reducedMotion,
     rimsRef,
+    roomRef,
     shadowsRef,
     veilsRef,
     viewport,

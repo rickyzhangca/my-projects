@@ -75,6 +75,7 @@ const CanvasScene = ({ initialItems }: Pick<CanvasProps, "initialItems">) => {
     <LayoutGroup>
       <div
         className="relative h-full w-full overflow-clip"
+        data-desk-frame=""
         data-entrance={entrance === "done" ? undefined : entrance}
         data-lightweight={lightweight ? "" : undefined}
         onPointerDownCapture={interaction.cancelPendingPan}

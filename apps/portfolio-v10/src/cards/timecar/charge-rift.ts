@@ -1,21 +1,11 @@
-import {
-  ARRIVAL,
-  CHARGE_ORB,
-  DEPARTURE,
-  type getChargeOrb,
-  getOrb,
-  type getSliceTimes,
-} from "@/lib/flux-charge";
+import { ARRIVAL, getOrb, type getSliceTimes } from "@/lib/flux-charge";
 
 import { SLICE_OPEN_MS, SNAP_FLASH_MS } from "./charge-config";
 import type { Trip } from "./flux-charge";
 
 export interface RiftState {
-  chargedOrb: ReturnType<typeof getChargeOrb>;
   departedAt: number;
   emergedMs: number;
-  fedOrb: number;
-  impactSurge: number;
   rear: number;
   returnedAt: number;
   slice: ReturnType<typeof getSliceTimes>;
@@ -24,18 +14,7 @@ export interface RiftState {
 }
 
 export const getRift = (state: RiftState, now: number) => {
-  const {
-    chargedOrb,
-    departedAt,
-    emergedMs,
-    fedOrb,
-    impactSurge,
-    rear,
-    returnedAt,
-    slice,
-    trip,
-    width,
-  } = state;
+  const { departedAt, emergedMs, rear, returnedAt, slice, trip, width } = state;
   if (trip === "departing") {
     const elapsed = now - departedAt;
     const open =
@@ -43,7 +22,7 @@ export const getRift = (state: RiftState, now: number) => {
         ? Math.min(1, (elapsed - slice.opensAt) / SLICE_OPEN_MS)
         : 0;
     const since = elapsed - slice.goneAt;
-    const orb = getOrb(elapsed, width, rear, chargedOrb);
+    const orb = getOrb(elapsed, width, rear);
     return {
       heat: elapsed >= slice.noseAt && elapsed < slice.goneAt ? 1 : 0,
       open,
@@ -70,11 +49,6 @@ export const getRift = (state: RiftState, now: number) => {
       since: -1,
       x: ARRIVAL.slidePx,
     };
-  }
-  if (trip === "parked") {
-    const lead = DEPARTURE.orbLeadPx * CHARGE_ORB.lead;
-    const size = fedOrb > 0 ? Math.min(1.25, fedOrb + impactSurge * 0.12) : 0;
-    return { heat: 0, open: 0, orb: size, since: -1, x: -lead };
   }
   return { heat: 0, open: 0, orb: 0, since: -1, x: 0 };
 };

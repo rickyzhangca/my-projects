@@ -8,6 +8,7 @@ import {
 import type { measure } from "./lit-surface-measure";
 import { lightStaleness } from "./lit-surface-staleness";
 import type { SurfaceView } from "./lit-surface-types";
+import { isDrawingWhole } from "./lit-surface-whole";
 
 type Measured = NonNullable<ReturnType<typeof measure>>;
 
@@ -129,6 +130,9 @@ export const skipKind = (
   time: number,
   drawnAt: number
 ) => {
+  if (isDrawingWhole()) {
+    return null;
+  }
   if (!animating && staleness < LIGHT_STEP) {
     return "idle";
   }

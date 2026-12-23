@@ -5,13 +5,24 @@ import {
 } from "@/lib/time-machine";
 import { toScreen } from "@/lib/time-machine-camera";
 
+import { lowerDeskItems, raiseDeskItems } from "./desk-items";
 import { VEIL_OPACITY } from "./time-machine-constants";
 import type { FrameEnv, FrameValues } from "./time-machine-frame-types";
-import { getPushedRect, toTransform } from "./time-machine-helpers";
+import { getPushedRect } from "./time-machine-helpers";
 
 export const writeFramePresent = (env: FrameEnv, fv: FrameValues) => {
   const { canvas, geometry, glassScene, viewport } = env;
-  const { crop, from, getLift, push, radius, scale, timelineLight, view } = fv;
+  const {
+    crop,
+    from,
+    getLift,
+    place,
+    push,
+    radius,
+    scale,
+    timelineLight,
+    view,
+  } = fv;
   // The present: the whole canvas, cropped to its window as it shrinks.
   const presentRect = getPushedRect(geometry, 0, from, push);
   const presentShift = presentRect.x - getWindowRect(geometry, 0).x;
@@ -22,14 +33,23 @@ export const writeFramePresent = (env: FrameEnv, fv: FrameValues) => {
   const canvasOrigin = presentLift.place(
     toScreen(viewport, view, { x: presentShift, y: 0 })
   );
+  if (fv.isOverDesk) {
+    raiseDeskItems(fv.lens);
+  } else {
+    lowerDeskItems();
+  }
   const presentInset = crop * geometry.padding;
   const presentBottomInset = crop * geometry.bottomPadding;
   const presentScale = scale * presentLift.grow;
   if (canvas) {
-    canvas.style.transform = toTransform(
-      canvasOrigin.x,
-      canvasOrigin.y,
-      presentScale
+    // Seen from the side the desk goes on past the page (time-machine.css).
+    if (canvas.hasAttribute("data-desk-open") !== fv.isOverDesk) {
+      canvas.toggleAttribute("data-desk-open", fv.isOverDesk);
+    }
+    canvas.style.transform = place(
+      { x: presentShift, y: 0 },
+      canvasOrigin,
+      presentLift.grow
     );
     canvas.style.clipPath =
       crop <= 0 && Math.abs(scale - 1) < 1e-4

@@ -6,6 +6,10 @@ import { RoomButtonGlass } from "./room-button-glass";
 import { STEP_BUTTON_CLASS, STEP_BUTTON_STYLE } from "./time-machine-constants";
 import type { TimeMachineEnv } from "./time-machine-env";
 
+/** Comes into focus as its button gathers (time-machine-frame-controls.ts). */
+const GATHERING_ICON =
+  "opacity-(--icon) blur-(--icon-blur) motion-reduce:blur-none";
+
 export const renderTimeMachineControls = (env: TimeMachineEnv) => {
   const {
     closeButtonRef,
@@ -46,7 +50,12 @@ export const renderTimeMachineControls = (env: TimeMachineEnv) => {
           type="button"
         >
           <RoomButtonGlass id="newer" scene={glassScene} />
-          <CaretLeftIcon aria-hidden size={20} weight="bold" />
+          <CaretLeftIcon
+            aria-hidden
+            className={GATHERING_ICON}
+            size={20}
+            weight="bold"
+          />
         </button>
       </div>
       <div
@@ -66,7 +75,12 @@ export const renderTimeMachineControls = (env: TimeMachineEnv) => {
           type="button"
         >
           <RoomButtonGlass id="older" scene={glassScene} />
-          <CaretRightIcon aria-hidden size={20} weight="bold" />
+          <CaretRightIcon
+            aria-hidden
+            className={GATHERING_ICON}
+            size={20}
+            weight="bold"
+          />
         </button>
       </div>
 

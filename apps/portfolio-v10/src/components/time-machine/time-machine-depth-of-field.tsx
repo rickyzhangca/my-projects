@@ -1,8 +1,8 @@
 import type { RefObject } from "react";
 
-import { LABEL_SPACE_PX, type TimelineGeometry } from "@/lib/time-machine";
+import type { TimelineGeometry } from "@/lib/time-machine";
 
-import { DEPTH_BAND_MARGIN_PX, DEPTH_LAYERS } from "./time-machine-constants";
+import { DEPTH_LAYERS } from "./time-machine-constants";
 
 export interface DepthOfFieldProps {
   geometry: TimelineGeometry;
@@ -10,9 +10,13 @@ export interface DepthOfFieldProps {
   rightRef: RefObject<HTMLDivElement | null>;
 }
 
+/** Zoomed out, the sides are this much wider than at rest, by their width. */
+const SPARE = 0.6;
+
 /**
- * The timeline's soft sides, from the screen's edges to the middle window's,
- * over the band its windows and labels rest in; the stage fades them.
+ * The timeline's soft sides, from the edges of the window in focus out past
+ * the screen's; the stage moves them and opens their blur
+ * (time-machine-frame-depth.ts).
  */
 export const DepthOfField = ({
   geometry,
@@ -20,12 +24,8 @@ export const DepthOfField = ({
   rightRef,
 }: DepthOfFieldProps) => {
   const { timelineScale, viewport } = geometry;
-  const windowHeight = geometry.window.height * timelineScale;
-  // getTimelineCamera centres the row, labels included, a little high.
-  const windowTop = (viewport.height - LABEL_SPACE_PX - windowHeight) / 2;
-  const top = windowTop - DEPTH_BAND_MARGIN_PX;
-  const height = windowHeight + LABEL_SPACE_PX + 2 * DEPTH_BAND_MARGIN_PX;
   const width = (viewport.width - geometry.window.width * timelineScale) / 2;
+  const spare = Math.round(width * SPARE);
   return (
     <>
       {(["left", "right"] as const).map((side) => (
@@ -35,24 +35,23 @@ export const DepthOfField = ({
           data-time-machine-depth={side}
           key={side}
           ref={side === "left" ? leftRef : rightRef}
-          style={{ [side]: 0, height, top, visibility: "hidden", width }}
+          style={{
+            [side]: -spare,
+            visibility: "hidden",
+            width: width + spare,
+          }}
         >
           {DEPTH_LAYERS.map(({ blur, fade, reach }) => {
-            // Opaque from the screen's edge, easing out towards the middle.
-            const towards = side === "left" ? "to right" : "to left";
-            const mask = `linear-gradient(${towards}, black ${(reach - fade) * 100}%, transparent ${reach * 100}%)`;
-            // Each layer composites on its own: Chrome squashed the three
+            // Clear at the window in focus, easing in towards the edge.
+            const from = (1 - reach) * width;
+            const mask = `linear-gradient(to ${side}, transparent ${from}px, rgb(0 0 0 / 0.16) ${from + 0.25 * fade * width}px, rgb(0 0 0 / 0.84) ${from + 0.75 * fade * width}px, black ${from + fade * width}px)`;
+            // Each layer composites on its own: Chrome squashed the
             // overlapping masked backdrops into one layer and drew none.
             return (
               <div
                 className="absolute inset-0 will-change-transform"
                 key={blur}
-                style={{
-                  backdropFilter: `blur(${blur}px)`,
-                  maskImage: mask,
-                  WebkitBackdropFilter: `blur(${blur}px)`,
-                  WebkitMaskImage: mask,
-                }}
+                style={{ maskImage: mask, WebkitMaskImage: mask }}
               />
             );
           })}

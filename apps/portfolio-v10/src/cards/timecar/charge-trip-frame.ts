@@ -27,7 +27,6 @@ interface FrameInput {
   getRift: () => ReturnType<typeof getRift>;
   height: number;
   igniteAt: number;
-  impactKick: Point;
   impactSurge: number;
   isShown: () => boolean;
   measureDeskPoint: () => Point | undefined;
@@ -47,7 +46,6 @@ export const makeChargeTripFrame = (input: FrameInput) => {
     getRift: readRift,
     height,
     igniteAt,
-    impactKick,
     impactSurge,
     isShown,
     measureDeskPoint,
@@ -73,8 +71,7 @@ export const makeChargeTripFrame = (input: FrameInput) => {
   const since = now - returnedAt;
   const arriving = trip === "returning" && since < RETURN_MS;
   const rift = readRift();
-  const gathering = trip === "parked" && rift.orb > 0;
-  if (burning.length === 0 && !arriving && !gathering) {
+  if (burning.length === 0 && !arriving) {
     return { burning, frame: undefined };
   }
   const landed = arriving ? since - ARRIVAL.appearMs : -1;
@@ -94,8 +91,7 @@ export const makeChargeTripFrame = (input: FrameInput) => {
       igniteAt,
       burning,
       arriving,
-      trip === "departing",
-      gathering ? rift.x : undefined
+      trip === "departing"
     ),
     car: {
       blur: getBlur(),
@@ -106,8 +102,6 @@ export const makeChargeTripFrame = (input: FrameInput) => {
     },
     clip,
     impact: {
-      kickX: impactKick.x,
-      kickY: impactKick.y,
       pulse: getPulse(),
       surge: impactSurge,
     },

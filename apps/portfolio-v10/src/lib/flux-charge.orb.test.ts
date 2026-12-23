@@ -5,11 +5,9 @@ import {
   CAR_LIGHT,
   CAR_LIGHT_COUNT,
   CAR_LIGHT_TILES,
-  CHARGE_ORB,
   DEPARTURE,
   DRIVE_END_MS,
   getArrivalOffset,
-  getChargeOrb,
   getCutBlend,
   getDriveDistance,
   getDriveOffset,
@@ -65,33 +63,6 @@ describe("flux charge", () => {
       x: expect.closeTo(-DEPARTURE.slicePx) as number,
     });
     expect(getOrb(DRIVE_END_MS, width, rear).x).toBe(-DEPARTURE.slicePx);
-  });
-
-  it("gathers a ball of light ahead of the parked nose as it charges", () => {
-    expect(getChargeOrb(CHARGE_ORB.from)).toEqual({ lead: 0, size: 0 });
-    const half = getChargeOrb(0.7);
-    expect(half.size).toBeGreaterThan(0);
-    expect(half.size).toBeLessThan(CHARGE_ORB.size);
-    expect(getChargeOrb(1)).toEqual({
-      lead: DEPARTURE.orbLeadPx * CHARGE_ORB.lead,
-      size: CHARGE_ORB.size,
-    });
-  });
-
-  it("carries the charged ball of light on as the car sets off", () => {
-    const width = 248;
-    const rear = 190;
-    const charged = getChargeOrb(1);
-    // No jump as it sets off: it starts where the charge left it.
-    expect(getOrb(0, width, rear, charged)).toEqual({
-      size: charged.size,
-      x: -charged.lead,
-    });
-    const start = getOrb(DEPARTURE.driveFromMs, width, rear, charged);
-    expect(start.size).toBe(charged.size);
-    expect(start.x).toBeCloseTo(-charged.lead);
-    const { opensAt } = getSliceTimes(width, rear);
-    expect(getOrb(opensAt, width, rear, charged).size).toBe(1);
   });
 
   it("plays the steam from as the car stops, easing out at its end", () => {

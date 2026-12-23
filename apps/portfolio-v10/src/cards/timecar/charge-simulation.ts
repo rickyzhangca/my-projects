@@ -1,10 +1,7 @@
 import type { RefObject } from "react";
 
 import {
-  CHARGE_ORB,
-  DEPARTURE,
   getArrivalOffset,
-  getChargeOrb,
   getDriveOffset,
   type getSliceTimes,
   OPEN_MS,
@@ -12,36 +9,36 @@ import {
   RETURN_MS,
   stepCharge,
 } from "@/lib/flux-charge";
+import { getTimecar } from "@/lib/timecar-rider";
 
 import type { createArrivalBolts } from "./charge-arrival-bolts";
 import type { createChargeAssets } from "./charge-assets";
 import {
   MAX_TRAILS,
+  RIDE_UPLOAD_DELAY_MS,
   STEAM_UPLOAD_DELAY_MS,
   SURGE_SECONDS,
-  TWINKLE_LIFE_MS,
 } from "./charge-config";
-import type { createChargeEmitter } from "./charge-emitter";
 import type { createMoteEmitter } from "./charge-mote-emitter";
-import { stepOrb } from "./charge-orb-dynamics";
 import type { createChargeShader } from "./charge-shader";
 import type { ChargeState } from "./charge-state";
+import { stepSurge } from "./charge-surge";
 import type { Trip } from "./flux-charge";
 
 interface SimulationDependencies {
   arrivalBolts: ReturnType<typeof createArrivalBolts>;
+  /** See FluxCharge's `arrivedMs`. */
+  arrivedRef: RefObject<number>;
   assets: ReturnType<typeof createChargeAssets>;
   callbacksRef: RefObject<{ onDeparted: () => void; onReturned: () => void }>;
   chargingRef: RefObject<boolean>;
   driveDistance: number;
   emergedMs: number;
-  height: number;
   isShown: (now: number) => boolean;
   measureDeskPoint: () => Point | undefined;
   measureFireLength: () => number;
   shader: ReturnType<typeof createChargeShader>;
   slice: ReturnType<typeof getSliceTimes>;
-  spawnCharge: ReturnType<typeof createChargeEmitter>;
   spawnMotes: ReturnType<typeof createMoteEmitter>;
   state: ChargeState;
   tripRef: RefObject<Trip>;
@@ -49,18 +46,17 @@ interface SimulationDependencies {
 
 export const createChargeSimulation = ({
   arrivalBolts,
+  arrivedRef,
   assets,
   callbacksRef,
   chargingRef,
   driveDistance,
   emergedMs,
-  height,
   isShown,
   measureDeskPoint,
   measureFireLength,
   shader,
   slice,
-  spawnCharge,
   spawnMotes,
   state,
   tripRef,
@@ -73,17 +69,15 @@ export const createChargeSimulation = ({
     state.trip = next;
     clearTimeout(state.steamTimer);
     if (next === "away") {
-      state.steamTimer = window.setTimeout(() => {
-        assets.renderer?.prepareSteam(true);
-        shader.reserveReturn();
-      }, STEAM_UPLOAD_DELAY_MS);
+      state.steamTimer = window.setTimeout(
+        () => {
+          assets.renderer?.prepareSteam(true);
+          shader.reserveReturn();
+        },
+        getTimecar() ? RIDE_UPLOAD_DELAY_MS : STEAM_UPLOAD_DELAY_MS
+      );
     }
     if (next === "departing") {
-      const parkedOrb = getChargeOrb(state.level);
-      state.chargedOrb = {
-        lead: DEPARTURE.orbLeadPx * CHARGE_ORB.lead,
-        size: Math.max(state.fedOrb, parkedOrb.size),
-      };
       assets.renderer?.prepareSteam(false);
       state.departedAt = now;
       state.departedCalled = false;
@@ -99,13 +93,28 @@ export const createChargeSimulation = ({
       ].slice(0, MAX_TRAILS);
     } else if (next === "returning") {
       assets.renderer?.prepareSteam(true);
-      state.returnedAt = now;
+      state.returnedAt = now - arrivedRef.current;
       state.returnedCalled = false;
-      arrivalBolts.reset();
+      arrivalBolts.reset(arrivedRef.current > 0);
       state.level = 0;
     }
   };
+  let isReserved = false;
+  /**
+   * While it charges the GPU has time to size the arrival's canvas. On the
+   * first hover the renderer is still on its way, so it asks until it is there.
+   */
+  const reserveEarly = () => {
+    const isCharging = state.trip === "parked" && chargingRef.current;
+    if (!isCharging) {
+      isReserved = false;
+    } else if (!isReserved && assets.renderer) {
+      shader.reserveReturn();
+      isReserved = true;
+    }
+  };
   const step = (now: number, dt: number) => {
+    reserveEarly();
     const elapsed = now - state.departedAt;
     const departing = state.trip === "departing";
     const returning = state.trip === "returning";
@@ -148,14 +157,10 @@ export const createChargeSimulation = ({
       callbacksRef.current.onReturned();
     }
     if (isShown(now)) {
-      spawnCharge(now, dt, state.level, assets.outline.coils, state.twinkles);
       spawnMotes({
-        charging: chargingRef.current,
         coils: assets.outline.coils,
         departedAt: state.departedAt,
         dt,
-        fedOrb: state.fedOrb,
-        level: state.level,
         motes: state.motes,
         noseAt: slice.noseAt,
         now,
@@ -166,26 +171,7 @@ export const createChargeSimulation = ({
     }
     state.arcs = state.arcs.filter((arc) => now - arc.born < arc.life);
     state.motes = state.motes.filter((mote) => now - mote.born < mote.life);
-    state.twinkles = state.twinkles.filter(
-      (twinkle) => now - twinkle.born < TWINKLE_LIFE_MS
-    );
-    const orb = stepOrb({
-      absorbedMass: state.absorbedMass,
-      charging: chargingRef.current,
-      dt,
-      fedOrb: state.fedOrb,
-      height,
-      impactKick: state.impactKick,
-      impactSurge: state.impactSurge,
-      impactVel: state.impactVel,
-      level: state.level,
-      motes: state.motes,
-      now,
-      trip: state.trip,
-    });
-    state.absorbedMass = orb.absorbedMass;
-    state.fedOrb = orb.fedOrb;
-    state.impactSurge = orb.impactSurge;
+    state.impactSurge = stepSurge(state.motes, state.impactSurge, now, dt);
     return offset;
   };
   return { followTrip, step };

@@ -55,10 +55,19 @@ export const outlineOverlaps = (
   return false;
 };
 
+/** The charging toy car rises over everything (base.css). */
+const TIME_TRAVEL_Z_INDEX = 100_000;
+
 /** Reads the inline stacking z-index of a canvas item wrapper. */
 export const readItemZIndex = (itemRoot: Element | null) => {
   if (!itemRoot) {
     return 0;
+  }
+  if (
+    itemRoot instanceof HTMLElement &&
+    itemRoot.dataset.timeTravel !== undefined
+  ) {
+    return TIME_TRAVEL_Z_INDEX;
   }
   if (itemRoot instanceof HTMLElement && itemRoot.style.zIndex !== "") {
     return Number(itemRoot.style.zIndex) || 0;

@@ -1,0 +1,166 @@
+import type { RefObject } from "react";
+
+import { dropDeskLean } from "@/lib/desk-lean";
+import { fadeDeskStage, holdDeskStage } from "@/lib/desk-stage";
+import type { TimelineGeometry } from "@/lib/time-machine";
+import {
+  getPictureScale,
+  holdTimecarPicture,
+  PICTURE,
+  recordTimecar,
+  stopRecordingTimecar,
+} from "@/lib/timecar-picture";
+import { getTimecar } from "@/lib/timecar-rider";
+
+import { takeDeskPicture } from "./desk-picture";
+import { createJourney, type Journey } from "./journey/journey";
+import { getJourneyLayer } from "./journey/layer";
+import { dropJourney, type JourneyMove, playJourney } from "./journey/play";
+import { BOARD_MS } from "./journey/script-opening";
+import { getRoomSpace } from "./room-space";
+import { syncDeskLight } from "./sync-desk-light";
+import { getShot } from "./time-machine-camera-shot";
+import { CAMERA_KEYS } from "./time-machine-constants";
+import { readPose } from "./time-machine-helpers";
+import { OPENING_SHOT } from "./time-machine-shots";
+import type { CameraValues, Phase, Pose } from "./time-machine-types";
+
+/** The toolbar can fade back in this long before it. */
+const LAND_BEFORE_MS = 420;
+
+interface TravelOptions {
+  camera: CameraValues;
+  canvasWindow: RefObject<HTMLElement | null>;
+  geometry: TimelineGeometry;
+  journeyRef: RefObject<Journey | null>;
+  onLanding: () => void;
+  phase: Phase;
+  pose: Pose;
+}
+
+/** The car wears what the desk paints of it from here on. */
+const keepPicture = () => recordTimecar(getPictureScale(PICTURE.width));
+
+/** Plays the journey; once there, nothing wears the picture any more. */
+const play = (
+  { camera, journeyRef }: TravelOptions,
+  isRewinding = false
+): JourneyMove => {
+  const move = playJourney(journeyRef, camera, isRewinding);
+  return { ...move, finished: move.finished.then(stopRecordingTimecar) };
+};
+
+/** Carries on a journey this phase already has, or runs one back. */
+const resume = (options: TravelOptions): JourneyMove | null => {
+  const { camera, canvasWindow, geometry, journeyRef, phase } = options;
+  const journey = journeyRef.current;
+  if (!journey?.isTravelling) {
+    return null;
+  }
+  const isSame = journey.geometry === geometry;
+  if (isSame && journey.kind === "opening" && phase === "closing") {
+    // Thought better of it: time runs back to the car in its spot, which has
+    // calmed down since.
+    keepPicture();
+    if (canvasWindow.current) {
+      syncDeskLight(canvasWindow.current, true);
+    }
+    const move = play(options, true);
+    return {
+      ...move,
+      finished: move.finished.then(() => getTimecar()?.onRewound()),
+    };
+  }
+  if (isSame && (journey.kind === "opening") === (phase === "timeline")) {
+    return play(options);
+  }
+  dropJourney(journeyRef, camera);
+  return null;
+};
+
+/**
+ * The car's way between the desk and the room, with the camera behind it,
+ * when this phase has one: into the room from the whole desk, and home from
+ * the row at rest. The camera's own values are at its destination from the
+ * start, so whatever the row does meanwhile, it is where the camera arrives.
+ */
+export const startTravel = (options: TravelOptions): JourneyMove | null => {
+  const { camera, canvasWindow, geometry, journeyRef, onLanding, phase, pose } =
+    options;
+  const resumed = resume(options);
+  if (resumed) {
+    return resumed;
+  }
+  const shot = getShot(camera, phase);
+  if (!shot) {
+    return null;
+  }
+  const isOpening = shot === OPENING_SHOT;
+  const from = readPose(camera);
+  let isBoarded = false;
+  let isParked = false;
+  let isLanding = false;
+  let isRelit = false;
+  const onStep = ({ lane, moment, ms, script }: Journey) => {
+    getTimecar()?.setShown(moment.deskCar);
+    fadeDeskStage(moment.dimming);
+    if (isOpening) {
+      // The desk's own car lies under the 3D one until they part.
+      if (isBoarded !== ms >= BOARD_MS) {
+        isBoarded = !isBoarded;
+        getTimecar()?.[isBoarded ? "onBoarded" : "onRewound"]();
+      }
+      // The car has taken its light along: the desk in the row is without it.
+      if (canvasWindow.current && moment.side === "room" && !isRelit) {
+        isRelit = true;
+        syncDeskLight(canvasWindow.current, true);
+      } else if (canvasWindow.current && !isRelit && lane.hasMoved) {
+        // What slides back behind it takes its shadow along.
+        syncDeskLight(canvasWindow.current, false);
+      }
+      return;
+    }
+    // Over the desk, what slides back behind the car takes its shadow along.
+    if (canvasWindow.current && (moment.side === "room" || lane.hasMoved)) {
+      syncDeskLight(canvasWindow.current, !isRelit);
+      isRelit = true;
+    }
+    if (!isLanding && ms >= script.arrivesMs - LAND_BEFORE_MS) {
+      isLanding = true;
+      onLanding();
+    }
+    if (!isParked && ms >= script.stopsMs) {
+      isParked = true;
+      getTimecar()?.onParked();
+    }
+  };
+  const journey = createJourney({
+    desk: canvasWindow.current,
+    geometry,
+    getRoomPose: isOpening ? () => readPose(camera) : () => from,
+    kind: isOpening ? "opening" : "closing",
+    onStep,
+    roomPose: isOpening ? pose : from,
+  });
+  dropDeskLean();
+  if (!journey) {
+    return null;
+  }
+  if (isOpening) {
+    holdTimecarPicture();
+    holdDeskStage();
+    const picture =
+      canvasWindow.current && takeDeskPicture(canvasWindow.current, geometry);
+    if (picture) {
+      getJourneyLayer()?.setDeskPicture(picture);
+      getRoomSpace()?.setDeskPicture(picture);
+    }
+  } else {
+    keepPicture();
+  }
+  journeyRef.current = journey;
+  for (const key of CAMERA_KEYS) {
+    camera[key].jump(pose[key]);
+  }
+  return play(options);
+};

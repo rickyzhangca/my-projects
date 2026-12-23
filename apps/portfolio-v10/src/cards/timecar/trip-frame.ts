@@ -53,10 +53,8 @@ export const writeTripFrame = (
     frame.rift.heat
   );
   gl.uniform1f(locations.orb, frame.rift.orb);
-  gl.uniform4f(
+  gl.uniform2f(
     locations.impact,
-    frame.impact?.kickX ?? 0,
-    frame.impact?.kickY ?? 0,
     frame.impact?.surge ?? 0,
     frame.impact?.pulse ?? 1
   );

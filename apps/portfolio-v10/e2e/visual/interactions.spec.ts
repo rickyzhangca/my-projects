@@ -145,7 +145,11 @@ test.describe("inside opened items", () => {
     const older = dialog.getByRole("button", { name: "Older version" });
     await expect(older).toBeVisible();
 
-    // The most recent past version opens focused; Enter opens it.
+    // A step into the past focuses the most recent version; Enter opens it.
+    await page.keyboard.press("ArrowRight");
+    await expect(
+      page.locator('[data-time-machine-window="v9"] button')
+    ).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(dialog.locator("iframe")).toBeAttached();
     await expect

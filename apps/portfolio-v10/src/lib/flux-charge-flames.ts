@@ -90,6 +90,9 @@ export const ARRIVAL = {
   thawMs: 7300,
 } as const;
 
+/** It stands in its spot this long after the first flash. */
+export const STOPPED_MS = ARRIVAL.appearMs + ARRIVAL.slideMs;
+
 /** The whole return. */
 export const RETURN_MS = ARRIVAL.thawFromMs + ARRIVAL.thawMs;
 

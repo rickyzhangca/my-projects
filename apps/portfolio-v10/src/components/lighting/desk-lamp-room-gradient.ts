@@ -3,6 +3,8 @@ import { getRoomGradientStops } from "@/lib/room-gradient";
 
 /** Fixed backing store for the compositor-translated room radial gradient. */
 export const ROOM_CANVAS_SIZE = 512;
+/** Over this much of its size it fades out at each edge (ground.glsl). */
+export const COVER_FADE = 0.04;
 
 /**
  * Draws the room's radial dimming gradient into a fixed 512x512 backing store
@@ -48,4 +50,20 @@ export const drawRoomCanvas = (
     context.fillStyle = stops.at(-1)?.color ?? "rgba(0, 0, 0, 0)";
   }
   context.fillRect(0, 0, ROOM_CANVAS_SIZE, ROOM_CANVAS_SIZE);
+  // Far off the page it fades out: the time machine sees the desk from the
+  // side and goes on from there (desk-covers.ts).
+  context.globalCompositeOperation = "destination-in";
+  for (const [x, y] of [
+    [ROOM_CANVAS_SIZE, 0],
+    [0, ROOM_CANVAS_SIZE],
+  ]) {
+    const fade = context.createLinearGradient(0, 0, x, y);
+    fade.addColorStop(0, "transparent");
+    fade.addColorStop(COVER_FADE, "black");
+    fade.addColorStop(1 - COVER_FADE, "black");
+    fade.addColorStop(1, "transparent");
+    context.fillStyle = fade;
+    context.fillRect(0, 0, ROOM_CANVAS_SIZE, ROOM_CANVAS_SIZE);
+  }
+  context.globalCompositeOperation = "source-over";
 };

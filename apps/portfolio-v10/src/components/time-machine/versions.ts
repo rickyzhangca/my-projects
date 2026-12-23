@@ -1,16 +1,16 @@
-import screenshot2018 from "@/assets/time-machine/2018.webp";
-import screenshot2019 from "@/assets/time-machine/2019.webp";
-import screenshot2022May from "@/assets/time-machine/2022-05.webp";
-import screenshot2022Dec from "@/assets/time-machine/2022-12.webp";
-import v8Screenshot from "@/assets/time-machine/v8.webp";
-import v9Screenshot from "@/assets/time-machine/v9.webp";
+import type { PageWidth } from "@/lib/time-machine-page";
 
 export interface PortfolioVersion {
   /** When it went live, "YYYY-MM"; shown as "Jan 2025" under its window. */
   date: string;
+  /** Its page follows the system into dark, and has dark screenshots too. */
+  hasDark?: boolean;
   id: string;
-  /** Stand-in until the live page has loaded, shot at the open window's size. */
-  screenshot: string;
+  /**
+   * How long after loading its page is still, ms: its own entrance has played
+   * by then, or would be seen over the screenshot.
+   */
+  settleMs: number;
   /** Accessible name of the live page's frame. */
   title: string;
   url: string;
@@ -30,45 +30,62 @@ export const EARLIER_VERSIONS: readonly PortfolioVersion[] = [
   {
     date: "2018-08",
     id: "2018",
-    screenshot: screenshot2018,
+    settleMs: 750,
     title: "Ricky’s portfolio from 2018, a Jekyll site",
     url: `${ARCHIVE_ORIGIN}/2018/`,
   },
   {
     date: "2019-08",
     id: "2019",
-    screenshot: screenshot2019,
+    settleMs: 300,
     title: "Ricky’s portfolio from 2019, made with Adobe Portfolio",
     url: `${ARCHIVE_ORIGIN}/2019/`,
   },
   {
     date: "2022-05",
+    hasDark: true,
     id: "2022-05",
-    screenshot: screenshot2022May,
+    settleMs: 500,
     title: "Ricky’s portfolio from May 2022",
     url: `${ARCHIVE_ORIGIN}/2022-05/`,
   },
   {
     date: "2022-12",
+    hasDark: true,
     id: "2022-12",
-    screenshot: screenshot2022Dec,
+    settleMs: 1300,
     title: "Ricky’s portfolio from December 2022",
     url: `${ARCHIVE_ORIGIN}/2022-12/`,
   },
   {
     date: "2025-01",
     id: "v8",
-    screenshot: v8Screenshot,
+    settleMs: 400,
     title: "Ricky’s portfolio, version 8",
     url: "https://v8.rickyzhang.me",
   },
   {
     date: "2026-03",
     id: "v9",
-    screenshot: v9Screenshot,
+    settleMs: 1150,
     title: "Ricky’s portfolio, version 9",
     url: "https://v9.rickyzhang.me",
   },
 ];
+
+const SCREENSHOTS = import.meta.glob<string>(
+  "../../assets/time-machine/pages/*.webp",
+  { eager: true, import: "default", query: "?url" }
+);
+
+/** Its page as it is laid out at `width`, on a light or a dark system. */
+export const getScreenshot = (
+  { hasDark, id }: PortfolioVersion,
+  width: PageWidth,
+  isDark: boolean
+) =>
+  SCREENSHOTS[
+    `../../assets/time-machine/pages/${id}-${width}${hasDark && isDark ? "-dark" : ""}.webp`
+  ];
 
 export const CURRENT_VERSION_LABEL = "Now";

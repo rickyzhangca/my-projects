@@ -11,6 +11,7 @@
   ],
   // Drive a browser page: type-checked with the DOM in tsconfig.browser-tests.
   "exclude": [
+    "tools/capture-time-machine.ts",
     "tools/compare-bakes*.ts",
     "tools/render-material*.ts",
     "tools/render-liquid.ts",

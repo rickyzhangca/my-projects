@@ -1,9 +1,11 @@
-import { type FocusEvent, useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 
 import { formatVersionDate, type Size } from "@/lib/time-machine";
+import { getPageLayout } from "@/lib/time-machine-page";
 
 import { WindowLight } from "./time-machine-window-light";
-import type { PortfolioVersion } from "./versions";
+import { useDarkSystem } from "./version-screenshot";
+import { getScreenshot, type PortfolioVersion } from "./versions";
 
 export interface VersionWindowProps {
   hasFrame: boolean;
@@ -16,8 +18,8 @@ export interface VersionWindowProps {
   /** Clickable as a timeline window. */
   isSelectable: boolean;
   onBlur: () => void;
-  onFocus: (index: number, event: FocusEvent<HTMLButtonElement>) => void;
-  onFrameLoad: (id: string) => void;
+  onFocus: (index: number) => void;
+  onFrameLoad: (version: PortfolioVersion) => void;
   onImageLoad: () => void;
   onOpen: (index: number, version: PortfolioVersion) => void;
   registerButton: (index: number, element: HTMLButtonElement | null) => void;
@@ -32,10 +34,11 @@ export interface VersionWindowProps {
 
 /**
  * An earlier version: its screenshot until its window has been opened and
- * its live page has loaded, then the page itself, over the screenshot. On
- * the timeline a button covers the page, so it takes no input until the
- * window opens. The stage writes its transform and
- * clip every frame.
+ * its live page has loaded and come to rest, then the page itself, over the
+ * screenshot and laid out as that was (`getPageLayout`), so that nothing is
+ * seen to change. On the timeline a button covers the page, so it takes no
+ * input until the window opens. The stage writes its transform and clip
+ * every frame.
  */
 export const VersionWindow = ({
   hasFrame,
@@ -57,18 +60,15 @@ export const VersionWindow = ({
   version,
 }: VersionWindowProps) => {
   const { id } = version;
+  const layout = getPageLayout(size);
+  const isDark = useDarkSystem();
   const frameRef = useRef<HTMLIFrameElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
   const handleOpen = useCallback(
     () => onOpen(index, version),
     [index, onOpen, version]
   );
-  const handleFocus = useCallback(
-    (event: FocusEvent<HTMLButtonElement>) => {
-      onFocus(index, event);
-    },
-    [index, onFocus]
-  );
+  const handleFocus = useCallback(() => onFocus(index), [index, onFocus]);
   const handleButton = useCallback(
     (element: HTMLButtonElement | null) => registerButton(index, element),
     [registerButton, index]
@@ -107,10 +107,10 @@ export const VersionWindow = ({
     if (!(element && hasFrame)) {
       return;
     }
-    const handleLoad = () => onFrameLoad(id);
+    const handleLoad = () => onFrameLoad(version);
     element.addEventListener("load", handleLoad);
     return () => element.removeEventListener("load", handleLoad);
-  }, [hasFrame, id, onFrameLoad]);
+  }, [hasFrame, onFrameLoad, version]);
 
   return (
     <div
@@ -131,12 +131,12 @@ export const VersionWindow = ({
         draggable={false}
         height={size.height}
         ref={handleImage}
-        src={version.screenshot}
+        src={getScreenshot(version, layout.width, isDark)}
         width={size.width}
       />
       {hasFrame ? (
         <iframe
-          className="absolute inset-0 size-full border-0 bg-transparent"
+          className="absolute top-0 left-0 origin-top-left border-0 bg-transparent"
           inert={!isOpen}
           ref={frameRef}
           referrerPolicy="strict-origin-when-cross-origin"
@@ -144,8 +144,11 @@ export const VersionWindow = ({
           sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads"
           src={version.url}
           style={{
+            height: layout.height,
             opacity: isFrameShown ? 1 : 0,
+            transform: `scale(${layout.scale})`,
             transition: "opacity 200ms ease",
+            width: layout.width,
           }}
           title={version.title}
         />

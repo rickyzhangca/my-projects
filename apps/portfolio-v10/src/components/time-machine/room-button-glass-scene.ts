@@ -65,6 +65,7 @@ export const createRoomGlassScene = (
       older: { visible: false, x: 0, y: 0 },
     },
     deskColor,
+    gathered: 1,
     images: Array.from({ length: windowCount }, () => null),
     notify: () => {
       scene.version += 1;
