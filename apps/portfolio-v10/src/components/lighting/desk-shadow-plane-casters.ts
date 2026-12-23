@@ -4,9 +4,6 @@ import type { getStudioRig } from "./desk-lamp";
 import { DEFAULT_GLASS_CAUSTIC, type DeskProxy } from "./desk-proxies";
 import {
   CASTER_FLOATS,
-  ENTRANCE_RISE_OFFSET_PX,
-  ENTRANCE_RISE_SCALE_DELTA,
-  type EntranceMeta,
   HEADER_FLOATS,
   MAX_CASTERS,
 } from "./desk-shadow-plane-entrance";
@@ -17,13 +14,9 @@ export const OAK_WIDTH = (1000 * FOLDER_SHAPE_SIZE.width) / 230;
 export const writeShadowCaster = (
   data: Float32Array,
   count: number,
-  cameraOrigin: { left: number; top: number },
-  cameraScale: number,
   proxy: DeskProxy,
   fadeAlpha: number,
-  riseLift: number,
-  riseRemaining: number,
-  meta: EntranceMeta
+  riseLift: number
 ): string | null => {
   if (count >= MAX_CASTERS || fadeAlpha <= 0.002) {
     return null;
@@ -54,33 +47,7 @@ export const writeShadowCaster = (
     [causticR, causticG, causticB] = DEFAULT_GLASS_CAUSTIC;
     causticStrength = 1;
   }
-  let { cx, cy, halfW, halfH, cosA, sinA, radius } = proxy;
-  if (riseRemaining > 1e-4) {
-    const s = 1 + ENTRANCE_RISE_SCALE_DELTA * riseRemaining;
-    const theta = meta.tiltRad * riseRemaining;
-    const c = Math.cos(theta);
-    const sn = Math.sin(theta);
-    const ox = meta.hasOrigin
-      ? cameraOrigin.left + meta.originX * cameraScale
-      : cx;
-    const oy = meta.hasOrigin
-      ? cameraOrigin.top + meta.originY * cameraScale
-      : cy;
-    const dx = cx - ox;
-    const dy = cy - oy;
-    cx = ox + (dx * c - dy * sn) * s;
-    cy =
-      oy +
-      (dx * sn + dy * c) * s +
-      ENTRANCE_RISE_OFFSET_PX * riseRemaining * cameraScale;
-    halfW *= s;
-    halfH *= s;
-    radius *= s;
-    const nextCos = cosA * c - sinA * sn;
-    const nextSin = cosA * sn + sinA * c;
-    cosA = nextCos;
-    sinA = nextSin;
-  }
+  const { cx, cy, halfW, halfH, cosA, sinA, radius } = proxy;
   data[base] = cx;
   data[base + 1] = cy;
   data[base + 2] = halfW;

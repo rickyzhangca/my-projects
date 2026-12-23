@@ -32,6 +32,35 @@
     canvas-item-land 820ms cubic-bezier(0.2, 0.7, 0.2, 1)
       var(--entrance-delay, 0ms) backwards;
 }
+/*
+ * On a desktop it all comes down together: `ENTRANCE_FALL_MS`, on the curve
+ * `easeFall` solves for the shadows. Scaled about the point under the middle
+ * of the window, as seen from above it. Neighbours start at slightly different
+ * heights, or the scene would look like one flat sheet being zoomed.
+ */
+@keyframes canvas-item-fall {
+  from {
+    transform: scale(1.24);
+  }
+}
+@keyframes canvas-item-fall-low {
+  from {
+    transform: scale(1.18);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-entrance="playing"]:where(:not([data-lightweight]))
+    .canvas-entrance-item {
+    transform-origin: var(--fall-center, 50vw 50vh) !important;
+    animation:
+      canvas-item-fade 280ms linear backwards,
+      canvas-item-fall 1150ms cubic-bezier(0.22, 0.5, 0.2, 1) backwards;
+  }
+  [data-entrance="playing"]:where(:not([data-lightweight]))
+    .canvas-entrance-item:where(:nth-child(even)) {
+    animation-name: canvas-item-fade, canvas-item-fall-low;
+  }
+}
 @starting-style {
   .canvas-control {
     opacity: 0;

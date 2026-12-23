@@ -1,7 +1,25 @@
 import type { CanvasItem, Position } from "@/types/canvas";
 
 /**
- * The scene enters as one wave from the top-left corner, where the camera
+ * On a desktop the whole scene comes down onto the desk together, seen from
+ * over the middle of the window: held up, it is nearer the eye, so everything
+ * is larger and further out from there, and draws in as it settles
+ * (`canvas-item-fall` in motion.css).
+ */
+export const ENTRANCE_FALL_MS = 1150;
+
+/**
+ * The point under the middle of the window, in canvas px: the fall's vanishing
+ * point, as a CSS `transform-origin`.
+ */
+export const getFallCenter = (
+  frame: { height: number; width: number },
+  camera: { scale: number; x: number; y: number }
+) =>
+  `${(frame.width / 2 - camera.x) / camera.scale}px ${(frame.height / 2 - camera.y) / camera.scale}px`;
+
+/**
+ * On a phone or tablet the scene enters as one wave from the top-left corner, where the camera
  * starts, so neighbouring cards land together and the eye reads the desk in
  * order. Rows count more than columns: the wave runs down the page the way a
  * visitor reads it.

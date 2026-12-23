@@ -5,6 +5,7 @@ import {
   ENTRANCE_RISE_MS,
   getEntranceDelays,
   getEntranceOrigin,
+  getFallCenter,
   MAX_ENTRANCE_STAGGER_MS,
 } from "@/lib/canvas-entrance";
 import { createMockSingle, createMockStack } from "@/test-utils/test-helpers";
@@ -19,6 +20,14 @@ describe("canvas entrance", () => {
       x: 50,
       y: 50,
     });
+  });
+
+  it("falls towards the point under the middle of the window", () => {
+    const frame = { height: 900, width: 1440 };
+    expect(getFallCenter(frame, { scale: 1, x: 32, y: -50 })).toBe(
+      "688px 500px"
+    );
+    expect(getFallCenter(frame, { scale: 2, x: 0, y: 0 })).toBe("360px 225px");
   });
 
   it("starts near the origin first and runs down the page", () => {

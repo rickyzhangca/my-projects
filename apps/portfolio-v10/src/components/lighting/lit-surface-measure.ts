@@ -10,7 +10,7 @@ import {
 } from "./desk-lamp";
 import { EMPTY_RECEIVER_SHADOWS, queryReceiverProxies } from "./desk-proxies";
 import { isLampVisible } from "./lamp-shadows";
-import { screenBounds, screenLinear } from "./lamp-transforms";
+import { getFallScale, screenBounds, screenLinear } from "./lamp-transforms";
 import { projectStudioRigToLocal, type ScreenStudioRig } from "./lighting-rig";
 import {
   FADE_IN_MS,
@@ -20,11 +20,7 @@ import {
   RECEIVER_ENTRANCE_DELAY_MS,
   RECEIVER_ENTRANCE_FADE_MS,
 } from "./lit-surface-constants";
-import {
-  easeOutCubic,
-  readEntranceDelayMs,
-  smoothstep,
-} from "./lit-surface-entrance";
+import { easeOutCubic, smoothstep } from "./lit-surface-entrance";
 import { isLampMovingFast } from "./lit-surface-pacing";
 import type { SurfaceView } from "./lit-surface-types";
 
@@ -100,8 +96,13 @@ export const measure = (
     rig: screenRig,
     width,
   });
+  // Rounded: the division leaves 1.0000001, which would go up a whole step.
+  const restScale =
+    Math.round(
+      (screenScale / getFallScale(element, getFrameTransformCache())) * 1000
+    ) / 1000;
   const fullScale = Math.min(
-    Math.ceil((screenScale * window.devicePixelRatio) / PIXEL_SCALE_STEP) *
+    Math.ceil((restScale * window.devicePixelRatio) / PIXEL_SCALE_STEP) *
       PIXEL_SCALE_STEP,
     maxPixelScale
   );
@@ -111,7 +112,7 @@ export const measure = (
         fullScale,
         Math.max(
           Math.ceil((fullScale * motionScale) / PIXEL_SCALE_STEP),
-          Math.ceil(screenScale / PIXEL_SCALE_STEP)
+          Math.ceil(restScale / PIXEL_SCALE_STEP)
         ) * PIXEL_SCALE_STEP
       )
     : fullScale;
@@ -126,15 +127,11 @@ export const measure = (
     entranceStart !== null &&
     now - entranceStart < MAX_RECEIVER_ENTRANCE_MS
   ) {
-    const reducedMotion =
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
-    entranceAlpha = (itemRoot) => {
-      const delay = reducedMotion ? 0 : readEntranceDelayMs(itemRoot);
-      const age = Math.max(0, now - entranceStart - delay);
-      return smoothstep(
-        (age - RECEIVER_ENTRANCE_DELAY_MS) / RECEIVER_ENTRANCE_FADE_MS
-      );
-    };
+    const alpha = smoothstep(
+      (now - entranceStart - RECEIVER_ENTRANCE_DELAY_MS) /
+        RECEIVER_ENTRANCE_FADE_MS
+    );
+    entranceAlpha = () => alpha;
   }
   const shadowQuery =
     receiverTopZ === undefined
