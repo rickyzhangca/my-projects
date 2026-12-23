@@ -56,7 +56,7 @@ export const writeShadowCaster = (
   }
   let { cx, cy, halfW, halfH, cosA, sinA, radius } = proxy;
   if (riseRemaining > 1e-4) {
-    const s = 1 - ENTRANCE_RISE_SCALE_DELTA * riseRemaining;
+    const s = 1 + ENTRANCE_RISE_SCALE_DELTA * riseRemaining;
     const theta = meta.tiltRad * riseRemaining;
     const c = Math.cos(theta);
     const sn = Math.sin(theta);

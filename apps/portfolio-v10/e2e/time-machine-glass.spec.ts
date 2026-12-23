@@ -4,6 +4,7 @@ import { test, waitForCanvasEntrance } from "./fixtures";
 import {
   centerOffset,
   openTimeMachine,
+  stepToNewest,
   versionWindow,
 } from "./time-machine-support";
 
@@ -21,6 +22,7 @@ test("clear room glass reflects moving windows in real time", async ({
     "samples desktop Chromium's WebGL output"
   );
   await openTimeMachine(page, { dispatch: true });
+  await stepToNewest(page);
 
   // Give consecutive archive screenshots distinct solid colours so the test
   // reads real WebGL glass pixels without depending on screenshot artwork.
@@ -88,6 +90,7 @@ test("clear room glass reflects moving windows in real time", async ({
   await page.keyboard.press("ArrowRight");
   await expect
     .poll(async () => (await sampleTopRim(older)).redMinusBlue, {
+      intervals: [50],
       timeout: 700,
     })
     .toBeLessThan(-8);
@@ -95,7 +98,10 @@ test("clear room glass reflects moving windows in real time", async ({
   await page.keyboard.press("ArrowLeft");
   await page.keyboard.press("ArrowLeft");
   await expect
-    .poll(async () => (await sampleTopRim(older)).luma, { timeout: 900 })
+    .poll(async () => (await sampleTopRim(older)).luma, {
+      intervals: [50],
+      timeout: 900,
+    })
     .toBeGreaterThan(40);
 
   // Opening v9 updates the emerging Back button promptly, and stepping while
@@ -109,6 +115,7 @@ test("clear room glass reflects moving windows in real time", async ({
   await expect(back).toHaveCSS("outline-style", "none");
   await expect
     .poll(async () => (await sampleTopRim(back)).redMinusBlue, {
+      intervals: [50],
       timeout: 700,
     })
     .toBeGreaterThan(8);
@@ -116,6 +123,7 @@ test("clear room glass reflects moving windows in real time", async ({
   await page.keyboard.press("ArrowRight");
   await expect
     .poll(async () => (await sampleTopRim(back)).redMinusBlue, {
+      intervals: [50],
       timeout: 700,
     })
     .toBeLessThan(-8);
@@ -137,6 +145,7 @@ test("the step buttons go away while the wheel leaves the row between windows", 
     "WebKit iPhone emulation has no mouse wheel"
   );
   await openTimeMachine(page);
+  await stepToNewest(page);
   const older = page.getByRole("button", { name: "Older version" });
   await expect(older).toHaveCSS("opacity", "1");
   await page.mouse.move(

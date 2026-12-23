@@ -4,7 +4,6 @@ import type { PaperPlaneVariant } from "@/lib/origami-plane";
 import {
   type LocalPlanePose,
   REST_LOCAL_POSE,
-  REST_ROLL_RAD,
   sampleHoverChargePose,
   stepLocalPlanePose,
 } from "@/lib/plane-flight";
@@ -13,11 +12,11 @@ import { wakeLamp } from "./desk-lamp";
 import {
   clamp01,
   FLAT_HOLD_S,
+  foldingPose,
   type PlaneInteractionState,
   posesDiffer,
   prefersReducedMotion,
   REFOLD_DURATION_S,
-  smoothstep01,
   UNFOLD_DURATION_S,
 } from "./lit-plane-support";
 
@@ -81,7 +80,9 @@ export const createPlaneMotion = (
       hoverAgeSec = 0;
       wasHovered = false;
       if (morphPhase === "unfolding") {
-        foldProgress = clamp01(foldProgress - dt / UNFOLD_DURATION_S);
+        foldProgress = clamp01(
+          foldProgress - dt / UNFOLD_DURATION_S[activeVariant]
+        );
         if (foldProgress <= 0) {
           foldProgress = 0;
           activeVariant = desired;
@@ -96,7 +97,9 @@ export const createPlaneMotion = (
         }
       } else if (morphPhase === "refolding") {
         if (desired === activeVariant) {
-          foldProgress = clamp01(foldProgress + dt / REFOLD_DURATION_S);
+          foldProgress = clamp01(
+            foldProgress + dt / REFOLD_DURATION_S[activeVariant]
+          );
           if (foldProgress >= 1) {
             foldProgress = 1;
             morphPhase = "idle";
@@ -108,21 +111,7 @@ export const createPlaneMotion = (
 
       notifyMorph();
 
-      // Flat steps (0..0.50) happen level on the desk; as the fuselage folds
-      // in half (0.50..1.00), lean naturally onto its side (like real hands
-      // creasing the body against the desk) so it never turns razor edge-on!
-      const sideLeanMix = smoothstep01((foldProgress - 0.46) / 0.4);
-      const settleMix = smoothstep01((foldProgress - 0.82) / 0.18);
-      const morphRoll = REST_ROLL_RAD * (1.18 * sideLeanMix - 0.18 * settleMix);
-      const morphTarget: LocalPlanePose = {
-        glide: 0,
-        lift: (1 - settleMix) * 8,
-        opacity: 1,
-        pitch: 0.06 * Math.sin(foldProgress * Math.PI),
-        roll: morphRoll,
-        shadowOpacity: 0.94 + 0.06 * settleMix,
-      };
-      pose = stepLocalPlanePose(pose, morphTarget, dt, 14);
+      pose = stepLocalPlanePose(pose, foldingPose(foldProgress), dt, 14);
       state.livePose = pose;
       wakeLamp();
 

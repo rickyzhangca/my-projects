@@ -78,13 +78,13 @@ uniform float uOrb;
 // The light ahead's reaction to the motes slamming into it: xy its recoil,
 // px, z its swell (0-1), w its pulse (about 1), which the room's light and
 // its dim share, so the room flickers with it.
-uniform vec4 uImpact;
+uniform vec2 uImpact;
 // The returned car's vents: x how hard they pour steam (0-1), y seconds
 // since they started.
 uniform vec2 uSteam;
 uniform sampler2D uCarTexture;
 // The landing's steam, rendered in Blender: a sheet of frames (premultiplied),
-// x cols, y rows, z frames, w 1 once loaded; and the desk it covers, CSS px
+// x cols, y rows, z frames, w to 1 once loaded; and the desk it covers, CSS px
 // from the middle of the car's photo (left, top, width, height). Its red,
 // green and blue are the steam's brightness under each of three suns (and
 // the room's sky), its alpha the steam's coverage.
@@ -101,6 +101,8 @@ uniform vec4 uSteamRegion;
 // The desk lamp, local px: x and y over the desk, z its height, w 1 while
 // it is on (the room's daylight otherwise).
 uniform vec4 uLamp;
+// 1 in the dark room, lit by the tube beyond the lower left corner alone.
+uniform float uNight;
 // STEAM_SHEET.fps and .lights in src/lib/flux-charge.ts: the three suns'
 // azimuths (anticlockwise from the screen's right, 90 up the screen) and
 // height, which the first, the room's daylight, shares.
@@ -111,6 +113,12 @@ const float STEAM_LIGHT_ELEVATION = 35.0;
 // How high the steam stands over the desk on average, local px: its shadow
 // falls this far from it, scaled by the light's slant.
 const float STEAM_LIFT = 40.0;
+// The night tube's azimuth, and how bright white ice and vapour get by it.
+const float NIGHT_AZIMUTH = 225.0;
+const float NIGHT_WHITE = 0.58;
+// The sheet's rim, a share of it, over which the steam thins out: it blows
+// against the sides of the simulated box, which cut it off in a straight line.
+const float STEAM_RIM = 0.16;
 // How much of the rendered passes' shading the steam keeps.
 const float STEAM_SHADE_DEPTH = 0.45;
 // The photo's camera leans 26 degrees: height shows up the screen.
@@ -558,6 +566,8 @@ vec4 ice(vec2 p) {
   color = over(vec4(vec3(0.059, 0.09, 0.118) * rim, rim), color);
   float glint = beadIs * (1.0 - smoothstep(beadSize * 0.3, beadSize * 0.7, length(beadAt + vec2(0.3, 0.3)))) * 0.32;
   color = over(vec4(vec3(0.9, 0.96, 1.0) * glint, glint), color);
+  // The ice has only the room's light; the glare is the slice's own.
+  color.rgb *= mix(1.0, NIGHT_WHITE, uNight);
   float flash = body * glare * 0.8;
   return over(vec4(vec3(0.92, 0.97, 1.0) * flash, flash), color);
 }
@@ -610,7 +620,7 @@ vec4 vapourSkirt(vec2 p) {
   color *= behind;
   float lit = clamp(0.5 + (fog - above) * 8.0, 0.0, 1.0);
   vec3 tone = mix(vec3(0.88, 0.92, 0.97), vec3(1.0), lit);
-  tone = mix(tone, vec3(0.66, 0.73, 0.8), rim * 0.7);
+  tone = mix(tone, vec3(0.66, 0.73, 0.8), rim * 0.7) * mix(1.0, NIGHT_WHITE, uNight);
   return over(vec4(tone * alpha, alpha), color);
 }
 
@@ -639,7 +649,7 @@ vec4 vapourWisps(vec2 p) {
     shade = max(shade, wisp);
   }
   alpha *= 0.65 * uVapor * (1.0 - smoothstep(uClip.y - 6.0, uClip.y + 10.0, p.x));
-  vec3 tone = mix(vec3(0.8, 0.86, 0.92), vec3(1.0), smoothstep(0.3, 0.6, shade));
+  vec3 tone = mix(vec3(0.8, 0.86, 0.92), vec3(1.0), smoothstep(0.3, 0.6, shade)) * mix(1.0, NIGHT_WHITE, uNight);
   return vec4(tone * alpha, alpha);
 }
 
@@ -720,15 +730,16 @@ vec4 steamTexel(vec2 p) {
   float last = uSteamGrid.z - 1.0;
   float frame = clamp(uSteam.y * STEAM_FPS, 0.0, last);
   float first = floor(frame);
-  return mix(steamCell(uv, first), steamCell(uv, min(first + 1.0, last)), frame - first);
+  vec2 rim = smoothstep(vec2(0.0), vec2(STEAM_RIM), min(uv, 1.0 - uv));
+  return mix(steamCell(uv, first), steamCell(uv, min(first + 1.0, last)), frame - first) * rim.x * rim.y;
 }
 
 // Where the light on the steam at `p` comes from: its direction across the
 // desk (x right, y up the screen) and how far it leans from the suns'
 // height towards overhead (1 at their height or lower, 0 straight above).
 vec3 steamLightFrom(vec2 p) {
-  if (uLamp.w < 0.5) {
-    float azimuth = radians(STEAM_LIGHTS.x);
+  if (uNight > 0.5 || uLamp.w < 0.5) {
+    float azimuth = radians(uNight > 0.5 ? NIGHT_AZIMUTH : STEAM_LIGHTS.x);
     return vec3(cos(azimuth), sin(azimuth), 1.0);
   }
   vec2 toward = (uLamp.xy - p) * vec2(1.0, -1.0);
@@ -768,7 +779,9 @@ vec4 sheetSteam(vec2 p) {
   // room's daylight steam on a white desk stays near white, so only part of
   // the rendered shading is kept.
   float shaded = 1.0 - (1.0 - pow(light, 1.0 / 2.2)) * STEAM_SHADE_DEPTH;
-  vec3 tone = vec3(shaded) * vec3(0.985, 0.99, 1.0);
+  // By night its far side is as dark as the room: all of the shading, and more.
+  float raked = NIGHT_WHITE * mix(0.3, 1.25, smoothstep(0.35, 0.95, pow(light, 1.0 / 2.2)));
+  vec3 tone = vec3(mix(shaded, raked, uNight)) * vec3(0.985, 0.99, 1.0);
   return vec4(tone * texel.a, texel.a) * uSteam.x;
 }
 
@@ -779,10 +792,10 @@ vec4 steamShadow(vec2 p) {
     return vec4(0.0);
   }
   vec2 away;
-  if (uLamp.w > 0.5) {
+  if (uNight < 0.5 && uLamp.w > 0.5) {
     away = (p - uLamp.xy) * (STEAM_LIFT / uLamp.z);
   } else {
-    float azimuth = radians(STEAM_LIGHTS.x);
+    float azimuth = radians(uNight > 0.5 ? NIGHT_AZIMUTH : STEAM_LIGHTS.x);
     away = -vec2(cos(azimuth), -sin(azimuth)) * (STEAM_LIFT / tan(radians(STEAM_LIGHT_ELEVATION)));
   }
   // Kept close: a shadow thrown far from thin steam read as a dirty patch
@@ -917,8 +930,8 @@ vec4 plasmaFront(vec2 d, float strength, float squeeze) {
   float t = uTime;
   float g = clamp(uOrb, 0.0, 1.25);
   float v = carSpeed();
-  float surge = uImpact.z;
-  float pulse = uImpact.w;
+  float surge = uImpact.x;
+  float pulse = uImpact.y;
   float shown = smoothstep(0.0, 0.05, strength);
   float grown = smoothstep(0.02, 0.2, g);
   float girth = plasmaGirth(g) * (1.0 + 0.12 * surge) * (0.94 + 0.06 * pulse);
@@ -931,7 +944,7 @@ vec4 plasmaFront(vec2 d, float strength, float squeeze) {
   if (far > reach + 40.0) {
     return vec4(0.0);
   }
-  vec2 q = d - uImpact.xy * 0.5;
+  vec2 q = d;
   vec2 s = q / vec2(radius, tall);
   float r = length(s);
   vec4 color = vec4(0.0);
@@ -1010,7 +1023,7 @@ vec4 timeSlice(vec2 d, float open) {
   float knots = 0.65 + 0.55 * noise(vec2(d.y * 0.07 - t * 30.0 * sign(d.y), 3.0)) * noise(vec2(d.y * 0.2, t * 60.0));
   float shiver = 0.88 + 0.12 * noise(vec2(d.y * 0.1, t * 45.0));
   float width = (0.9 + 9.5 * rip * pow(lens, 0.8)) * shiver;
-  float pulse = uImpact.w;
+  float pulse = uImpact.y;
   float span = max(lens, hair * 0.6);
   vec4 color = vec4(0.0);
   // Its light on the desk: wide and deep blue, turning violet far out.
@@ -1154,9 +1167,24 @@ float smearedShadow(vec2 p) {
   return sum / 4.0;
 }
 
+// The car standing on its spot: all that the journey leaves to this shader.
+// Built with THAW defined, the rest is left out: a GPU makes a shader ready
+// at its first draw, and all of this one held the landing up for 600 ms.
+vec4 thawing(vec2 p) {
+  vec4 color = over(steamShadow(p) * uSteamGrid.w, skid(p));
+  float body = carTexel((p - vec2(uCar.x, 0.0)) / uSize, 0.0).a * shown(p);
+  color *= 1.0 - body * step(0.5, uCar.w);
+  color = over(ice(p), color);
+  color = over(vapourWisps(p), color);
+  return over(sheetSteam(p) * uSteamGrid.w, color);
+}
+
 void main() {
   vec2 pixel = vec2(gl_FragCoord.x, uResolution.y - gl_FragCoord.y);
   vec2 p = pixel / uScale - uOrigin;
+#ifdef THAW
+  outColor = thawing(p);
+#else
   vec4 color = vec4(0.0);
   vec2 newest = p - uTrailShift.xy;
   vec2 older = p - uTrailShift.zw;
@@ -1220,4 +1248,5 @@ void main() {
   color = over(flash, color);
   color = over(rift(p), color);
   outColor = color;
+#endif
 }

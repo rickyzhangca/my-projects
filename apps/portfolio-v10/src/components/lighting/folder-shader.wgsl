@@ -658,7 +658,7 @@ const FROST_LIFT_MAX = 1.15;
  */
 const FROST_FACE_GAIN = 1.16;
 /** Share of the contents the frost lets straight through, on top of the dye. */
-const FROST_SHOW = 0.12;
+const FROST_SHOW = 0.2;
 /**
  * The same share at night: the dim face otherwise sits near its floor and
  * hides the pocket, so the papers pass through whole (0.26 still hid them).
@@ -669,8 +669,9 @@ const FROST_CONTENT_HUE = 1.0;
 const FROST_HUE_MAX = 2.2;
 /** The dye against the tint: a touch more chroma around its luma, in linear light. */
 const FROST_DYE_CHROMA = 1.25;
-/** Share of the dye's chroma the piped rim light keeps. */
-const LIGHTMAP_CHROMA = 0.45;
+/** Share of the dye's chroma the piped rim light keeps, by day and by night. */
+const LIGHTMAP_CHROMA = 0.8;
+const LIGHTMAP_CHROMA_NIGHT = 0.45;
 /**
  * Rim light piped under the lit desk lamp, relative to the bake: at full
  * strength its halo lifted the labels' backdrop by ~0.04 L.
@@ -932,7 +933,7 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
     // Light piped along the rims keeps some of the lamp's whiteness: at the
     // dye's full chroma, screen-blended, the edges glowed neon while the body
     // stayed grey.
-    let tintedLm = mix(vec3f(dot(rotatedLm, vec3f(0.2126, 0.7152, 0.0722))), rotatedLm, LIGHTMAP_CHROMA);
+    let tintedLm = mix(vec3f(dot(rotatedLm, vec3f(0.2126, 0.7152, 0.0722))), rotatedLm, mix(LIGHTMAP_CHROMA, LIGHTMAP_CHROMA_NIGHT, nocturne));
     let prt = evalFrostPrt(uv, lActive);
     let prtRatio = clamp(prt.x / max(prt.z * 0.88 + 0.16, 0.25), 0.0, 1.35);
     let lampDirWeight = clamp(prtRatio * (0.42 + 0.58 * lampFalloff), 0.0, 1.0);

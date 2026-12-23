@@ -53,7 +53,9 @@ export const ProjectCaption = ({
     <p
       className={tw(
         "no-pan text-foreground1/[calc(100%_-_10%*var(--night))] rounded-[3px] bg-[color-mix(in_oklab,#faf9f6,#151a24_var(--night-amount))] px-3.5 py-2.5 text-[13px] leading-relaxed ring-1 ring-[rgb(255_255_255/calc(0.06*var(--night)))]",
-        !isLampOn && "shadow-2xl"
+        isLampOn
+          ? "shadow-[0_0.5px_3px_rgb(28_36_59/calc(0.2_+_0.3*var(--night)))]"
+          : "shadow-2xl"
       )}
     >
       {description}

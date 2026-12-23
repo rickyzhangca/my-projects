@@ -1,22 +1,3 @@
-export const compile = (
-  gl: WebGL2RenderingContext,
-  type: number,
-  source: string
-) => {
-  const shader = gl.createShader(type);
-  if (!shader) {
-    throw new Error("Cannot create shader");
-  }
-  gl.shaderSource(shader, source);
-  gl.compileShader(shader);
-  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-    const log = gl.getShaderInfoLog(shader);
-    gl.deleteShader(shader);
-    throw new Error(`Swag bag shader: ${log ?? "compile failed"}`);
-  }
-  return shader;
-};
-
 export const createTexture = (gl: WebGL2RenderingContext) => {
   const texture = gl.createTexture();
   if (!texture) {

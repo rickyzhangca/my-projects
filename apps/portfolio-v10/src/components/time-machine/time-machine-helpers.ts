@@ -8,9 +8,13 @@ import {
   type TimelineGeometry,
 } from "@/lib/time-machine";
 import { getTimelineCamera, getWindowCamera } from "@/lib/time-machine-camera";
+import { isTurned } from "@/lib/time-machine-projection";
 
-import { LINE_HEIGHT_PX } from "./time-machine-constants";
-import type { Phase, Pose } from "./time-machine-types";
+import { loadJourneyLayer } from "./journey/layer";
+import { loadRoomSpace } from "./room-space";
+import { CAMERA_KEYS, LINE_HEIGHT_PX } from "./time-machine-constants";
+import type { CameraValues, Phase, Pose } from "./time-machine-types";
+import { getScreenshotNow } from "./version-screenshot";
 import { EARLIER_VERSIONS } from "./versions";
 
 let warmed = false;
@@ -22,9 +26,11 @@ export const warmTimeMachine = () => {
   }
   warmed = true;
   getGlassEngine();
+  loadRoomSpace();
+  loadJourneyLayer();
   for (const version of EARLIER_VERSIONS) {
     const image = new Image();
-    image.src = version.screenshot;
+    image.src = getScreenshotNow(version);
     image.decode().catch(() => {
       // Only a warm-up; the window shows the image when it arrives.
     });
@@ -74,7 +80,9 @@ export const getPose = (
       ...getTimelineCamera(geometry, scroll),
       crop: 1,
       open: 0,
+      pitch: 0,
       push: 0,
+      yaw: 0,
     };
   }
   if (phase === "open") {
@@ -82,10 +90,21 @@ export const getPose = (
       ...getWindowCamera(geometry, openIndex),
       crop: 1,
       open: 1,
+      pitch: 0,
       push: 1,
+      yaw: 0,
     };
   }
-  return { ...getWindowCamera(geometry, 0), crop: 0, open: 0, push: 1 };
+  // Nothing is pushed: the others are off screen anyway, and stand still in
+  // the room while the camera leaves the desk and comes back to it.
+  return {
+    ...getWindowCamera(geometry, 0),
+    crop: 0,
+    open: 0,
+    pitch: 0,
+    push: 0,
+    yaw: 0,
+  };
 };
 
 /**
@@ -118,3 +137,16 @@ export const isBetweenWindows = (
 
 export const toTransform = (x: number, y: number, scale: number) =>
   `translate3d(${x}px, ${y}px, 0) scale(${scale})`;
+
+/** Whether the camera is on its way, not facing the row squarely. */
+export const isCameraTurned = ({
+  pitch,
+  travel,
+  yaw,
+}: Pick<CameraValues, "pitch" | "travel" | "yaw">) =>
+  travel.get() > 0 || isTurned({ pitch: pitch.get(), yaw: yaw.get() });
+
+export const readPose = (camera: CameraValues) =>
+  Object.fromEntries(
+    CAMERA_KEYS.map((key) => [key, camera[key].get()])
+  ) as unknown as Pose;

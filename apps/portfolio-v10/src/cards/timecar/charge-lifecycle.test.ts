@@ -19,11 +19,13 @@ const setup = () => {
   const renderer = { destroy: vi.fn() };
   const assets = { disposed: false, renderer };
   const dim = { clear: vi.fn() };
-  const dimLayer = { raise: vi.fn(), remove: vi.fn() };
-  const plasmaLayer = { remove: vi.fn() };
+  const emission = { clear: vi.fn(), destroy: vi.fn() };
+  const shade = { destroy: vi.fn() };
+  const parting = { isSettled: () => true, reset: vi.fn() };
   const loop = { cancel: vi.fn() };
   const scene = { shader: { clear: vi.fn() } };
   const context = {
+    canvas,
     clearRect: vi.fn(),
     restore: vi.fn(),
     save: vi.fn(),
@@ -35,15 +37,16 @@ const setup = () => {
   const lifecycle = createChargeLifecycle({
     assets: assets as unknown as Dependencies["assets"],
     body,
-    canvas,
+    canvases: [canvas],
     context: context as unknown as Dependencies["context"],
     dim: dim as unknown as Dependencies["dim"],
-    dimLayer: dimLayer as unknown as Dependencies["dimLayer"],
+    emission: emission as unknown as Dependencies["emission"],
     glow: undefined,
     loop: loop as unknown as Dependencies["loop"],
-    plasmaLayer: plasmaLayer as unknown as Dependencies["plasmaLayer"],
+    parting: parting as unknown as Dependencies["parting"],
     quenchRef,
     scene: scene as unknown as Dependencies["scene"],
+    shade: shade as unknown as Dependencies["shade"],
     startRef,
     state,
   });
@@ -53,13 +56,14 @@ const setup = () => {
     canvas,
     context,
     dim,
-    dimLayer,
+    emission,
     lifecycle,
     loop,
-    plasmaLayer,
+    parting,
     quenchRef,
     renderer,
     scene,
+    shade,
     startRef,
     state,
   };
@@ -78,15 +82,15 @@ describe("charge lifecycle", () => {
 
     runtime.lifecycle.dispose();
     runtime.startRef.current();
-    runtime.quenchRef.current();
+    runtime.quenchRef.current("parked");
     vi.runAllTimers();
 
     expect(upload).not.toHaveBeenCalled();
     expect(runtime.assets.disposed).toBe(true);
     expect(runtime.loop.cancel).toHaveBeenCalledOnce();
     expect(runtime.renderer.destroy).toHaveBeenCalledOnce();
-    expect(runtime.dimLayer.remove).toHaveBeenCalledOnce();
-    expect(runtime.plasmaLayer.remove).toHaveBeenCalledOnce();
+    expect(runtime.shade.destroy).toHaveBeenCalledOnce();
+    expect(runtime.parting.reset).toHaveBeenCalledOnce();
     expect(runtime.body.style.transform).toBe("");
     expect(runtime.canvas.style.transform).toBe("");
     expect(start).not.toHaveBeenCalled();
@@ -96,13 +100,11 @@ describe("charge lifecycle", () => {
   it("quenches a parked charge immediately and cancels its idle loop", () => {
     const runtime = setup();
     runtime.state.level = 1;
-    runtime.state.fedOrb = 1;
     runtime.body.style.opacity = "0.5";
 
-    runtime.lifecycle.quench();
+    runtime.lifecycle.quench("parked");
 
     expect(runtime.state.level).toBe(0);
-    expect(runtime.state.fedOrb).toBe(0);
     expect(runtime.dim.clear).toHaveBeenCalledOnce();
     expect(runtime.context.clearRect).toHaveBeenCalledOnce();
     expect(runtime.scene.shader.clear).toHaveBeenCalledOnce();
@@ -116,7 +118,7 @@ describe("charge lifecycle", () => {
     runtime.state.level = 1;
     runtime.body.style.opacity = "0.5";
 
-    runtime.lifecycle.quench();
+    runtime.lifecycle.quench("departing");
 
     expect(runtime.state.level).toBe(1);
     expect(runtime.dim.clear).toHaveBeenCalledOnce();

@@ -1,7 +1,3 @@
-import type { RefObject } from "react";
-
-import type { CarGlow } from "@/components/lighting/car-glow";
-import type { LampPosition } from "@/components/lighting/desk-lamp";
 import { ARRIVAL, getDriveDistance, getSliceTimes } from "@/lib/flux-charge";
 
 import { createArcAdder } from "./charge-arcs";
@@ -9,43 +5,32 @@ import { createArrivalBolts } from "./charge-arrival-bolts";
 import { createChargeAssets } from "./charge-assets";
 import { TRACKS } from "./charge-config";
 import { createRoomDim } from "./charge-dim";
-import { createDimLayer } from "./charge-dim-layer";
 import { createChargeEffects } from "./charge-effects";
-import { createChargeEmitter } from "./charge-emitter";
+import { createEmission } from "./charge-emission";
 import { createChargeFrame } from "./charge-frame";
 import { createChargeLifecycle } from "./charge-lifecycle";
 import { createChargeLoop } from "./charge-loop";
 import { createMoteEmitter } from "./charge-mote-emitter";
 import { createChargePaint } from "./charge-paint";
-import { createPlasmaLayer } from "./charge-plasma-layer";
+import { putChargePicture } from "./charge-picture";
+import type { ChargeRuntimeOptions } from "./charge-runtime-options";
 import { createChargeScene } from "./charge-scene";
+import { createShade } from "./charge-shade";
 import { createChargeSimulation } from "./charge-simulation";
 import { createChargeState } from "./charge-state";
-import type { Trip } from "./flux-charge";
+import { createDeskParting } from "./desk-parting";
 
-interface ChargeRuntimeOptions {
-  bodyRef: RefObject<HTMLDivElement | null>;
-  callbacksRef: RefObject<{ onDeparted: () => void; onReturned: () => void }>;
-  canvasRef: RefObject<HTMLCanvasElement | null>;
-  chargingRef: RefObject<boolean>;
-  glow?: CarGlow;
-  height: number;
-  image: string;
-  lampRef: RefObject<LampPosition | null>;
-  obscuredRef: RefObject<boolean>;
-  quenchRef: RefObject<() => void>;
-  shaderCanvasRef: RefObject<HTMLCanvasElement | null>;
-  startRef: RefObject<() => void>;
-  tripRef: RefObject<Trip>;
-  width: number;
-}
+/** The charge the car needs before it can be sent off. */
+const READY_LEVEL = 0.5;
 
 export const mountChargeRuntime = ({
+  arrivedRef,
   bodyRef,
   callbacksRef,
   canvasRef,
   chargingRef,
   glow,
+  glowCanvasRef,
   height,
   image,
   lampRef,
@@ -57,9 +42,10 @@ export const mountChargeRuntime = ({
   width,
 }: ChargeRuntimeOptions) => {
   const canvas = canvasRef.current;
+  const glowCanvas = glowCanvasRef.current;
   const shaderCanvas = shaderCanvasRef.current;
   const context = canvas?.getContext("2d");
-  if (!(canvas && shaderCanvas && context)) {
+  if (!(canvas && glowCanvas && shaderCanvas && context)) {
     return;
   }
   const reducedMotion = window.matchMedia(
@@ -71,11 +57,22 @@ export const mountChargeRuntime = ({
     image,
     width,
     height,
-    () => state.trip
+    () => state.trip,
+    (photo) => {
+      emission.load(photo).catch(() => {
+        // Without WebGL2 the car charges by its lamp light alone.
+      });
+    }
   );
-  const plasmaLayer = createPlasmaLayer(bodyRef, width, height);
-  const dimLayer = createDimLayer(bodyRef, width);
-  const dim = createRoomDim(dimLayer);
+  const emission = createEmission(glowCanvas, width, height);
+  const parting = createDeskParting(bodyRef, width, height);
+  const shade = createShade(
+    bodyRef,
+    width,
+    () => state.level > READY_LEVEL && parting.isLaneClear()
+  );
+  shade.warm();
+  const dim = createRoomDim(shade, bodyRef, width, height);
   const driveDistance = getDriveDistance(width);
   const rear = width * TRACKS.rear;
   const slice = getSliceTimes(width, rear);
@@ -85,10 +82,11 @@ export const mountChargeRuntime = ({
       (1 - Math.sqrt(Math.max(0, (ARRIVAL.slidePx - width) / ARRIVAL.slidePx)));
   const effects = createChargeEffects({
     assets,
+    bodyRef,
     driveDistance,
     emergedMs,
+    height,
     obscuredRef,
-    plasmaLayer,
     rear,
     reducedMotion,
     slice,
@@ -96,7 +94,6 @@ export const mountChargeRuntime = ({
     width,
   });
   const addArc = createArcAdder(state);
-  const spawnCharge = createChargeEmitter(width, height, addArc);
   const spawnMotes = createMoteEmitter(width, height);
   const arrivalBolts = createArrivalBolts(height, addArc);
   const paint = createChargePaint({
@@ -104,6 +101,8 @@ export const mountChargeRuntime = ({
     canvas,
     context,
     effects,
+    emission,
+    getRoom: dim.getCarRoom,
     height,
     renderShader: (now, offset) =>
       scene.shader.render(now, offset, state.trip, state.departedAt),
@@ -114,7 +113,7 @@ export const mountChargeRuntime = ({
   const scene = createChargeScene({
     assets,
     bodyRef,
-    canvas,
+    canvases: [glowCanvas, canvas],
     effects,
     getBumperGlow: paint.getBumperGlow,
     glow,
@@ -128,28 +127,31 @@ export const mountChargeRuntime = ({
   });
   const simulation = createChargeSimulation({
     arrivalBolts,
+    arrivedRef,
     assets,
     callbacksRef,
     chargingRef,
     driveDistance,
     emergedMs,
-    height,
     isShown: effects.isShown,
     measureDeskPoint: scene.measureDeskPoint,
     measureFireLength: scene.measureFireLength,
     shader: scene.shader,
     slice,
-    spawnCharge,
     spawnMotes,
     state,
     tripRef,
   });
   const run = createChargeFrame({
+    chargingRef,
     dim,
     effects,
+    emission,
     obscuredRef,
     paint,
-    plasmaLayer,
+    parting,
+    putPicture: (offset) =>
+      putChargePicture(canvas, shaderCanvas, glowCanvas, offset),
     reducedMotion,
     scene,
     simulation,
@@ -165,15 +167,16 @@ export const mountChargeRuntime = ({
   const lifecycle = createChargeLifecycle({
     assets,
     body: bodyRef.current,
-    canvas,
+    canvases: [glowCanvas, canvas],
     context,
     dim,
-    dimLayer,
+    emission,
     glow,
     loop,
-    plasmaLayer,
+    parting,
     quenchRef,
     scene,
+    shade,
     startRef,
     state,
   });

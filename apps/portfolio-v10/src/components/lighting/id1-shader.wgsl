@@ -9,7 +9,9 @@ import {
   rigNormalColor,
   rigSrgbToLinear,
   rigToneMapLinearToSrgb,
-  evalNocturneIrradiance
+  evalNocturneIrradiance,
+  rigEdgeLitDistance,
+  rigStripDir2D
 } from "./studio-rig.wgsl";
 import { oakAlbedo, oakCoordinates, oakRoomUV, oakWorld } from "./oak-coordinates.wgsl";
 
@@ -101,6 +103,10 @@ const LAMP_COLOR = vec3f(1.0, 0.97, 0.92);
 const ALUMINUM_TINT = vec3f(0.94, 0.97, 1.0);
 // Shadows lean cool, as every lit surface's do (lamp-shadow.ts).
 const SHADOW_TINT = vec3f(0.11, 0.14, 0.23);
+// How far, in px, the night tube's light carries over the unit's flat top.
+const NIGHT_FILL = 0.42;
+const NIGHT_GLOW_REACH = 13.0;
+const NIGHT_WASH_REACH = 130.0;
 const NOCTURNE_SHADOW_TINT = vec3f(0.008, 0.016, 0.031);
 const SHADOW_DEPTH = 1.16;
 // Overhead top-left cool architectural studio softbox & directional key bias.
@@ -456,7 +462,11 @@ fn shadeMetal(
     let hdr = albedoLin * 0.72 * (studio.ambient * sky * (1.0 - rShadow.alpha) + studio.directDiffuse)
       + studio.specular * toLinear(ALUMINUM_TINT) * (0.68 + 0.68 * edge + 0.85 * polished) * glowGain * sky * nightMod * mix(0.30, 1.0, metal)
       + emit;
-    nocturneLit = rigToneMapLinearToSrgb(hdr);
+    // The tube grazes a flat top: a glow hugs the edges facing it, and what
+    // is left fades across. Evenly lit, the unit read as a grey slab.
+    let across = rigEdgeLitDistance(q, vec2f(0.0), id1.size, rigStripDir2D(q, id1.rig));
+    let grazed = NIGHT_FILL + 1.15 * exp(-across / NIGHT_GLOW_REACH) + 0.75 * exp(-across / NIGHT_WASH_REACH);
+    nocturneLit = rigToneMapLinearToSrgb(hdr * mix(1.0, grazed, metal * (1.0 - edge) * (1.0 - polished)));
   }
 
   let lit = mix(lampLit, nocturneLit, nocturne);

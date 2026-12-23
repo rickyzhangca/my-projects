@@ -78,11 +78,14 @@ export const PaperPlaneBody = ({
   animate,
   hidden,
   idPrefix,
+  isLit,
   variant,
 }: {
   animate: ReturnType<typeof getDomBodyAnimate>;
   hidden: boolean;
   idPrefix: string;
+  /** The desk's GPU draws the plane: this stays only as its pose. */
+  isLit: boolean;
   variant: PaperPlaneVariant;
 }) => (
   <motion.svg
@@ -100,6 +103,10 @@ export const PaperPlaneBody = ({
     viewBox={`0 0 ${PLANE_WIDTH} ${PLANE_HEIGHT}`}
     width={PLANE_WIDTH}
   >
-    <PaperPlaneArtworkContents idPrefix={idPrefix} variant={variant} />
+    {/* Its 600 nodes would be styled anew on every step of a day turning to
+      night, a quarter of what the whole page costs, and never be seen. */}
+    {isLit ? null : (
+      <PaperPlaneArtworkContents idPrefix={idPrefix} variant={variant} />
+    )}
   </motion.svg>
 );

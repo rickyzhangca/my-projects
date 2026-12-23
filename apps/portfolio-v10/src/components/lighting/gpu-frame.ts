@@ -1,3 +1,6 @@
+/** What waits for the frame's draws to have been submitted. */
+const submitted = new Set<() => void>();
+
 let frameEncoders: Map<GPUDevice, GPUCommandEncoder> | null = null;
 
 /**
@@ -18,6 +21,15 @@ export const getFrameEncoder = (
   return encoder;
 };
 
+/** Runs `fn` once what has been drawn is on its canvas, and can be read. */
+export const afterGpuFrame = (fn: () => void) => {
+  if (frameEncoders) {
+    submitted.add(fn);
+  } else {
+    fn();
+  }
+};
+
 /**
  * Batches every WebGPU draw inside `fn` into one command encoder and one
  * `queue.submit()` per device. Nested calls join the outer batch.
@@ -35,5 +47,9 @@ export const withGpuFrame = <T>(fn: () => T): T => {
     for (const [device, encoder] of encoders) {
       device.queue.submit([encoder.finish()]);
     }
+    for (const run of submitted) {
+      run();
+    }
+    submitted.clear();
   }
 };

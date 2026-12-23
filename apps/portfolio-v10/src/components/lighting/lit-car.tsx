@@ -5,6 +5,7 @@ import { attachCar, type CarMaps } from "./car-renderer";
 import { wakeLamp } from "./desk-lamp";
 import { registerDeskCaster } from "./desk-proxies";
 import type { ShadowOutline } from "./desk-proxies-types";
+import { createLitCarPicture } from "./lit-car-picture";
 import { runNearDeskSurface } from "./near-desk-surface";
 
 /** Room around the car for its shadow, in local px (covers extended Nocturne reach). */
@@ -55,6 +56,7 @@ export const LitCar = ({
     if (!(canvas && element)) {
       return;
     }
+    const picture = createLitCarPicture(canvas, SHADOW_MARGIN);
     let failed = false;
     const fail = () => {
       // The DOM car stays underneath and shows again.
@@ -133,6 +135,7 @@ export const LitCar = ({
           surfaceHeight: SURFACE_HEIGHT,
           width: canvasWidth,
         });
+        picture.put(canvasWidth, canvasHeight);
       },
       element,
       holdsEntrance: true,
@@ -145,6 +148,7 @@ export const LitCar = ({
       // A change in the car's own lights or trip state redraws it.
       step: () => [
         parkedRef.current ? 1 : 0,
+        picture.getAsked(),
         ...(glow
           ? glow.lights.flatMap((light) =>
               light.intensity > 0
@@ -157,6 +161,7 @@ export const LitCar = ({
       warmOffscreen: true,
     });
     return () => {
+      picture.stop();
       unregisterCaster();
       stop();
     };

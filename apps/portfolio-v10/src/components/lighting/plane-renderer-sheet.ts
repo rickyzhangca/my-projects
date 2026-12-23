@@ -1,6 +1,7 @@
 import sideProjectsInkUrl from "@/assets/paper-plane/side-projects-ink.webp";
 import { DART_SHEET_LENGTH, DART_SHEET_WIDTH } from "@/lib/origami-plane";
-import { ARROWHEAD_INK_ANCHOR } from "@/lib/origami-plane-ink";
+import { ARROWHEAD_INK_ANCHOR, PAPER_SIDES } from "@/lib/origami-plane-ink";
+import { drawPaperFibres } from "@/lib/paper-grain";
 
 import { getArrowheadUpperWingAffine } from "./plane-renderer-affine";
 import { loadPlaneBitmap } from "./plane-renderer-bakes";
@@ -11,13 +12,16 @@ export { ARROWHEAD_INK_ANCHOR } from "@/lib/origami-plane-ink";
 const SHEET_TEX_SCALE = 4;
 const GRID_STEP_PX = 8.5;
 
-const drawGraphPaperBase = (ctx: OffscreenCanvasRenderingContext2D) => {
+const drawGraphPaperBase = (
+  ctx: OffscreenCanvasRenderingContext2D,
+  { fill, print }: { fill: string; print: number }
+) => {
   // Crisp bright natural white bond/graph paper (zero yellow cast!).
-  ctx.fillStyle = "#fcfcfb";
+  ctx.fillStyle = fill;
   ctx.fillRect(0, 0, DART_SHEET_WIDTH, DART_SHEET_LENGTH);
 
   // Clean engineering graph grid in flat unfolded sheet space.
-  ctx.strokeStyle = "rgba(92, 148, 212, 0.25)";
+  ctx.strokeStyle = `rgba(92, 148, 212, ${0.25 * print})`;
   ctx.lineWidth = 0.6;
   ctx.beginPath();
   for (let x = GRID_STEP_PX * 0.5; x < DART_SHEET_WIDTH; x += GRID_STEP_PX) {
@@ -31,27 +35,24 @@ const drawGraphPaperBase = (ctx: OffscreenCanvasRenderingContext2D) => {
   ctx.stroke();
 
   // Subtle coral-red notebook margin rule running down the sheet.
-  ctx.strokeStyle = "rgba(218, 112, 112, 0.24)";
+  ctx.strokeStyle = `rgba(218, 112, 112, ${0.24 * print})`;
   ctx.lineWidth = 0.75;
   ctx.beginPath();
   ctx.moveTo(34, 0);
   ctx.lineTo(34, DART_SHEET_LENGTH);
   ctx.stroke();
 
-  // Neutral subtle paper fibre specks (never yellow/brown).
-  let seed = 1_337_421;
-  const next = () => {
-    seed = (seed * 1_664_525 + 1_013_904_223) % 4_294_967_296;
-    return seed / 4_294_967_296;
-  };
-  for (let i = 0; i < 800; i += 1) {
-    const x = next() * DART_SHEET_WIDTH;
-    const y = next() * DART_SHEET_LENGTH;
-    const size = 0.3 + next() * 0.55;
-    ctx.fillStyle =
-      next() > 0.5 ? "rgba(148, 154, 164, 0.05)" : "rgba(255, 255, 255, 0.20)";
-    ctx.fillRect(x, y, size * 1.4, size);
-  }
+  drawPaperFibres(ctx, {
+    height: DART_SHEET_LENGTH,
+    // A little more than a card: the grid's lines hide some of it.
+    strength: 1.2,
+    width: DART_SHEET_WIDTH,
+  });
+
+  // The cut edge, half of it on the sheet: what shows of the paper's thickness.
+  ctx.strokeStyle = "rgba(74, 80, 94, 0.2)";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(0, 0, DART_SHEET_WIDTH, DART_SHEET_LENGTH);
 };
 
 /**
@@ -74,7 +75,7 @@ export const rasterizeSharedSheet = async (): Promise<
   }
   frontCtx.scale(SHEET_TEX_SCALE, SHEET_TEX_SCALE);
   frontCtx.imageSmoothingQuality = "high";
-  drawGraphPaperBase(frontCtx);
+  drawGraphPaperBase(frontCtx, PAPER_SIDES.front);
 
   const backCanvas = new OffscreenCanvas(width, height);
   const backCtx = backCanvas.getContext("2d");
@@ -83,7 +84,7 @@ export const rasterizeSharedSheet = async (): Promise<
   }
   backCtx.scale(SHEET_TEX_SCALE, SHEET_TEX_SCALE);
   backCtx.imageSmoothingQuality = "high";
-  drawGraphPaperBase(backCtx);
+  drawGraphPaperBase(backCtx, PAPER_SIDES.back);
 
   const ink = await loadPlaneBitmap(sideProjectsInkUrl);
   if (ink) {
@@ -109,8 +110,8 @@ export const rasterizeSharedSheet = async (): Promise<
       };
       // Layer 0 (front face): full ballpoint ink; Layer 1 (back face): subtle
       // reverse-side bleed-through when a flap folds upside down over the ink!
-      stampInk(frontCtx, 0.92);
-      stampInk(backCtx, 0.14);
+      stampInk(frontCtx, PAPER_SIDES.front.ink);
+      stampInk(backCtx, PAPER_SIDES.back.ink);
     } finally {
       ink.close();
     }

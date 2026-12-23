@@ -18,6 +18,9 @@
 
 // FORK: changed from upstream (marked FORK): `curve` on GlassLens and its `blob`, corners that ease
 // into their edges (glass-corner.ts). Without it they are circles, as upstream's.
+// `live` surroundings are never read back to the CPU, the shared canvas grows in steps, and glass under
+// `data-glass-still` is not drawn anew. Empty glass is cleared once, and surroundings are not read back
+// either while the page turns its colours. `prepareGlassEngine` links the shader ahead, in the background.
 
 import { fitCorner } from './glass-corner'
 
@@ -1714,7 +1717,9 @@ void main() {
 }
 `
 
-function createEngine(): GlassEngine | null {
+// FORK: linking, apart from the rest of the engine, so that it can begin ahead of it.
+const ATTR = 0
+function beginEngine() {
   const glCanvas = document.createElement('canvas')
   const gl = glCanvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false })
   if (!gl) return null
@@ -1731,7 +1736,37 @@ function createEngine(): GlassEngine | null {
   if (!vs || !fs || !program) return null
   gl.attachShader(program, vs)
   gl.attachShader(program, fs)
+  gl.bindAttribLocation(program, ATTR, 'a')
   gl.linkProgram(program)
+  // What mixes two pictures of the surroundings (see `mixerOf`), begun along with it. Both
+  // programs draw one triangle, read from the same place.
+  const shader = compile(gl.FRAGMENT_SHADER, MIX)
+  const mixing = gl.createProgram()
+  if (shader && mixing) {
+    gl.attachShader(mixing, vs)
+    gl.attachShader(mixing, shader)
+    gl.bindAttribLocation(mixing, ATTR, 'a')
+    gl.linkProgram(mixing)
+  }
+  return { fs, gl, glCanvas, mixing: shader ? mixing : null, program, vs }
+}
+
+/** FORK: the triangle, bound for either program to draw. */
+function bindTriangle(gl: WebGL2RenderingContext) {
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
+  gl.enableVertexAttribArray(ATTR)
+  gl.vertexAttribPointer(ATTR, 2, gl.FLOAT, false, 0, 0)
+}
+
+/** FORK: what `prepareGlassEngine` began, for `createEngine` to go on with. */
+let begun: ReturnType<typeof beginEngine> | undefined
+
+function createEngine(): GlassEngine | null {
+  const start = begun === undefined ? beginEngine() : begun
+  begun = undefined
+  if (!start) return null
+  const { fs, gl, glCanvas, mixing, program, vs } = start
   // A shader's own status is asked for only when linking fails: every such question waits for
   // the GPU, and a program that linked has answered it.
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
@@ -1739,11 +1774,7 @@ function createEngine(): GlassEngine | null {
     return null
   }
   gl.useProgram(program)
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
-  const attr = gl.getAttribLocation(program, 'a')
-  gl.enableVertexAttribArray(attr)
-  gl.vertexAttribPointer(attr, 2, gl.FLOAT, false, 0, 0)
+  bindTriangle(gl)
 
   // Shared canvases for textured lenses: what lies beneath, and what rides on top.
   // Each view keeps its own pair of textures, so a frame that only moves the light re-uses them.
@@ -1901,6 +1932,8 @@ function createEngine(): GlassEngine | null {
     dx: number
     dy: number
     glance: Uint8ClampedArray | null
+    /** FORK: the page turned its colours since the last picture: the next one shows something new, unread. */
+    turned: boolean
     w: number
     h: number
     at: number
@@ -1925,7 +1958,12 @@ function createEngine(): GlassEngine | null {
    * The canvas only grows, and is read on the CPU (it is never drawn on the GPU).
    */
   const GLANCE = 0.25
+  /** FORK: the steps the shared GL canvas grows in, device px. */
+  const GROWTH = 512
   const GLANCE_APART = 2
+  /** FORK: how long after its last step a change of the page's colours counts as over (ms), and when that step was. */
+  const TURNING = 150
+  let recolouredAt = -Infinity
   const glance = document.createElement('canvas')
   const glanceCtx = glance.getContext('2d', { willReadFrequently: true })
   const glanceOf = (from: HTMLCanvasElement) => {
@@ -1952,25 +1990,18 @@ function createEngine(): GlassEngine | null {
    * such a picture: a program of a few lines and the framebuffer it draws through. null = it could not be
    * made, and a new picture takes the old one's place at once, as it did.
    */
-  let mixer: { program: WebGLProgram; at: WebGLUniformLocation | null; fbo: WebGLFramebuffer; sure: boolean } | null | undefined
+  let mixer: { program: WebGLProgram; at: WebGLUniformLocation | null; fbo: WebGLFramebuffer } | null | undefined
   const mixerOf = () => {
     if (mixer !== undefined) return mixer
     mixer = null
-    const shader = compile(gl.FRAGMENT_SHADER, MIX)
-    const mixing = gl.createProgram()
     const fbo = gl.createFramebuffer()
-    if (!shader || !mixing || !fbo) return null
-    gl.attachShader(mixing, vs)
-    gl.attachShader(mixing, shader)
-    // The one triangle both programs draw is read from the same place.
-    gl.bindAttribLocation(mixing, attr, 'a')
-    gl.linkProgram(mixing)
+    if (!mixing || !fbo) return null
     if (!gl.getProgramParameter(mixing, gl.LINK_STATUS)) return null
     gl.useProgram(mixing)
     gl.uniform1i(gl.getUniformLocation(mixing, 'uWas'), 4)
     gl.uniform1i(gl.getUniformLocation(mixing, 'uNext'), 5)
     gl.useProgram(program)
-    return (mixer = { program: mixing, at: gl.getUniformLocation(mixing, 'uMix'), fbo, sure: false })
+    return (mixer = { program: mixing, at: gl.getUniformLocation(mixing, 'uMix'), fbo })
   }
   /** A fade that has run its time: the new picture is the one the glass reads. */
   const settle = (a: Mirrored) => {
@@ -1993,15 +2024,8 @@ function createEngine(): GlassEngine | null {
     room(a.pic, a.w, a.h, true)
     gl.bindFramebuffer(gl.FRAMEBUFFER, m.fbo)
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, a.pic.tex, 0)
-    // Asked once: the answer waits for the GPU, and a picture of this kind can always be drawn into.
-    if (!m.sure) {
-      m.sure = true
-      if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
-        gl.bindFramebuffer(gl.FRAMEBUFFER, null)
-        mixer = null
-        return settle(a)
-      }
-    }
+    // FORK: whether it can be drawn into is not asked, not even once: the answer waits for the GPU
+    // (45ms on a busy 5K page), and WebGL2 promises it of RGBA8 (`room`).
     gl.viewport(0, 0, a.w, a.h)
     gl.useProgram(m.program)
     gl.uniform4f(m.at, a.dx, a.dy, share, 0)
@@ -2671,7 +2695,9 @@ function createEngine(): GlassEngine | null {
     let on = shown.get(v)
     if (!on) shown.set(v, (on = { sent: [], box: '' }))
     if (!m || m.width < 2 || m.height < 2) {
-      v.ctx.clearRect(0, 0, v.canvas.width, v.canvas.height)
+      // FORK: once. A canvas that is drawn on and never shown makes the browser wait for the GPU
+      // every few frames, and a closed popup's was cleared again on every frame of a day/night turn.
+      if (on.sent.length) v.ctx.clearRect(0, 0, v.canvas.width, v.canvas.height)
       on.sent.length = 0
       return
     }
@@ -2788,6 +2814,7 @@ function createEngine(): GlassEngine | null {
             dx: 0,
             dy: 0,
             glance: null,
+            turned: false,
             w: 0,
             h: 0,
             at: 0,
@@ -2843,17 +2870,26 @@ function createEngine(): GlassEngine | null {
         // goes on from what it shows on this frame. `live` glass takes one picture after another,
         // and goes from each to the next at an even pace, in the time between two.
         if (a.since && now - a.since >= a.over) settle(a)
-        const over = Math.max(0, f.live ? Math.min(MIRROR.fade, AROUND_EVERY) : MIRROR.fade)
+        // FORK: with a new picture on every frame there is no time between two, and nothing to fade.
+        const everyFrame = f.live && now - a.at < 50
+        const over = everyFrame ? 0 : Math.max(0, f.live ? Math.min(MIRROR.fade, AROUND_EVERY) : MIRROR.fade)
         const same = a.pic.tex !== null && a.w === aw && a.h === ah && a.reach === reach
-        const glanced = over > 0 ? glanceOf(around.canvas) : null
-        if (same && glanced && a.glance && unlike(glanced, a.glance) && mixerOf()) {
+        // FORK: `live` glass always goes over to its new picture, without a glance at it: reading
+        // it back on every frame held the main thread up until the GPU had caught up.
+        // Nor does glass on a page that is turning its colours: what surrounds it is new for certain,
+        // and glass that mounts meanwhile would remember a colour on its way to another.
+        const known = f.live || a.turned || now - recolouredAt < TURNING
+        a.turned = false
+        const glanced = over > 0 && !known ? glanceOf(around.canvas) : null
+        const isNew = known ? over > 0 : glanced && (!a.glance || unlike(glanced, a.glance))
+        if (same && isNew && mixerOf()) {
           begun = true
           a.since = now
           a.over = over
           a.even = !!f.live
           a.dx = ((m.left - a.left) * AROUND_SCALE) / aw
           a.dy = (-(m.top - a.top) * AROUND_SCALE) / ah
-        } else if (!same) a.since = 0
+        } else if (!same || everyFrame) a.since = 0
         a.glance = glanced
         a.w = aw
         a.h = ah
@@ -3034,8 +3070,10 @@ function createEngine(): GlassEngine | null {
     on.sent = sent.slice()
     // The shared GL canvas only grows; each view is drawn into its bottom-left corner.
     if (glCanvas.width < devW || glCanvas.height < devH) {
-      glCanvas.width = Math.max(glCanvas.width, devW)
-      glCanvas.height = Math.max(glCanvas.height, devH)
+      // FORK: in steps: giving it a new size waits for the GPU, and glass a few px larger than
+      // any before it should not hold a frame up.
+      glCanvas.width = Math.max(glCanvas.width, Math.ceil(devW / GROWTH) * GROWTH)
+      glCanvas.height = Math.max(glCanvas.height, Math.ceil(devH / GROWTH) * GROWTH)
     }
     gl.viewport(0, 0, devW, devH)
     // What lies beneath, what rides on top and what surrounds the glass: the pictures taken on
@@ -3184,6 +3222,10 @@ function createEngine(): GlassEngine | null {
       // not drawn: its fade is over by the time it is seen again.)
       let fading = turning.delete(v)
       if (!v.visible) continue
+      // FORK: glass on its way out (`data-glass-still` on it or round it) keeps the picture it
+      // has: a new one is a walk of the whole page, for what is about to be gone. What it was
+      // told meanwhile it does once it may.
+      if (v.canvas.closest('[data-glass-still]')) continue
       const again = v.repaint === true
       // What surrounds it has changed (`around`): its picture of that is due, and the glass is
       // drawn for it as for a fade, with the layers it has. Glass that mirrors nothing has none.
@@ -3522,7 +3564,12 @@ function createEngine(): GlassEngine | null {
     true,
   )
   // Theme switches (class="dark", data-theme, color-scheme) re-read every colour.
-  new MutationObserver(invalidateAll).observe(document.documentElement, {
+  // FORK: and what surrounds the glass has changed with them (see `turned`).
+  new MutationObserver(() => {
+    recolouredAt = performance.now()
+    for (const a of mirrored.values()) a.turned = true
+    invalidateAll()
+  }).observe(document.documentElement, {
     attributes: true,
     attributeFilter: ['class', 'data-theme', 'style'],
   })
@@ -3609,6 +3656,32 @@ function createEngine(): GlassEngine | null {
 let engine: GlassEngine | null | undefined
 
 /** The shared engine (created on first use, client only). `null` = no WebGL2: use the CSS look. */
+/**
+ * FORK: has the browser compile and link the shader in the background, and resolves once it has.
+ * `getGlassEngine` alone asks for the result at once, which on a first visit (nothing cached yet)
+ * holds up everything the page draws for some 150ms. The GPU then makes it ready at its first
+ * draw, for as long again: that is had here too, 1px of it, before anything moves. Never rejects; without
+ * KHR_parallel_shader_compile it resolves at once.
+ */
+export async function prepareGlassEngine() {
+  if (typeof window === 'undefined' || engine !== undefined || begun !== undefined) return
+  begun = beginEngine()
+  if (!begun) return
+  const { gl, program } = begun
+  const parallel = gl.getExtension('KHR_parallel_shader_compile')
+  while (parallel && engine === undefined && !gl.isContextLost() && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) {
+    await new Promise((resolve) => setTimeout(resolve, 8))
+  }
+  if (engine !== undefined || gl.isContextLost() || !gl.getProgramParameter(program, gl.LINK_STATUS)) return
+  gl.useProgram(program)
+  bindTriangle(gl)
+  gl.viewport(0, 0, 1, 1)
+  gl.drawArrays(gl.TRIANGLES, 0, 3)
+  gl.clear(gl.COLOR_BUFFER_BIT)
+  // The canvas is not on the page, so nothing else sends this off.
+  gl.flush()
+}
+
 export function getGlassEngine(): GlassEngine | null {
   if (typeof window === 'undefined') return null
   if (engine === undefined) engine = createEngine()

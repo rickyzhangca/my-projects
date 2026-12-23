@@ -52,6 +52,7 @@ export const getSharedResources = cachePerDevice(async (gpu) => {
     addressModeU: "clamp-to-edge",
     addressModeV: "clamp-to-edge",
     magFilter: "linear",
+    maxAnisotropy: 8,
     minFilter: "linear",
     mipmapFilter: "linear",
   });

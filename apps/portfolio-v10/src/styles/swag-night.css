@@ -1,0 +1,38 @@
+/*
+ * Stickers are plain images, so by night they lay evenly bright on a dark
+ * desk, as if they glowed. The tube beyond the lower left corner rakes them:
+ * it catches the cut edge facing it, and its light fades over each sticker
+ * and over the desk. Both are cut to the sticker by its own alpha.
+ */
+.swag-night {
+  display: none;
+}
+:root[data-lighting="nocturne"] .swag-night {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+}
+.swag-night::before,
+.swag-night::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+.swag-night::before {
+  background: linear-gradient(
+    to top right in oklab,
+    rgb(8 10 14 / calc(0.04 + 0.26 * var(--swag-far))) 18%,
+    rgb(8 10 14 / calc(0.38 + 0.26 * var(--swag-far))) 82%
+  );
+  mask: var(--swag-art) center / contain no-repeat;
+}
+/* The art less the art a little up and to the right: its lower left cut. */
+.swag-night::after {
+  background: rgb(236 240 250);
+  opacity: calc(0.8 - 0.45 * var(--swag-far));
+  mask:
+    var(--swag-art) center / contain no-repeat,
+    var(--swag-art) calc(50% + 1px) calc(50% - 1px) / contain no-repeat;
+  mask-composite: subtract;
+}

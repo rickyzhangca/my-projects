@@ -1,7 +1,7 @@
 import type { MotionValue } from "motion/react";
 import type { RefObject } from "react";
 
-import type { Camera } from "@/lib/time-machine";
+import type { TurnedCamera } from "@/lib/time-machine-projection";
 
 /**
  * - timeline: zoomed out, initially centred on the newest earlier version.
@@ -16,17 +16,25 @@ export type Phase = "timeline" | "open" | "closing";
  * windows beside `pushFrom` further out while one is close, the way the
  * canvas's repulsion makes room around an opened card. `open` (0 to 1) is
  * how far a version has opened: the controls move into the room below it.
+ * `yaw` and `pitch` turn the camera in the room (time-machine-projection.ts);
+ * both are 0 whenever it rests.
  */
 export interface CameraValues {
   crop: MotionValue<number>;
   open: MotionValue<number>;
+  pitch: MotionValue<number>;
   push: MotionValue<number>;
   scale: MotionValue<number>;
   x: MotionValue<number>;
   y: MotionValue<number>;
+  yaw: MotionValue<number>;
+  /** A journey's clock, ms: every tick of it redraws the stage. */
+  clock: MotionValue<number>;
+  /** 1 while the camera travels with the car instead (journey/). */
+  travel: MotionValue<number>;
 }
 
-export interface Pose extends Camera {
+export interface Pose extends TurnedCamera {
   crop: number;
   open: number;
   push: number;

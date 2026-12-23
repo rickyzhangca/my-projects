@@ -1,7 +1,7 @@
 import { useAtom } from "jotai";
 import {
   type FocusEvent,
-  type MouseEvent,
+  type PointerEvent,
   useCallback,
   useEffect,
   useRef,
@@ -12,7 +12,6 @@ import type { TimecarCardContent } from "@/cards/registry";
 import { createCarGlow } from "@/components/lighting/car-glow";
 import { warmTimeMachine } from "@/components/time-machine/load-time-machine";
 import { deskLampAtom } from "@/context/atoms";
-import { useCanvasSession } from "@/context/canvas-session";
 import { hoverOnly } from "@/hooks/use-touch-input";
 import { AnalyticsEvents, track } from "@/lib/analytics";
 import { tw } from "@/lib/utils";
@@ -20,11 +19,13 @@ import { tw } from "@/lib/utils";
 import type { Trip } from "./flux-charge";
 import { type FluxChargeType, loadFluxCharge } from "./load-flux-charge";
 import { TimecarBody } from "./timecar-body";
+import { useTimecarTrip } from "./use-timecar-trip";
+import { useWarmInView } from "./use-warm-in-view";
 
 const WIDTH = 248;
 const HEIGHT = 117;
-/** Without a time machine to open, the car comes back on its own. */
-const RETURN_WITHOUT_TIME_MACHINE_MS = 1200;
+
+const isAtHome = (trip: Trip) => trip === "parked" || trip === "returning";
 
 interface TimecarCardProps {
   content: TimecarCardContent;
@@ -37,17 +38,23 @@ export const TimecarCard = ({
   content,
   obscured = false,
 }: TimecarCardProps) => {
-  const { openTimeMachine, timeMachineReturning } = useCanvasSession();
   const [isLampOn, setLampOn] = useAtom(deskLampAtom);
   const [isLitReady, setLitReady] = useState(false);
   const [isCharging, setCharging] = useState(false);
   if (obscured && isCharging) {
     setCharging(false);
   }
-  const [trip, setTrip] = useState<Trip>("parked");
   const [FluxCharge, setFluxCharge] = useState<FluxChargeType | null>(null);
   const bodyRef = useRef<HTMLDivElement | null>(null);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
+  const {
+    arrivedMs,
+    depart,
+    handleDeparted,
+    handleReturned,
+    isBoarding,
+    trip,
+  } = useTimecarTrip(buttonRef, FluxCharge !== null);
   // Set when the window, not the car, lost focus: switching back to the tab
   // focuses the car again, wherever the pointer is.
   const windowBlurredRef = useRef<boolean>(false);
@@ -64,25 +71,6 @@ export const TimecarCard = ({
     }
   }, [isLampOn]);
 
-  // Start the arrival flashes before the desk is back at full size.
-  useEffect(() => {
-    if (timeMachineReturning) {
-      setTrip((current) => (current === "away" ? "returning" : current));
-    }
-  }, [timeMachineReturning]);
-
-  // Nothing opened (no session): bring the car back anyway.
-  useEffect(() => {
-    if (trip !== "away" || openTimeMachine) {
-      return;
-    }
-    const timer = window.setTimeout(
-      () => setTrip("returning"),
-      RETURN_WITHOUT_TIME_MACHINE_MS
-    );
-    return () => window.clearTimeout(timer);
-  }, [openTimeMachine, trip]);
-
   const warm = useCallback(() => {
     warmTimeMachine();
     loadFluxCharge()
@@ -92,37 +80,16 @@ export const TimecarCard = ({
       });
   }, []);
 
-  const open = useCallback(() => {
-    const button = buttonRef.current;
-    if (button) {
-      openTimeMachine?.(button);
-    }
-  }, [openTimeMachine]);
+  useWarmInView(buttonRef, warm, obscured);
 
-  const handleClick = useCallback(
-    (_event: MouseEvent<HTMLButtonElement>) => {
-      if (trip === "departing" || trip === "away") {
-        return;
-      }
+  const handleClick = useCallback(() => {
+    if (trip !== "departing" && trip !== "away" && !isBoarding) {
       track(AnalyticsEvents.TIME_MACHINE_OPEN);
-      // The canvas goes inert behind the time machine, so no leave follows.
-      setCharging(false);
-      const reducedMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-      ).matches;
-      if (FluxCharge && !reducedMotion) {
-        setTrip("departing");
-      } else {
-        open();
-      }
-    },
-    [FluxCharge, open, trip]
-  );
-  const handleDeparted = useCallback(() => {
-    setTrip("away");
-    open();
-  }, [open]);
-  const handleReturned = useCallback(() => setTrip("parked"), []);
+      depart().catch(() => {
+        // Every wait in it has its own way out.
+      });
+    }
+  }, [depart, isBoarding, trip]);
   const startCharging = useCallback(() => {
     warm();
     // Focus comes back to the car as it returns; it should not charge again.
@@ -130,6 +97,17 @@ export const TimecarCard = ({
       setCharging(true);
     }
   }, [obscured, trip, warm]);
+  // Home, it charges again at the first move over it, thawed or not; a
+  // pointer that has rested there since the click does not count.
+  const handlePointerMove = useCallback(
+    ({ movementX, movementY, pointerType }: PointerEvent) => {
+      const isMove = movementX !== 0 || movementY !== 0;
+      if (isMove && pointerType !== "touch" && isAtHome(trip) && !obscured) {
+        setCharging(true);
+      }
+    },
+    [obscured, trip]
+  );
   const stopCharging = useCallback(() => setCharging(false), []);
   const handleFocus = useCallback(
     (event: FocusEvent<HTMLButtonElement>) => {
@@ -163,6 +141,7 @@ export const TimecarCard = ({
       onFocus={handleFocus}
       onPointerEnter={hoverOnly(startCharging)}
       onPointerLeave={stopCharging}
+      onPointerMove={handlePointerMove}
       ref={buttonRef}
       style={{ height: HEIGHT, width: WIDTH }}
       type="button"
@@ -182,12 +161,14 @@ export const TimecarCard = ({
       {FluxCharge ? (
         <FluxCharge
           bodyRef={bodyRef}
-          charging={isCharging}
+          arrivedMs={arrivedMs}
+          charging={(isCharging && isAtHome(trip)) || isBoarding}
           glow={glow}
           height={HEIGHT}
           image={content.image}
           lampOn={isLampOn}
-          obscured={obscured}
+          // Boarding, its light stays on the desk until the camera has it.
+          obscured={obscured && !isBoarding}
           onDeparted={handleDeparted}
           onReturned={handleReturned}
           trip={trip}

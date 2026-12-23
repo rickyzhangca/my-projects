@@ -5,7 +5,9 @@ import {
   centerOffset,
   currentWindow,
   openTimeMachine,
+  stepToNewest,
   versionWindow,
+  waitForRow,
 } from "./time-machine-support";
 
 test.beforeEach(async ({ page }) => {
@@ -60,6 +62,7 @@ test("a click on a window cut by the screen's edge slides it to the middle first
     "phones have no time machine"
   );
   await openTimeMachine(page);
+  await stepToNewest(page);
   const viewportWidth = page.viewportSize()?.width ?? 0;
   const nextEra = versionWindow(page, "v8");
   // Once the zoom has settled, Jan 2025 peeks in from the right edge.
@@ -119,6 +122,7 @@ test("the step buttons slide the timeline and close only shows when open", async
   const older = page.getByRole("button", { name: "Older version" });
   const close = page.getByRole("button", { name: "Back to all versions" });
   // From Mar 2026, Newer slides to the present without closing it.
+  await stepToNewest(page);
   await expect(newer).toBeEnabled();
   await expect(older).toBeEnabled();
   await newer.click();
@@ -141,6 +145,7 @@ test("the step buttons slide the timeline and close only shows when open", async
     .toBeLessThan(1);
 
   await older.click();
+  await waitForRow(page);
   await expect
     .poll(() => centerOffset(page, versionWindow(page, "v9")))
     .toBeLessThan(1.5);

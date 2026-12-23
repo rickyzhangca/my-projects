@@ -4,7 +4,7 @@ import mapsUrl from "@/assets/id1/id1-maps.webp?no-inline";
 import prtUrl from "@/assets/id1/id1-prt.webp?no-inline";
 
 import { createMipmappedTextureArray, TEXTURE_USAGE } from "./gpu";
-import { loadLampBitmap } from "./lamp-bitmap";
+import { loadLampBitmap, READ_BACK } from "./lamp-bitmap";
 
 /** `id1-prt.webp`: 4 x 8 grey tiles, a row per texture layer (four a layer). */
 export const PRT_COLUMNS = 4;
@@ -45,7 +45,7 @@ export const loadStudio = async (device: GPUDevice) => {
 export const loadPrt = async (device: GPUDevice) => {
   const sheet = await loadBitmap(prtUrl);
   const canvas = new OffscreenCanvas(sheet.width, sheet.height);
-  const context = canvas.getContext("2d");
+  const context = canvas.getContext("2d", READ_BACK);
   if (!context) {
     sheet.close();
     throw new Error("No 2D context for the ID-1 bake");

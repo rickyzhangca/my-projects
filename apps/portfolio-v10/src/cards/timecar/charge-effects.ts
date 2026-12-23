@@ -3,18 +3,19 @@ import type { RefObject } from "react";
 import { ARRIVAL, type getSliceTimes } from "@/lib/flux-charge";
 
 import type { createChargeAssets } from "./charge-assets";
-import { PLASMA_FLICKER } from "./charge-config";
-import { getChargeBlur, isChargeCarShown } from "./charge-motion";
-import type { createPlasmaLayer } from "./charge-plasma-layer";
+import { CHARGE_LIGHT, PLASMA_FLICKER } from "./charge-config";
+import { writeFlare } from "./charge-flare";
+import { getChargeBlur, isCarHome, isChargeCarShown } from "./charge-motion";
 import { getRift as readRift } from "./charge-rift";
 import type { ChargeState } from "./charge-state";
 
 interface EffectDependencies {
   assets: ReturnType<typeof createChargeAssets>;
+  bodyRef: RefObject<HTMLDivElement | null>;
   driveDistance: number;
   emergedMs: number;
+  height: number;
   obscuredRef: RefObject<boolean>;
-  plasmaLayer: ReturnType<typeof createPlasmaLayer>;
   rear: number;
   reducedMotion: boolean;
   slice: ReturnType<typeof getSliceTimes>;
@@ -24,10 +25,11 @@ interface EffectDependencies {
 
 export const createChargeEffects = ({
   assets,
+  bodyRef,
   driveDistance,
   emergedMs,
+  height,
   obscuredRef,
-  plasmaLayer,
   rear,
   reducedMotion,
   slice,
@@ -56,11 +58,8 @@ export const createChargeEffects = ({
   const getRift = (now: number) =>
     readRift(
       {
-        chargedOrb: state.chargedOrb,
         departedAt: state.departedAt,
         emergedMs,
-        fedOrb: state.fedOrb,
-        impactSurge: state.impactSurge,
         rear,
         returnedAt: state.returnedAt,
         slice,
@@ -83,7 +82,10 @@ export const createChargeEffects = ({
   };
   const getPlasma = (now: number) => {
     const rift = getRift(now);
-    if (state.trip === "parked" || state.trip === "departing") {
+    if (state.trip === "parked" || (state.level > 0 && isCarHome(state, now))) {
+      return { energy: state.level * CHARGE_LIGHT.light, x: 0 };
+    }
+    if (state.trip === "departing") {
       const snap = rift.since >= 0 ? Math.max(0, 1 - rift.since / 260) : 0;
       return {
         energy: Math.max(Math.min(1, rift.orb), rift.open, snap),
@@ -117,7 +119,8 @@ export const createChargeEffects = ({
       state.trip === "departing" || state.trip === "away"
         ? Math.min(state.plasmaShift, shift)
         : shift;
-    plasmaLayer.write(plasma, pulse, state.plasmaLight, obscuredRef.current);
+    state.plasmaX = plasma.x;
+    writeFlare(bodyRef, plasma, pulse, isCarHome(state, now), width, height);
   };
   return { getBlur, getPulse, getRift, isShown, stepFlicker, writePlasmaLight };
 };

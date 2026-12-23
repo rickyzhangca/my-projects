@@ -5,6 +5,7 @@ import { SPRING_PRESETS } from "@/lib/animation";
 import { tw } from "@/lib/utils";
 
 import type { ReaderShellProps } from "./reader-shell-types";
+import { useReaderLanding } from "./use-reader-landing";
 
 export function ReaderPaper({
   children,
@@ -84,6 +85,7 @@ function ReaderProjectedPaper({
   "children" | "className" | "contentLayoutId" | "layoutId" | "paperAspectRatio"
 > & { reducedMotion: boolean }) {
   const isPresent = useIsPresent();
+  const { landingClass, startLanding } = useReaderLanding();
   const transition = reducedMotion ? { duration: 0 } : SPRING_PRESETS.smooth;
   return (
     <div
@@ -99,9 +101,13 @@ function ReaderProjectedPaper({
         transition={transition}
       />
       <motion.div
-        className={tw("relative w-full", !isPresent && "overflow-hidden")}
+        className={tw(
+          "relative w-full",
+          isPresent ? landingClass : "overflow-hidden"
+        )}
         data-paper-content
         layoutId={reducedMotion ? undefined : contentLayoutId}
+        onLayoutAnimationStart={startLanding}
         style={{ aspectRatio: paperAspectRatio }}
         transition={transition}
       >

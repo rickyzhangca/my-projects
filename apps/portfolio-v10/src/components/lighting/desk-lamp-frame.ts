@@ -12,7 +12,12 @@ import {
   targetNightMix,
 } from "./desk-lamp-state";
 
-const NOCTURNE_TRANSITION_RATE = 7;
+const DAYBREAK_RATE = 7;
+/** Night starts slowly: the first steps down from white show the most. */
+const NIGHTFALL_RATE = 3;
+const NIGHTFALL_GAIN = 6;
+/** A late frame holds the blend up; it does not make it jump. */
+const MAX_BLEND_STEP_S = 1 / 30;
 const MAX_CATCH_UP_MS = 600;
 const FIRST_MOVE_MS = 500;
 
@@ -29,7 +34,11 @@ export const tickLamp = (time: number) => {
   const targetNocturne = targetNightMix();
   let transitioningNocturne = false;
   if (Math.abs(targetNocturne - state.nocturneMix) >= NOCTURNE_EPSILON) {
-    const follow = 1 - Math.exp(-elapsed * NOCTURNE_TRANSITION_RATE);
+    const rate =
+      targetNocturne > state.nocturneMix
+        ? NIGHTFALL_RATE + NIGHTFALL_GAIN * state.nocturneMix
+        : DAYBREAK_RATE;
+    const follow = 1 - Math.exp(-Math.min(elapsed, MAX_BLEND_STEP_S) * rate);
     state.nocturneMix += (targetNocturne - state.nocturneMix) * follow;
     if (Math.abs(targetNocturne - state.nocturneMix) < NOCTURNE_EPSILON) {
       state.nocturneMix = targetNocturne;

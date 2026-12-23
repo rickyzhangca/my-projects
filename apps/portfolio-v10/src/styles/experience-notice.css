@@ -1,12 +1,13 @@
 /*
  * The notice above a desk that is missing something (a phone, no WebGPU):
- * the desk's own colour at the top, eased to nothing below the text so the
- * wash has no edge. The stops follow a smootherstep curve; a straight
- * two-stop gradient leaves a visible band where it ends.
+ * the desk's own colour behind the text, eased to nothing just below it so the
+ * wash has no edge, and before the photo that lies there at rest: a deeper one
+ * bleached it. The stops follow a smootherstep curve; a straight two-stop
+ * gradient leaves a visible band where it ends.
  */
 .experience-notice {
   --notice-fill: var(--background1);
-  padding: max(env(safe-area-inset-top), 14px) 24px 128px;
+  padding: max(env(safe-area-inset-top), 14px) 24px 32px;
   font-size: 13px;
   font-weight: 500;
   line-height: 18px;
@@ -16,14 +17,14 @@
   background: linear-gradient(
     to bottom,
     var(--notice-fill) 0%,
-    var(--notice-fill) 12%,
-    color-mix(in oklab, var(--notice-fill) 94%, transparent) 24%,
-    color-mix(in oklab, var(--notice-fill) 80%, transparent) 36%,
-    color-mix(in oklab, var(--notice-fill) 61%, transparent) 48%,
-    color-mix(in oklab, var(--notice-fill) 40%, transparent) 60%,
-    color-mix(in oklab, var(--notice-fill) 22%, transparent) 72%,
-    color-mix(in oklab, var(--notice-fill) 9%, transparent) 84%,
-    color-mix(in oklab, var(--notice-fill) 2%, transparent) 93%,
+    var(--notice-fill) calc(100% - 42px),
+    color-mix(in oklab, var(--notice-fill) 94%, transparent) calc(100% - 34px),
+    color-mix(in oklab, var(--notice-fill) 80%, transparent) calc(100% - 28px),
+    color-mix(in oklab, var(--notice-fill) 61%, transparent) calc(100% - 23px),
+    color-mix(in oklab, var(--notice-fill) 40%, transparent) calc(100% - 18px),
+    color-mix(in oklab, var(--notice-fill) 22%, transparent) calc(100% - 13px),
+    color-mix(in oklab, var(--notice-fill) 9%, transparent) calc(100% - 8px),
+    color-mix(in oklab, var(--notice-fill) 2%, transparent) calc(100% - 4px),
     transparent 100%
   );
   transition: opacity 300ms ease;

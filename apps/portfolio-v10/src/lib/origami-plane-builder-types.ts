@@ -12,7 +12,6 @@ export interface RawStepRecord {
 
 export interface BuilderPoly {
   cur: Vec3[];
-  side: -1 | 0 | 1;
   steps: RawStepRecord[];
   uv: Vec2[];
   zOrder: number;

@@ -4,13 +4,9 @@ import {
   CHARGE_SECONDS,
   DISCHARGE_SECONDS,
   findEdgePoints,
-  getArcRate,
   getBumperLevel,
   getMotePoint,
-  getMoteRate,
-  getReach,
   isCoilColor,
-  MOTES,
   makeArc,
   stepCharge,
 } from "./flux-charge";
@@ -21,20 +17,6 @@ describe("flux charge", () => {
     expect(stepCharge(0.9, true, 1)).toBe(1);
     expect(stepCharge(1, false, DISCHARGE_SECONDS / 2)).toBeCloseTo(0.5);
     expect(stepCharge(0.1, false, 1)).toBe(0);
-  });
-
-  it("starts arcing only once a little charged, then builds", () => {
-    expect(getArcRate(0)).toBe(0);
-    expect(getArcRate(0.05)).toBe(0);
-    expect(getArcRate(0.5)).toBeLessThan(getArcRate(1));
-    expect(getArcRate(1)).toBe(60);
-  });
-
-  it("sheds motes only once the ball ahead has formed", () => {
-    expect(getMoteRate(0, false)).toBe(0);
-    expect(getMoteRate(0.2, false)).toBeLessThan(getMoteRate(0.4, false));
-    expect(getMoteRate(0.4, false)).toBe(MOTES.charge);
-    expect(getMoteRate(0.5, true)).toBe(MOTES.drive);
   });
 
   it("flies motes from a conduit into the ball, bowing out and speeding up", () => {
@@ -56,12 +38,6 @@ describe("flux charge", () => {
     expect(getBumperLevel(0.4, false)).toBeGreaterThan(0.3);
     expect(getBumperLevel(1, false)).toBe(1);
     expect(getBumperLevel(0, true)).toBe(1);
-  });
-
-  it("reaches from the nose to the whole car as it charges", () => {
-    expect(getReach(0)).toBeCloseTo(0.22);
-    expect(getReach(0.5)).toBeCloseTo(0.72);
-    expect(getReach(1)).toBe(1);
   });
 
   it("tells the cyan conduits from the steel and the paint", () => {

@@ -17,11 +17,12 @@ export const resumeData: ResumeData = {
   },
   experiences: [
     {
-      caption: "03/2026 – Current",
+      caption:
+        "01/2027 – Current · FinOps and ROI\n03/2026 – 12/2026 · Design system",
       company: "GitHub",
-      description: ["Exploring AI x design system"],
+      description: ["Exploring AI in design system and enterprise"],
       logo: githubResumeLogo,
-      title: "Senior Design Engineer, Design System",
+      title: "Senior Design Engineer",
     },
     {
       caption: "09/2024 – 03/2026",

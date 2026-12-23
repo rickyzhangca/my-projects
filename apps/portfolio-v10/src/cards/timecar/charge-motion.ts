@@ -3,6 +3,7 @@ import {
   getArrivalOffset,
   getDriveOffset,
   getVelocity,
+  STOPPED_MS,
 } from "@/lib/flux-charge";
 
 import { BLUR_SHARE_PX, MAX_BLUR_PX, SHUTTER_MS } from "./charge-config";
@@ -40,6 +41,13 @@ export const getChargeBlur = (state: MotionState, now: number) => {
   );
   return { reach, share: hasRenderer ? share : 0 };
 };
+
+/** Whether it stands in its spot, be it still thawing. */
+export const isCarHome = (
+  { returnedAt, trip }: Pick<MotionState, "returnedAt" | "trip">,
+  now: number
+) =>
+  trip === "parked" || (trip === "returning" && now - returnedAt >= STOPPED_MS);
 
 export const isChargeCarShown = (
   trip: Trip,

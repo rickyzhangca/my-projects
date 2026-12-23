@@ -16,15 +16,22 @@ export interface PlaneRoomTint {
   tones: readonly RoomGradientTone[];
 }
 
-export interface PlaneRenderFrame {
+/** A canvas and the part of the world it shows. */
+export interface PlaneView {
+  pixelHeight: number;
+  pixelWidth: number;
+  viewport: { height: number; width: number; x: number; y: number };
+}
+
+/** The view is the shadow's, and the paper's unless it has a `body` of its own. */
+export interface PlaneRenderFrame extends PlaneView {
+  body?: PlaneView;
   bodyOpacity: number;
   camera: { x: number; y: number; z: number };
   fadeShadowBorder: boolean;
   foldProgress: number;
   intensity: number;
   light: { x: number; y: number; z: number };
-  pixelHeight: number;
-  pixelWidth: number;
   planePos: { x: number; y: number; z: number };
   rig: LocalStudioRig;
   /** Absent on the desk, which the room layer already dims. */
@@ -35,7 +42,6 @@ export interface PlaneRenderFrame {
   shadowOpacity: number;
   shadows: readonly LocalShadowProxy[];
   variant: PaperPlaneVariant;
-  viewport: { height: number; width: number; x: number; y: number };
 }
 
 export interface PaperPlaneSurface {

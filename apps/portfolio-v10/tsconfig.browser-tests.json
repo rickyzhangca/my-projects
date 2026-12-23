@@ -9,6 +9,7 @@
     "playwright.performance.config.ts",
     "e2e/**/*.ts",
     "perf/**/*.ts",
+    "tools/capture-time-machine.ts",
     "tools/compare-bakes*.ts",
     "tools/render-material*.ts",
     "tools/shader-check.ts",

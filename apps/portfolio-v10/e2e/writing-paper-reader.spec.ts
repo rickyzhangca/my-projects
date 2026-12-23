@@ -79,6 +79,17 @@ test("inset previews preserve reader typography, scroll reachability and return 
   expect(reader.headingHeight).toBe(preview.headingHeight);
   expect(reader.scrollHeight).toBeGreaterThan(reader.contentHeight);
 
+  // The page lands before its end is measured: on its way it is still scaled.
+  await expect
+    .poll(() =>
+      dialog
+        .locator(".article-paper")
+        .evaluate(
+          (paper: HTMLElement) =>
+            paper.getBoundingClientRect().width / paper.offsetWidth
+        )
+    )
+    .toBeCloseTo(1, 3);
   const bottom = await dialog
     .locator("[data-reader-viewport]")
     .evaluate((element) => {

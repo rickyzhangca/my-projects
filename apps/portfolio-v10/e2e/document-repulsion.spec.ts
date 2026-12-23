@@ -2,8 +2,8 @@ import { expect } from "@playwright/test";
 
 import { test, waitForCanvasEntrance } from "./fixtures";
 
-// desk-shadow-plane-entrance: six header vec4s, four per caster.
-const HEADER_FLOATS = 24;
+// desk-shadow-plane-entrance: seven header vec4s, four per caster.
+const HEADER_FLOATS = 28;
 const CASTER_FLOATS = 16;
 const TOTAL_FLOATS = HEADER_FLOATS + 64 * CASTER_FLOATS;
 

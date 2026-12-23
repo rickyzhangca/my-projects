@@ -1,4 +1,5 @@
 import { TEXTURE_USAGE } from "./gpu";
+import { READ_BACK } from "./lamp-bitmap";
 
 /**
  * 6 directional ring lights at 32°, zenith, hemispherical ambient sky, 6 more
@@ -60,7 +61,7 @@ export const createPrtTexture = (device: GPUDevice, strip: ImageBitmap) => {
   const stripWidth = strip.width;
   const tileHeight = Math.max(1, strip.height);
   const canvas = new OffscreenCanvas(stripWidth, tileHeight);
-  const context = canvas.getContext("2d");
+  const context = canvas.getContext("2d", READ_BACK);
   if (!context) {
     throw new Error("No 2D context for PRT unpacking");
   }

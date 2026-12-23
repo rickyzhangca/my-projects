@@ -13,6 +13,8 @@ import { mountChargeRuntime } from "./charge-runtime";
 export type Trip = "parked" | "departing" | "away" | "returning";
 
 interface FluxChargeProps {
+  /** How far into its arrival the car comes back, ms: 0 for all of it. */
+  arrivedMs?: number;
   /** The car and its lighting, shaken, driven and hidden by the effect. */
   bodyRef: RefObject<HTMLDivElement | null>;
   charging: boolean;
@@ -38,10 +40,10 @@ interface FluxChargeProps {
 
 /**
  * The time machine's trip, after the film. Resting the pointer on it
- * charges it: white-hot bolts gather at the nose and leap into the air ahead
- * of it, then spread back until they wrap the whole car; its conduits light
- * up with a pulse running along them, its lamps come on, stars glint along
- * its edges and the body starts to shake. Clicking surges the charge and the
+ * charges it: the emitter round its nose strikes and burns out to white, then
+ * the tubes along its sides and over its roof, their light thrown back by the
+ * steel; the room goes dim, its lamps come on, the engine shakes it, and what
+ * lies in its way is thrown aside. Clicking surges the charge and the
  * car launches, squatting on its springs; a short way ahead the time slice
  * tears open, fed by bolts from its front corners, and the car drives into
  * it and is gone front to back, its cut edge white-hot, until the slice
@@ -49,11 +51,12 @@ interface FluxChargeProps {
  * rear tyres crossed and race on ahead, out of view, while the time
  * machine opens. When it closes, three flashes go off ahead of the car's
  * spot and it bursts out of the last, nose first, braking hard, iced over
- * and steaming. Bolts, lamps and stars are a 2D canvas that rides along with
- * the car; the slice, fire, smoke, flashes, frost and vapour are a WebGL2
+ * and steaming. The tubes and lamps are a WebGL2 canvas (`charge-glow.glsl`)
+ * and the bolts a 2D one, which ride along with the car; the slice, fire, smoke, flashes, frost and vapour are a WebGL2
  * shader (`trip-shader.glsl`). A frame loop runs only while any of it moves.
  */
 export const FluxCharge = ({
+  arrivedMs = 0,
   bodyRef,
   charging,
   glow,
@@ -69,13 +72,15 @@ export const FluxCharge = ({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   // Where the desk lamp is, client px, while it is on.
   const lampRef = useRef<LampPosition | null>(null);
+  const glowCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const shaderCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const chargingRef = useRef(charging && !obscured);
   const obscuredRef = useRef(obscured);
   const tripRef = useRef(trip);
+  const arrivedRef = useRef(arrivedMs);
   const callbacksRef = useRef({ onDeparted, onReturned });
   const startRef = useRef<() => void>(() => undefined);
-  const quenchRef = useRef<() => void>(() => undefined);
+  const quenchRef = useRef<(at: Trip) => void>(() => undefined);
 
   useEffect(() => {
     callbacksRef.current = { onDeparted, onReturned };
@@ -98,11 +103,13 @@ export const FluxCharge = ({
   useEffect(
     () =>
       mountChargeRuntime({
+        arrivedRef,
         bodyRef,
         callbacksRef,
         canvasRef,
         chargingRef,
         glow,
+        glowCanvasRef,
         height,
         image,
         lampRef,
@@ -120,17 +127,20 @@ export const FluxCharge = ({
     obscuredRef.current = obscured;
     if (obscured) {
       chargingRef.current = false;
-      quenchRef.current();
+      quenchRef.current(trip);
     }
-  }, [obscured]);
+  }, [obscured, trip]);
 
   useEffect(() => {
     chargingRef.current = charging && !obscuredRef.current;
+    arrivedRef.current = arrivedMs;
+    // Home again, it may still have to put the desk back as it was.
+    const isMoved = tripRef.current !== trip;
     tripRef.current = trip;
-    if (chargingRef.current || trip !== "parked") {
+    if (chargingRef.current || trip !== "parked" || isMoved) {
       startRef.current();
     }
-  }, [charging, trip]);
+  }, [arrivedMs, charging, trip]);
 
   const style = {
     height: height + MARGIN * 2,
@@ -144,6 +154,12 @@ export const FluxCharge = ({
         aria-hidden
         className="pointer-events-none absolute"
         ref={shaderCanvasRef}
+        style={style}
+      />
+      <canvas
+        aria-hidden
+        className="pointer-events-none absolute"
+        ref={glowCanvasRef}
         style={style}
       />
       <canvas

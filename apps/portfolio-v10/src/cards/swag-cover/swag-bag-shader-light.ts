@@ -139,6 +139,20 @@ vec3 stripSheen(vec3 pos, vec3 n) {
 }
 
 /**
+ * The tube itself in the metal: how squarely a fold leans toward it, sharp
+ * on the crests and broken up by the emboss, which sees a little of it on
+ * every facet that faces its way.
+ */
+vec3 tubeGlints(vec3 pos, vec3 n, vec3 facet) {
+  vec3 tap = mix(uStripA.xyz, uStripB.xyz, 0.5);
+  vec2 to = normalize(tap.xy - pos.xy);
+  float fold = smoothstep(0.035, 0.34, dot(n.xy, to));
+  float grain = 0.45 + 1.1 * smoothstep(-0.04, 0.3, dot(facet.xy, to));
+  return mix(STRIP_COOL, STRIP_WARM, 0.5) * fold * grain *
+    stripFalloff(length(tap - pos)) * uLook.rgb;
+}
+
+/**
  * A cut edge catching the tube (\`evalDirectionalCutRim\`): bright where the
  * edge faces it, nothing on the far side, so the back edges melt into the
  * dark like the folders' and ID-9's.

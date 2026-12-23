@@ -39,8 +39,8 @@ describe("PaperPlaneCard", () => {
     expect(finalPose.yaw).toBeCloseTo((PLANE_REST_ROTATE_DEG * Math.PI) / 180);
   });
 
-  it("does not register a rectangular DeskCaster proxy onto neighboring cards", () => {
-    const beforeCount = getRegisteredDeskCasters().size;
+  it("casts no shadow onto neighboring cards before the plane is drawn", () => {
+    const before = new Set(getRegisteredDeskCasters().keys());
     const interactionRef = {
       current: {
         away: false,
@@ -60,7 +60,14 @@ describe("PaperPlaneCard", () => {
         />
       </div>
     );
-    expect(getRegisteredDeskCasters().size).toBe(beforeCount);
+    // It casts its folded outline once drawn (plane-shadow-outline.ts), never
+    // the rectangle of its box.
+    const added = [...getRegisteredDeskCasters()].filter(
+      ([element]) => !before.has(element)
+    );
+    expect(added).toHaveLength(1);
+    expect(added[0]?.[1]()).toBeNull();
     unmount();
+    expect(getRegisteredDeskCasters().size).toBe(before.size);
   });
 });

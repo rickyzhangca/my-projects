@@ -1,3 +1,4 @@
+import { setDeskBlur } from "./desk-blur";
 import {
   areLampShadowsHeld,
   getEffectiveLampHeight,
@@ -105,6 +106,7 @@ export const startLampShadows = (
     if (dofMix > 0 && dofMix < 1) {
       wakeLamp();
     }
+    setDeskBlur(dofMix < 1 ? null : dofBackdrop);
     const frame: ShadowFrame = {
       cache,
       cameraOrigin,
@@ -155,6 +157,7 @@ export const startLampShadows = (
   return () => {
     scene.disconnect();
     unsubscribe();
+    setDeskBlur(null);
     setDeskProxies([]);
     scene.dispose();
   };

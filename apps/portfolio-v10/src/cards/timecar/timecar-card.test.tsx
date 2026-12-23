@@ -1,4 +1,5 @@
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -13,6 +14,12 @@ import { OPEN_MS, RETURN_MS } from "@/lib/flux-charge";
 
 vi.mock("@/assets/timecar/car-light.avif", () => ({
   default: "data:image/gif;base64,R0lGODlhAQABAAAAACw=",
+}));
+
+// Its 3D self is not there to take the car along: it leaves by itself.
+vi.mock("@/components/time-machine/load-time-machine", () => ({
+  loadTimeMachine: () => Promise.reject(new Error("offline")),
+  warmTimeMachine: vi.fn(),
 }));
 
 import { TimecarCard } from "./timecar-card";
@@ -51,20 +58,10 @@ describe("TimecarCard", () => {
 
     const wrapper = screen.getByTestId("wrapper");
     expect(wrapper.hasAttribute("data-time-travel")).toBe(true);
-    expect(
-      document.querySelectorAll(
-        ".react-transform-component > div[aria-hidden='true']"
-      ).length
-    ).toBeGreaterThan(0);
 
-    // Opening a foreground item clears data-time-travel and dim layers at once.
+    // Opening a foreground item lowers the car at once.
     rerender(renderScene(true));
     expect(wrapper.hasAttribute("data-time-travel")).toBe(false);
-    expect(
-      document.querySelectorAll(
-        ".react-transform-component > div[aria-hidden='true']"
-      ).length
-    ).toBe(0);
 
     // While obscured, focusing or hovering does not raise the car again.
     fireEvent.blur(button);
@@ -107,7 +104,10 @@ describe("TimecarCard", () => {
     );
     fireEvent.focus(car);
     await waitFor(() => expect(car.querySelector("canvas")).not.toBeNull());
-    fireEvent.click(car);
+    await act(async () => {
+      fireEvent.click(car);
+      await Promise.resolve();
+    });
     await frames.ready();
     const departure = performance.now() + 20;
     frames.advance(departure);

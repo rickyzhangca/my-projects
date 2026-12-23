@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect } from "react";
 import { clampScroll } from "@/lib/time-machine";
 import { getTimelineCamera } from "@/lib/time-machine-camera";
 
+import { followScroll } from "./time-machine-camera-shot";
 import { CAMERA_SPRING } from "./time-machine-constants";
 import { getSidewaysDelta, isBetweenWindows } from "./time-machine-helpers";
 import type { useTimeMachineState } from "./time-machine-state";
@@ -14,6 +15,7 @@ type Env = TimeMachineProps & ReturnType<typeof useTimeMachineState>;
 export const useTimeMachineScroll = (env: Env) => {
   const {
     camera,
+    endShotRef,
     geometry,
     glideRef,
     phase,
@@ -34,6 +36,7 @@ export const useTimeMachineScroll = (env: Env) => {
    */
   const glideTo = useCallback(
     (scroll: number) => {
+      endShotRef.current?.(true);
       const scroller = scrollerRef.current;
       const target = clampScroll(scroll, geometry.maxScroll);
       setTimelineIndex(Math.round(target / geometry.step));
@@ -73,6 +76,7 @@ export const useTimeMachineScroll = (env: Env) => {
     },
     [
       camera,
+      endShotRef,
       geometry,
       glideRef,
       reducedMotion,
@@ -128,9 +132,10 @@ export const useTimeMachineScroll = (env: Env) => {
       if (Math.abs(scroll - scrollRef.current) < 1e-3) {
         return;
       }
+      endShotRef.current?.(true);
       glideRef.current = null;
       scrollRef.current = scroll;
-      camera.x.jump(getTimelineCamera(geometry, scroll).x);
+      followScroll(camera, getTimelineCamera(geometry, scroll).x);
       scrolledAtRef.current = performance.now();
       setAdrift(isBetweenWindows(geometry, scroll));
       setTimelineIndex(
@@ -159,6 +164,7 @@ export const useTimeMachineScroll = (env: Env) => {
     };
   }, [
     camera,
+    endShotRef,
     geometry,
     glideRef,
     phase,

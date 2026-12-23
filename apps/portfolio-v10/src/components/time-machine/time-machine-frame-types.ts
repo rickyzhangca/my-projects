@@ -1,4 +1,5 @@
-import type { Camera, Point, Size } from "@/lib/time-machine";
+import type { Point, Rect, Size } from "@/lib/time-machine";
+import type { Lens, TurnedCamera } from "@/lib/time-machine-projection";
 
 import type { useTimeMachineState } from "./time-machine-state";
 
@@ -13,6 +14,7 @@ export type FrameEnv = Pick<
   | "depthRightRef"
   | "geometry"
   | "glassScene"
+  | "journeyRef"
   | "labelsRef"
   | "lifts"
   | "newerRef"
@@ -33,14 +35,26 @@ export interface WindowLift {
 }
 
 export interface FrameValues {
+  /** Labels and buttons: 1 once the camera faces the row. */
+  chrome: number;
   crop: number;
   from: number;
+  /** How far a window has sunk into the dark: 0 when squarely faced. */
+  getFade: (index: number, rect: Rect) => number;
+  /** Whether the camera is over the desk, in another world than the row. */
+  isOverDesk: boolean;
+  lens: Lens;
   getLift: (index: number, origin: Point, size: Size) => WindowLift;
   motionShare: number;
   opened: number;
+  /**
+   * An element's transform: `origin` is its corner in the world, `flat`
+   * where the lift has put that corner on screen, and `grow` the lift's.
+   */
+  place: (origin: Point, flat: Point, grow: number) => string;
   push: number;
   radius: number;
   scale: number;
   timelineLight: number;
-  view: Camera;
+  view: TurnedCamera;
 }

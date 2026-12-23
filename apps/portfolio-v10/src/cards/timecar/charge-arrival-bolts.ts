@@ -65,9 +65,10 @@ export const createArrivalBolts = (
     }
   };
   return {
-    reset: () => {
-      landingThrown = false;
-      forksThrown = 0;
+    /** `isLanded`: the car has come through its flashes already. */
+    reset: (isLanded: boolean) => {
+      landingThrown = isLanded;
+      forksThrown = isLanded ? ARRIVAL.flashesMs.length : 0;
     },
     throwFlashForks,
     throwLandingBolts,

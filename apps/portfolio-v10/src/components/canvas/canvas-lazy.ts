@@ -5,12 +5,18 @@ import { whenPageIdle } from "@/hooks/page-idle";
 import type { ActiveDocument } from "@/hooks/use-canvas-interactions";
 
 // Desktop chrome stays out of the static graph, but loads while the scene
-// prepares its first view rather than waiting for the window load event.
-export const CanvasControls = lazy(() =>
-  import("./canvas-controls").then((module) => ({
-    default: module.CanvasControls,
-  }))
-);
+// prepares its first view rather than waiting for the window load event. Its
+// glass is made ready alongside: asked for at once, a first visit's shader
+// held back all the page draws.
+export const CanvasControls = lazy(async () => {
+  const [module] = await Promise.all([
+    import("./canvas-controls"),
+    import("@my-projects/liquid-glass/engine")
+      .then(({ prepareGlassEngine }) => prepareGlassEngine())
+      .catch(() => undefined),
+  ]);
+  return { default: module.CanvasControls };
+});
 
 type DocumentModalsComponent = ComponentType<DocumentModalsProps>;
 let documentModalsPromise: Promise<DocumentModalsComponent> | undefined;

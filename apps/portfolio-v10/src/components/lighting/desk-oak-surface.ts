@@ -1,14 +1,7 @@
-import { deskFlights } from "./desk-flight";
 import { buildLiquidPipeline, createLiquidSurface } from "./desk-liquid-gpu";
 import { loadOakMaps } from "./desk-oak-map";
 import { MAX_PLANE_DIM, PLANE_SCALE } from "./desk-shadow-plane-entrance";
-import {
-  configureCanvas,
-  drawQuad,
-  type Gpu,
-  getFrameEncoder,
-  TEXTURE_USAGE,
-} from "./gpu";
+import { type Gpu, getFrameEncoder, TEXTURE_USAGE } from "./gpu";
 
 // Soft shadows need only the laminate's resolution, even on a Retina desk.
 export const createOakSurface = async (
@@ -17,7 +10,6 @@ export const createOakSurface = async (
   buffer: GPUBuffer,
   sampler: GPUSampler,
   signal: AbortSignal,
-  canvas: HTMLCanvasElement,
   laminate: GPUTexture
 ) => {
   const { device } = gpu;
@@ -59,45 +51,13 @@ export const createOakSurface = async (
     { binding: 3, resource: maps.fibres.createView() },
     { binding: 5, resource: maps.room.createView() },
   ];
-  const host = canvas.parentElement;
-  let extension:
-    | { layer: HTMLCanvasElement; context: GPUCanvasContext }
-    | undefined;
-  const showFlight = (visible: boolean) => {
-    if (!visible) {
-      extension?.context.unconfigure();
-      extension?.layer.remove();
-      extension = undefined;
-      return;
-    }
-    if (
-      !host ||
-      extension ||
-      canvas.dataset.deskBackground !== "white-oak" ||
-      document.documentElement.dataset.renderPass === "clay"
-    ) {
-      return;
-    }
-    const layer = document.createElement("canvas");
-    layer.dataset.oakFlight = "";
-    layer.setAttribute("data-glass-skip", "");
-    layer.className =
-      "pointer-events-none absolute top-[-200%] left-[-200%] h-[500%] w-[500%] max-w-none";
-    const context = configureCanvas(layer, gpu);
-    const group = device.createBindGroup({
+  const backdrop = {
+    bindGroup: device.createBindGroup({
       entries,
       layout: flight.getBindGroupLayout(0),
-    });
-    drawQuad(gpu, layer, context, flight, group, {
-      height: Math.min(2048, window.innerHeight * 2),
-      width: Math.min(3072, window.innerWidth * 2),
-    });
-    host.insertBefore(layer, canvas);
-    extension = { layer, context };
+    }),
+    pipeline: flight,
   };
-  if (host) {
-    deskFlights.set(host, showFlight);
-  }
   const casters = device.createBindGroup({
     layout: visibility.getBindGroupLayout(0),
     entries: [uniforms],
@@ -158,14 +118,11 @@ export const createOakSurface = async (
     return { pipeline, bindGroup: target.groups[frame] };
   };
   return {
+    backdrop,
     oak: true,
     pour: liquid.pour,
     prepare,
     destroy: () => {
-      showFlight(false);
-      if (host && deskFlights.get(host) === showFlight) {
-        deskFlights.delete(host);
-      }
       target?.texture.destroy();
       liquid.destroy();
       maps.destroy();

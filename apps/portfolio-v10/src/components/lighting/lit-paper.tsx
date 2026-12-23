@@ -40,6 +40,9 @@ const LitPaper = ({
   // Tucked coated prints keep their 2D shadow sprite but skip the WebGPU
   // gloss canvas until the folder opens.
   const shouldMountSurface = !(isPhotoOnly && covered);
+  // Coated prints draw nothing past their edges but the antialiasing; the
+  // curl's shadow around them would be a third of the canvas, empty.
+  const margin = stock.shade ? SHADOW_MARGIN : 1;
 
   useEffect(() => {
     coveredRef.current = covered;
@@ -77,7 +80,8 @@ const LitPaper = ({
         { height, intensity, light, pixelScale, rig, shadows, width }
       ) =>
         surface.render({
-          curl: curlLift,
+          // In a closed folder nothing lifts it.
+          curl: coveredRef.current ? 0 : curlLift,
           curlCorner: { x: corner.x * width, y: corner.y * height },
           curlRadius:
             curlShare *
@@ -87,9 +91,9 @@ const LitPaper = ({
           intensity,
           kind: stock.curl === "foot" ? "sticky" : "sheet",
           light,
-          margin: SHADOW_MARGIN,
-          pixelHeight: Math.round((height + SHADOW_MARGIN * 2) * pixelScale),
-          pixelWidth: Math.round((width + SHADOW_MARGIN * 2) * pixelScale),
+          margin,
+          pixelHeight: Math.round((height + margin * 2) * pixelScale),
+          pixelWidth: Math.round((width + margin * 2) * pixelScale),
           radius,
           receiverZ: readReceiverHeight(),
           relief: RELIEF,
@@ -111,12 +115,12 @@ const LitPaper = ({
           setGlossReady(true);
         }
       },
-      overhang: SHADOW_MARGIN,
+      overhang: margin,
       prominence: () => (coveredRef.current ? COVERED_PROMINENCE : 1),
       receiverHeight: readReceiverHeight,
       warmOffscreen: stock.shade,
     });
-  }, [isPhotoOnly, kind, radius, shouldMountSurface, stock]);
+  }, [isPhotoOnly, kind, margin, radius, shouldMountSurface, stock]);
 
   // Keep the shadow sprite mounted across reader projections: the lamp already
   // hides it while the caster is hidden or transforming, so returning papers
@@ -141,13 +145,13 @@ const LitPaper = ({
   // canvas from mount avoids replaying the reader-return fade on first sight.
   const visible = (stock.shade || isGlossReady) && !hidden;
   const style = {
-    height: `calc(100% + ${SHADOW_MARGIN * 2}px)`,
-    left: -SHADOW_MARGIN,
+    height: `calc(100% + ${margin * 2}px)`,
+    left: -margin,
     opacity: visible ? 1 : 0,
-    top: -SHADOW_MARGIN,
+    top: -margin,
     // Vanish at once when the paper starts to move; fade in as soon as it lands.
     transition: visible ? "opacity 0.14s ease-out" : "none",
-    width: `calc(100% + ${SHADOW_MARGIN * 2}px)`,
+    width: `calc(100% + ${margin * 2}px)`,
   };
   return (
     <>

@@ -23,10 +23,15 @@ import {
 //     4 x 4 depth-tested r8unorm shadow atlas — zero multi-layer over-darkening,
 //     zero variant jumps, continuous soft shadows through every fold step!
 //   - Pass 1 (`vsShadow` / `fsShadow`): composites the resolved and filtered
-//     area-light shadow onto the main 4x MSAA canvas.
-//   - Pass 2 (`vsMesh` / `fsMesh`): 4x MSAA depth-tested double-sided 3D origami
+//     area-light shadow onto the shadow's canvas.
+//   - Pass 2 (`vsFoldMap`): while the sheet folds, the paper nearest the lamp,
+//     for the shadow its own flaps lay on it, and (`vsLayerMap`) the paper
+//     nearest the eye, for the fine shade along each layer's edge.
+//   - Pass 3 (`vsMesh` / `fsMesh`): 4x MSAA depth-tested double-sided 3D origami
 //     mesh with one shared crisp-white graph-paper sheet, Cycles UV camber/AO/PRT,
 //     Day desk lamp & Nocturne StudioRig HDR + AgX, and all 6 Render passes.
+//     Its targets cover only the rectangle the paper takes (`region`), and
+//     `fsBody` lays the resolved picture on the canvas pixel for pixel.
 
 // The room's dimming, for a canvas laid above the room layer (the flight
 // overlay). Zero strength on the desk, which the room layer dims itself.
@@ -50,7 +55,8 @@ struct PlaneUniforms {
   light: vec4f,
   // x: body opacity (0..1), y: shadow opacity (0..1), z: shadow margin edge fade (> 0 on card), w: foldProgress (0..1).
   params: vec4f,
-  // Orthonormal rotation rows in xyz; rotX.w is the mesh's maximum world height.
+  // Orthonormal rotation rows in xyz; rotX.w is the mesh's maximum world
+  // height, rotY.w its minimum (a leaning sheet dips below the desk).
   rotX: vec4f,
   rotY: vec4f,
   rotZ: vec4f,
@@ -60,6 +66,13 @@ struct PlaneUniforms {
   casters: array<ShadowCaster, 4>,
   outlines: ShadowOutlines,
   room: RoomTint,
+  // What the mesh's targets cover. xy: origin, zw: span, in world px.
+  region: vec4f,
+  // The same origin in canvas pixels, for laying it on the canvas.
+  regionPixel: vec4f,
+  // The fold map. xy: its centre on the desk, z: half its span, w: 1 while the
+  // sheet is on its way between flat and folded, else 0.
+  foldMap: vec4f,
 }
 
 @group(0) @binding(0) var<uniform> u: PlaneUniforms;
@@ -71,8 +84,12 @@ fn outlinePair(i: u32) -> vec4f { return u.outlines[i]; }
 @group(0) @binding(3) var mapsTex: texture_2d_array<f32>;
 @group(0) @binding(4) var prtTex: texture_2d_array<f32>;
 
-// The projected atlas during resolve, then a single coverage tile.
+// The projected atlas during resolve, then a single coverage tile; the
+// resolved mesh for `fsBody`.
 @group(1) @binding(0) var shadowAtlasTex: texture_2d<f32>;
+@group(1) @binding(1) var foldTex: texture_depth_2d;
+@group(1) @binding(2) var foldSampler: sampler_comparison;
+@group(1) @binding(3) var layerTex: texture_depth_2d;
 
 const PRT_MAX: f32 = 1.35;
 const PRT_RING_EL: f32 = 0.52359878; // 30°
@@ -108,7 +125,7 @@ fn projectWorld(worldP: vec3f) -> vec4f {
   let dz = max(eye.z - worldP.z, nearDz);
   let w = dz / eye.z;
   let projXY = eye.xy + (worldP.xy - eye.xy) / w;
-  let ndcXY = ((projXY - u.viewport.xy) / u.viewport.zw) * vec2f(2.0, -2.0) + vec2f(-1.0, 1.0);
+  let ndcXY = ((projXY - u.region.xy) / u.region.zw) * vec2f(2.0, -2.0) + vec2f(-1.0, 1.0);
   let zClip = ((dz - nearDz) / (farDz - nearDz)) * (farDz / eye.z);
   return vec4f(ndcXY * w, zClip, w);
 }
@@ -144,6 +161,7 @@ fn lampFalloff(worldP: vec3f) -> f32 {
 
 // Variant-independent smooth lamp clamp so shadows never jump during unfold/refold
 // and never clip against the card canvas overhang when the mouse is far away.
+const NIGHT_LAMP_LIFT = 8.0;
 fn shadowLampAt() -> vec3f {
   let lamp = u.light.xyz;
   let margin = u.light.w;
@@ -158,13 +176,20 @@ fn shadowLampAt() -> vec3f {
   let halfExtent = 200.0 * scale;
   let top = max(u.planePos.z, 0.0) + mix(4.0, 74.0, foldProg) * scale;
   let maxReach = max(margin - 52.0, 24.0);
-  let reach = min(top * mix(MAX_REACH_PER_LIFT, 2.8, nocturne), maxReach);
+  let reach = min(top * mix(MAX_REACH_PER_LIFT, 2.0, nocturne), maxReach);
   let maxDist = reach * max(lamp.z - top, 1.0) / max(top, 1.0) - halfExtent;
   let dist = length(rel);
-  if (dist <= maxDist || dist < 1e-4) {
-    return lamp;
+  var day = lamp;
+  if (dist > maxDist && dist >= 1e-4) {
+    day = vec3f(center + rel * (max(maxDist, 0.0) / dist), lamp.z);
   }
-  return vec3f(center + rel * (max(maxDist, 0.0) / dist), lamp.z);
+  // The night's tube is lower than the folded plane: rays through it meet no
+  // desk, and the shadow burst out all round. A light as far as `reach` asks,
+  // and well above, throws it away from the tube instead.
+  let above = max(top, 1.0) * NIGHT_LAMP_LIFT;
+  let away = reach * (NIGHT_LAMP_LIFT - 1.0);
+  let night = vec3f(center + rel / max(dist, 1e-4) * away, above);
+  return mix(day, night, nocturne);
 }
 
 fn roomStopAt(t: f32) -> vec4f {
@@ -187,12 +212,12 @@ fn roomStopAt(t: f32) -> vec4f {
 
 // Lays the room's normal-blended tone over premultiplied output as it would
 // lie over this surface on the desk: colour * (1 - a) + tone * a * alpha.
-fn applyRoom(premul: vec4f, pixel: vec2f) -> vec4f {
+fn applyRoom(premul: vec4f, origin: vec2f, pixel: vec2f) -> vec4f {
   let strength = u.room.lamp.w;
   if (strength <= 0.0 || premul.a <= 0.0 || rigIsNormalsPass(u.rig) || rigIsDebugPass(u.rig)) {
     return premul;
   }
-  let screen = u.viewport.xy + pixel * u.room.pixel.xy;
+  let screen = origin + pixel * u.room.pixel.xy;
   let stop = roomStopAt(length(screen - u.room.lamp.xy) / max(u.room.lamp.z, 1.0));
   let a = stop.a * strength;
   return vec4f(premul.rgb * (1.0 - a) + stop.rgb * (a * premul.a), premul.a);
@@ -224,7 +249,7 @@ fn vsShadowAtlas(
   let theta = idx * 2.39996323;
   let disk = vec2f(cos(theta), sin(theta)) * r;
 
-  let lightRadius = mix(64.0, 96.0, nocturne) * scale;
+  let lightRadius = mix(64.0, 150.0, nocturne) * scale;
   let lampSampleXY = sLamp.xy + disk * lightRadius;
   let h = max(worldPos.z, 0.0);
   let dz = max(sLamp.z - h, 28.0);
@@ -280,8 +305,8 @@ fn filterShadowTile(pixel: vec2f, axis: vec2f) -> f32 {
   let scale = max(u.camera.w, 0.1);
   let height = max(u.rotX.w, 0.0);
   let nocturne = clamp(u.rig.stripA.w, 0.0, 1.0);
-  let radius = mix(64.0, 96.0, nocturne) * scale;
-  let spread = radius * height / max(u.light.z - height, 28.0) + 1.8 * scale;
+  let radius = mix(64.0, 150.0, nocturne) * scale;
+  let spread = radius * height / max(shadowLampAt().z - height, 28.0) + 1.8 * scale;
   // Sample spacing grows with projected source size, not output resolution.
   let sigma = max(vec2f(0.65), spread * 0.25 * tileDim / u.viewport.zw);
   var coverage = 0.0;
@@ -330,7 +355,7 @@ fn fsShadow(in: ShadowVertexOut) -> @location(0) vec4f {
   let falloff = lampFalloff(deskWorld);
   let altitudeFade = 1.0 / (1.0 + lift * 0.0085);
   let dayStrength = (0.115 + 0.185 * falloff) * 0.96;
-  let nightStrength = clamp(0.32 + 0.44 * falloff, 0.0, 0.82);
+  let nightStrength = clamp(0.5 + 0.4 * falloff, 0.0, 0.82);
   let strength = mix(dayStrength, nightStrength, nocturne) * altitudeFade;
 
   var borderFade = 1.0;
@@ -343,11 +368,200 @@ fn fsShadow(in: ShadowVertexOut) -> @location(0) vec4f {
   let shadow = occ * strength * borderFade * u.params.y * u.planePos.w;
   let shadowTint = mix(SHADOW_TINT, NOCTURNE_SHADOW_TINT, nocturne);
   let alpha = min(shadow * SHADOW_DEPTH, 1.0);
-  return applyRoom(vec4f(shadowTint * alpha, alpha), in.position.xy);
+  return applyRoom(vec4f(shadowTint * alpha, alpha), u.viewport.xy, in.position.xy);
 }
 
 // ---------------------------------------------------------------------------
-// Pass 2: Hardware 4x MSAA 3D Rigid-Origami Triangle Mesh
+// Pass 2: What the Folding Sheet Keeps From Itself
+// ---------------------------------------------------------------------------
+// The bake knows the finished plane's shadows on itself. On the way there a
+// flap standing over the sheet left no mark on it, and looked laid on rather
+// than folded.
+
+// The lamp that casts them: the desk shadow's, kept well above a raised flap.
+fn foldLampAt() -> vec3f {
+  let lamp = shadowLampAt();
+  let lift = max(u.rotX.w * 2.5 / max(lamp.z, 1.0), 1.0);
+  let center = u.planePos.xy;
+  return vec3f(center + (lamp.xy - center) * lift, lamp.z * lift);
+}
+
+// How far off the desk, as the lamp projects it: a point at height h lands
+// `foldDepth` times its offset from the lamp further out. Over a flat face it
+// changes evenly across the desk, so a face can be followed exactly.
+fn foldDepth(height: f32, lampZ: f32) -> f32 {
+  return height / max(lampZ - height, 1.0);
+}
+
+// `foldDepth` into the map: from x = 0.95 at the lowest paper, y less per unit,
+// to 0.05 at the highest.
+fn foldScale(lampZ: f32) -> vec2f {
+  let low = foldDepth(u.rotY.w, lampZ);
+  let high = foldDepth(max(u.rotX.w, u.rotY.w + 1.0), lampZ);
+  let perDepth = 0.9 / (high - low);
+  return vec2f(0.95 + low * perDepth, perDepth);
+}
+
+@vertex
+fn vsFoldMap(in: MeshVertexIn) -> @builtin(position) vec4f {
+  let scale = max(u.camera.w, 0.1);
+  let worldPos = u.planePos.xyz + toWorld(in.localPos * scale);
+  let lamp = foldLampAt();
+  let depth = foldDepth(worldPos.z, lamp.z);
+  let ground = worldPos.xy + (worldPos.xy - lamp.xy) * depth;
+  let ndcXY = (ground - u.foldMap.xy) / u.foldMap.z * vec2f(1.0, -1.0);
+  let w = 1.0 / (1.0 + depth);
+  let map = foldScale(lamp.z);
+  return vec4f(ndcXY * w, w * map.x - (1.0 - w) * map.y, w);
+}
+
+const FOLD_SEARCH_TAPS = 12;
+const FOLD_TAPS = 28;
+
+fn foldTap(i: i32, count: i32) -> vec2f {
+  let r = sqrt((f32(i) + 0.5) / f32(count));
+  let theta = f32(i) * 2.39996323;
+  return vec2f(cos(theta), sin(theta)) * r;
+}
+
+// The share of the lamp that other paper keeps from this point. The penumbra
+// widens with the gap to what casts it, and closes up at the crease.
+fn foldShadow(worldPos: vec3f, faceNormal: vec3f) -> f32 {
+  if (u.foldMap.w <= 0.0) {
+    return 0.0;
+  }
+  let scale = max(u.camera.w, 0.1);
+  let lamp = foldLampAt();
+  let map = foldScale(lamp.z);
+  let depth = foldDepth(worldPos.z, lamp.z);
+  let ground = worldPos.xy + (worldPos.xy - lamp.xy) * depth;
+  let ray = worldPos - lamp;
+  let facing = dot(faceNormal, ray);
+  let least = 0.1 * length(ray);
+  let slope = faceNormal.xy / select(max(facing, least), min(facing, -least), facing < 0.0);
+  // Layers lying on each other are hairs apart: only a gap casts.
+  let bias = 1.2 * scale / max(lamp.z - worldPos.z, 1.0);
+  let span = u.foldMap.z * 2.0;
+  let size = vec2f(textureDimensions(foldTex));
+  let texel = span / size.x;
+  let lampRadius = mix(64.0, 110.0, clamp(u.rig.stripA.w, 0.0, 1.0)) * scale;
+  let reach = max(lampRadius * (foldDepth(u.rotX.w, lamp.z) - depth), texel * 2.0);
+  let base = (ground - u.foldMap.xy) / span + vec2f(0.5);
+
+  var gap = 0.0;
+  var blockers = 0.0;
+  for (var i = 0; i < FOLD_SEARCH_TAPS; i++) {
+    let offset = foldTap(i, FOLD_SEARCH_TAPS) * reach;
+    let texelAt = clamp((base + offset / span) * size, vec2f(0.0), size - 1.0);
+    let caster = (map.x - textureLoad(foldTex, vec2i(texelAt), 0)) / map.y;
+    let between = caster - depth - dot(slope, offset);
+    if (between > bias) {
+      gap += between;
+      blockers += 1.0;
+    }
+  }
+  if (blockers < 0.5) {
+    return 0.0;
+  }
+  let penumbra = max(lampRadius * gap / blockers, texel * 1.5);
+  var lit = 0.0;
+  for (var i = 0; i < FOLD_TAPS; i++) {
+    let offset = foldTap(i, FOLD_TAPS) * penumbra;
+    let reference = map.x - (depth + dot(slope, offset) + bias) * map.y;
+    lit += textureSampleCompareLevel(foldTex, foldSampler, base + offset / span, reference);
+  }
+  return 1.0 - lit / f32(FOLD_TAPS);
+}
+
+// The folding sheet from straight above, for telling which layer lies on which.
+@vertex
+fn vsLayerMap(in: MeshVertexIn) -> @builtin(position) vec4f {
+  let scale = max(u.camera.w, 0.1);
+  let worldPos = u.planePos.xyz + toWorld(in.localPos * scale);
+  let ndcXY = (worldPos.xy - u.planePos.xy) / u.foldMap.z * vec2f(1.0, -1.0);
+  let rise = (worldPos.z - u.rotY.w) / layerRange();
+  return vec4f(ndcXY, 0.95 - 0.9 * rise, 1.0);
+}
+
+fn layerRange() -> f32 {
+  return max(u.rotX.w - u.rotY.w, 1.0);
+}
+
+// How far the paper in a texel of the layer map lies above the face through
+// `spot`, in px of the sheet. Bare desk is stored as 1, below any paper.
+fn layerGap(at: vec2i, spot: vec2f, slope: vec2f, height: f32, texel: f32) -> f32 {
+  let texelAt = clamp(at, vec2i(0), vec2i(textureDimensions(layerTex)) - 1);
+  let paper = u.rotY.w + (0.95 - textureLoad(layerTex, texelAt, 0)) / 0.9 * layerRange();
+  let offset = (vec2f(texelAt) + 0.5 - spot) * texel;
+  return (paper - height - dot(slope, offset)) / max(u.camera.w, 0.1);
+}
+
+// How far a layer's edge shades the paper it lies on, in texels of the map
+// (0.6 px of the sheet each).
+const CONTACT_REACH = 3;
+const CONTACT_RING = array<vec2i, 8>(
+  vec2i(3, 0), vec2i(2, 2), vec2i(0, 3), vec2i(-2, 2),
+  vec2i(-3, 0), vec2i(-2, -2), vec2i(0, -3), vec2i(2, -2),
+);
+
+// The fine shade along the edge of a layer lying on this one: without it a
+// closed flap could not be seen until it lifted, and came out of a blank sheet.
+// Every texel is compared where it was drawn, so that layers a thirtieth of a
+// px apart are told from each other on a leaning sheet. A flap about to lie
+// open has no edge at its crease, only a gap that grows from nothing: carried
+// back to this point (`step`) that is no height, while a layer's is.
+fn foldContact(worldPos: vec3f, faceNormal: vec3f) -> f32 {
+  let level = smoothstep(0.4, 0.75, abs(faceNormal.z));
+  if (u.foldMap.w <= 0.0 || level <= 0.0) {
+    return 0.0;
+  }
+  let slope = -faceNormal.xy / faceNormal.z;
+  let span = u.foldMap.z * 2.0;
+  let size = f32(textureDimensions(layerTex).x);
+  let texel = span / size;
+  let spot = ((worldPos.xy - u.planePos.xy) / span + vec2f(0.5)) * size;
+  let home = vec2i(floor(spot));
+
+  // Nearly all of the sheet has no edge in reach: an edge that has covers some
+  // of these eight.
+  var found = false;
+  for (var i = 0; i < 8 && !found; i++) {
+    let at = home + CONTACT_RING[i];
+    found = layerGap(at, spot, slope, worldPos.z, texel) >= 0.012;
+  }
+  if (!found) {
+    return 0.0;
+  }
+
+  var shade = 0.0;
+  var total = 0.0;
+  for (var y = -CONTACT_REACH; y <= CONTACT_REACH; y++) {
+    for (var x = -CONTACT_REACH; x <= CONTACT_REACH; x++) {
+      let at = home + vec2i(x, y);
+      let away = vec2f(at) + 0.5 - spot;
+      let distance = length(away);
+      let near = 1.0 - distance / (f32(CONTACT_REACH) + 0.5);
+      if (near <= 0.0 || distance < 0.3) {
+        continue;
+      }
+      let weight = near * near;
+      total += weight;
+      let height = layerGap(at, spot, slope, worldPos.z, texel);
+      if (height < 0.012) {
+        continue;
+      }
+      let beyond = vec2i(round(away / distance * 2.0));
+      let further = layerGap(at + beyond, spot, slope, worldPos.z, texel);
+      let growth = max(further - height, 0.0) / length(vec2f(beyond));
+      let step = height - growth * distance;
+      shade += weight * smoothstep(0.012, 0.03, step) * (1.0 - smoothstep(1.0, 9.0, height));
+    }
+  }
+  return clamp(shade / max(total, 1e-4) * 2.0, 0.0, 1.0) * level;
+}
+
+// ---------------------------------------------------------------------------
+// Pass 3: Hardware 4x MSAA 3D Rigid-Origami Triangle Mesh
 // ---------------------------------------------------------------------------
 struct MeshVertexOut {
   @builtin(position) position: vec4f,
@@ -475,6 +689,8 @@ fn fsMesh(in: MeshVertexOut) -> @location(0) vec4f {
     discard;
   }
 
+  let uvDx = dpdx(in.uv);
+  let uvDy = dpdy(in.uv);
   let footprint = max(length(dpdx(in.worldPos.xy)), length(dpdy(in.worldPos.xy)));
   let eye = u.camera.xyz;
   let v = normalize(eye - in.worldPos);
@@ -510,13 +726,14 @@ fn fsMesh(in: MeshVertexOut) -> @location(0) vec4f {
   if (rigIsClayPass(u.rig)) {
     return applyRoom(
       vec4f(rigClayColor(u.rig, n, in.worldPos, lamp) * alpha, alpha),
+      u.region.xy,
       in.position.xy,
     );
   }
 
-  let texels = f32(textureDimensions(sheetTex).x) / SHEET_W;
-  let lod = log2(max(texels * footprint, 1.0));
-  let baseAlbedo = textureSampleLevel(sheetTex, sheetSampler, in.uv, layer, lod).rgb;
+  // Along the sheet, not the screen: one level for both ways either blurred a
+  // tilted wing's grid or let it break into stripes.
+  let baseAlbedo = textureSampleGrad(sheetTex, sheetSampler, in.uv, layer, uvDx, uvDy).rgb;
 
   let nocturne = clamp(u.rig.stripA.w, 0.0, 1.0);
   let cardZ = max(in.worldPos.z, 0.0);
@@ -541,6 +758,8 @@ fn fsMesh(in: MeshVertexOut) -> @location(0) vec4f {
   let l = normalize(lamp - in.worldPos);
   let lLocal = normalize(toLocal(l));
   let falloff = lampFalloff(in.worldPos);
+  let foldOcclusion = foldShadow(in.worldPos, faceNormal) * (1.0 - foldWeight);
+  let foldEdge = foldContact(in.worldPos, faceNormal) * (1.0 - foldWeight);
   let prt = evalPlanePrt(in.uv, layer, lLocal);
   let prtNorm = clamp(prt.x / PRT_CLAY_ALBEDO, 0.0, 1.22);
   let prtSky = clamp(prt.y / PRT_CLAY_ALBEDO, 0.72, 1.05);
@@ -575,7 +794,8 @@ fn fsMesh(in: MeshVertexOut) -> @location(0) vec4f {
       * 0.08 * falloff * rShadow.direct * foldWeight;
     let tone = clamp(0.985 + delta * (0.17 + 0.12 * falloff) + transmitted, toneFloor, 1.012);
     let skyBounce = mix(1.0, 0.95 + 0.06 * prtSky, foldWeight);
-    let shaded = tone * ao * skyBounce * (1.0 - rShadow.alpha);
+    let foldShade = (1.0 - foldOcclusion * (0.09 + 0.1 * falloff)) * (1.0 - 0.2 * foldEdge);
+    let shaded = tone * ao * skyBounce * foldShade * (1.0 - rShadow.alpha);
     let halfway = normalize(l + v);
     let nh = max(dot(n, halfway), 0.0);
     let sheen = pow(nh, 12.0) * 0.008 * falloff * rShadow.direct;
@@ -613,17 +833,37 @@ fn fsMesh(in: MeshVertexOut) -> @location(0) vec4f {
     let ndv = max(dot(n, v), 0.0);
     let fresnelEdge = pow(1.0 - ndv, 3.0) * 0.13 * glowGain * rShadow.direct * prtVis;
 
+    // A tube this low lights each flap by which way it leans, and what the
+    // near ones let past fades across the sheet. Without this the folded
+    // plane was one even grey, as if cut from card.
+    let lean = dot(n.xy, stripDir2D) * foldWeight;
+    let along = dot(in.worldPos.xy - u.planePos.xy, stripDir2D) / (190.0 * max(u.camera.w, 0.1));
+    // At rest the plane leans on its keel, both wings turned from the tube
+    // (`lean` about -0.45 and -0.56). Under a light on the horizon those few
+    // degrees are the difference between lit and not: past -0.42 it goes fast.
+    // The fade across the sheet stays when it opens flat.
+    let rake = mix(1.0, 2.1 * exp(9.0 * min(lean + 0.42, 0.0)) * (1.0 + 0.5 * max(lean + 0.42, 0.0)), foldWeight)
+      * exp(0.55 * clamp(along, -1.2, 1.2));
+
     let hdr = albedoLin * ao * (
-      studio.ambient * (0.64 * mix(1.0, prtSky, foldWeight * 0.7)) * (1.0 - rShadow.alpha)
-      + studio.directDiffuse * (1.06 * glowGain)
+      studio.ambient * (0.64 * mix(1.0, prtSky, foldWeight * 0.7)) * (1.0 - rShadow.alpha) * mix(1.0, rake, 0.65)
+      + studio.directDiffuse * (1.06 * glowGain) * rake
     )
       + studio.specular * 0.42
       + rigStripTint(u.rig) * fresnelEdge * albedoLin;
 
-    let nocturneLit = rigToneMapLinearToSrgb(hdr);
+    // Neither the grid nor the back's paler print can be read in this light,
+    // so while it folds the unprinted side is a shade duller.
+    let turned = mix(select(0.8, 1.0, isFront), 1.0, foldWeight);
+    let nocturneLit = rigToneMapLinearToSrgb(hdr * turned * (1.0 - 0.5 * foldOcclusion) * (1.0 - 0.8 * foldEdge));
     lit = mix(lampLit, nocturneLit, nocturne);
   }
 
   let color = mix(baseAlbedo, transmittedLight(lit, rShadow), u.planePos.w);
-  return applyRoom(vec4f(color * alpha, alpha), in.position.xy);
+  return applyRoom(vec4f(color * alpha, alpha), u.region.xy, in.position.xy);
+}
+
+@fragment
+fn fsBody(@builtin(position) pixel: vec4f) -> @location(0) vec4f {
+  return textureLoad(shadowAtlasTex, vec2i(pixel.xy - u.regionPixel.xy), 0);
 }

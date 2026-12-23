@@ -34,7 +34,7 @@ describe("Optical folder materials and caustics", () => {
     expect(labelBox?.className).not.toContain("dark:ring-1");
     // Day paper blends to the Nocturne paper along the day/night slider.
     expect(labelBox?.className).toContain(
-      "#fbf7ee,#ece4d4_var(--night-amount)"
+      "#fbf7ee,#aaa08c_var(--night-amount)"
     );
     const surface = container.querySelector<HTMLElement>(
       "[data-folder-css-surface]"

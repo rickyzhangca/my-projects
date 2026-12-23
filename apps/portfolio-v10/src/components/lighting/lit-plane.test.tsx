@@ -57,7 +57,8 @@ it("keeps the active lit model until the requested bake is ready and ignores sta
   expect(mocks.attachPaperPlane).toHaveBeenCalledWith(
     expect.any(HTMLCanvasElement),
     "arrowhead",
-    expect.any(AbortSignal)
+    expect.any(AbortSignal),
+    expect.any(HTMLCanvasElement)
   );
   await frame({ x: 50, y: 50 }, PAUSE_MS);
   expect(surface.prepareVariant).not.toHaveBeenCalled();

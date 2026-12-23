@@ -4,8 +4,10 @@ import { test, waitForCanvasEntrance } from "./fixtures";
 import {
   canvasScale,
   centerOffset,
+  currentWindow,
   openTimeMachine,
   versionWindow,
+  waitForRow,
 } from "./time-machine-support";
 
 test.beforeEach(async ({ page }) => {
@@ -21,8 +23,9 @@ test("returning from the time machine never slides resume or about away from the
     "phones have no time machine"
   );
   await openTimeMachine(page, { dispatch: true });
+  await waitForRow(page);
   await expect
-    .poll(() => centerOffset(page, versionWindow(page, "v9")))
+    .poll(() => centerOffset(page, currentWindow(page)))
     .toBeLessThan(1.5);
 
   const recording = page.evaluate(
@@ -62,58 +65,8 @@ test("returning from the time machine never slides resume or about away from the
   expect(await canvasScale(page)).toBe(1);
 });
 
-test("the opening zoom and sideways glide follow the same spring", async ({
-  page,
-}, testInfo) => {
-  test.skip(
-    testInfo.project.name !== "desktop",
-    "samples mid-flight compositor frames on desktop Chromium"
-  );
-  const sampling = page.evaluate(
-    () =>
-      new Promise<{ left: number; scale: number }[]>((resolve) => {
-        const wrapper = document
-          .querySelector(".react-transform-wrapper")
-          ?.closest<HTMLElement>("div.fixed.inset-0");
-        const started = performance.now();
-        const samples: { left: number; scale: number }[] = [];
-        const sample = () => {
-          if (wrapper?.style.transform) {
-            const matrix = new DOMMatrixReadOnly(wrapper.style.transform);
-            samples.push({ left: matrix.e, scale: matrix.a });
-            if (matrix.a < 0.61) {
-              resolve(samples);
-              return;
-            }
-          }
-          if (performance.now() - started > 10_000) {
-            resolve(samples);
-          } else {
-            requestAnimationFrame(sample);
-          }
-        };
-        requestAnimationFrame(sample);
-      })
-  );
-  await openTimeMachine(page, { cinematic: true });
-  const samples = await sampling;
-  const width = page.viewportSize()?.width ?? 0;
-  const early = samples.find(({ scale }) => scale > 0.8 && scale < 0.96);
-  expect(early).toBeDefined();
-  if (!early) {
-    return;
-  }
-  const earlyCenter = early.left + (early.scale * width) / 2;
-  // A native scroll jump would send the desk offscreen at this scale.
-  expect(earlyCenter).toBeGreaterThan(0);
-  expect(earlyCenter).toBeLessThan(width / 2 - 10);
-  await expect
-    .poll(() => centerOffset(page, versionWindow(page, "v9")))
-    .toBeLessThan(1.5);
-});
-
-for (const origin of ["v9", "2018"]) {
-  test(`the car starts returning before the desk lands from ${origin}`, async ({
+for (const origin of ["now", "2018"]) {
+  test(`the car is back in its spot before the desk lands from ${origin}`, async ({
     page,
   }, testInfo) => {
     test.skip(
@@ -126,56 +79,41 @@ for (const origin of ["v9", "2018"]) {
         element.scrollTop = element.scrollHeight;
       });
     }
-    await expect
-      .poll(() => centerOffset(page, versionWindow(page, origin)))
-      .toBeLessThan(1.5);
-    const travelling = page.locator(".canvas-entrance-item[data-time-travel]");
-    await expect(travelling).toHaveCount(0);
+    await waitForRow(page);
+    const start =
+      origin === "now" ? currentWindow(page) : versionWindow(page, origin);
+    await expect.poll(() => centerOffset(page, start)).toBeLessThan(1.5);
+    // The photo and the toolbar both take over while the camera still moves.
     const sampling = page.evaluate(
       () =>
-        new Promise<{ approach: number; toolbar: number }>((resolve) => {
-          const wrapper = document
-            .querySelector(".react-transform-wrapper")
-            ?.closest<HTMLElement>("div.fixed.inset-0");
-          const controls = document.querySelector(".canvas-entrance-chrome");
-          const scroller = document.querySelector(
-            "[data-time-machine-scroller]"
-          );
-          const started = performance.now();
-          let approach = 0;
-          let toolbar = 0;
-          const sample = () => {
-            if (
-              !(wrapper && scroller?.isConnected) ||
-              performance.now() - started > 3000
-            ) {
-              resolve({ approach, toolbar });
-              return;
-            }
-            if (wrapper.style.transform) {
-              const scale = new DOMMatrixReadOnly(wrapper.style.transform).a;
-              if (
-                !approach &&
-                document.querySelector(
-                  ".canvas-entrance-item[data-time-travel]"
-                )
-              ) {
-                approach = scale;
+        new Promise<{ isCarBack: boolean; isToolbarBack: boolean }>(
+          (resolve) => {
+            const wrapper = document
+              .querySelector(".react-transform-wrapper")
+              ?.closest<HTMLElement>("div.fixed.inset-0");
+            const controls = document.querySelector(".canvas-entrance-chrome");
+            const photo = document.querySelector<HTMLElement>(
+              '[aria-label="Time travel to earlier portfolios"] > div'
+            );
+            const started = performance.now();
+            let isCarBack = false;
+            let isToolbarBack = false;
+            const sample = () => {
+              const isMoving = Boolean(wrapper?.style.transform);
+              if (!isMoving || performance.now() - started > 10_000) {
+                resolve({ isCarBack, isToolbarBack });
+                return;
               }
-              if (!toolbar && controls && !controls.hasAttribute("inert")) {
-                toolbar = scale;
-              }
-            }
+              isCarBack = photo?.style.opacity !== "0";
+              isToolbarBack = controls?.hasAttribute("inert") === false;
+              requestAnimationFrame(sample);
+            };
             requestAnimationFrame(sample);
-          };
-          requestAnimationFrame(sample);
-        })
+          }
+        )
     );
     await page.keyboard.press("Escape");
-    const { approach, toolbar } = await sampling;
-    expect(approach).toBeGreaterThanOrEqual(0.68);
-    expect(approach).toBeLessThan(0.99);
-    expect(toolbar).toBeGreaterThanOrEqual(0.99);
+    expect(await sampling).toEqual({ isCarBack: true, isToolbarBack: true });
     await expect(car).toBeFocused();
     await expect(car.locator("> div").first()).not.toHaveCSS("opacity", "0");
   });

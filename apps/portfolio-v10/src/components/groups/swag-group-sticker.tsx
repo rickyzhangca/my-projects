@@ -14,6 +14,9 @@ import type { useSwagLabelInteractions } from "./swag-group-label-interactions";
 import type { useSwagRipple } from "./swag-group-ripple";
 import { SwagImageButton } from "./swag-image";
 
+/** How far over the desk the night tube's light fades on the stickers. */
+const NIGHT_REACH_PX = 1150;
+
 interface SwagStickerProps {
   applyStickerZ: (element: HTMLElement | null) => void;
   flight: ReturnType<typeof useSwagFlight>;
@@ -84,6 +87,7 @@ export function SwagSticker({
       {shouldMountSprite ? <LampSprite outline="image" /> : null}
       <SwagImageButton
         {...labels.handlers}
+        far={Math.min(1, Math.max(0, offset.expandedX / NIGHT_REACH_PX))}
         labelReady={labelsReady}
         swag={swag}
       />

@@ -12,7 +12,7 @@ export interface Point {
 /** Seconds from empty to full while the pointer rests on the car. */
 export const CHARGE_SECONDS = 1.4;
 /** Seconds from full to empty once the pointer leaves. */
-export const DISCHARGE_SECONDS = 0.45;
+export const DISCHARGE_SECONDS = 0.32;
 
 /** Moves the charge towards full or empty over `dt` seconds. */
 export const stepCharge = (level: number, charging: boolean, dt: number) =>
@@ -21,44 +21,18 @@ export const stepCharge = (level: number, charging: boolean, dt: number) =>
     : Math.max(0, level - dt / DISCHARGE_SECONDS);
 
 /**
- * Arcs a second at a charge: none at first, then a crackle that builds as
- * the car fills. They are short and quick (`MICRO_ARC`), hugging the
- * conduits: long bolts across bare panels read as wire, not the film.
- */
-export const getArcRate = (level: number) =>
-  level < 0.08 ? 0 : 12 + 48 * level ** 2;
-
-/** The crackle on the conduits: how far a micro-arc jumps, px, and lives, ms. */
-export const MICRO_ARC = {
-  length: { max: 16, min: 7 },
-  life: { max: 90, min: 40 },
-} as const;
-
-/**
  * The balls of plasma the conduits shed, pulled into the ball of light
- * ahead of the nose, as the film's are: a second at most while it gathers
- * (`charge`) and as it drives (`drive`); how far their path bows out past
+ * ahead of the nose, as the film's are: how many a second as it drives
+ * (`drive`); how far their path bows out past
  * the body, px; how long the flight takes, ms; and how much of it their
  * tail trails, ms.
  */
 export const MOTES = {
   bow: { max: 30, min: 10 },
-  charge: 13,
   drive: 22,
   life: { max: 330, min: 210 },
   tailMs: 80,
 } as const;
-
-/**
- * Motes a second: none until the ball ahead has formed, more as it grows,
- * and the most while the car drives into it.
- */
-export const getMoteRate = (orb: number, driving: boolean) => {
-  if (orb < 0.08) {
-    return 0;
-  }
-  return driving ? MOTES.drive : MOTES.charge * Math.min(1, orb / 0.4);
-};
 
 /**
  * Where a mote is, `t` (0 to 1) through its flight from `from` to `to`:
@@ -104,15 +78,8 @@ export const getBumperLevel = (level: number, driving: boolean) => {
 };
 
 /**
- * How far back from the nose the arcs reach, as a fraction of the car's
- * length: they gather at the nose first, as the film's do, and wrap the
- * whole car by full charge.
- */
-export const getReach = (level: number) => Math.min(1, 0.22 + level);
-
-/**
- * Whether a pixel belongs to the car's cyan conduits and coils, which light
- * up as it charges.
+ * Whether a pixel belongs to the car's cyan conduits and coils, where its
+ * motes and landing bolts spring from.
  */
 export const isCoilColor = (r: number, g: number, b: number, a: number) =>
   a > 200 && b > 110 && b > r + 22 && g > r + 8;

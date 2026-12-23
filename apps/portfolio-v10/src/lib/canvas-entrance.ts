@@ -12,7 +12,7 @@ const WAVE_Y_WEIGHT = 1;
 const WAVE_MS_PER_PX = 0.24;
 /** No card starts later than this, however large the scene. */
 export const MAX_ENTRANCE_STAGGER_MS = 520;
-/** How long one card takes to settle; matches `canvas-item-rise` in CSS. */
+/** How long one card takes to settle; matches `canvas-item-land` in CSS. */
 export const ENTRANCE_RISE_MS = 820;
 
 const FALLBACK_SIZE = { height: 340, width: 240 } as const;

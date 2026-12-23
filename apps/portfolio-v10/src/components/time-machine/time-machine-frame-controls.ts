@@ -21,12 +21,13 @@ export const writeFrameControls = (env: FrameEnv, fv: FrameValues) => {
     olderRef,
     viewport,
   } = env;
-  const { crop, opened, scale, view } = fv;
+  const { chrome, crop, opened, scale, view } = fv;
   // The controls hang from the bottom edge of the window in the middle
   // of the screen (the one centred on the timeline, the open one zoomed
   // in), so they move with the camera and nothing fades in from
-  // nowhere. While the present still fills the screen that edge is the
-  // screen's own, so they wait just below it and rise as it shrinks.
+  // nowhere. They do not travel in from the screen's edge: as the camera
+  // comes to rest they gather where they belong, first as a bend in the light
+  // (the glass's own strength), then with the icon coming into focus.
   const restingRect = getWindowRect(geometry, 0);
   const bottom = toScreen(viewport, view, {
     x: 0,
@@ -40,6 +41,9 @@ export const writeFrameControls = (env: FrameEnv, fv: FrameValues) => {
     bottom +
     TIMELINE_CONTROLS_GAP_PX +
     (roomGap - TIMELINE_CONTROLS_GAP_PX) * opened;
+  const isGathered = chrome > 1e-3;
+  const glass = smoothstep(0, 0.7, chrome);
+  const icon = smoothstep(0.35, 1, chrome);
   const left =
     (viewport.width -
       (geometry.window.width + (1 - crop) * geometry.padding * 2) * scale) /
@@ -51,15 +55,22 @@ export const writeFrameControls = (env: FrameEnv, fv: FrameValues) => {
   // opens, and stretches back out while fading away to leave clean text.
   const closeFade = smoothstep(0.06, 0.48, opened);
   const closeIconT = smoothstep(0.32, 0.78, opened);
-  if (newerRef.current) {
-    newerRef.current.style.transform = toTransform(left, stepTop, 1);
-  }
-  if (olderRef.current) {
-    olderRef.current.style.transform = toTransform(olderLeft, stepTop, 1);
+  for (const [ref, x] of [
+    [newerRef, left],
+    [olderRef, olderLeft],
+  ] as const) {
+    if (ref.current) {
+      const { style } = ref.current;
+      style.transform = toTransform(x, stepTop, 1);
+      style.opacity = String(glass);
+      style.visibility = isGathered ? "" : "hidden";
+      style.setProperty("--icon", String(icon));
+      style.setProperty("--icon-blur", `${((1 - icon) * 5).toFixed(2)}px`);
+    }
   }
   if (closeRef.current) {
     closeRef.current.style.transform = toTransform(closeLeft, stepTop, 1);
-    closeRef.current.style.opacity = String(closeFade);
+    closeRef.current.style.opacity = String(closeFade * glass);
   }
   if (closeButtonRef.current) {
     if (opened < 0.92) {
@@ -79,7 +90,8 @@ export const writeFrameControls = (env: FrameEnv, fv: FrameValues) => {
       : "";
   }
 
-  const stepsOnScreen = stepTop < viewport.height;
+  const stepsOnScreen = isGathered && stepTop < viewport.height;
+  glassScene.gathered = glass;
   glassScene.buttons.newer.x = left;
   glassScene.buttons.newer.y = stepTop;
   glassScene.buttons.newer.visible = stepsOnScreen;

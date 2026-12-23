@@ -10,7 +10,7 @@ export const DATE_LABEL = /^[A-Z][a-z]{2} \d{4}$/u;
 // something already can `dispatch` it.
 export const openTimeMachine = async (
   page: Page,
-  { cinematic = false, dispatch = false } = {}
+  { cinematic = false, click = true, dispatch = false } = {}
 ) => {
   const car = page.getByRole("button", {
     name: "Time travel to earlier portfolios",
@@ -47,6 +47,9 @@ export const openTimeMachine = async (
       page.locator(".canvas-entrance-item[data-time-travel]")
     ).toBeAttached();
   }
+  if (!click) {
+    return car;
+  }
   await car.click();
   await expect(
     page.getByRole("dialog", { name: "Time machine" })
@@ -59,12 +62,20 @@ export const canvasWindow = (page: Page) =>
     has: page.locator(".react-transform-wrapper"),
   });
 
+/** The desk's zoom; NaN while the camera is turned, so polls wait it out. */
 export const canvasScale = async (page: Page) => {
   const transform = await canvasWindow(page).evaluate(
     (element) => element.style.transform
   );
+  if (transform.startsWith("matrix3d")) {
+    return Number.NaN;
+  }
   return Number(SCALE_PATTERN.exec(transform)?.[1] ?? 1);
 };
+
+/** Waits for the opening shot to end, square to the row. */
+export const waitForRow = (page: Page) =>
+  expect.poll(() => canvasScale(page), { timeout: 15_000 }).toBeLessThan(0.7);
 
 export const currentWindow = (page: Page) =>
   page.locator("[data-time-machine-current]");
@@ -78,4 +89,16 @@ export const centerOffset = async (
   return box
     ? Math.abs(box.x + box.width / 2 - (page.viewportSize()?.width ?? 0) / 2)
     : Number.POSITIVE_INFINITY;
+};
+
+/** Steps from the present, where the way in ends, to Mar 2026. */
+export const stepToNewest = async (page: Page) => {
+  await waitForRow(page);
+  await expect
+    .poll(() => centerOffset(page, currentWindow(page)))
+    .toBeLessThan(1.5);
+  await page.keyboard.press("ArrowRight");
+  await expect
+    .poll(() => centerOffset(page, versionWindow(page, "v9")))
+    .toBeLessThan(1.5);
 };

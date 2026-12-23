@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import { getTimelineGeometry, type Point } from "@/lib/time-machine";
 
+import type { Journey } from "./journey/journey";
 import { createRoomGlassScene } from "./room-button-glass";
 import { INITIAL_INDEX, WINDOW_COUNT } from "./time-machine-constants";
 import {
@@ -69,12 +70,16 @@ export const useTimeMachineState = (props: TimeMachineProps) => {
         )
       : getPose(geometry, "closing", 0, 0);
     return {
+      clock: motionValue(0),
       crop: motionValue(start.crop),
       open: motionValue(start.open),
+      pitch: motionValue(start.pitch),
       push: motionValue(start.push),
       scale: motionValue(start.scale),
+      travel: motionValue(0),
       x: motionValue(start.x),
       y: motionValue(start.y),
+      yaw: motionValue(start.yaw),
     };
   });
   /** The window the others are pushed away from. */
@@ -116,6 +121,10 @@ export const useTimeMachineState = (props: TimeMachineProps) => {
   const glideRef = useRef<number | null>(null);
   /** The scroller position the glide last wrote, to tell from the user's. */
   const writtenTopRef = useRef<number | null>(null);
+  /** Ends a camera shot early: the rest of its way goes on the spring. */
+  const endShotRef = useRef<((keepsScroll?: boolean) => void) | null>(null);
+  /** The car's way in or out, while there is one. */
+  const journeyRef = useRef<Journey | null>(null);
   const frameTimersRef = useRef(new Set<ReturnType<typeof setTimeout>>());
   const closeProgressRef = useRef<"approaching" | "landed" | null>(null);
   const onApproachingRef = useRef(onApproaching);
@@ -136,11 +145,13 @@ export const useTimeMachineState = (props: TimeMachineProps) => {
     depthLeftRef,
     depthRightRef,
     deskColor,
+    endShotRef,
     frameTimersRef,
     geometry,
     glassScene,
     glideRef,
     isAdrift,
+    journeyRef,
     keyboardIndex,
     labelsRef,
     liftTargetsRef,

@@ -135,10 +135,10 @@ html,
     opacity: 0;
   }
 }
-@keyframes canvas-item-rise {
+@keyframes canvas-item-land {
   from {
-    transform: translate3d(0, 28px, 0) rotate(var(--entrance-tilt, 0deg))
-      scale(0.94);
+    transform: translate3d(0, 30px, 0) rotate(var(--entrance-tilt, 0deg))
+      scale(1.06);
   }
 }
 .canvas-entrance-item {

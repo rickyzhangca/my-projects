@@ -1,7 +1,8 @@
 import steamSheetUrl from "@/assets/timecar/steam.webp";
 import { STEAM_SHEET } from "@/lib/flux-charge";
 
-import type { TripUniforms } from "./trip-uniforms";
+/** Loaded with the steam already pouring, it comes up over this long, ms. */
+const RISE_MS = 400;
 
 /** Decode off the main thread into one premultiplied bitmap per frame row. */
 const decodeSteamRows = async () => {
@@ -38,25 +39,8 @@ const createSteamTexture = (
   return texture;
 };
 
-export const createTripSteam = (
-  gl: WebGL2RenderingContext,
-  locations: TripUniforms
-) => {
-  const { region } = STEAM_SHEET;
-  gl.uniform4f(
-    locations.steamRegion,
-    region.left,
-    region.top,
-    region.width,
-    region.height
-  );
-  gl.uniform4f(
-    locations.steamGrid,
-    STEAM_SHEET.cols,
-    STEAM_SHEET.rows,
-    STEAM_SHEET.frames,
-    0
-  );
+export const createTripSteam = (gl: WebGL2RenderingContext) => {
+  let readyAt = Number.POSITIVE_INFINITY;
   let destroyed = false;
   let texture: WebGLTexture | null = null;
   let rows: ImageBitmap[] = [];
@@ -95,13 +79,7 @@ export const createTripSteam = (
       return;
     }
     rows = [];
-    gl.uniform4f(
-      locations.steamGrid,
-      STEAM_SHEET.cols,
-      STEAM_SHEET.rows,
-      STEAM_SHEET.frames,
-      1
-    );
+    readyAt = performance.now();
   };
   const upload = () => {
     if (rows.length > 0 && wanted && !uploading) {
@@ -110,12 +88,14 @@ export const createTripSteam = (
     }
   };
   return {
+    /** Binds the sheet; how much of it shows, 0 until it is loaded. */
     bind: () => {
       if (texture) {
         gl.activeTexture(gl.TEXTURE1);
         gl.bindTexture(gl.TEXTURE_2D, texture);
         gl.activeTexture(gl.TEXTURE0);
       }
+      return Math.min(1, Math.max(0, (performance.now() - readyAt) / RISE_MS));
     },
     destroy: () => {
       destroyed = true;

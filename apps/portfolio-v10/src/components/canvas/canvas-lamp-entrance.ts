@@ -74,6 +74,13 @@ export const useCanvasLampEntrance = ({
     ENTRANCE_DURATION_MS,
     isLampComing
   );
+  // Settled as the entrance starts: a switch to day halfway through it must
+  // not have the cards, lying there already, rise after all.
+  const isNight = lightingMode === "nocturne";
+  const [isNightEntrance, setNightEntrance] = useState(isNight);
+  if (entrance === "waiting" && isNightEntrance !== isNight) {
+    setNightEntrance(isNight);
+  }
   useDefaultDeskLamp(lampProbe, entrance);
   const waitingForLamp = entrance === "waiting" && isLampComing;
   useEffect(() => {
@@ -111,6 +118,7 @@ export const useCanvasLampEntrance = ({
     entrance,
     entranceDelays,
     handleLampShadowsCast,
+    isNightEntrance,
     lightweight,
     shadowHostRef,
   };

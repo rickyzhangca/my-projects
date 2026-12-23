@@ -53,7 +53,7 @@ export const writeGlow = (glow: CarGlow, frame: GlowFrame) => {
   }
   const bumperGlow = getBumperGlow();
   const chargeGlow =
-    trip === "parked" && level > 0.05
+    (trip === "parked" || trip === "returning") && level > 0.05
       ? Math.max(level * 0.38, bumperGlow * 0.55)
       : 0;
   const bolts = Math.max(

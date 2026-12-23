@@ -1,11 +1,10 @@
 import fireSheetUrl from "@/assets/timecar/fire.webp";
-import { FIRE_SHEET } from "@/lib/flux-charge";
 
 import { writeTripFrame } from "./trip-frame";
 import { createTripGl } from "./trip-gl";
+import { isThawing, setTripSheets, setUpTripProgram } from "./trip-programs";
 import { createTripSteam } from "./trip-steam";
 import type { TripGeometry, TripRenderer } from "./trip-types";
-import { getTripUniforms, setTripGeometry } from "./trip-uniforms";
 
 export type {
   BackingSize,
@@ -53,31 +52,15 @@ export const createTripRenderer = async (
   if (!gl) {
     throw new Error("No WebGL2");
   }
-  const { buffer, pad, program, texture, vao } = await createTripGl(
+  const { buffer, pad, program, texture, thaw, vao } = await createTripGl(
     gl,
     image,
     geometry.width
   );
 
-  gl.useProgram(program);
-  const locations = getTripUniforms(gl, program);
-  gl.uniform1i(locations.texture, 0);
-  gl.uniform1i(locations.steamSheet, 1);
+  const whole = setUpTripProgram(gl, program, geometry, pad);
+  const thawing = setUpTripProgram(gl, thaw, geometry, pad);
   let destroyed = false;
-  gl.uniform1i(locations.fireSheet, 2);
-  gl.uniform4f(
-    locations.fireGrid,
-    FIRE_SHEET.cols,
-    FIRE_SHEET.rows,
-    FIRE_SHEET.frames,
-    0
-  );
-  gl.uniform3f(
-    locations.fireTile,
-    FIRE_SHEET.tile.width,
-    FIRE_SHEET.tile.height,
-    FIRE_SHEET.tile.base
-  );
   // The trails' fire: decoded off the main thread, then one grey texture.
   // Until it is in, or without it, the shader's own flames stand in.
   let fireTexture: WebGLTexture | null = null;
@@ -99,17 +82,9 @@ export const createTripRenderer = async (
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       gl.activeTexture(gl.TEXTURE0);
       sheet.close();
-      gl.uniform4f(
-        locations.fireGrid,
-        FIRE_SHEET.cols,
-        FIRE_SHEET.rows,
-        FIRE_SHEET.frames,
-        1
-      );
     })
     .catch(() => undefined);
-  const steam = createTripSteam(gl, locations);
-  setTripGeometry(gl, locations, geometry, pad);
+  const steam = createTripSteam(gl);
 
   const reserve = (width: number, height: number) => {
     if (canvas.width >= width && canvas.height >= height) {
@@ -128,6 +103,7 @@ export const createTripRenderer = async (
       gl.deleteBuffer(buffer);
       gl.deleteVertexArray(vao);
       gl.deleteProgram(program);
+      gl.deleteProgram(thaw);
     },
     prepareSteam: steam.prepare,
     reserve,
@@ -138,11 +114,14 @@ export const createTripRenderer = async (
       // gl_FragCoord counts from the bottom, so the frame's own px line up
       // with the shader's whatever the backing store's extra size.
       gl.viewport(0, 0, pixelWidth, pixelHeight);
-      gl.useProgram(program);
+      const { locations, program: current } = isThawing(frame)
+        ? thawing
+        : whole;
+      gl.useProgram(current);
       gl.bindVertexArray(vao);
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, texture);
-      steam.bind();
+      setTripSheets(gl, locations, steam.bind(), fireTexture ? 1 : 0);
       writeTripFrame(gl, locations, frame, geometry, pixelWidth, pixelHeight);
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);

@@ -17,7 +17,9 @@ export const createChargeAssets = (
   image: string,
   width: number,
   height: number,
-  getTrip: () => Trip
+  getTrip: () => Trip,
+  /** The photo is there to be lit. */
+  onPhoto: (photo: HTMLImageElement) => void
 ): ChargeAssets => {
   let outlineRequested = false;
   const assets: ChargeAssets = {
@@ -36,6 +38,7 @@ export const createChargeAssets = (
           if (!loaded.image || assets.disposed) {
             return;
           }
+          onPhoto(loaded.image);
           const { createTripRenderer } = await import("./trip-renderer");
           if (assets.disposed) {
             return;

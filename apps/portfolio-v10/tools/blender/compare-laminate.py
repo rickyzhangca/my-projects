@@ -1,7 +1,7 @@
 """
 Cycles' half of the laminate comparison (tools/compare-bakes.ts runs it).
 
-Lays the baked laminate (src/assets/desk/desk-laminate.webp) on a 512 x 512
+Lays the laminate (`--stock`, a picture of desk-laminate-tile.ts's) on a 512 x 512
 px plane as a real object-space normal map, one texel per pixel, and renders
 it top down in Cycles under a point light, once with the map and once flat.
 Their ratio less one is the relief the light finds: the same quantity the
@@ -10,7 +10,7 @@ can be compared pixel for pixel. Lambert under a point light and direct light
 only: the ratio cancels the light's falloff and leaves the slopes.
 
   blender -b --factory-startup --python tools/blender/compare-laminate.py \\
-    -- --out <dir> --light 'x,y,z'
+    -- --out <dir> --light 'x,y,z' --stock <webp>
 
 `--light` is in screen px over the tile (x right, y down, z up). Writes
 <dir>/cycles-relief.f32 (512 x 512 little-endian float32, rows top down).
@@ -28,9 +28,9 @@ import bake_common  # noqa: E402
 OUT_DIR = bake_common.opt("--out", "/tmp/compare-bakes")
 LIGHT = [float(v) for v in bake_common.opt("--light", "-600,256,200").split(",")]
 OAK = bake_common.has_flag("--oak")
-ASSET = bake_common.repo_path("src", "assets", "desk", "white-oak.webp" if OAK else "desk-laminate.webp")
+ASSET = bake_common.opt("--stock", bake_common.repo_path("src", "assets", "desk", "white-oak.webp"))
 TILE = 512
-MAX_SLOPE = 0.08  # as bake_registry and the shader
+MAX_SLOPE = 0.012  # as desk-laminate-tile.ts and the shader
 
 
 def load_normals():

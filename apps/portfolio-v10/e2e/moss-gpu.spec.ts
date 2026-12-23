@@ -44,17 +44,19 @@ test("oak continues past the paused viewport on both legs of a flight", async ({
   const desk = page.locator('[data-desk-background="white-oak"]');
   await expect(desk).toBeAttached();
   await page.getByRole("button", { name: "Close playground" }).click();
-  const flight = page.locator("[data-oak-flight]");
+  const flight = page.locator("[data-desk-flight]");
   const checkExtension = async () => {
     await expect(flight).toHaveCount(1);
     expect(
       await flight.evaluate((el) => {
         const host = el.parentElement;
+        // Its reach is its own scale about its middle, not its box.
+        const scale = Number(getComputedStyle(el).scale);
         return (
           el instanceof HTMLCanvasElement &&
           host &&
-          el.clientWidth >= host.clientWidth * 4 &&
-          el.clientHeight >= host.clientHeight * 4 &&
+          el.clientWidth * scale >= host.clientWidth * 4 &&
+          el.clientHeight * scale >= host.clientHeight * 4 &&
           Math.abs(el.offsetLeft * 2 + el.clientWidth - host.clientWidth) <=
             1 &&
           Math.abs(el.offsetTop * 2 + el.clientHeight - host.clientHeight) <=

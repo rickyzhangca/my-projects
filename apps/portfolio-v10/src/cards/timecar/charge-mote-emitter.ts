@@ -1,4 +1,4 @@
-import { CHARGE_ORB, getMoteRate, MOTES, type Point } from "@/lib/flux-charge";
+import { MOTES, type Point } from "@/lib/flux-charge";
 
 import { between } from "./charge-arcs";
 import { MOTE_LOOK } from "./charge-config";
@@ -6,12 +6,9 @@ import type { Mote } from "./charge-motes";
 import type { Trip } from "./flux-charge";
 
 interface MoteEmission {
-  charging: boolean;
   coils: Point[];
   departedAt: number;
   dt: number;
-  fedOrb: number;
-  level: number;
   motes: Mote[];
   noseAt: number;
   now: number;
@@ -21,32 +18,20 @@ interface MoteEmission {
 export const createMoteEmitter = (width: number, height: number) => {
   let moteBudget = 0;
   return ({
-    charging,
     coils,
     departedAt,
     dt,
-    fedOrb,
-    level,
     motes,
     noseAt,
     now,
     trip,
   }: MoteEmission) => {
     const elapsed = now - departedAt;
-    const driving = trip === "departing";
-    const canEmitParked = trip === "parked" && charging && fedOrb >= 0.05;
-    if (
-      (driving && elapsed > noseAt) ||
-      !(driving || canEmitParked) ||
-      coils.length === 0
-    ) {
+    if (trip !== "departing" || elapsed > noseAt || coils.length === 0) {
       moteBudget = 0;
       return;
     }
-    const spawnSignal = driving
-      ? 1
-      : Math.max(0.12, (level - CHARGE_ORB.from) / 0.45);
-    moteBudget += getMoteRate(spawnSignal, driving) * dt;
+    moteBudget += MOTES.drive * dt;
     while (moteBudget >= 1) {
       moteBudget -= 1;
       let from: Point | undefined;

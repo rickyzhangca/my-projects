@@ -133,7 +133,7 @@ export const RoomButtonGlass = ({ id, scene }: RoomButtonGlassProps) => {
               );
               return true;
             },
-            refract: 44,
+            refract: 44 * scene.gathered,
           },
           scale: 1,
           screenX: button.x + BUTTON_PX / 2,
@@ -141,7 +141,7 @@ export const RoomButtonGlass = ({ id, scene }: RoomButtonGlassProps) => {
           shadow: 0.12 * 0.55,
           shadowOffset: 22 * 0.5,
           shadowSoftness: 34 * 0.6,
-          strength: 1,
+          strength: Math.max(scene.gathered, 1e-4),
           surface: ROOM_SURFACE,
           top: -PAD_TOP - host.clientTop,
           tune: { mirror: 1 },

@@ -1,5 +1,6 @@
-import { type FocusEvent, type PointerEvent, useCallback } from "react";
+import { type PointerEvent, useCallback } from "react";
 
+import { isNavigatingByKeyboard } from "./keyboard-navigation";
 import type { useTimeMachineOpen } from "./time-machine-open";
 import type { useTimeMachineScroll } from "./time-machine-scroll";
 import type { useTimeMachineState } from "./time-machine-state";
@@ -15,8 +16,8 @@ type Env = TimeMachineProps &
 export const useTimeMachineHandlers = (env: Env) => {
   const {
     buttonsRef,
+    endShotRef,
     geometry,
-    getPointerWindow,
     glassScene,
     glideRef,
     glideTo,
@@ -35,10 +36,8 @@ export const useTimeMachineHandlers = (env: Env) => {
     (event: PointerEvent<HTMLDivElement>) => {
       pointerRef.current = { x: event.clientX, y: event.clientY };
       updateLifts();
-      const index = getPointerWindow(event.clientX, event.clientY);
-      event.currentTarget.style.cursor = index === null ? "" : "pointer";
     },
-    [getPointerWindow, pointerRef, updateLifts]
+    [pointerRef, updateLifts]
   );
   const handleScrollerPointerLeave = useCallback(() => {
     pointerRef.current = null;
@@ -47,11 +46,13 @@ export const useTimeMachineHandlers = (env: Env) => {
   }, [pointerRef, pressedRef, updateLifts]);
   const handleScrollerPointerDown = useCallback(
     (event: PointerEvent<HTMLDivElement>) => {
+      // A press while the camera is still coming in hurries it to its place.
+      endShotRef.current?.();
       pressedRef.current = true;
       pointerRef.current = { x: event.clientX, y: event.clientY };
       updateLifts();
     },
-    [pointerRef, pressedRef, updateLifts]
+    [endShotRef, pointerRef, pressedRef, updateLifts]
   );
   const handleScrollerPointerUp = useCallback(() => {
     pressedRef.current = false;
@@ -60,8 +61,8 @@ export const useTimeMachineHandlers = (env: Env) => {
 
   /** Keyboard focus slides its window to the middle and lights its label. */
   const handleWindowFocus = useCallback(
-    (index: number, event: FocusEvent<HTMLButtonElement>) => {
-      if (!event.currentTarget.matches(":focus-visible")) {
+    (index: number) => {
+      if (!isNavigatingByKeyboard()) {
         return;
       }
       setKeyboardIndex(index);
@@ -78,7 +79,7 @@ export const useTimeMachineHandlers = (env: Env) => {
     [setKeyboardIndex]
   );
   const handlePresentFocus = useCallback(
-    (event: FocusEvent<HTMLButtonElement>) => handleWindowFocus(0, event),
+    () => handleWindowFocus(0),
     [handleWindowFocus]
   );
 

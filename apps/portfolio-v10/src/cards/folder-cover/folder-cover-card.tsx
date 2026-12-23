@@ -50,9 +50,10 @@ export function FolderCoverCard({
       </div>
       {/* A physical cream masking-tape / archival cotton label stuck askew on
           the folder, cleared past the 28px spine. Stays real cream paper under
-          dim studio light rather than inverting to dark-mode teal. */}
+          dim studio light rather than inverting to dark-mode teal. Dimmed by
+          its colour: the lamp writes its shadow into the filter. */}
       <div
-        className="relative isolate z-20 mt-2.5 ml-4 inline-block -rotate-2 bg-[color-mix(in_oklab,#fbf7ee,#ece4d4_var(--night-amount))] px-3 py-1.5 text-[color-mix(in_oklab,#26221b,#221d16_var(--night-amount))] brightness-[calc(1_-_0.18*var(--night))] drop-shadow-[0_1px_2px_rgba(0,0,0,0.18)]"
+        className="relative isolate z-20 mt-2.5 ml-4 inline-block -rotate-2 bg-[color-mix(in_oklab,#fbf7ee,#aaa08c_var(--night-amount))] px-3 py-1.5 text-[color-mix(in_oklab,#26221b,#221d16_var(--night-amount))] drop-shadow-[0_1px_2px_rgba(0,0,0,0.18)]"
         data-lamp-custom-shadow=""
         data-lamp-shadow={LAMP_LIFT.label}
         style={{ borderRadius: LABEL_RADIUS }}

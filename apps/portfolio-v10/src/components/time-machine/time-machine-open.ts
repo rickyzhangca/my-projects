@@ -2,18 +2,12 @@ import { useCallback, useEffect, useRef } from "react";
 
 import { AnalyticsEvents, track } from "@/lib/analytics";
 import { clampScroll } from "@/lib/time-machine";
-import { getWindowAt } from "@/lib/time-machine-camera";
 
-import {
-  FRAME_REVEAL_AFTER_OPEN_MS,
-  FRAME_SETTLE_MS,
-  LABEL_HIT_PAD_X,
-  LABEL_HIT_PAD_Y,
-  WINDOW_COUNT,
-} from "./time-machine-constants";
+import { FRAME_REVEAL_AFTER_OPEN_MS } from "./time-machine-constants";
 import type { useTimeMachineScroll } from "./time-machine-scroll";
 import type { useTimeMachineState } from "./time-machine-state";
 import type { TimeMachineProps } from "./time-machine-types";
+import { usePointerWindow } from "./use-pointer-window";
 import type { PortfolioVersion } from "./versions";
 
 type Env = TimeMachineProps &
@@ -25,10 +19,10 @@ export const useTimeMachineOpen = (env: Env) => {
     buttonsRef,
     camera,
     closeButtonRef,
+    endShotRef,
     frameTimersRef,
     geometry,
     glideRef,
-    labelsRef,
     openIndex,
     phase,
     scrollRef,
@@ -42,43 +36,7 @@ export const useTimeMachineOpen = (env: Env) => {
     setTimelineIndex,
     writtenTopRef,
   } = env;
-  /**
-   * The window under a pointer on the scroller, which covers them all. A
-   * window's date label counts as part of its hit target so hovering or
-   * clicking the date behaves identically to hovering or clicking the window.
-   */
-  const getPointerWindow = useCallback(
-    (clientX: number, clientY: number) => {
-      const windowIndex = getWindowAt(
-        geometry,
-        { scale: camera.scale.get(), x: camera.x.get(), y: camera.y.get() },
-        { x: clientX, y: clientY },
-        WINDOW_COUNT
-      );
-      if (windowIndex !== null) {
-        return windowIndex;
-      }
-      for (let index = 0; index < WINDOW_COUNT; index += 1) {
-        const span = labelsRef.current[index]?.firstElementChild;
-        if (!span) {
-          continue;
-        }
-        const box = span.getBoundingClientRect();
-        if (
-          box.width > 0 &&
-          box.height > 0 &&
-          clientX >= box.left - LABEL_HIT_PAD_X &&
-          clientX <= box.right + LABEL_HIT_PAD_X &&
-          clientY >= box.top - LABEL_HIT_PAD_Y &&
-          clientY <= box.bottom + LABEL_HIT_PAD_Y
-        ) {
-          return index;
-        }
-      }
-      return null;
-    },
-    [camera, geometry, labelsRef]
-  );
+  const getPointerWindow = usePointerWindow(env);
 
   useEffect(() => {
     const timers = frameTimersRef.current;
@@ -119,13 +77,13 @@ export const useTimeMachineOpen = (env: Env) => {
   );
 
   const handleFrameLoad = useCallback(
-    (id: string) => {
+    ({ id, settleMs }: PortfolioVersion) => {
       const timer = setTimeout(() => {
         frameTimersRef.current.delete(timer);
         setReadyFrames((value) =>
           value.has(id) ? value : new Set(value).add(id)
         );
-      }, FRAME_SETTLE_MS);
+      }, settleMs);
       frameTimersRef.current.add(timer);
     },
     [frameTimersRef, setReadyFrames]
@@ -133,6 +91,11 @@ export const useTimeMachineOpen = (env: Env) => {
 
   const openVersion = useCallback(
     (index: number, version: PortfolioVersion) => {
+      if (camera.travel.get() > 0) {
+        // Still behind the car: get there first.
+        endShotRef.current?.();
+        return;
+      }
       track(AnalyticsEvents.TIME_MACHINE_VERSION_OPEN, {
         version: version.id,
       });
@@ -147,7 +110,15 @@ export const useTimeMachineOpen = (env: Env) => {
       setOpenIndex(index);
       setPhase("open");
     },
-    [frameTimersRef, mountFrame, setOpenIndex, setOpenedFrames, setPhase]
+    [
+      camera,
+      endShotRef,
+      frameTimersRef,
+      mountFrame,
+      setOpenIndex,
+      setOpenedFrames,
+      setPhase,
+    ]
   );
 
   const showTimeline = useCallback(() => {

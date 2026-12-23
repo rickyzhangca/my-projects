@@ -1,7 +1,7 @@
-import { GlassButton } from "@my-projects/liquid-glass/glass-button";
-import { ArrowLeftIcon } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import {
+  lazy,
+  Suspense,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -9,12 +9,16 @@ import {
   useState,
 } from "react";
 
-import {
-  READER_BACK_BUTTON_CLASS,
-  READER_GLASS_MATERIAL,
-} from "@/components/documents/reader-toolbar";
 import { whenPageIdle } from "@/hooks/page-idle";
 import { tw } from "@/lib/utils";
+
+// Its glass engine is ~100 KB that a desktop, which never shows this button,
+// should not wait for with the scene.
+const CanvasCloseFace = lazy(() =>
+  import("./canvas-close-face").then((module) => ({
+    default: module.CanvasCloseFace,
+  }))
+);
 
 /**
  * The Close button ignores clicks this soon after it appears: the tap that
@@ -106,16 +110,9 @@ export function CanvasCloseButton({
       initial={CLOSE_HIDDEN}
       onAnimationComplete={handleAnimationComplete}
     >
-      <GlassButton
-        aria-label="Close"
-        className={tw("pointer-events-auto", READER_BACK_BUTTON_CLASS)}
-        data-no-collapse
-        material={READER_GLASS_MATERIAL}
-        onClick={onClick}
-        type="button"
-      >
-        <ArrowLeftIcon weight="bold" />
-      </GlassButton>
+      <Suspense fallback={null}>
+        <CanvasCloseFace onClick={onClick} />
+      </Suspense>
     </motion.div>
   );
 }

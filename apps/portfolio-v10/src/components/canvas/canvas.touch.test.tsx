@@ -7,6 +7,7 @@ import {
 } from "@testing-library/react";
 import {
   afterEach,
+  beforeAll,
   beforeEach,
   describe,
   expect,
@@ -59,6 +60,10 @@ vi.mock("@/components/articles/article-modal", async () => {
   return { ArticleModal: modalMocks.ArticleModal };
 });
 
+// The Close button's face is a chunk of its own, slow to load on a busy
+// machine: not something for each test's own time to wait for.
+beforeAll(() => import("./canvas-close-face"), 30_000);
+
 beforeEach(() => {
   vi.useFakeTimers();
   vi.clearAllMocks();
@@ -72,6 +77,11 @@ afterEach(() => {
 describe("Canvas interaction contracts", () => {
   describe("Canvas on touch screens", () => {
     const originalMatchMedia = window.matchMedia;
+    // The button's glass loads on demand.
+    const loadCloseFace = () =>
+      act(async () => {
+        await vi.dynamicImportSettled();
+      });
     beforeEach(() => {
       window.matchMedia = vi.fn(() => ({
         addEventListener: vi.fn(),
@@ -83,7 +93,7 @@ describe("Canvas interaction contracts", () => {
       window.matchMedia = originalMatchMedia;
     });
 
-    it("offers a close button, since touch has no Escape key", () => {
+    it("offers a close button, since touch has no Escape key", async () => {
       render(<Canvas initialItems={[stack()]} />);
       expect(screen.queryByRole("button", { name: "Close" })).toBeNull();
       pan();
@@ -93,6 +103,7 @@ describe("Canvas interaction contracts", () => {
       act(() => {
         vi.advanceTimersByTime(400);
       });
+      await loadCloseFace();
       fireEvent.click(screen.getByRole("button", { name: "Close" }));
       settle();
       expect(screen.getByTestId("stack").dataset.expanded).toBe("false");
@@ -100,9 +111,10 @@ describe("Canvas interaction contracts", () => {
       expect(transform.current).toEqual(changedViewport);
     });
 
-    it("ignores the tap's replayed click landing on the Close button as it appears", () => {
+    it("ignores the tap's replayed click landing on the Close button as it appears", async () => {
       render(<Canvas initialItems={[stack()]} />);
       fireEvent.click(screen.getByText("stack"));
+      await loadCloseFace();
       fireEvent.click(screen.getByRole("button", { name: "Close" }));
       expect(screen.getByTestId("stack").dataset.expanded).toBe("true");
     });
