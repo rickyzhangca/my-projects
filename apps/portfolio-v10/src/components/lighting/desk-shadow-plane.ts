@@ -10,7 +10,7 @@ import { setOakDesk } from "./desk-lamp-rig";
 import { createMaterialWave } from "./desk-material-wave";
 import { createOakSurface } from "./desk-oak-surface";
 import { setDeskShadowPlaneReady } from "./desk-proxies";
-import { type EntranceMeta, TOTAL_FLOATS } from "./desk-shadow-plane-entrance";
+import { TOTAL_FLOATS } from "./desk-shadow-plane-entrance";
 import { createShadowPlaneUpdate } from "./desk-shadow-plane-update";
 import shaderSource from "./desk-shadow-shader.wgsl?shader";
 import {
@@ -122,7 +122,6 @@ export const runDeskShadowPlane = (
       () => oak?.backdrop
     );
     const context = configureCanvas(canvas, gpu);
-    const metaCache = new WeakMap<Element, EntranceMeta>();
     const reducedMotion =
       window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
     const mountAt = performance.now();
@@ -157,7 +156,6 @@ export const runDeskShadowPlane = (
         getCameraOrigin,
         getCameraScale,
         gpu,
-        metaCache,
         mountAt,
         owner,
         reducedMotion,

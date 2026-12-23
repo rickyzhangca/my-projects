@@ -2,7 +2,7 @@ import { type RefObject, useEffect, useState } from "react";
 
 /**
  * `waiting`: the scene is mounted but hidden while its first view gets ready.
- * `playing`: cards rise onto the desk in one wave. `done`: they have settled.
+ * `playing`: cards come down onto the desk. `done`: they have settled.
  */
 export type CanvasEntrancePhase = "waiting" | "playing" | "done";
 

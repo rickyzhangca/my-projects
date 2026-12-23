@@ -5,14 +5,16 @@ import {
 import {
   COLOR_SCHEME_STORAGE_KEY,
   DARK_SCHEME_QUERY,
+  LAMP_START_ATTRIBUTE,
   NOCTURNE_START_ATTRIBUTE,
 } from "@/lib/color-scheme";
 
 export const CSS_LAYER_ORDER = "@layer theme, base, components, utilities;";
 
-// The desk is client-only. Paint its night colours before downloading or
-// hydrating the app; the real lamp takes over when its adapter is ready.
-export const NOCTURNE_FIRST_PAINT = `(() => {
+// The desk is client-only. Say which light it opens in before downloading or
+// hydrating the app: the night's colours below, or the day's opening
+// (first-desk.css). The real lamp takes over when its adapter is ready.
+export const FIRST_PAINT = `(() => {
   const path = location.pathname.replace(/\\/$/, "");
   if ((path !== "" && path !== "/toronto") ||
       innerWidth < ${COMPACT_VIEWPORT_MAX_WIDTH_PX} || typeof navigator.gpu?.requestAdapter !== "function" ||
@@ -26,9 +28,10 @@ export const NOCTURNE_FIRST_PAINT = `(() => {
   }
   const dark = scheme === "dark" ||
     (scheme !== "light" && matchMedia(${JSON.stringify(DARK_SCHEME_QUERY)}).matches);
-  if (dark || new URLSearchParams(location.search).get("lighting") === "nocturne") {
-    document.documentElement.setAttribute(${JSON.stringify(NOCTURNE_START_ATTRIBUTE)}, "");
-  }
+  const night = dark || new URLSearchParams(location.search).get("lighting") === "nocturne";
+  document.documentElement.setAttribute(night
+    ? ${JSON.stringify(NOCTURNE_START_ATTRIBUTE)}
+    : ${JSON.stringify(LAMP_START_ATTRIBUTE)}, "");
 })();`;
 
 // A lit surface can subscribe before the room mounts and writes its mode.

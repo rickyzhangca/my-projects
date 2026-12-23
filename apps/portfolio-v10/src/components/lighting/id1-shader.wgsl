@@ -131,6 +131,15 @@ const POLISHED_F0 = 0.95;
 const OUTER_CHAMFER_W = 1.55;
 // Ultra-fine micro-bead blasting grain scale, in local px.
 const GRAIN = 0.4;
+// By day, how the light lies across the flat top: brighter towards the lamp,
+// with a glow along the edge that faces it. Evenly lit it read as grey card.
+const DAY_SWEEP = 0.085;
+const DAY_GLOW = 0.1;
+const DAY_GLOW_REACH = 26.0;
+// How far beside the slab the lamp stands for all of it, in local px.
+const DAY_ASIDE = 220.0;
+// The blasted finish: how much its grain shows by day.
+const DAY_GRAIN = 0.05;
 // Shadows, soft at their narrowest: a slab's tight shadow reads as an outline.
 const SHADOW_SOFTNESS = 2.5;
 const MIN_PENUMBRA = 5.0;
@@ -446,7 +455,19 @@ fn shadeMetal(
       + env
       + toLinear(lampTint) * cursorSheen
       + emit;
-    lampLit = expose(diffuseAlbedo, room, diffuse, reflected);
+    let flatTop = blasted * (1.0 - edge);
+    // One direction for the whole slab. Taken from each point, it turned round
+    // under a lamp over the slab, in a seam through the pointer. From there
+    // the light is even: both fade as the lamp comes over the card.
+    let half = id1.size * 0.5;
+    let toLampFlat = id1.light.xy - half;
+    let beside = length(max(abs(toLampFlat) - half, vec2f(0.0)));
+    let aside = smoothstep(0.0, DAY_ASIDE, beside);
+    let away = toLampFlat / max(length(toLampFlat), 1e-4);
+    let sweep = dot(q - half, away) / max(dot(half, abs(away)), 1.0);
+    let glow = exp(-rigEdgeLitDistance(q, vec2f(0.0), id1.size, away) / DAY_GLOW_REACH);
+    let lie = 1.0 + flatTop * (aside * (DAY_SWEEP * sweep + DAY_GLOW * glow) + DAY_GRAIN * grain);
+    lampLit = expose(diffuseAlbedo, room, diffuse, reflected) * lie;
   }
 
   var nocturneLit = lampLit;
@@ -460,7 +481,7 @@ fn shadeMetal(
     let studio = evalNocturneIrradiance(p.xy, p.z, n, v, id1.rig, roughness, albedoLin, shadow * stripVisible);
     let nightMod = mix(1.0, clamp(surface.studioMod, 0.72, 1.28), 0.22 * metal);
     let hdr = albedoLin * 0.72 * (studio.ambient * sky * (1.0 - rShadow.alpha) + studio.directDiffuse)
-      + studio.specular * toLinear(ALUMINUM_TINT) * (0.68 + 0.68 * edge + 0.85 * polished) * glowGain * sky * nightMod * mix(0.30, 1.0, metal)
+      + studio.specular * toLinear(ALUMINUM_TINT) * (0.68 - 0.36 * edge + 0.85 * polished) * glowGain * sky * nightMod * mix(0.30, 1.0, metal)
       + emit;
     // The tube grazes a flat top: a glow hugs the edges facing it, and what
     // is left fades across. Evenly lit, the unit read as a grey slab.
@@ -528,8 +549,8 @@ fn applyOuterChamfer(
   let litBand = smoothstep(0.0, 0.20, dIn) * (1.0 - smoothstep(OUTER_CHAMFER_W - 0.10, OUTER_CHAMFER_W + 0.30, dIn));
   let dayGain = mix(0.68, 1.0, falloff);
   let litStrength = litArc * litBand;
-  res.emit = toLinear(ALUMINUM_TINT) * (1.6 * litStrength * mix(dayGain, 0.36, nocturne));
-  res.postHighlight = clamp(litStrength * mix(0.92 * dayGain, 0.26, nocturne), 0.0, 0.9);
+  res.emit = toLinear(ALUMINUM_TINT) * (1.6 * litStrength * mix(dayGain, 0.08, nocturne));
+  res.postHighlight = clamp(litStrength * mix(0.92 * dayGain, 0.05, nocturne), 0.0, 0.9);
 
   // Delicate inner machining crease + razor-thin ~0.65px cool gunmetal cut on shadow edges only.
   let innerCrease = smoothstep(OUTER_CHAMFER_W - 0.30, OUTER_CHAMFER_W, dIn)
@@ -821,7 +842,7 @@ fn shadeProudTx6Button(
   let outerRimCut = 1.0 - smoothstep(0.16, 0.64, dEdge);
   let dayGain = mix(0.76, 1.0, falloff);
   let litStrength = litArc * 1.04 * bevelBand;
-  let bevelEmit = toLinear(ALUMINUM_TINT) * (0.56 * litStrength * mix(dayGain, 0.28, nocturne));
+  let bevelEmit = toLinear(ALUMINUM_TINT) * (0.56 * litStrength * mix(dayGain, 0.1, nocturne));
 
   let flatSweep = 1.0 + 0.030 * dot(radDir, key2D) * (1.0 - bevelFacet);
   let pressOcc = 1.0 - 0.04 * (dip / 2.1);
@@ -831,7 +852,7 @@ fn shadeProudTx6Button(
     1.05,
   );
   var btnCol = shadeMetal(q, surface, bevelEmit, footprint, zOffset, localOcc);
-  let postGleam = clamp(litStrength * mix(0.58 * dayGain, 0.18, nocturne), 0.0, 0.74);
+  let postGleam = clamp(litStrength * mix(0.58 * dayGain, 0.06, nocturne), 0.0, 0.74);
   btnCol = mix(btnCol, vec3f(0.988, 0.994, 1.0), postGleam);
   return btnCol;
 }
@@ -917,11 +938,11 @@ fn shadeMover(s: vec2f, mover: MoverSample, surfaceIn: Surface, footprint: f32) 
 }
 
 // The lamp as shadows see it from p: no further off than casts a shadow 1.6
-// times as long as the caster is tall (3.8 in Nocturne).
+// times as long as the caster is tall (2.4 in Nocturne).
 fn shadowLamp(p: vec3f) -> vec3f {
   let lamp = id1.light.xyz;
   let away = lamp.xy - p.xy;
-  let reach = mix(1.6, 3.8, nocturneMix()) * (lamp.z - p.z);
+  let reach = mix(1.6, 2.4, nocturneMix()) * (lamp.z - p.z);
   let distance = length(away);
   if (distance <= reach) {
     return lamp;

@@ -80,19 +80,28 @@ const SHADOW_DEPTH = 1.16;
 // The rolled edge, in local px.
 const EDGE_ROUND = 3.0;
 const MARCH_STEPS = 64;
-const SHADOW_STEPS = 40;
+const SHADOW_STEPS = 14;
+const GOLDEN = 0.618034;
 // Penumbra: lower is softer; 1 / the lamp's apparent radius. The penumbra
 // widens with the distance from the desk to the badge along the shadow ray,
 // so with the lamp overhead (it follows the pointer, so on hover) the shadow
 // stays a narrow contact shadow tucked under the badge rather than a halo.
-const SHADOW_SOFTNESS = 2.5;
+const SHADOW_SOFTNESS = 1.5;
 // Penumbra limits, in local px. The minimum keeps the umbra's edge from
 // reading as an outline; the maximum bounds how far the blur spreads.
-const MIN_PENUMBRA = 3.0;
-const MAX_PENUMBRA = 16.0;
+const MIN_PENUMBRA = 5.0;
+const MAX_PENUMBRA = 24.0;
+// Where the badge rests on the desk no light gets in at all: a thin dark line
+// that hugs its edge and opens up as it is tossed, in local px and alpha.
+const CONTACT_REACH = 7.0;
+const CONTACT = 0.17;
+// Its height at rest (`LAMP_LIFT.card`), above which the line opens up.
+const RESTING_LIFT = 12.0;
 // Shadow length cap, as a multiple of the badge's height above the desk: the
 // DOM shadows' (lamp-shadow.ts), so the badge's shadow matches the cards'.
 const MAX_REACH_PER_LIFT = 1.6;
+// How many times its own top the light stands above the desk, at least.
+const SHADOW_LAMP_LIFT = 3.0;
 // Room kept between the blurred shadow's end and the canvas edge, in local px.
 const EDGE_CLEARANCE = 4.0;
 const RIM_WHITE = vec3f(1.0);
@@ -189,19 +198,20 @@ fn shadowLampAt() -> vec3f {
   let maxExtentZ = badge.shape.x * length(badge.rotZ.xy);
   let top = lift + maxExtentZ + badge.shape.y + badge.shape.z;
   let reach = min(
-    lift * mix(MAX_REACH_PER_LIFT, 3.8, nocturne),
+    lift * mix(MAX_REACH_PER_LIFT, 2.4, nocturne),
     badge.light.w - MAX_PENUMBRA - EDGE_CLEARANCE
   );
   // Similar triangles: a point `top` above the desk, under a lamp `lampZ`
   // above it at horizontal distance d, throws a shadow d * top / (lampZ - top).
   // The edge furthest from the lamp is a radius further away than the middle.
-  let lampZ = lamp.z + lift;
+  // Side on, the badge stands taller than the night's tube: rays through it
+  // met no desk, and the shadow filled the canvas to its square edge. For the
+  // shadow the lamp is always well above it.
+  let lampZ = max(lamp.z + lift, top * SHADOW_LAMP_LIFT);
   let maxDistance = reach * max(lampZ - top, 1.0) / top - badge.shape.x;
   let distance = length(lamp.xy);
-  if (distance <= maxDistance) {
-    return lamp;
-  }
-  return vec3f(lamp.xy * (max(maxDistance, 0.0) / distance), lamp.z);
+  let near = min(max(maxDistance, 0.0) / max(distance, 1e-4), 1.0);
+  return vec3f(lamp.xy * near, lampZ - lift);
 }
 
 fn falloffAt(p: vec3f) -> f32 {
@@ -209,6 +219,33 @@ fn falloffAt(p: vec3f) -> f32 {
   let nocturne = clamp(badge.rig.stripA.w, 0.0, 1.0);
   let span = mix(lamp.z * 1.9, max(lamp.z * 6.4, 900.0), nocturne);
   return 1.0 / (1.0 + pow(length(lamp - p) / max(span, 1.0), 2.0));
+}
+
+// By day: the enamel rim rolls away from the lamp into shade and towards it
+// into light, or a white ring on a white desk would have no edge; the photo
+// sits a step below it, under a clear dome whose sheen leans to the lamp.
+fn shadeByDay(base: vec3f, local: vec3f, n: vec3f, l: vec3f, v: vec3f, footprint: f32, lit: f32) -> vec3f {
+  let r = length(local.xy);
+  let inside = badge.shape.x - badge.shape.w - r;
+  let onRim = smoothstep(footprint, -1.0, inside);
+  // From the badge's middle, one direction for all of it: taken from each
+  // point it would turn round under a lamp over the badge.
+  let toLamp = normalize(lampAt());
+  let aside = length(toLamp.xy);
+  let away = toLamp.xy / max(aside, 1e-4);
+  // How far this point's slope, and its place on the disc, face the lamp.
+  let slope = dot(n.xy, away) * min(aside * 1.6, 1.0);
+  let place = dot(toWorld(local).xy, away) / badge.shape.x * min(aside * 1.6, 1.0);
+  let rolled = 1.0 - smoothstep(0.0, EDGE_ROUND + 0.5, badge.shape.x - r);
+  let enamel = 0.965 + 0.05 * slope - 0.13 * rolled * (1.0 - 0.75 * max(slope, 0.0)) - 0.05 * max(-place, 0.0);
+  // The step casts onto the photo from the lamp's side, and catches light on
+  // the other.
+  let step = exp(-max(inside, 0.0) / 1.5) * (1.0 - onRim);
+  let print = 1.0 - step * (0.12 + 0.2 * max(place, 0.0));
+  let dome = normalize(n + (n - toWorld(vec3f(0.0, 0.0, sign(local.z)))) * 3.0);
+  let halfway = max(dot(dome, normalize(l + v)), 0.0);
+  let sheen = pow(halfway, 14.0) * 0.1 * lit * (1.0 - onRim);
+  return base * mix(print * (1.0 + 0.035 * place), enamel, onRim) + LAMP_COLOR * sheen;
 }
 
 // The badge lit at a point of its surface, in world space.
@@ -244,7 +281,8 @@ fn shade(world: vec3f, eye: vec3f, footprint: f32) -> vec3f {
     let halfway = normalize(l + v);
     let nh = max(dot(n, halfway), 0.0);
     let film = (pow(nh, 90.0) * 0.16 + pow(nh, 12.0) * 0.02) * falloff * rShadow.direct;
-    lampLit = baseAlbedo * lampTone + LAMP_COLOR * film;
+    lampLit = shadeByDay(baseAlbedo, local, n, l, v, footprint, falloff * rShadow.direct) * lampTone
+      + LAMP_COLOR * film;
   }
 
   // Nocturne 2-light dark-studio Linear-HDR + AgX path: Ricky's portrait sits
@@ -313,6 +351,12 @@ fn shade(world: vec3f, eye: vec3f, footprint: f32) -> vec3f {
 
 // How much of the lamp the badge hides from a point on the desk, softened by
 // how near the shadow ray passes to its surface for how far it has come.
+// How clear of the badge a shadow ray is at `t`, in penumbras.
+fn clearanceAt(desk: vec3f, toLamp: vec3f, t: f32) -> f32 {
+  let penumbra = clamp(t / SHADOW_SOFTNESS, MIN_PENUMBRA, MAX_PENUMBRA);
+  return badgeDistance(toLocal(desk + toLamp * t)) / penumbra;
+}
+
 fn shadowAt(desk: vec3f) -> f32 {
   let nocturne = clamp(badge.rig.stripA.w, 0.0, 1.0);
   let toLamp = normalize(shadowLampAt() - desk);
@@ -322,17 +366,32 @@ fn shadowAt(desk: vec3f) -> f32 {
   if (span.x > span.y) {
     return 0.0;
   }
-  var visible = 1.0;
-  var t = span.x;
+  // Where the ray comes nearest the badge, by golden section: the badge is
+  // convex, so along a ray its distance has one minimum. Marching to it
+  // instead took the least of a few samples, and each step more or less left a
+  // ring in the penumbra.
+  var near = span.x;
+  var far = span.y;
+  var a = mix(far, near, GOLDEN);
+  var b = mix(near, far, GOLDEN);
+  var atA = clearanceAt(desk, toLamp, a);
+  var atB = clearanceAt(desk, toLamp, b);
   for (var i = 0; i < SHADOW_STEPS; i++) {
-    let d = badgeDistance(toLocal(desk + toLamp * t));
-    let penumbra = clamp(t / SHADOW_SOFTNESS, MIN_PENUMBRA, MAX_PENUMBRA);
-    visible = min(visible, d / penumbra);
-    if (visible < 0.001 || t > span.y) {
-      break;
+    if (atA < atB) {
+      far = b;
+      b = a;
+      atB = atA;
+      a = mix(far, near, GOLDEN);
+      atA = clearanceAt(desk, toLamp, a);
+    } else {
+      near = a;
+      a = b;
+      atA = atB;
+      b = mix(near, far, GOLDEN);
+      atB = clearanceAt(desk, toLamp, b);
     }
-    t += max(d, 0.3);
   }
+  let visible = min(atA, atB);
   // Fainter further from the lamp, as the DOM shadows are (lamp-shadow.ts),
   // and matched to DeskShadowPlane's deep #020408 Nocturne umbra.
   let lampStrength = (0.08 + 0.16 * falloffAt(desk)) * 0.75;
@@ -390,11 +449,16 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
   if (coverage < 1.0 && badge.shadowFlags.x > 0.5 && !rigIsNormalsPass(badge.rig)) {
     let deskZ = -badge.params.x;
     let desk = eye + direction * ((deskZ - eye.z) / direction.z);
-    shadow = shadowAt(desk) * badge.intensity;
+    let beside = length(desk.xy) - badge.shape.x;
+    let resting = pow(abs(badge.rotZ.z), 8.0) * exp(-max(badge.params.x - RESTING_LIFT, 0.0) / 5.0);
+    let contact = CONTACT * resting * exp(-max(beside, 0.0) / CONTACT_REACH);
+    shadow = (1.0 - (1.0 - shadowAt(desk)) * (1.0 - contact)) * badge.intensity;
   }
   // Premultiplied: the badge over its shadow.
   let nocturne = clamp(badge.rig.stripA.w, 0.0, 1.0);
   let shadowTint = mix(SHADOW_TINT, NOCTURNE_SHADOW_TINT, nocturne);
-  let tinted = min(shadow * SHADOW_DEPTH, 1.0) * (1.0 - coverage);
+  // Half a level of noise each way: so soft a shadow ended in a faint ring.
+  let noise = fract(52.9829189 * fract(dot(in.position.xy, vec2f(0.06711056, 0.00583715)))) - 0.5;
+  let tinted = clamp(shadow * SHADOW_DEPTH + noise / 255.0 * step(0.0005, shadow), 0.0, 1.0) * (1.0 - coverage);
   return vec4f(color * coverage + shadowTint * tinted, coverage + tinted);
 }

@@ -23,7 +23,12 @@ import {
   useDeskLampProbe,
 } from "@/hooks/use-default-desk-lamp";
 import { isTouchDesk } from "@/hooks/use-touch-input";
-import { ENTRANCE_DURATION_MS, getEntranceDelays } from "@/lib/canvas-entrance";
+import {
+  ENTRANCE_DURATION_MS,
+  ENTRANCE_FALL_MS,
+  getEntranceDelays,
+  getFallCenter,
+} from "@/lib/canvas-entrance";
 import type { CanvasLayout } from "@/lib/canvas-layout";
 import type { LightingMode } from "@/lib/lamp-config";
 import type { CanvasItem } from "@/types/canvas";
@@ -71,7 +76,7 @@ export const useCanvasLampEntrance = ({
     (isLampOn && pendingLitFolders > 0);
   const entrance = useCanvasEntrance(
     containerRef,
-    ENTRANCE_DURATION_MS,
+    lightweight ? ENTRANCE_DURATION_MS : ENTRANCE_FALL_MS,
     isLampComing
   );
   // Settled as the entrance starts: a switch to day halfway through it must
@@ -101,6 +106,21 @@ export const useCanvasLampEntrance = ({
       setLightingMode(lightingMode);
     }
   }, [lightingMode, timedOut]);
+  useLayoutEffect(() => {
+    const frame = containerRef.current;
+    const canvas = frame?.querySelector(".react-transform-component");
+    if (!(frame && canvas) || entrance !== "playing" || lightweight) {
+      return;
+    }
+    const { a, e, f } = new DOMMatrix(getComputedStyle(canvas).transform);
+    frame.style.setProperty(
+      "--fall-center",
+      getFallCenter(
+        { height: frame.clientHeight, width: frame.clientWidth },
+        { scale: a, x: e, y: f }
+      )
+    );
+  }, [containerRef, entrance, lightweight]);
   useLayoutEffect(() => {
     hideLampScene(entrance === "waiting");
     holdLampShadows(entrance === "playing");

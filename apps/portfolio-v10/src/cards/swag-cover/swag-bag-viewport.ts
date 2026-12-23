@@ -1,3 +1,7 @@
+import {
+  createTransformCache,
+  getFallScale,
+} from "@/components/lighting/lamp-transforms";
 import { BAG_WIDTH } from "@/lib/swag-bag";
 
 import { choosePixelScale, ZOOM_SETTLE_MS } from "./swag-bag-controller-config";
@@ -13,7 +17,10 @@ export function createBagViewport(
     return { rect, scale: rect.width > 0 ? rect.width / BAG_WIDTH : 1 };
   };
   const pickPixelScale = (scale: number) => {
-    pixelScale = choosePixelScale(pixelScale, scale);
+    pixelScale = choosePixelScale(
+      pixelScale,
+      scale / getFallScale(root, createTransformCache())
+    );
     sharpen(pixelScale, wake);
     return pixelScale;
   };

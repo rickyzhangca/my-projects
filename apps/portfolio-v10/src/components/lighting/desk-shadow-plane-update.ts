@@ -16,7 +16,6 @@ import {
 } from "./desk-shadow-plane-casters";
 import {
   CASTER_FLOATS,
-  type EntranceMeta,
   easeOutCubic,
   FADE_IN_MS,
   HEADER_FLOATS,
@@ -43,7 +42,6 @@ export interface ShadowPlaneUpdateInput {
     oak: boolean;
   };
   gpu: Gpu;
-  metaCache: WeakMap<Element, EntranceMeta>;
   mountAt: number;
   owner: object;
   reducedMotion: boolean;
@@ -59,7 +57,6 @@ export const createShadowPlaneUpdate = ({
   getCameraOrigin,
   getCameraScale,
   gpu,
-  metaCache,
   mountAt,
   owner,
   reducedMotion,
@@ -114,44 +111,33 @@ export const createShadowPlaneUpdate = ({
     if (oak) {
       sig += `oak:${cameraScale}:${data[WAVE.progress]}:${data[WAVE.direction]}|`;
     }
-    let anyEntranceActive = false;
     if (!hidden) {
+      const { active, fadeAlpha, riseLift } = readEntranceState({
+        cameraScale,
+        entranceStartedAt,
+        held,
+        now,
+        reducedMotion,
+      });
+      if (active) {
+        wakeLamp();
+      }
       for (const proxy of proxies) {
         if (!proxy.planeOwned || proxy.opacity <= 0.005) {
           continue;
         }
-        const { active, fadeAlpha, meta, riseLift, riseRemaining } =
-          readEntranceState({
-            cameraScale,
-            entranceStartedAt,
-            held,
-            metaCache,
-            now,
-            proxy,
-            reducedMotion,
-          });
-        if (active) {
-          anyEntranceActive = true;
-        }
         const casterSig = writeShadowCaster(
           data,
           count,
-          cameraOrigin,
-          cameraScale,
           proxy,
           fadeAlpha,
-          riseLift,
-          riseRemaining,
-          meta
+          riseLift
         );
         if (casterSig !== null) {
           count += 1;
           sig += casterSig;
         }
       }
-    }
-    if (anyEntranceActive) {
-      wakeLamp();
     }
 
     if (sig === lastSignature) {

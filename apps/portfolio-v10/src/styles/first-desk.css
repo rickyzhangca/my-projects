@@ -1,0 +1,66 @@
+/*
+ * The opening by day (src/router/first-desk.tsx), drawn from the prerendered
+ * page alone. By night the desk waits in the dark instead (night-light.css).
+ * Only opacity and transform move, on the compositor, so a busy main thread
+ * cannot hold it up.
+ */
+.first-desk {
+  display: none;
+}
+:root[data-lamp-start] {
+  /* The desk under the lamp is white; the page without one is cream. */
+  --background1: #fff;
+}
+:root[data-lamp-start] .first-desk {
+  position: fixed;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* The pool of the lamp room, with the lamp at rest (desk-lamp-state.ts). */
+.first-desk-pool,
+.first-desk-dusk {
+  position: absolute;
+  inset: 0;
+}
+.first-desk-pool {
+  background: radial-gradient(circle 1000px at 30% 18%, var(--first-pool));
+}
+/* The room draws the same light over the page: they change places as its
+   first frame is up (`data-lamp-light`), with no fade between the two. */
+:root[data-lamp-start]:has([data-lamp-light]) .first-desk-pool {
+  visibility: hidden;
+}
+:root[data-lamp-start] [data-lamp-room] {
+  opacity: 0 !important;
+  transition: none !important;
+}
+:root[data-lamp-start] [data-lamp-light] {
+  opacity: 1 !important;
+}
+
+/* What the lamp has not reached yet: it goes from under the lamp outwards. */
+@keyframes first-desk-dusk {
+  to {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+.first-desk-dusk {
+  background: radial-gradient(
+    circle 1100px at 30% 18%,
+    rgb(74 82 104 / 0.06),
+    rgb(74 82 104 / 0.17) 45%,
+    rgb(74 82 104 / 0.27)
+  );
+  transform-origin: 30% 18%;
+  animation: first-desk-dusk 1100ms cubic-bezier(0.33, 0, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .first-desk-dusk {
+    display: none;
+  }
+}

@@ -6,6 +6,7 @@ import { CanvasSessionContext, getOpenItem } from "@/context/canvas-session";
 import { SITE_DESCRIPTION, SITE_TITLE } from "@/lib/site";
 
 import "../index.css";
+import { FirstDesk } from "./first-desk";
 import { useRootArticles } from "./root-articles";
 import { renderRootCanvas } from "./root-canvas";
 import { useRootLoader } from "./root-loader";
@@ -117,7 +118,10 @@ export default function Root() {
           It sits behind the canvas, which stays transparent until its cards
           rise over it; an error screen in the canvas covers it. */}
       {location.pathname === "/" && loader !== "gone" ? (
-        <PortfolioLoading leaving={loader === "leaving"} />
+        <>
+          <FirstDesk />
+          <PortfolioLoading leaving={loader === "leaving"} />
+        </>
       ) : null}
       {hasCanvas
         ? renderRootCanvas({

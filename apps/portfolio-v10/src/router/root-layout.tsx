@@ -12,7 +12,7 @@ import { cursorModeAtom, DEFAULT_CURSOR_MODE } from "@/context/atoms";
 
 import {
   CSS_LAYER_ORDER,
-  NOCTURNE_FIRST_PAINT,
+  FIRST_PAINT,
   NOCTURNE_FIRST_PAINT_STYLE,
 } from "./root-first-paint";
 
@@ -49,7 +49,7 @@ export function Layout({ children }: { children: ReactNode }) {
           {CSS_LAYER_ORDER}
         </style>
         <style>{NOCTURNE_FIRST_PAINT_STYLE}</style>
-        <script>{NOCTURNE_FIRST_PAINT}</script>
+        <script>{FIRST_PAINT}</script>
         <Meta />
         <Links />
       </head>

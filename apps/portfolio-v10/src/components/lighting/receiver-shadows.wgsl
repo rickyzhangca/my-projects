@@ -212,7 +212,7 @@ fn evalReceiverShadowNocturne(
   if (nocturne <= 0.001) {
     return evalReceiverShadow(p, zr, lamp, casters);
   }
-  let maxReachMult = mix(1.6, 3.8, nocturne);
+  let maxReachMult = mix(1.6, 2.4, nocturne);
   let lampDist = length(lamp - vec3f(p, zr));
   let falloffSpan = mix(lamp.z * 1.9, max(lamp.z * 6.4, 1100.0), nocturne);
   let falloff = 1.0 / (1.0 + pow(lampDist / max(falloffSpan, 1.0), 2.0));

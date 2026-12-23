@@ -8,6 +8,7 @@ export {
   isLampPaused,
   isLampSceneHidden,
   pauseLamp,
+  settleNight,
   syncPausedLampNow,
 } from "./desk-lamp-lifecycle";
 export type { LampPhase, LampPosition } from "./desk-lamp-listeners";

@@ -1,5 +1,3 @@
-import type { DeskProxy } from "./desk-proxies-types";
-
 export const MAX_CASTERS = 64;
 
 export const HEADER_FLOATS = 28;
@@ -15,24 +13,19 @@ export const MAX_PLANE_DIM = 2048;
 
 export const FADE_IN_MS = 700;
 
-/** These match `canvas-item-land` and `canvas-item-fade` in the styles. */
-export const ENTRANCE_RISE_MS = 820;
+/** As in `src/lib/canvas-entrance.ts`, which the shader check cannot import. */
+export const ENTRANCE_FALL_MS = 1150;
 
-export const ENTRANCE_RISE_OFFSET_PX = 30;
-
-/** Held over the desk, a card is nearer the eye. */
-export const ENTRANCE_RISE_SCALE_DELTA = 0.06;
-
-/** How high it starts, in desk px: its shadow lies off to the side, and soft. */
-export const ENTRANCE_LIFT_PX = 90;
+/** How high the scene starts, in desk px: its shadows lie wide and soft. */
+export const ENTRANCE_LIFT_PX = 120;
 
 /**
  * The plane fills the whole footprint behind each card, so the shadow follows
- * the card's own 150ms fade a little late, or it shows through the card.
+ * the card's own fade a little late, or it shows through the card.
  */
-export const ENTRANCE_SHADOW_DELAY_MS = 50;
+export const ENTRANCE_SHADOW_DELAY_MS = 90;
 
-export const ENTRANCE_SHADOW_FADE_MS = 200;
+export const ENTRANCE_SHADOW_FADE_MS = 320;
 
 export const ENTRANCE_REDUCED_DELAY_MS = 140;
 
@@ -45,8 +38,8 @@ export const smoothstep = (t: number) => {
   return c * c * (3 - 2 * c);
 };
 
-/** Exact solver for CSS `cubic-bezier(0.2, 0.7, 0.2, 1)` used by `canvas-item-land`. */
-export const easeOutRise = (t: number) => {
+/** Solves `cubic-bezier(0.22, 0.5, 0.2, 1)`, the curve of `canvas-item-fall`. */
+export const easeFall = (t: number) => {
   if (t <= 0) {
     return 0;
   }
@@ -56,108 +49,42 @@ export const easeOutRise = (t: number) => {
   let u = t ** 0.4;
   for (let i = 0; i < 4; i += 1) {
     const inv = 1 - u;
-    const x = 3 * inv * inv * u * 0.2 + 3 * inv * u * u * 0.2 + u * u * u;
-    const dx = 3 * inv * inv * 0.2 + 3 * u * u * 0.8;
+    const x = 3 * inv * inv * u * 0.22 + 3 * inv * u * u * 0.2 + u * u * u;
+    const dx =
+      3 * inv * inv * 0.22 + 6 * inv * u * (0.2 - 0.22) + 3 * u * u * 0.8;
     u = Math.min(1, Math.max(0, u - (x - t) / dx));
   }
   const inv = 1 - u;
-  return 3 * inv * inv * u * 0.7 + 3 * inv * u * u + u * u * u;
+  return 3 * inv * inv * u * 0.5 + 3 * inv * u * u + u * u * u;
 };
 
-export interface EntranceMeta {
-  delayMs: number;
-  hasOrigin: boolean;
-  originX: number;
-  originY: number;
-  tiltRad: number;
-}
-
-export const WHITESPACE_RE = /\s+/u;
-
-export const DEFAULT_ENTRANCE_META: EntranceMeta = {
-  delayMs: 0,
-  hasOrigin: false,
-  originX: 0,
-  originY: 0,
-  tiltRad: 0,
-};
-
-export const readEntranceMeta = (
-  itemRoot: Element | null,
-  cache: WeakMap<Element, EntranceMeta>
-): EntranceMeta => {
-  if (!itemRoot) {
-    return DEFAULT_ENTRANCE_META;
-  }
-  const cached = cache.get(itemRoot);
-  if (cached !== undefined) {
-    return cached;
-  }
-  let meta = DEFAULT_ENTRANCE_META;
-  if (itemRoot instanceof HTMLElement) {
-    const delayMs =
-      Number.parseFloat(itemRoot.style.getPropertyValue("--entrance-delay")) ||
-      0;
-    const tiltDeg =
-      Number.parseFloat(itemRoot.style.getPropertyValue("--entrance-tilt")) ||
-      0;
-    const parts = itemRoot.style.transformOrigin.trim().split(WHITESPACE_RE);
-    const ox = Number.parseFloat(parts[0] ?? "");
-    const oy = Number.parseFloat(parts[1] ?? "");
-    const hasOrigin = Number.isFinite(ox) && Number.isFinite(oy);
-    meta = {
-      delayMs,
-      hasOrigin,
-      originX: hasOrigin ? ox : 0,
-      originY: hasOrigin ? oy : 0,
-      tiltRad: (tiltDeg * Math.PI) / 180,
-    };
-  }
-  cache.set(itemRoot, meta);
-  return meta;
-};
-
+/**
+ * A shadow stays where its item will lie and closes in under it: only its
+ * height changes. The item's own larger, further out look is perspective.
+ */
 export const readEntranceState = ({
   cameraScale,
   entranceStartedAt,
   held,
-  metaCache,
   now,
-  proxy,
   reducedMotion,
 }: {
   cameraScale: number;
   entranceStartedAt: number | null;
   held: boolean;
-  metaCache: WeakMap<Element, EntranceMeta>;
   now: number;
-  proxy: DeskProxy;
   reducedMotion: boolean;
 }) => {
-  let active = false;
-  let fadeAlpha = 1;
-  let riseLift = 0;
-  let riseRemaining = 0;
-  let meta = DEFAULT_ENTRANCE_META;
-  if (entranceStartedAt !== null) {
-    meta = readEntranceMeta(proxy.itemRoot, metaCache);
-    const delay = reducedMotion ? 0 : meta.delayMs;
-    const age = Math.max(0, now - entranceStartedAt - delay);
-    const shadowDelay = reducedMotion
-      ? ENTRANCE_REDUCED_DELAY_MS
-      : ENTRANCE_SHADOW_DELAY_MS;
-    const shadowFade = reducedMotion
-      ? ENTRANCE_REDUCED_FADE_MS
-      : ENTRANCE_SHADOW_FADE_MS;
-    fadeAlpha = smoothstep((age - shadowDelay) / shadowFade);
-    if (!reducedMotion && held && age < ENTRANCE_RISE_MS) {
-      riseRemaining = 1 - easeOutRise(age / ENTRANCE_RISE_MS);
-      riseLift = riseRemaining * ENTRANCE_LIFT_PX * cameraScale;
-    }
-    if (fadeAlpha < 1 || riseRemaining > 1e-4) {
-      active = true;
-    }
+  if (entranceStartedAt === null) {
+    return { active: false, fadeAlpha: 1, riseLift: 0 };
   }
-
-  return { active, fadeAlpha, meta, riseLift, riseRemaining };
+  const age = Math.max(0, now - entranceStartedAt);
+  const fadeAlpha = reducedMotion
+    ? smoothstep((age - ENTRANCE_REDUCED_DELAY_MS) / ENTRANCE_REDUCED_FADE_MS)
+    : smoothstep((age - ENTRANCE_SHADOW_DELAY_MS) / ENTRANCE_SHADOW_FADE_MS);
+  const isFalling = !reducedMotion && held && age < ENTRANCE_FALL_MS;
+  const riseLift = isFalling
+    ? (1 - easeFall(age / ENTRANCE_FALL_MS)) * ENTRANCE_LIFT_PX * cameraScale
+    : 0;
+  return { active: fadeAlpha < 1 || isFalling, fadeAlpha, riseLift };
 };

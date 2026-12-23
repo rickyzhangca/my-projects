@@ -6,6 +6,8 @@ export type ColorScheme = "auto" | "light" | "dark";
 export const COLOR_SCHEME_STORAGE_KEY = "color-scheme";
 export const DARK_SCHEME_QUERY = "(prefers-color-scheme: dark)";
 export const NOCTURNE_START_ATTRIBUTE = "data-nocturne-start";
+/** Its counterpart by day: the lamp is about to come on over the desk. */
+export const LAMP_START_ATTRIBUTE = "data-lamp-start";
 
 export const isColorScheme = (value: unknown): value is ColorScheme =>
   value === "auto" || value === "light" || value === "dark";

@@ -7,8 +7,8 @@ export const PIXEL_SCALE_STEP = 0.25;
  * within a few pixels of its resting place, then deepen smoothly as it lands
  * instead of baking a full resting-position shadow before the entrance starts.
  */
-export const RECEIVER_ENTRANCE_DELAY_MS = 160;
-export const RECEIVER_ENTRANCE_FADE_MS = 360;
+export const RECEIVER_ENTRANCE_DELAY_MS = 380;
+export const RECEIVER_ENTRANCE_FADE_MS = 620;
 export const MAX_RECEIVER_ENTRANCE_MS = 1600;
 
 /**

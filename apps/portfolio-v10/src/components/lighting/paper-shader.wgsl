@@ -633,7 +633,7 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
     let edge = clamp(p, vec2f(0.0), paper.size);
     let lift = curlField(edge).x;
     let toward = lamp.xy - p;
-    let maxReachMult = mix(MAX_SHADOW_REACH, 3.8, nocturne);
+    let maxReachMult = mix(MAX_SHADOW_REACH, 2.4, nocturne);
     let softness = 1.0 + lift * (0.6 + nocturne * 0.2);
     let rawReach = min(
       length(toward) * lift / max(lamp.z - lift, 1.0),

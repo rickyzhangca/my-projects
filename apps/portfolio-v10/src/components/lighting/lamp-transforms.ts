@@ -122,3 +122,17 @@ export const screenLinear = (
   cache.linear.set(element, linear);
   return linear;
 };
+
+/**
+ * How much larger than at rest the entrance shows an element: its item's
+ * wrapper has a transform only while the scene falls. Without this every
+ * canvas on the desk was reallocated three times on the way down.
+ */
+export const getFallScale = (element: Element, cache: TransformCache) => {
+  const wrapper = element.closest(".canvas-entrance-item");
+  if (!wrapper) {
+    return 1;
+  }
+  const { a, b, c, d } = ownLinear(wrapper, cache);
+  return Math.sqrt(Math.abs(a * d - b * c)) || 1;
+};

@@ -31,7 +31,7 @@ const LEGEND_STYLE = {
  */
 const INK_STYLE = {
   color:
-    "color-mix(in srgb, #353840, #8c929d calc(var(--night-surface, 0) * 100%))",
+    "color-mix(in srgb, #353840, #c6ccd8 calc(var(--night-surface, 0) * 100%))",
 } as const;
 
 /**
