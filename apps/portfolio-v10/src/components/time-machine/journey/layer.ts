@@ -39,6 +39,9 @@ const buildLayer = async (): Promise<JourneyLayer> => {
     "position:fixed;inset:0;width:100%;height:100%;z-index:4;pointer-events:none";
   canvas.setAttribute("aria-hidden", "true");
   canvas.dataset.timeMachineJourney = "";
+  // The toolbar's glass comes back as the car does, and takes a picture of what
+  // is around it: this canvas in it held the page up for 60ms at 5K.
+  canvas.dataset.glassSkip = "";
   const gl = canvas.getContext("webgl2", {
     alpha: true,
     antialias: true,
