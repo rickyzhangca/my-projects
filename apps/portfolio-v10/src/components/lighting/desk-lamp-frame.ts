@@ -26,7 +26,7 @@ export const tickLamp = (time: number) => {
     ? Math.max(0, Math.min((time - state.lastTime) / 1000, 0.1))
     : 1 / 60;
   state.lastTime = time;
-  const targetNocturne = targetNightMix();
+  const targetNocturne = state.nightHeld ? state.nocturneMix : targetNightMix();
   let transitioningNocturne = false;
   if (Math.abs(targetNocturne - state.nocturneMix) >= NOCTURNE_EPSILON) {
     const follow = 1 - Math.exp(-elapsed * NOCTURNE_TRANSITION_RATE);

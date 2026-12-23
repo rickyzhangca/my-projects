@@ -44,10 +44,11 @@ test("night falls as a light going off and another coming on", async ({
   await waitForCanvasEntrance(page);
   const root = page.locator("html");
   await page.emulateMedia({ colorScheme: "dark" });
-  await expect(root).toHaveAttribute("data-night-falls", "");
-  expect(await page.evaluate(veilAnimation)).toBe(
-    "night-lamp-off, night-light"
-  );
+  // The day's light stays until the dark hides the change.
+  await expect(root).toHaveAttribute("data-night-falls", "dark");
+  await expect(root).toHaveAttribute("data-night-falls", "light");
+  await expect(root).toHaveCSS("--night", "1");
+  expect(await page.evaluate(veilAnimation)).toBe("night-light");
   await expect(root).not.toHaveAttribute("data-night-falls");
   expect(await page.evaluate(veilAnimation)).toBe("none");
 });
