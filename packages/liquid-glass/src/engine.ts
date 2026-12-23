@@ -18,6 +18,8 @@
 
 // FORK: changed from upstream (marked FORK): `curve` on GlassLens and its `blob`, corners that ease
 // into their edges (glass-corner.ts). Without it they are circles, as upstream's.
+// `live` surroundings are never read back to the CPU, the shared canvas grows in steps, and glass under
+// `data-glass-still` is not drawn anew.
 
 import { fitCorner } from './glass-corner'
 
@@ -1925,6 +1927,8 @@ function createEngine(): GlassEngine | null {
    * The canvas only grows, and is read on the CPU (it is never drawn on the GPU).
    */
   const GLANCE = 0.25
+  /** FORK: the steps the shared GL canvas grows in, device px. */
+  const GROWTH = 512
   const GLANCE_APART = 2
   const glance = document.createElement('canvas')
   const glanceCtx = glance.getContext('2d', { willReadFrequently: true })
@@ -2843,17 +2847,22 @@ function createEngine(): GlassEngine | null {
         // goes on from what it shows on this frame. `live` glass takes one picture after another,
         // and goes from each to the next at an even pace, in the time between two.
         if (a.since && now - a.since >= a.over) settle(a)
-        const over = Math.max(0, f.live ? Math.min(MIRROR.fade, AROUND_EVERY) : MIRROR.fade)
+        // FORK: with a new picture on every frame there is no time between two, and nothing to fade.
+        const everyFrame = f.live && now - a.at < 50
+        const over = everyFrame ? 0 : Math.max(0, f.live ? Math.min(MIRROR.fade, AROUND_EVERY) : MIRROR.fade)
         const same = a.pic.tex !== null && a.w === aw && a.h === ah && a.reach === reach
-        const glanced = over > 0 ? glanceOf(around.canvas) : null
-        if (same && glanced && a.glance && unlike(glanced, a.glance) && mixerOf()) {
+        // FORK: `live` glass always goes over to its new picture, without a glance at it: reading
+        // it back on every frame held the main thread up until the GPU had caught up.
+        const glanced = over > 0 && !f.live ? glanceOf(around.canvas) : null
+        const isNew = f.live ? over > 0 : glanced && a.glance && unlike(glanced, a.glance)
+        if (same && isNew && mixerOf()) {
           begun = true
           a.since = now
           a.over = over
           a.even = !!f.live
           a.dx = ((m.left - a.left) * AROUND_SCALE) / aw
           a.dy = (-(m.top - a.top) * AROUND_SCALE) / ah
-        } else if (!same) a.since = 0
+        } else if (!same || everyFrame) a.since = 0
         a.glance = glanced
         a.w = aw
         a.h = ah
@@ -3034,8 +3043,10 @@ function createEngine(): GlassEngine | null {
     on.sent = sent.slice()
     // The shared GL canvas only grows; each view is drawn into its bottom-left corner.
     if (glCanvas.width < devW || glCanvas.height < devH) {
-      glCanvas.width = Math.max(glCanvas.width, devW)
-      glCanvas.height = Math.max(glCanvas.height, devH)
+      // FORK: in steps: giving it a new size waits for the GPU, and glass a few px larger than
+      // any before it should not hold a frame up.
+      glCanvas.width = Math.max(glCanvas.width, Math.ceil(devW / GROWTH) * GROWTH)
+      glCanvas.height = Math.max(glCanvas.height, Math.ceil(devH / GROWTH) * GROWTH)
     }
     gl.viewport(0, 0, devW, devH)
     // What lies beneath, what rides on top and what surrounds the glass: the pictures taken on
@@ -3184,6 +3195,10 @@ function createEngine(): GlassEngine | null {
       // not drawn: its fade is over by the time it is seen again.)
       let fading = turning.delete(v)
       if (!v.visible) continue
+      // FORK: glass on its way out (`data-glass-still` on it or round it) keeps the picture it
+      // has: a new one is a walk of the whole page, for what is about to be gone. What it was
+      // told meanwhile it does once it may.
+      if (v.canvas.closest('[data-glass-still]')) continue
       const again = v.repaint === true
       // What surrounds it has changed (`around`): its picture of that is due, and the glass is
       // drawn for it as for a fade, with the layers it has. Glass that mirrors nothing has none.

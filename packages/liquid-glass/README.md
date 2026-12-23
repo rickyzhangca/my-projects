@@ -31,6 +31,7 @@ What the fork adds so far:
 - `GlassLayer`, and `GlassCard`, through `optics.shadowAdapt`, and popups through `morph.shadowAdapt`: the shadow follows what is under the glass (`glass-adapt.ts`).
 - Corners: glass takes the curve of its host's corners, not only their radius (`corner-shape: superellipse(k)`, `glass-corner.ts`), and pictures of the page show it. Without `corner-shape`, corners are circles as upstream's.
 - From `portfolio-v10`: pictures of the page walk into `data-glass-overflow` boxes, `reflection.live` updates every frame, the lens lands on a translucent highlight's shown colour and follows a day/night change, `GlassTabs` takes `labelClassNames`, a `GlassBadge` at `speed={0}` holds still, `RangeSlider` takes `trackColor`, the controls' tracks are translucent and the wave keeps its screens' alpha.
+- Pace: `live` surroundings go straight to their new picture instead of being read back and faded, the shared WebGL canvas grows in steps, and `data-glass-still` on an element keeps the glass in it as it is (put it on what is fading out).
 - `useGlassPopup({ morph })`: `GlassMorphTune`, one popup's own motion, corners, frost and optics. An element marked `data-glass-hero` grows out of the control into its place.
 
 ## Following upstream
