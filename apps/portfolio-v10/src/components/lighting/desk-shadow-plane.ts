@@ -3,7 +3,7 @@ import type { createStore } from "jotai";
 import { deskBackgroundAtom } from "@/context/atoms";
 import { RENDER_PASS_INDEX } from "@/lib/render-pass";
 
-import { loadLaminateMapOrFlat } from "./desk-laminate-map";
+import { createLaminateMap } from "./desk-laminate-map";
 import { subscribeLamp, wakeLamp } from "./desk-lamp";
 import { setOakDesk } from "./desk-lamp-rig";
 import { createMaterialWave } from "./desk-material-wave";
@@ -54,11 +54,7 @@ export const runDeskShadowPlane = (
     if (abort.signal.aborted) {
       return;
     }
-    const laminate = await loadLaminateMapOrFlat(gpu.device);
-    if (abort.signal.aborted) {
-      laminate.destroy();
-      return;
-    }
+    const laminate = createLaminateMap(gpu.device);
     const buffer = gpu.device.createBuffer({
       size: TOTAL_FLOATS * 4,
       usage: UNIFORM_USAGE,

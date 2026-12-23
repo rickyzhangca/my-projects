@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import { buildLaminateMips, downsampleLaminate } from "./desk-laminate-map";
+import { createLaminateTile, LAMINATE_MAX_SLOPE } from "./desk-laminate-tile";
 
 type Texel = [number, number, number];
 const even = (count: number): Texel[] =>
@@ -32,11 +33,43 @@ describe("desk laminate mips", () => {
       ])
     );
     expect(next.data[0]).toBe(128);
-    expect(next.data[2]).toBeGreaterThan(158);
+    // Slopes this slight move an even roughness by less than a step.
+    const smooth = downsampleLaminate(level(even(4))).data[2];
+    expect(next.data[2]).toBeGreaterThanOrEqual(smooth);
   });
 
   it("builds every level down to one texel", () => {
     const mips = buildLaminateMips(level(even(16)));
     expect(mips.map((mip) => mip.size)).toEqual([4, 2, 1]);
+  });
+});
+
+describe("desk laminate tile", () => {
+  const tile = createLaminateTile();
+
+  it("has the relief and roughness the desk is lit with, and no lean", () => {
+    let slopes = 0;
+    let squares = 0;
+    let roughness = 0;
+    let peak = 0;
+    const texels = tile.size ** 2;
+    for (let i = 0; i < texels * 4; i += 4) {
+      const x = ((tile.data[i] - 128) / 127) * LAMINATE_MAX_SLOPE;
+      const y = ((tile.data[i + 1] - 128) / 127) * LAMINATE_MAX_SLOPE;
+      slopes += x + y;
+      squares += x * x + y * y;
+      peak = Math.max(peak, Math.abs(x), Math.abs(y));
+      roughness += tile.data[i + 2] / 255;
+    }
+    expect(slopes / texels).toBeCloseTo(0, 5);
+    expect(Math.sqrt(squares / texels)).toBeCloseTo(0.001_65, 4);
+    expect(peak).toBeLessThan(LAMINATE_MAX_SLOPE);
+    expect(roughness / texels).toBeCloseTo(0.62, 2);
+  });
+
+  it("is the same on every visit", () => {
+    expect(createLaminateTile().data.subarray(0, 64)).toEqual(
+      tile.data.subarray(0, 64)
+    );
   });
 });

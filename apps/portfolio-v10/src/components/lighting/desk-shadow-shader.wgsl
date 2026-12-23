@@ -52,13 +52,13 @@ struct Globals {
 }
 
 @group(0) @binding(0) var<uniform> g: Globals;
-// The desk's laminate (tools/blender/desk-laminate-bake.py): rg slopes,
+// The desk's laminate (desk-laminate-tile.ts): rg slopes,
 // b roughness, one texel per desk px, tiling; mipped with Toksvig roughness.
 @group(0) @binding(1) var laminateTex: texture_2d<f32>;
 @group(0) @binding(2) var laminateSampler: sampler;
 @group(0) @binding(3) var fibreTex: texture_2d<f32>;
 const LAMINATE_TILE = 512.0;
-const LAMINATE_MAX_SLOPE = 0.08;
+const LAMINATE_MAX_SLOPE = 0.012;
 const OAK_SLOPE_SCALE = 1600.0;
 override RELIEF_ONLY: bool = false;
 // The day desk's white, for the light the relief turns toward the lamp.

@@ -168,24 +168,6 @@ ASSETS = dict(
             },
         ),
         (
-            "src/assets/desk/desk-laminate.webp",
-            {
-                "bake": "tools/blender/desk-laminate-bake.py",
-                "encoding": "webp-lossless",
-                "channels": {
-                    "r": "slope x: (v - 128) / 127 * 0.08",
-                    "g": "slope y (down the screen): (v - 128) / 127 * 0.08",
-                    "b": "roughness: v / 255",
-                },
-                "frame": {"space": "desk tile, repeats", "pxPerTexel": 1},
-                "shared": {
-                    "maxSlope": {"value": 0.08, "file": "src/components/lighting/desk-shadow-shader.wgsl", "name": "LAMINATE_MAX_SLOPE"},
-                    "maxSlopeTs": {"value": 0.08, "file": "src/components/lighting/desk-laminate-map.ts", "name": "LAMINATE_MAX_SLOPE"},
-                    "tile": {"value": 512, "file": "src/components/lighting/desk-shadow-shader.wgsl", "name": "LAMINATE_TILE"},
-                },
-            },
-        ),
-        (
             "src/assets/id1/id1-maps.webp",
             {
                 "bake": ID1_BAKE,

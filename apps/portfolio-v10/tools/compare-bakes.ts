@@ -1,9 +1,9 @@
 /**
  * Blender Cycles vs the app's WebGPU shader, same object, light and camera:
- * the desk laminate under a low point light. Cycles renders the baked
+ * the desk laminate under a low point light. Cycles renders its
  * normals as real geometry (tools/blender/compare-laminate.py); headless
  * Chromium runs desk-shadow-shader.wgsl itself over the same 512 px tile.
- * A flipped axis, a sign or a wrong scale in the bake's encoding or the
+ * A flipped axis, a sign or a wrong scale in the tile's encoding or the
  * shader's decoding shows as a low correlation; the report also gives the
  * error as PSNR over the relief's peak.
  *
@@ -41,6 +41,8 @@ const blender = spawnSync(
     out,
     "--light",
     light.join(","),
+    "--stock",
+    path,
     ...(oak ? ["--oak"] : []),
   ],
   { encoding: "utf8" }
