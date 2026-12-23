@@ -6,6 +6,8 @@ import { lightingModeAtom, renderPassAtom } from "@/context/atoms";
 import { setLightingMode, setRenderPass } from "./desk-lamp";
 
 export const ROOM_FADE_MS = 700;
+/** The lamp going off and the tube coming on (night-light.css). */
+const NIGHT_FALL_MS = 1400;
 const DESK_COLOR =
   "color-mix(in oklab, #fff, #080a0e calc(var(--night) * 100%))";
 
@@ -20,8 +22,20 @@ export const useRoomDocument = () => {
   useLayoutEffect(() => {
     setLightingMode(lightingMode);
     const root = document.documentElement;
+    const wasDay = root.dataset.lighting === "lamp";
     root.classList.toggle("dark", lightingMode === "nocturne");
     root.dataset.lighting = lightingMode;
+    if (!(wasDay && lightingMode === "nocturne")) {
+      return;
+    }
+    root.dataset.nightFalls = "";
+    const timer = window.setTimeout(() => {
+      delete root.dataset.nightFalls;
+    }, NIGHT_FALL_MS);
+    return () => {
+      window.clearTimeout(timer);
+      delete root.dataset.nightFalls;
+    };
   }, [lightingMode]);
 
   useEffect(

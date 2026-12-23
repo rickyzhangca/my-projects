@@ -62,6 +62,7 @@ const CanvasScene = ({ initialItems }: Pick<CanvasProps, "initialItems">) => {
     isCoarsePointer,
     isDragging,
     isLampOn,
+    isNightEntrance,
     lightweight,
     lightingMode,
     lockAxisX,
@@ -77,6 +78,9 @@ const CanvasScene = ({ initialItems }: Pick<CanvasProps, "initialItems">) => {
         className="relative h-full w-full overflow-clip"
         data-desk-frame=""
         data-entrance={entrance === "done" ? undefined : entrance}
+        data-entrance-night={
+          isNightEntrance && entrance !== "done" ? "" : undefined
+        }
         data-lightweight={lightweight ? "" : undefined}
         onPointerDownCapture={interaction.cancelPendingPan}
         onWheelCapture={interaction.cancelPendingPan}

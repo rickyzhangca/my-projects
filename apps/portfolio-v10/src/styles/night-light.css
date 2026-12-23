@@ -1,0 +1,77 @@
+/*
+ * By night nothing arrives: it all lies there in the dark, and the tube
+ * beyond the lower left corner comes on. This is the dark, three pages wide,
+ * drawn off the desk the way light crosses it. Only a transform moves, on the
+ * compositor; the lit desk under it never redraws. Above the room (z 40),
+ * below the toolbar (z 50).
+ */
+/* From 200% on, it would no longer reach the page's far edges. */
+@keyframes night-light {
+  from {
+    transform: translate3d(-194%, 194%, 0) scale(3);
+  }
+}
+@keyframes night-lamp-off {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes night-light-fade {
+  to {
+    opacity: 0;
+  }
+}
+
+:root:is([data-lighting="nocturne"], [data-nocturne-start])
+  [data-desk-frame][data-entrance]::after,
+:root[data-lighting="nocturne"][data-night-falls]
+  [data-desk-frame]:not([data-entrance])::after {
+  position: absolute;
+  inset: 0;
+  z-index: 45;
+  content: "";
+  pointer-events: none;
+  /* To the page's far corner is a third of the way across. */
+  background: linear-gradient(
+    to top right in oklab,
+    rgb(8 10 14 / 0) 34%,
+    rgb(8 10 14 / 0.1) 38%,
+    rgb(8 10 14 / 0.5) 48%,
+    rgb(8 10 14 / 0.88) 58%,
+    rgb(8 10 14) 66%
+  );
+  transform: scale(3);
+  transform-origin: 0 100%;
+  will-change: transform;
+}
+:root:is([data-lighting="nocturne"], [data-nocturne-start])
+  [data-entrance="waiting"][data-desk-frame]::after {
+  background: rgb(8 10 14);
+}
+:root[data-lighting="nocturne"]
+  [data-entrance="playing"][data-desk-frame]::after {
+  animation: night-light 1320ms cubic-bezier(0.3, 0.24, 0.4, 1) both;
+}
+[data-entrance="playing"][data-entrance-night] .canvas-entrance-item {
+  animation: none;
+}
+
+/* The lamp goes off before the tube comes on. */
+:root[data-lighting="nocturne"][data-night-falls]
+  [data-desk-frame]:not([data-entrance])::after {
+  animation:
+    night-lamp-off 180ms cubic-bezier(0.4, 0, 0.6, 1) backwards,
+    night-light 1200ms cubic-bezier(0.3, 0.24, 0.4, 1) 160ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-lighting="nocturne"]
+    [data-entrance="playing"][data-desk-frame]::after {
+    background: rgb(8 10 14);
+    animation: night-light-fade 600ms ease-out both;
+  }
+  :root[data-lighting="nocturne"][data-night-falls]
+    [data-desk-frame]:not([data-entrance])::after {
+    display: none;
+  }
+}

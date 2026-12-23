@@ -18,7 +18,9 @@ export const holdLampShadows = (held: boolean) => {
   }
   state.shadowsHeld = held;
   if (held) {
-    state.entranceStartedAt = performance.now();
+    // By night the scene does not rise: light finds it lying there
+    // (night-light.css), with its shadows.
+    state.entranceStartedAt = targetNightMix() < 1 ? performance.now() : null;
   }
   state.wake();
 };
