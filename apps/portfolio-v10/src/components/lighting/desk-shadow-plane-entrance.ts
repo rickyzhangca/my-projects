@@ -15,22 +15,24 @@ export const MAX_PLANE_DIM = 2048;
 
 export const FADE_IN_MS = 700;
 
-/** Matches `canvas-item-rise` (820ms) and `canvas-item-fade` (360ms) in index.css. */
+/** These match `canvas-item-land` and `canvas-item-fade` in the styles. */
 export const ENTRANCE_RISE_MS = 820;
 
-export const ENTRANCE_RISE_OFFSET_PX = 28;
+export const ENTRANCE_RISE_OFFSET_PX = 30;
 
+/** Held over the desk, a card is nearer the eye. */
 export const ENTRANCE_RISE_SCALE_DELTA = 0.06;
 
-/**
- * DeskShadowPlane fills the entire footprint behind each card; delaying its
- * shadow until the card's opacity fade (~95% opaque at 220ms) keeps solid
- * shadows from bleeding through translucent rising papers, then deepens them
- * smoothly as the card settles onto the desk.
- */
-export const ENTRANCE_SHADOW_DELAY_MS = 220;
+/** How high it starts, in desk px: its shadow lies off to the side, and soft. */
+export const ENTRANCE_LIFT_PX = 90;
 
-export const ENTRANCE_SHADOW_FADE_MS = 380;
+/**
+ * The plane fills the whole footprint behind each card, so the shadow follows
+ * the card's own 150ms fade a little late, or it shows through the card.
+ */
+export const ENTRANCE_SHADOW_DELAY_MS = 50;
+
+export const ENTRANCE_SHADOW_FADE_MS = 200;
 
 export const ENTRANCE_REDUCED_DELAY_MS = 140;
 
@@ -43,7 +45,7 @@ export const smoothstep = (t: number) => {
   return c * c * (3 - 2 * c);
 };
 
-/** Exact solver for CSS `cubic-bezier(0.16, 1, 0.3, 1)` used by `canvas-item-rise`. */
+/** Exact solver for CSS `cubic-bezier(0.2, 0.7, 0.2, 1)` used by `canvas-item-land`. */
 export const easeOutRise = (t: number) => {
   if (t <= 0) {
     return 0;
@@ -54,12 +56,12 @@ export const easeOutRise = (t: number) => {
   let u = t ** 0.4;
   for (let i = 0; i < 4; i += 1) {
     const inv = 1 - u;
-    const x = 3 * inv * inv * u * 0.16 + 3 * inv * u * u * 0.3 + u * u * u;
-    const dx =
-      3 * inv * inv * 0.16 + 6 * inv * u * (0.3 - 0.16) + 3 * u * u * 0.7;
+    const x = 3 * inv * inv * u * 0.2 + 3 * inv * u * u * 0.2 + u * u * u;
+    const dx = 3 * inv * inv * 0.2 + 3 * u * u * 0.8;
     u = Math.min(1, Math.max(0, u - (x - t) / dx));
   }
-  return 1 - (1 - u) ** 3;
+  const inv = 1 - u;
+  return 3 * inv * inv * u * 0.7 + 3 * inv * u * u + u * u * u;
 };
 
 export interface EntranceMeta {
@@ -150,7 +152,7 @@ export const readEntranceState = ({
     fadeAlpha = smoothstep((age - shadowDelay) / shadowFade);
     if (!reducedMotion && held && age < ENTRANCE_RISE_MS) {
       riseRemaining = 1 - easeOutRise(age / ENTRANCE_RISE_MS);
-      riseLift = riseRemaining * 14 * cameraScale;
+      riseLift = riseRemaining * ENTRANCE_LIFT_PX * cameraScale;
     }
     if (fadeAlpha < 1 || riseRemaining > 1e-4) {
       active = true;
