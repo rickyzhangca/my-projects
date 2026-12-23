@@ -86,13 +86,6 @@ const CanvasScene = ({ initialItems }: Pick<CanvasProps, "initialItems">) => {
         onWheelCapture={interaction.cancelPendingPan}
         ref={viewport.containerRef}
       >
-        {/* Unified z = 0 bare-desk shadow plane sits behind all cards. */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-0"
-          data-desk-shadow-host=""
-          ref={shadowHostRef}
-        />
         <TransformWrapper
           centerOnInit={false}
           doubleClick={{ disabled: true, mode: "zoomIn" }}
@@ -118,37 +111,47 @@ const CanvasScene = ({ initialItems }: Pick<CanvasProps, "initialItems">) => {
         >
           {() => (
             <>
-              <TransformComponent
-                contentClass="relative !w-full !h-full"
-                contentProps={GLASS_OVERFLOW_PROPS}
-                wrapperClass="relative z-10 !w-full !h-full !overflow-clip touch-none [&_img]:[-webkit-touch-callout:none]"
-              >
-                <CanvasEntranceSettledContext.Provider
-                  value={entrance === "done"}
-                >
-                  <LampDeskContext.Provider value={desk}>
-                    {renderCanvasItems(scene)}
-                  </LampDeskContext.Provider>
-                </CanvasEntranceSettledContext.Provider>
-                <AnimatePresence>
-                  {renderDofOverlays({
-                    lightweight,
-                    focusedItemId: state.focusedItemId,
-                    isLampOn,
-                    items: state.items,
-                    lightingMode,
-                    overlays,
-                    registerDofBackdrop,
-                    viewport,
-                  })}
-                </AnimatePresence>
-              </TransformComponent>
-              {desk ? (
-                <desk.DeskLampRoom
-                  onShadowsCast={handleLampShadowsCast}
-                  shadowHostRef={shadowHostRef}
+              {/* All the light falls on; day and night turn it as one. */}
+              <div className="absolute inset-0" data-desk-scene="">
+                {/* Unified z = 0 bare-desk shadow plane sits behind all cards. */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 z-0"
+                  data-desk-shadow-host=""
+                  ref={shadowHostRef}
                 />
-              ) : null}
+                <TransformComponent
+                  contentClass="relative !w-full !h-full"
+                  contentProps={GLASS_OVERFLOW_PROPS}
+                  wrapperClass="relative z-10 !w-full !h-full !overflow-clip touch-none [&_img]:[-webkit-touch-callout:none]"
+                >
+                  <CanvasEntranceSettledContext.Provider
+                    value={entrance === "done"}
+                  >
+                    <LampDeskContext.Provider value={desk}>
+                      {renderCanvasItems(scene)}
+                    </LampDeskContext.Provider>
+                  </CanvasEntranceSettledContext.Provider>
+                  <AnimatePresence>
+                    {renderDofOverlays({
+                      lightweight,
+                      focusedItemId: state.focusedItemId,
+                      isLampOn,
+                      items: state.items,
+                      lightingMode,
+                      overlays,
+                      registerDofBackdrop,
+                      viewport,
+                    })}
+                  </AnimatePresence>
+                </TransformComponent>
+                {desk ? (
+                  <desk.DeskLampRoom
+                    onShadowsCast={handleLampShadowsCast}
+                    shadowHostRef={shadowHostRef}
+                  />
+                ) : null}
+              </div>
               {renderCanvasChrome(scene)}
             </>
           )}

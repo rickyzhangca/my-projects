@@ -85,6 +85,17 @@ export const syncPausedLampNow = (isFirstSync = false) => {
   writeNightVariable(state.nocturneMix);
 };
 
+/** Takes the desk to its mode's light in one step, everything drawn at once. */
+export const settleNight = () => {
+  const now = performance.now();
+  state.nocturneMix = targetNightMix();
+  Object.assign(state.lamp, state.target ?? restingPosition());
+  updateLampLight();
+  runListeners(state.lit, now, 1 / 60);
+  writeNightVariable(state.nocturneMix);
+  state.wake();
+};
+
 /** Named pauses compose; the last release resumes at the current pointer. */
 export const pauseLamp = (isPaused: boolean, reason = "time-machine") => {
   const wasPaused = state.pauses.size > 0;

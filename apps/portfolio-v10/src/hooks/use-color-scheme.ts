@@ -1,6 +1,7 @@
 import { useStore } from "jotai";
 import { useEffect } from "react";
 
+import { turnLight } from "@/components/lighting/light-turn";
 import { colorSchemeAtom, lightingModeAtom } from "@/context/atoms";
 import {
   type ColorScheme,
@@ -37,7 +38,7 @@ export const useSystemColorScheme = () => {
       }
       const next = lightingModeForScheme("auto", query.matches);
       if (next !== mode) {
-        store.set(lightingModeAtom, next);
+        turnLight(next, () => store.set(lightingModeAtom, next));
       }
     };
     query.addEventListener("change", handleChange);

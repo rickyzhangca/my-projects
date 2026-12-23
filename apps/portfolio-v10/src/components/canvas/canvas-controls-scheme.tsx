@@ -11,6 +11,7 @@ import {
   useState,
 } from "react";
 
+import { turnLight } from "@/components/lighting/light-turn";
 import { colorSchemeAtom, lightingModeAtom } from "@/context/atoms";
 import { resolveLightingMode } from "@/hooks/use-color-scheme";
 import type { ColorScheme } from "@/lib/color-scheme";
@@ -81,19 +82,28 @@ export const ColorSchemeControl = () => {
       if (next === null) {
         return;
       }
+      // A turn starts a frame or two later. A tap waits for it, so the lens
+      // sets off in the new label colour; a dragged lens is already there,
+      // and landing on an option not chosen yet it sprang back.
+      if (pointerChoice === "drag") {
+        setScheme(next);
+      }
       // With the playground open, it turns in place behind a wave that opens
       // from the option pressed.
-      sweepPlayground(
-        () => {
-          setScheme(next);
-          setLightingMode(resolveLightingMode(next));
-        },
-        document.querySelector(
-          `[aria-label="Color scheme"] [role="radio"][aria-label="${SCHEME_LABELS[next]}"]`
+      const mode = resolveLightingMode(next);
+      turnLight(mode, () =>
+        sweepPlayground(
+          () => {
+            setScheme(next);
+            setLightingMode(mode);
+          },
+          document.querySelector(
+            `[aria-label="Color scheme"] [role="radio"][aria-label="${SCHEME_LABELS[next]}"]`
+          )
         )
       );
     },
-    [setLightingMode, setScheme]
+    [pointerChoice, setLightingMode, setScheme]
   );
 
   const handleKeyDownCapture = useCallback(() => setPointerChoice(null), []);
