@@ -16,6 +16,8 @@ export interface FlightFramePose {
   readonly pitch: number;
   /** Aerodynamic bank in radians around local X (positive banks right wing down). */
   readonly roll: number;
+  /** Size relative to the desk plane's: smaller far off in the sky. */
+  readonly size?: number;
   /** Desk shadow opacity multiplier (0..1) while near the desk. */
   readonly shadowOpacity: number;
   /** Screen X (CSS px) of the plane's center. */

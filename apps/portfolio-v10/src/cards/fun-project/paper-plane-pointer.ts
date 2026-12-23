@@ -74,6 +74,7 @@ export const usePaperPlanePointer = (
     interactionRef.current.hovered = false;
     interactionRef.current.hoverDelaySec = 0;
     interactionRef.current.pressedPose = null;
+    interactionRef.current.chargeSec = 0;
     setHovered(false);
     setPressed(false);
     if (flight === null && interactionRef.current.takeoffPose === null) {
@@ -95,6 +96,7 @@ export const usePaperPlanePointer = (
         return;
       }
       const interaction = interactionRef.current;
+      interaction.chargeSec = 0;
       interaction.pressedPose ??= getPressedPlanePose(interaction.livePose);
       setPressed(true);
       wake();

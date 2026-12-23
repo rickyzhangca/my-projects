@@ -56,7 +56,8 @@ struct PlaneUniforms {
   // x: body opacity (0..1), y: shadow opacity (0..1), z: shadow margin edge fade (> 0 on card), w: foldProgress (0..1).
   params: vec4f,
   // Orthonormal rotation rows in xyz; rotX.w is the mesh's maximum world
-  // height, rotY.w its minimum (a leaning sheet dips below the desk).
+  // height, rotY.w its minimum (a leaning sheet dips below the desk), rotZ.w
+  // how far it is lit by an open sky (0 on the desk, 1 in Moss World).
   rotX: vec4f,
   rotY: vec4f,
   rotZ: vec4f,
@@ -857,6 +858,18 @@ fn fsMesh(in: MeshVertexOut) -> @location(0) vec4f {
     let turned = mix(select(0.8, 1.0, isFront), 1.0, foldWeight);
     let nocturneLit = rigToneMapLinearToSrgb(hdr * turned * (1.0 - 0.5 * foldOcclusion) * (1.0 - 0.8 * foldEdge));
     lit = mix(lampLit, nocturneLit, nocturne);
+  }
+
+  // Above the cloud there is light all round: the sun or the moon overhead,
+  // the sky, and the white deck below throwing it back. A wing turned from
+  // the sun is only a little cooler. The desk's tube, low on one side, left
+  // the plane black for half of every round.
+  if (u.rotZ.w > 0.001) {
+    let facing = smoothstep(0.1, 0.8, max(dot(n, l), 0.0));
+    let sunlit = mix(vec3f(0.89, 0.905, 0.93), vec3f(0.955, 0.955, 0.95), facing);
+    let moonlit = mix(vec3f(0.38, 0.43, 0.56), vec3f(0.53, 0.57, 0.66), facing);
+    let open = mix(sunlit, moonlit, nocturne);
+    lit = mix(lit, baseAlbedo * open * mix(1.0, ao, 0.6), u.rotZ.w);
   }
 
   let color = mix(baseAlbedo, transmittedLight(lit, rShadow), u.planePos.w);

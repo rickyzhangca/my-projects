@@ -41,6 +41,10 @@ export interface PlaneRenderFrame extends PlaneView {
   shadowMargin: number;
   shadowOpacity: number;
   shadows: readonly LocalShadowProxy[];
+  /** 1 where the sun lights the paper in an open sky; 0 on the desk. */
+  skyLight?: number;
+  /** Drawn to instead of the canvas, from its top left corner. */
+  target?: GPUTexture;
   variant: PaperPlaneVariant;
 }
 

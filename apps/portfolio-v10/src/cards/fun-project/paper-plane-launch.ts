@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-import type { ScreenPoint } from "@/lib/plane-flight";
+import { getChargePower, type ScreenPoint } from "@/lib/plane-flight";
 
 import type { usePaperPlaneCore } from "./paper-plane-core";
 import { prefersReducedMotion } from "./paper-plane-shapes";
@@ -10,7 +10,8 @@ import { prefersReducedMotion } from "./paper-plane-shapes";
 // Starts the takeoff each time the launch tick moves.
 export const usePaperPlaneLaunch = (
   core: ReturnType<typeof usePaperPlaneCore>,
-  launchTick: number
+  launchTick: number,
+  launchPower: number
 ) => {
   const {
     awaitingDeskHandoffRef,
@@ -55,6 +56,8 @@ export const usePaperPlaneLaunch = (
     interactionRef.current.takeoffPose = initialPose;
     interactionRef.current.hovered = false;
     interactionRef.current.pressedPose = null;
+    const charged = getChargePower(interactionRef.current.chargeSec ?? 0);
+    interactionRef.current.chargeSec = 0;
     setPressed(false);
 
     flightCounterRef.current += 1;
@@ -62,6 +65,7 @@ export const usePaperPlaneLaunch = (
       id: flightCounterRef.current,
       initialPose,
       mode: "takeoff",
+      power: Math.max(launchPower, charged),
       startPoint,
     });
   }, [
@@ -73,6 +77,7 @@ export const usePaperPlaneLaunch = (
     landingScheduledRef,
     lastLaunchTickRef,
     lastStartPointRef,
+    launchPower,
     launchTick,
     planeRef,
     ref,

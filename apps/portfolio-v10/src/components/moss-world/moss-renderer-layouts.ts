@@ -87,6 +87,8 @@ export const createMossLayouts = (device: GPUDevice) => {
         visibility: STAGE_FRAGMENT,
       },
       { binding: 4, sampler: {}, visibility: STAGE_FRAGMENT },
+      { binding: 5, texture: {}, visibility: STAGE_FRAGMENT },
+      { binding: 6, sampler: {}, visibility: STAGE_FRAGMENT },
     ],
   });
   const ipadProLayout = device.createBindGroupLayout({

@@ -52,7 +52,13 @@ export const usePaperPlaneFlight = (
       });
     };
 
-    if (mossWorldPhase === "exiting" && away && !landingScheduledRef.current) {
+    // A plane still in the air dives home ahead of the camera by itself.
+    if (
+      mossWorldPhase === "exiting" &&
+      away &&
+      flight === null &&
+      !landingScheduledRef.current
+    ) {
       if (prefersReducedMotion()) {
         visitedMossRef.current = false;
         interactionRef.current.away = false;
@@ -116,49 +122,52 @@ export const usePaperPlaneFlight = (
     }
   }, [clearHoverClearance, wake, setHovered, setAway, interactionRef]);
 
-  const handleFlightComplete = useCallback(() => {
-    setFlight((current) => {
-      if (!current) {
-        return null;
-      }
-      if (current.mode === "landing") {
-        landingScheduledRef.current = false;
-        interactionRef.current.away = false;
-        setAway(false);
-        wakeLamp();
-        wake();
-        if (isLit) {
-          // Hold the overlay's final resting frame until `LitPaperPlane`
-          // submits its visible `!away` WebGPU frame, then hide & unmount
-          // inside that exact composite frame so zero frames flicker!
-          awaitingDeskHandoffRef.current = true;
-          clearHandoffSafetyTimer();
-          handoffSafetyTimerRef.current = setTimeout(
-            finalizeLandingHandoff,
-            120
-          );
-          return current;
+  const handleFlightComplete = useCallback(
+    (landed: boolean) => {
+      setFlight((current) => {
+        if (!current) {
+          return null;
         }
+        if (landed) {
+          landingScheduledRef.current = false;
+          interactionRef.current.away = false;
+          setAway(false);
+          wakeLamp();
+          wake();
+          if (isLit) {
+            // Hold the overlay's final resting frame until `LitPaperPlane`
+            // submits its visible `!away` WebGPU frame, then hide & unmount
+            // inside that exact composite frame so zero frames flicker!
+            awaitingDeskHandoffRef.current = true;
+            clearHandoffSafetyTimer();
+            handoffSafetyTimerRef.current = setTimeout(
+              finalizeLandingHandoff,
+              120
+            );
+            return current;
+          }
+          return null;
+        }
+        // Moss World opened without a sky to glide in. Keep `away = true` until
+        // it closes and a landing flight brings the plane back to the desk.
         return null;
-      }
-      // On takeoff completion, keep `away = true` until Moss World descends
-      // and the landing flight brings the plane back to the desk!
-      return null;
-    });
-  }, [
-    clearHandoffSafetyTimer,
-    finalizeLandingHandoff,
-    isLit,
-    wake,
-    landingScheduledRef,
-    setFlight,
-    interactionRef.current,
-    setAway,
-    handoffSafetyTimerRef, // Hold the overlay's final resting frame until `LitPaperPlane`
-    // submits its visible `!away` WebGPU frame, then hide & unmount
-    // inside that exact composite frame so zero frames flicker!
-    awaitingDeskHandoffRef,
-  ]);
+      });
+    },
+    [
+      clearHandoffSafetyTimer,
+      finalizeLandingHandoff,
+      isLit,
+      wake,
+      landingScheduledRef,
+      setFlight,
+      interactionRef.current,
+      setAway,
+      handoffSafetyTimerRef, // Hold the overlay's final resting frame until `LitPaperPlane`
+      // submits its visible `!away` WebGPU frame, then hide & unmount
+      // inside that exact composite frame so zero frames flicker!
+      awaitingDeskHandoffRef,
+    ]
+  );
 
   return {
     handleFlightAttached,

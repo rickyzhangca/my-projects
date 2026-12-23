@@ -2,6 +2,8 @@ import type { MutableRefObject, RefObject } from "react";
 
 import type { PaperPlaneVariant } from "@/lib/origami-plane";
 import {
+  getChargedPose,
+  getChargePower,
   type LocalPlanePose,
   REST_LOCAL_POSE,
   sampleHoverChargePose,
@@ -135,8 +137,12 @@ export const createPlaneMotion = (
     if (state.takeoffPose) {
       target = state.takeoffPose;
     } else if (state.pressedPose) {
-      target = state.pressedPose;
+      state.chargeSec = (state.chargeSec ?? 0) + dt;
+      target = getChargedPose(state.pressedPose, state.chargeSec);
       easeRate = 18;
+      if (getChargePower(state.chargeSec) < 1) {
+        wakeLamp();
+      }
     } else if (state.hovered) {
       if (!wasHovered) {
         wasHovered = true;

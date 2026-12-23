@@ -120,7 +120,7 @@ export const packPlaneFrame = (
   data[28] = rotation[6];
   data[29] = rotation[7];
   data[30] = rotation[8];
-  data[31] = 0;
+  data[31] = frame.skyLight ?? 0;
 
   packStudioRig(frame.rig, data, RIG_OFFSET);
   packReceiverProxies(frame.shadows, data, CASTERS_OFFSET);

@@ -5,6 +5,7 @@ import { lightingModeAtom } from "@/context/atoms";
 import { clampStationIndex, MOSS_STATION_COUNT } from "@/lib/moss-project";
 import { mossProjects } from "@/scenes/data/moss-projects";
 
+import { useMossTrip } from "./moss-trip-sync";
 import { useMossControls, usePauseDeskLamp } from "./moss-world-controls";
 import { useMossFrame } from "./moss-world-frame";
 import { useMossInput } from "./moss-world-input";
@@ -37,6 +38,7 @@ export const MossWorld = ({
     mossProjects.map(() => 0)
   );
   const [isFallback, setIsFallback] = useState(false);
+  useMossTrip(isFallback);
   const [isHoveringScreen, setIsHoveringScreen] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [tapPulse, setTapPulse] = useState(0);

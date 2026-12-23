@@ -20,6 +20,7 @@ import { tw } from "@/lib/utils";
 
 import { usePlaneLaunch } from "./fun-project-group-launch";
 import type { FunProjectGroupProps } from "./fun-project-group-types";
+import { usePlaneFlick } from "./use-plane-flick";
 import { usePlaneVariantMorph } from "./use-plane-variant-morph";
 
 export const FunProjectGroup = ({
@@ -40,7 +41,7 @@ export const FunProjectGroup = ({
     item.card.size.height
   );
   const setPlaneClearance = useSetAtom(planeClearanceAtom);
-  const { openFirstStation, planeLaunchTick } = usePlaneLaunch(
+  const { openFirstStation, planeLaunch, throwPlane } = usePlaneLaunch(
     cardButtonRef,
     onBringToFront
   );
@@ -68,6 +69,7 @@ export const FunProjectGroup = ({
   );
 
   const togglePress = useTogglePress(openFirstStation);
+  const flick = usePlaneFlick(throwPlane);
   const { isDragging, isDragged, handleMouseDown, currentPosition } =
     useDraggable({
       position: item.position,
@@ -128,9 +130,19 @@ export const FunProjectGroup = ({
           className="absolute top-0 left-0"
           data-desk-face=""
           onKeyDown={togglePress.onKeyDown}
-          onPointerCancel={togglePress.onPointerCancel}
-          onPointerDown={togglePress.onPointerDown}
-          onPointerUp={togglePress.onPointerUp}
+          onPointerCancel={() => {
+            togglePress.onPointerCancel();
+            flick.onPointerCancel();
+          }}
+          onPointerDown={(event) => {
+            togglePress.onPointerDown(event);
+            flick.onPointerDown(event);
+          }}
+          onPointerMove={flick.onPointerMove}
+          onPointerUp={(event) => {
+            togglePress.onPointerUp(event);
+            flick.onPointerUp(event);
+          }}
           ref={cardButtonRef}
           role="button"
           style={{
@@ -144,7 +156,8 @@ export const FunProjectGroup = ({
           <RenderCard
             canvasScale={scale}
             card={cardWithSize}
-            launchTick={planeLaunchTick}
+            launchPower={planeLaunch.power}
+            launchTick={planeLaunch.tick}
             onMeasure={handleCardMeasure}
             onMorphChange={handleMorphChange}
             onWarmProjects={warmMossWorld}

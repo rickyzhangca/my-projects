@@ -14,11 +14,7 @@ import {
 } from "@/components/lighting/lit-plane-support";
 import type { PaperPlaneSurface } from "@/components/lighting/plane-renderer";
 import type { PaperPlaneVariant } from "@/lib/origami-plane";
-import {
-  buildPlaneMatrix,
-  type FlightFramePose,
-  type ScreenPoint,
-} from "@/lib/plane-flight";
+import { buildPlaneMatrix, type ViewportSize } from "@/lib/plane-flight";
 import { getRoomGradientTones } from "@/lib/room-gradient";
 
 import { queryFlightReceiverShadows } from "./plane-flight-overlay-shadows";
@@ -27,28 +23,55 @@ import {
   MAX_FLIGHT_DPR,
   REST_COS,
   REST_SIN,
-  smoothstep01,
 } from "./plane-flight-overlay-support";
-import type { PlaneFlightMode } from "./plane-flight-overlay-types";
+import type { FlightStep } from "./plane-flight-overlay-types";
 
 interface GpuFrame {
-  anchor: ScreenPoint;
   /** The desk plane, whose stacking decides which cards shadow it. */
   element: HTMLElement | null;
-  mode: PlaneFlightMode;
-  pose: FlightFramePose;
-  rawT: number;
+  flown: FlightStep;
   scale: number;
+  /** The sky's texture, while the sky draws the plane. */
+  target?: GPUTexture;
   variant: PaperPlaneVariant;
-  vh: number;
-  vw: number;
+  /** The part of the viewport the canvas covers. */
+  view: { height: number; width: number; x: number; y: number };
+  viewport: ViewportSize;
 }
+
+/** Where Moss World's sun stands on the screen, and its moon (`MOSS_FLOOR`). */
+const SKY_LIGHT = { x: -760, y: -620, z: 430 };
+
+/** The light a frame is drawn in: a change of it calls for a new frame. */
+export const getLightKey = ({ height, width }: ViewportSize) => {
+  const lamp = getLampPointer();
+  return [
+    getNocturneMix(),
+    getLampIntensity(),
+    getEffectiveLampHeight(),
+    lamp.x,
+    lamp.y,
+    width,
+    height,
+    window.devicePixelRatio,
+  ].join();
+};
+
+/** Device px per CSS px of a drawing, which has to fit the sky's texture. */
+export const getFlightDensity = (width: number, target?: GPUTexture) =>
+  Math.min(
+    window.devicePixelRatio || 1,
+    MAX_FLIGHT_DPR,
+    target ? target.width / width : MAX_FLIGHT_DPR
+  );
 
 export const renderGpuFrame = (
   surface: PaperPlaneSurface,
-  { anchor, element, mode, pose, rawT, scale, variant, vh, vw }: GpuFrame
+  { element, flown, scale, target, variant, view, viewport }: GpuFrame
 ) => {
-  const dpr = Math.min(window.devicePixelRatio || 1, MAX_FLIGHT_DPR);
+  const { anchor, deskBlend, pose, skyLight } = flown;
+  const { height: vh, width: vw } = viewport;
+  const dpr = getFlightDensity(view.width, target);
   const lamp = getLampPointer();
   const lampZ = getEffectiveLampHeight();
   const nocturne = getNocturneMix();
@@ -70,10 +93,6 @@ export const renderGpuFrame = (
   // camera (`anchor + R(-14deg) * (0, EYE_OFFSET_Y) * scale`) and the
   // viewport center in the sky so raised-wing parallax matches 0.00px at
   // both takeoff (t = 0) and landing touchdown/settle (t >= 0.80).
-  const deskBlend =
-    mode === "takeoff"
-      ? 1 - smoothstep01(rawT / 0.28)
-      : smoothstep01((rawT - 0.45) / 0.35);
   const deskEyeX = anchor.x - REST_SIN * PLANE_EYE_OFFSET_Y * scale;
   const deskEyeY = anchor.y + REST_COS * PLANE_EYE_OFFSET_Y * scale;
   const deskEyeZ = PLANE_PERSPECTIVE * scale;
@@ -88,9 +107,14 @@ export const renderGpuFrame = (
     fadeShadowBorder: false,
     foldProgress: 1,
     intensity: getLampIntensity(),
-    light: { x: litX, y: litY, z: lampZ },
-    pixelHeight: Math.round(vh * dpr),
-    pixelWidth: Math.round(vw * dpr),
+    // In the sky the light keeps its place over the plane, as a sun does.
+    light: {
+      x: litX + (pose.x + SKY_LIGHT.x - litX) * skyLight,
+      y: litY + (pose.y + SKY_LIGHT.y - litY) * skyLight,
+      z: lampZ + (SKY_LIGHT.z - lampZ) * skyLight,
+    },
+    pixelHeight: Math.round(view.height * dpr),
+    pixelWidth: Math.round(view.width * dpr),
     planePos: { x: pose.x, y: pose.y, z: pose.z },
     rig: localRig,
     // The overlay lies above the room layer, so it lays the room over itself
@@ -103,7 +127,7 @@ export const renderGpuFrame = (
       tones: getRoomGradientTones(config),
     },
     rotation: buildPlaneMatrix(pose.yaw, pose.pitch, pose.roll),
-    scale,
+    scale: scale * (pose.size ?? 1),
     shadowMargin: deskShadowMargin,
     shadowOpacity: pose.shadowOpacity,
     shadows: queryFlightReceiverShadows({
@@ -115,7 +139,9 @@ export const renderGpuFrame = (
       planeZ: pose.z,
       scale,
     }),
+    skyLight,
+    target,
     variant,
-    viewport: { height: vh, width: vw, x: 0, y: 0 },
+    viewport: view,
   });
 };

@@ -50,13 +50,18 @@ describe("MossWorld", () => {
 
   it("uses one loop, pacing ambient ASCII but rendering camera input on the next refresh", async () => {
     const frame = mockFrameClock();
-    const advance = (tick: number) => frame((tick * 1000) / 120);
+    // Between ambient frames the loop sleeps on a timer, so it runs here too.
+    const advance = (tick: number) => {
+      vi.advanceTimersByTime(1000 / 120);
+      frame((tick * 1000) / 120);
+    };
     const { draw, renderer } = mockAnimatedRenderer(createMossRendererMock);
     const { unmount } = render(
       <MossWorld initialIndex={0} onRequestClose={vi.fn()} />
     );
     await waitFor(() => expect(renderer.resize).toHaveBeenCalled());
 
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     for (let tick = 0; tick < 120; tick += 1) {
       advance(tick);
     }
@@ -71,6 +76,7 @@ describe("MossWorld", () => {
     expect(draw.mock.calls[0]?.[0].camera.zoom).toBeGreaterThan(1);
     unmount();
     advance(129);
+    vi.useRealTimers();
     expect(draw).toHaveBeenCalledTimes(8);
   });
 

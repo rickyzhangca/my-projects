@@ -24,6 +24,8 @@ export interface ActiveFlight {
   id: number;
   initialPose: LocalPlanePose;
   mode: PlaneFlightMode;
+  /** How hard the plane was thrown, 0 to 1. */
+  power?: number;
   startPoint: ScreenPoint;
 }
 
@@ -117,7 +119,7 @@ export const usePaperPlaneCore = (
     if (overlayRootRef.current) {
       overlayRootRef.current.style.display = "none";
     }
-    setFlight((current) => (current?.mode === "landing" ? null : current));
+    setFlight(null);
   }, [clearHandoffSafetyTimer]);
 
   const handleLitReady = useCallback(() => {

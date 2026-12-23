@@ -54,7 +54,8 @@ const createAsciiTargets = (
   shared: SharedMossGpu,
   frameBuffer: GPUBuffer,
   { cellCols, cellRows, cloudHeight, cloudWidth }: CloudDimensions,
-  cloudColView: GPUTextureView
+  cloudColView: GPUTextureView,
+  planeView: GPUTextureView
 ) => {
   const { device } = shared;
   const cloudFlowTex = device.createTexture({
@@ -79,6 +80,8 @@ const createAsciiTargets = (
         { binding: 2, resource: shared.atlasView },
         { binding: 3, resource: { buffer: shared.coversBuffer } },
         { binding: 4, resource: shared.nearSampler },
+        { binding: 5, resource: planeView },
+        { binding: 6, resource: shared.linSampler },
       ],
       layout: shared.asciiDrawLayout,
     }),
@@ -100,7 +103,8 @@ const createAsciiTargets = (
 export const createCloudTargets = (
   shared: SharedMossGpu,
   frameBuffer: GPUBuffer,
-  dimensions: CloudDimensions
+  dimensions: CloudDimensions,
+  planeView: GPUTextureView
 ) => {
   const { device } = shared;
   const cloudColTex = device.createTexture({
@@ -118,7 +122,8 @@ export const createCloudTargets = (
         shared,
         frameBuffer,
         dimensions,
-        cloudColView
+        cloudColView,
+        planeView
       );
       return ascii;
     },

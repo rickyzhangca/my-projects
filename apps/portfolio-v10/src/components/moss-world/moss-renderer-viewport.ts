@@ -23,6 +23,7 @@ export const createMossViewport = (
   canvas: HTMLCanvasElement,
   shared: SharedMossGpu,
   frameBuffer: GPUBuffer,
+  planeView: GPUTextureView,
   onTargetsChanged: () => void
 ) => {
   let cloud: CloudTargets | null = null;
@@ -67,12 +68,12 @@ export const createMossViewport = (
       return cloud;
     }
     cloud?.destroy();
-    cloud = createCloudTargets(shared, frameBuffer, {
-      cellCols,
-      cellRows,
-      cloudHeight,
-      cloudWidth,
-    });
+    cloud = createCloudTargets(
+      shared,
+      frameBuffer,
+      { cellCols, cellRows, cloudHeight, cloudWidth },
+      planeView
+    );
     onTargetsChanged();
     return cloud;
   };

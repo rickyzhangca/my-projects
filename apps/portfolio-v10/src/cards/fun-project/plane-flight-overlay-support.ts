@@ -1,13 +1,6 @@
 import type { LocalShadowProxy } from "@/components/lighting/desk-proxies";
 import { PLANE_REST_ROTATE_DEG } from "@/lib/origami-plane";
-import {
-  type LocalPlanePose,
-  sampleLandingFlight,
-  sampleTakeoffFlight,
-  type ScreenPoint,
-} from "@/lib/plane-flight";
-
-import type { PlaneFlightMode } from "./plane-flight-overlay-types";
+import type { ScreenPoint } from "@/lib/plane-flight";
 
 export const MAX_FLIGHT_DPR = 2;
 export const RAD_TO_DEG = 180 / Math.PI;
@@ -40,16 +33,3 @@ export const measureElementCenter = (
     y: rect.top + rect.height * 0.5,
   };
 };
-
-/** The plane's pose `elapsedMs` into a flight from or to `anchor`. */
-export const sampleFlightPose = (
-  mode: PlaneFlightMode,
-  elapsedMs: number,
-  anchor: ScreenPoint,
-  startPose: LocalPlanePose,
-  scale: number,
-  viewport: { height: number; width: number }
-) =>
-  mode === "takeoff"
-    ? sampleTakeoffFlight(elapsedMs, anchor, viewport, startPose, scale)
-    : sampleLandingFlight(elapsedMs, anchor, viewport);

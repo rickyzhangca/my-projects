@@ -186,7 +186,7 @@ export const attachPaperPlane = async (
           targets
         );
       }
-      canvases.draw(passOptions, encoder, activeBindGroup, {
+      canvases.draw(passOptions, encoder, activeBindGroup, frame, {
         body: hasBody ? { region, targets } : null,
         hasShadow,
       });

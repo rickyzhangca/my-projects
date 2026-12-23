@@ -24,7 +24,8 @@ const drawCanvas = (
   { bodyPipeline, shadowPipeline, shadowReadBindGroup }: PlanePassOptions,
   encoder: GPUCommandEncoder,
   uniforms: GPUBindGroup,
-  context: GPUCanvasContext,
+  texture: GPUTexture,
+  { pixelHeight, pixelWidth }: PlaneView,
   { body, hasShadow }: CanvasContent
 ) => {
   const pass = encoder.beginRenderPass({
@@ -33,10 +34,11 @@ const drawCanvas = (
         clearValue: CLEAR,
         loadOp: "clear",
         storeOp: "store",
-        view: context.getCurrentTexture().createView(),
+        view: texture.createView(),
       },
     ],
   });
+  pass.setViewport(0, 0, pixelWidth, pixelHeight, 0, 1);
   pass.setBindGroup(0, uniforms);
   if (hasShadow) {
     pass.setPipeline(shadowPipeline);
@@ -72,12 +74,15 @@ export const createPlaneCanvases = (
       options: PlanePassOptions,
       encoder: GPUCommandEncoder,
       uniforms: GPUBindGroup,
+      frame: PlaneRenderFrame,
       { body, hasShadow }: CanvasContent
     ) => {
       if (shadowContext) {
-        drawCanvas(options, encoder, uniforms, shadowContext, { hasShadow });
+        const texture = shadowContext.getCurrentTexture();
+        drawCanvas(options, encoder, uniforms, texture, frame, { hasShadow });
       }
-      drawCanvas(options, encoder, uniforms, context, {
+      const texture = frame.target ?? context.getCurrentTexture();
+      drawCanvas(options, encoder, uniforms, texture, frame.body ?? frame, {
         body,
         hasShadow: hasShadow && !shadowContext,
       });
@@ -85,6 +90,9 @@ export const createPlaneCanvases = (
     /** Sizes the canvases for a frame; returns what the paper's one shows. */
     fit: (frame: PlaneRenderFrame): PlaneView => {
       const view = frame.body ?? frame;
+      if (frame.target) {
+        return view;
+      }
       fitCanvas(canvas, view);
       if (shadowCanvas) {
         fitCanvas(shadowCanvas, frame);

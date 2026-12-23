@@ -76,7 +76,7 @@ describe("Cinematic 3D takeoff & landing flight trajectories", () => {
     expect(fEnd.z).toBeGreaterThan(fLeft.z);
     expect(fLeft.z).toBeGreaterThan(fRight.z);
     expect(fRight.z).toBeGreaterThan(f0.z);
-    expect(fEnd.opacity).toBe(0);
+    expect(fEnd.opacity).toBe(1);
     expect(fEnd.shadowOpacity).toBe(0);
   });
 

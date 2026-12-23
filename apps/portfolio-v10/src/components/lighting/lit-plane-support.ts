@@ -8,6 +8,8 @@ export interface PlaneInteractionState {
   away: boolean;
   /** Optional head start (seconds) so nudged blockers part before the plane rises. */
   hoverDelaySec?: number;
+  /** Seconds the plane has been held down, drawing back for the throw. */
+  chargeSec?: number;
   hovered: boolean;
   /** Snapshot of the live eased pose read on click so flight starts seamlessly. */
   livePose: LocalPlanePose;

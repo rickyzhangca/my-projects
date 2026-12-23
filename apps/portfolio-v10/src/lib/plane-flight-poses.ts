@@ -8,8 +8,12 @@ import type { LocalPlanePose } from "./plane-flight-types";
 export const PLANE_LAUNCH_HANDOFF_MS = 620;
 /** Total takeoff spiral duration (ms) before dissolving into the rising clouds. */
 export const PLANE_TAKEOFF_DURATION_MS = 1950;
+/** The plane's height as it leaves the takeoff loop for the sky (CSS px). */
+export const PLANE_SKY_Z = 430;
 /** Start the approach 160ms before the descending camera clears the cloud base. */
 export const PLANE_LANDING_DELAY_MS = 2837;
+/** What the camera's descent has left to go when the approach starts (ms). */
+export const PLANE_LANDING_TAIL_MS = 958;
 /** Total descending approach + touchdown flare + side tip-over duration (ms). */
 export const PLANE_LANDING_DURATION_MS = 1820;
 
@@ -54,6 +58,27 @@ export const getPressedPlanePose = (pose: LocalPlanePose): LocalPlanePose => {
     pitch: 0.12 * ground + (pose.pitch - 0.045) * hover,
     roll: -0.06 * ground + pose.roll * hover,
     shadowOpacity: 0.94 * ground + pose.shadowOpacity * hover,
+  };
+};
+
+/** Seconds of holding the plane down until it is drawn back all the way. */
+const FULL_CHARGE_S = 1.1;
+
+/** How hard a plane held down for `seconds` is thrown, 0 to 1. */
+export const getChargePower = (seconds: number) =>
+  smoothstep(0.16, FULL_CHARGE_S, seconds);
+
+/** The held plane drawn further back, its nose rising, as the hold goes on. */
+export const getChargedPose = (
+  pressed: LocalPlanePose,
+  seconds: number
+): LocalPlanePose => {
+  const power = getChargePower(seconds);
+  return {
+    ...pressed,
+    glide: pressed.glide - 24 * power,
+    pitch: pressed.pitch + 0.2 * power,
+    roll: pressed.roll * (1 - 0.7 * power),
   };
 };
 

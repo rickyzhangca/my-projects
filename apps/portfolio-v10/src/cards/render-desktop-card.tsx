@@ -17,6 +17,7 @@ export function renderDesktopCard({
   canvasScale = 1,
   card,
   isFocused = false,
+  launchPower,
   launchTick,
   obscured = false,
   onMeasure,
@@ -28,6 +29,7 @@ export function renderDesktopCard({
       return (
         <PaperPlaneCard
           canvasScale={canvasScale}
+          launchPower={launchPower}
           launchTick={launchTick}
           onMeasure={onMeasure}
           onMorphChange={onMorphChange}

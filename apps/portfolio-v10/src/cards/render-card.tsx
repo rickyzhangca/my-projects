@@ -21,6 +21,7 @@ export interface RenderCardProps {
   isExpanded?: boolean;
   isFlying?: boolean;
   isFocused?: boolean;
+  launchPower?: number;
   launchTick?: number;
   obscured?: boolean;
   onMeasure?: (height: number) => void;

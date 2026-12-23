@@ -9,6 +9,7 @@ import { writeLens } from "./moss-renderer-lens";
 import type { SlideSlot } from "./moss-renderer-media";
 import type { MossRenderFrameState } from "./moss-renderer-types";
 import { FRAME, WAKE_GRID_H, WAKE_GRID_W } from "./moss-shaders";
+import { writeSkyPlane } from "./moss-sky-plane";
 
 const EXPOSURE = 1.24;
 const SCREEN_BRIGHTNESS = 0.96;
@@ -155,6 +156,7 @@ export const writeMossFrame = ({
   f[FRAME.theme + 1] = media.x;
   f[FRAME.theme + 2] = media.y + media.height;
   f[FRAME.theme + 3] = MOSS_FLIGHT_EYE;
+  writeSkyPlane(f, state.camera, cameraScale, cssWidth, cssHeight, skyProgress);
   writeLens(
     f,
     FRAME.lens0Rect,

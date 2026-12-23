@@ -6,6 +6,8 @@
 export { sampleLandingFlight } from "./plane-flight-landing";
 export { buildPlaneMatrix, stepLocalPlanePose } from "./plane-flight-pose-step";
 export {
+  getChargedPose,
+  getChargePower,
   getPressedPlanePose,
   HOVER_LOCAL_POSE,
   PLANE_LANDING_DELAY_MS,

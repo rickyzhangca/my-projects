@@ -177,6 +177,24 @@ fn ipadCloudShadow(p: vec3f, sun3: vec3f) -> f32 {
   return smoothstep(-soft * 0.35, soft, dBody);
 }
 
+// The paper plane glides lower than the iPad. The sun is no point, so
+// that far down its shadow is a small, blurred dart: 1 in the sun, 0 at its heart.
+const PLANE_ALT_Z = 460.0;
+fn planeCloudShadow(p: vec3f, sun3: vec3f) -> f32 {
+  let dz = max(PLANE_ALT_Z - p.z, 0.0);
+  let rel = p.xy + sun3.xy * (dz / max(sun3.z, 0.25) * 0.1) - frame.plane.xy;
+  let heading = frame.plane.zw;
+  let along = dot(rel, heading);
+  let across = abs(dot(rel, vec2f(-heading.y, heading.x)));
+  let size = frame.planeShape.x;
+  let half = size * 0.27;
+  // Two sides run from the nose to wing tips 0.42 lengths out.
+  let side = normalize(vec2f(0.42, 1.0));
+  let d = max(dot(vec2f(along - half, across), side), -along - half);
+  let soft = size * 0.2 + dz * 0.04;
+  return smoothstep(-soft, soft, d);
+}
+
 // Dual-lobe Henyey-Greenstein phase function for crisp backlit silver-lining & forward scatter.
 fn hgPhase(cosTheta: f32, g: f32) -> f32 {
   let g2 = g * g;
@@ -317,6 +335,7 @@ fn marchClouds(in: VOut, ascii: bool) -> CloudMrtOut {
   let skyAmbientTop = mix(vec3f(0.24, 0.48, 0.92), vec3f(0.012, 0.024, 0.065), night);
   let skyAmbientBot = mix(vec3f(0.045, 0.15, 0.44), vec3f(0.002, 0.004, 0.016), night);
   let ipadShadowActive = frame.ipadTilt.w;
+  let planeShade = frame.planeShape.y;
 
   var transmittance = 1.0;
   var scattered = vec3f(0.0);
@@ -329,11 +348,18 @@ fn marchClouds(in: VOut, ascii: bool) -> CloudMrtOut {
   let column = smoothstep(0.0, MOSS_CLOUD_SEAL, alt);
   var water = 1.0;
   var wispDepth = 0.0;
+  var wispSun = 1.0;
   if (alt < MOSS_CLOUD_SEAL) {
     // Break the underside into streaks with clear air between them. The
     // camera passes the wisps before it can see the broad cumulus above.
     let baseXY = (worldBase - cam) * (0.25 + 0.35 * alt) + cam - frame.windDt.xy * t * 9.0;
     let wisp = textureSampleLevel(cloudDetail, repeatSamp, vec3f(baseXY / vec2f(850.0, 360.0), 0.23 + alt * 0.6), 0.0).r;
+    // Shade each streak by how much vapour lies between it and the sun, so
+    // the first mist already has a lit side and a cool one.
+    let sunward = baseXY + sun3.xy * 46.0;
+    let ahead = textureSampleLevel(cloudDetail, repeatSamp, vec3f(sunward / vec2f(850.0, 360.0), 0.23 + alt * 0.6), 0.0);
+    let puffs = textureSampleLevel(cloudDetail, repeatSamp, vec3f(baseXY / 210.0, 0.61 + alt * 0.9), 0.0).r;
+    wispSun = clamp(0.5 + (wisp - ahead.r) * 3.4 + (puffs - 0.5) * 0.9, 0.0, 1.0);
     let filaments = smoothstep(0.32, 0.65, wisp);
     let underside = mix(0.025, 1.0, filaments);
     let core = smoothstep(0.40, MOSS_CLOUD_SEAL, alt);
@@ -394,9 +420,18 @@ fn marchClouds(in: VOut, ascii: bool) -> CloudMrtOut {
       let skyVis = exp(-skyOccl * water * 2.6) * (0.34 + 0.66 * exp(-shadowOptical * 0.75));
 
       let ipadShad = mix(1.0, ipadCloudShadow(p, sun3), ipadShadowActive);
-      let direct = sunLightCol * msSun * mix(0.52, 1.0, ipadShad);
-      let ambient = mix(skyAmbientBot, skyAmbientTop, pow(h, 0.80)) * skyVis * mix(0.74, 1.0, ipadShad);
+      let planeShad = mix(1.0, planeCloudShadow(p, sun3), planeShade);
+      let direct = sunLightCol * msSun * mix(0.52, 1.0, ipadShad) * mix(0.42, 1.0, planeShad);
+      let ambient = mix(skyAmbientBot, skyAmbientTop, pow(h, 0.80)) * skyVis * mix(0.74, 1.0, ipadShad) * mix(0.86, 1.0, planeShad);
       var stepLight = mix(direct + ambient, paleHaze * 0.55, (1.0 - h) * 0.12);
+
+      // Deep in the deck the sun arrives only through the gaps between banks.
+      // An even grey there left the crossing without anything to fly past.
+      let deep = persp * (1.0 - smoothstep(120.0, 330.0, p.z));
+      if (deep > 0.001) {
+        let gaps = textureSampleLevel(cloudVol, repeatSamp, vec3f((p.xy - frame.windDt.xy * (t * 24.0)) / 460.0, p.z / 640.0), 0.0).g;
+        stepLight *= mix(1.0, mix(0.46, 1.62, smoothstep(0.32, 0.72, gaps)), deep);
+      }
 
       // Near the eye the drops thin out along wet eddies, so the mist the
       // camera is flying through stays see-through and visibly moves past.
@@ -434,7 +469,11 @@ fn marchClouds(in: VOut, ascii: bool) -> CloudMrtOut {
     dist += stepLength * mix(1.0, mix(0.4, 1.0, smoothstep(0.0, NEAR_FOG_HI * 2.0, dist)), persp);
   }
 
-  let wispLight = mix(vec3f(1.25, 1.32, 1.42), vec3f(0.045, 0.075, 0.15), night);
+  let wispLight = mix(
+    mix(vec3f(0.42, 0.60, 0.94), vec3f(0.018, 0.032, 0.078), night),
+    mix(vec3f(1.62, 1.62, 1.60), vec3f(0.070, 0.105, 0.19), night),
+    wispSun
+  );
   if (wispDepth > 0.0) {
     let wispTrans = exp(-wispDepth);
     scattered += transmittance * (1.0 - wispTrans) * wispLight;

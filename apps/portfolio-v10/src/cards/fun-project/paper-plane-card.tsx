@@ -22,6 +22,8 @@ import { PaperPlaneBody, PaperPlaneShadow } from "./paper-plane-svg";
 interface PaperPlaneCardProps {
   /** Current canvas zoom scale so full-viewport flight matches the desk 1:1. */
   canvasScale?: number;
+  /** How hard the plane was thrown, 0 for a click to 1. */
+  launchPower?: number;
   /** Incremented by FunProjectGroup each time the user clicks to take off. */
   launchTick?: number;
   onMeasure?: (height: number) => void;
@@ -34,6 +36,7 @@ interface PaperPlaneCardProps {
 
 export const PaperPlaneCard = ({
   canvasScale = 1,
+  launchPower = 0,
   launchTick = 0,
   onMeasure,
   onMorphChange,
@@ -58,7 +61,7 @@ export const PaperPlaneCard = ({
     wakeSignal,
   } = core;
   const desk = useContext(LampDeskContext);
-  usePaperPlaneLaunch(core, launchTick);
+  usePaperPlaneLaunch(core, launchTick, launchPower);
   const { handleFlightAttached, handleFlightComplete } =
     usePaperPlaneFlight(core);
   const { handlePointerDown, handlePointerEnter, handlePointerLeave } =
@@ -157,6 +160,7 @@ export const PaperPlaneCard = ({
                 onComplete={handleFlightComplete}
                 originRef={planeRef}
                 overlayRootRef={overlayRootRef}
+                power={flight.power}
                 scale={canvasScale * fitScale}
                 startPoint={flight.startPoint}
                 useGpu={isLampOn}

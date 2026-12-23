@@ -21,4 +21,7 @@ export struct Frame {
   lens1Rect: vec4f,        // x, y, w, h (CSS px)
   lens1Style: vec4f,       // radius, bevelWidth, refractStrength, active
   theme: vec4f,            // night, mediaInset, mediaBottom, flightEye (1 = real eye, 0 = classic zoom)
+  plane: vec4f,            // centre.xy, heading cos, sin (world px)
+  planeShape: vec4f,       // length, shade, share set in type, unused
+  planeImage: vec4f,       // its drawing's corner.xy (CSS px), uv per CSS px (0 = none), uv it fills
 };

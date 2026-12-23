@@ -45,6 +45,9 @@ export const FRAME = {
   lens0Style: 72,
   lens1Rect: 76,
   lens1Style: 80,
+  plane: 88,
+  planeShape: 92,
+  planeImage: 96,
   pointerWorld: 20,
   ripple: 24,
   scaleTime: 4,
@@ -58,4 +61,4 @@ export const FRAME = {
   worldSun: 8,
 } as const;
 
-export const FRAME_FLOATS = 88;
+export const FRAME_FLOATS = 100;

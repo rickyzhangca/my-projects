@@ -1,17 +1,51 @@
 import {
   angleDelta,
   clamp,
-  evalCatmullRom,
   REST_YAW_RAD,
   smoothstep,
 } from "./plane-flight-math";
 import type { Waypoint3D } from "./plane-flight-math";
+import {
+  getFromScreen,
+  getTurnRoll,
+  samplePlanePath,
+} from "./plane-flight-path";
 import { PLANE_LANDING_DURATION_MS, REST_ROLL_RAD } from "./plane-flight-poses";
 import type {
   FlightFramePose,
   ScreenPoint,
   ViewportSize,
 } from "./plane-flight-types";
+
+/** Share of the landing spent in the air; the rest is the tip onto its side. */
+export const TOUCHDOWN_T = 0.8;
+
+/** From the parting clouds down to the desk plane's resting centre. */
+const getLandingWaypoints = (
+  target: ScreenPoint,
+  viewport: ViewportSize
+): Waypoint3D[] => {
+  const { fromScreen, vh, vw } = getFromScreen(viewport);
+  const dirX = Math.cos(REST_YAW_RAD);
+  const dirY = Math.sin(REST_YAW_RAD);
+  // Approach runway point directly behind `target` along `-REST_YAW_RAD` so
+  // the plane lines up squarely onto its resting angle before touching down.
+  const runwayDist = Math.min(vw * 0.2, 210);
+  return [
+    fromScreen(vw * 0.22, vh * 0.16, 410),
+    fromScreen(vw * 0.18, vh * 0.5, 265),
+    fromScreen(
+      Math.min(target.x - runwayDist * 1.45, vw * 0.3),
+      Math.max(target.y + vh * 0.1, vh * 0.76),
+      115
+    ),
+    fromScreen(target.x - runwayDist * dirX, target.y - runwayDist * dirY, 34),
+    { x: target.x, y: target.y, z: 0 },
+  ];
+};
+
+const getDescentPitch = (climb: number, speed: number) =>
+  clamp(Math.atan2(climb, Math.max(speed * 0.85, 160)), -0.28, 0.15);
 
 /**
  * Evaluates the graceful descending landing approach from the parting clouds
@@ -27,56 +61,23 @@ export const sampleLandingFlight = (
   // First 80%: sweeping glide-in & touchdown on keel (z -> 0, roll -> 0).
   // Final 20% (~360ms): plane physically tips over onto its resting lower
   // wing (`roll: 0 -> REST_ROLL_RAD`) with a delicate damped paper settle.
-  const TOUCHDOWN_T = 0.8;
   const glideT = clamp(rawT / TOUCHDOWN_T, 0, 1);
   const u = 1 - (1 - glideT) * (1 - glideT) * (1 - 0.18 * glideT);
 
-  const vw = Math.max(viewport.width, 320);
-  const vh = Math.max(viewport.height, 320);
-  const dirX = Math.cos(REST_YAW_RAD);
-  const dirY = Math.sin(REST_YAW_RAD);
-
-  // Approach runway point directly behind `target` along `-REST_YAW_RAD` so
-  // the plane lines up squarely onto its resting angle before touching down.
-  const PERSPECTIVE = 1000;
-  const fromScreen = (sx: number, sy: number, z: number): Waypoint3D => {
-    const invMag = Math.max(PERSPECTIVE - z, 120) / PERSPECTIVE;
-    return {
-      x: vw * 0.5 + (sx - vw * 0.5) * invMag,
-      y: vh * 0.5 + (sy - vh * 0.5) * invMag,
-      z,
-    };
-  };
-  const runwayDist = Math.min(vw * 0.2, 210);
-  const waypoints: Waypoint3D[] = [
-    fromScreen(vw * 0.22, vh * 0.16, 410),
-    fromScreen(vw * 0.18, vh * 0.5, 265),
-    fromScreen(
-      Math.min(target.x - runwayDist * 1.45, vw * 0.3),
-      Math.max(target.y + vh * 0.1, vh * 0.76),
-      115
-    ),
-    fromScreen(target.x - runwayDist * dirX, target.y - runwayDist * dirY, 34),
-    {
-      x: target.x,
-      y: target.y,
-      z: 0,
-    },
-  ];
-
-  const { acc, pos, vel } = evalCatmullRom(waypoints, u);
-  const speed2D = Math.hypot(vel.x, vel.y);
-  const pathYaw = speed2D > 1e-3 ? Math.atan2(vel.y, vel.x) : REST_YAW_RAD;
+  const approach = getLandingWaypoints(target, viewport);
+  const {
+    curvature,
+    pos,
+    speed: speed2D,
+    vel,
+    yaw: pathYaw,
+  } = samplePlanePath(approach, u * (approach.length - 1));
   const lockYaw = smoothstep(0.72, 0.98, glideT);
   const yaw = pathYaw + angleDelta(pathYaw, REST_YAW_RAD) * lockYaw;
 
   // Nose gently dips during descent, then performs a realistic aerodynamic
   // flare (+7°) right before kissing the desk at glideT = 1.
-  const descentPitch = clamp(
-    Math.atan2(vel.z, Math.max(speed2D * 0.85, 160)),
-    -0.28,
-    0.15
-  );
+  const descentPitch = getDescentPitch(vel.z, speed2D);
   const flare = Math.sin(clamp((glideT - 0.66) / 0.34, 0, 1) * Math.PI) * 0.12;
   const levelOut = smoothstep(0.72, 1.0, glideT);
   const pitch =
@@ -87,11 +88,8 @@ export const sampleLandingFlight = (
 
   // Bank naturally into the sweeping approach turn, level wings for keel
   // touchdown, then tip naturally over onto the lower wing with micro-bounce.
-  const signedCurvature =
-    speed2D > 10 ? (vel.x * acc.y - vel.y * acc.x) / speed2D ** 3 : 0;
   const approachRoll =
-    clamp(signedCurvature * 400, -0.72, 0.72) *
-    (1 - smoothstep(0.64, 0.94, glideT));
+    getTurnRoll(curvature, 400, 0.72) * (1 - smoothstep(0.64, 0.94, glideT));
 
   let roll = approachRoll;
   if (rawT > TOUCHDOWN_T) {

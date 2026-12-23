@@ -21,13 +21,7 @@ fn vs_main(@builtin(vertex_index) i: u32) -> VOut {
 
 @fragment
 fn fs_main(in: VOut) -> @location(0) vec4f {
-  let dims = vec2f(textureDimensions(cloudColTex, 0));
-  let h = 0.24 / max(dims, vec2f(1.0));
-  var c = textureSampleLevel(cloudColTex, linSamp, in.uv, 0.0) * 0.84;
-  c += textureSampleLevel(cloudColTex, linSamp, clamp(in.uv + vec2f(-h.x, -h.y), vec2f(0.001), vec2f(0.999)), 0.0) * 0.04;
-  c += textureSampleLevel(cloudColTex, linSamp, clamp(in.uv + vec2f(h.x, -h.y), vec2f(0.001), vec2f(0.999)), 0.0) * 0.04;
-  c += textureSampleLevel(cloudColTex, linSamp, clamp(in.uv + vec2f(-h.x, h.y), vec2f(0.001), vec2f(0.999)), 0.0) * 0.04;
-  c += textureSampleLevel(cloudColTex, linSamp, clamp(in.uv + vec2f(h.x, h.y), vec2f(0.001), vec2f(0.999)), 0.0) * 0.04;
+  let c = readCloud(cloudColTex, linSamp, in.uv, frame.theme.x, frame.transition.x);
 
   let v = (in.uv - vec2f(0.5)) * vec2f(1.12, 0.88);
   var rgb = c.rgb * (1.0 - 0.04 * pow(clamp(dot(v, v) * 2.2, 0.0, 1.0), 1.6));

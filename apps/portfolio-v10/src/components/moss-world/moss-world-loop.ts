@@ -15,6 +15,7 @@ import {
   syncMossScreenLayer,
   syncMossStrip,
 } from "./moss-screen-sync";
+import { syncMossTrip } from "./moss-trip-sync";
 import {
   clamp,
   getViewportSize,
@@ -23,6 +24,9 @@ import {
 import { advanceMossFlight } from "./moss-world-flight";
 import { advanceMossMotion, isMossSettled } from "./moss-world-motion";
 import type { MossWorldRefs } from "./moss-world-refs";
+
+/** How long before a settled frame is due the loop asks for it. */
+const WAKE_EARLY_MS = 12;
 
 interface LoopOptions {
   deskHidden: boolean;
@@ -70,6 +74,16 @@ export const useMossLoop = ({
       );
     }
   }, [refs]);
+  // Between two frames of a settled sky there is nothing to look out for, so
+  // the loop sleeps through instead of asking at every refresh.
+  const ambientTimerRef = useRef<number | undefined>(undefined);
+  const sleepUntilFrame = (ms: number) => {
+    ambientTimerRef.current = window.setTimeout(
+      scheduleFrame,
+      Math.max(0, ms - WAKE_EARLY_MS)
+    );
+  };
+  useEffect(() => () => window.clearTimeout(ambientTimerRef.current), []);
   const wakeLoop = useCallback(() => {
     refs.ambientDeadlineRef.current = null;
     if (!refs.closingRef.current) {
@@ -102,6 +116,7 @@ export const useMossLoop = ({
   }, [deskHidden, measureGlassLenses, setHudShown, wakeLoop]);
   tickRef.current = (now: number) => {
     refs.rafIdRef.current = null;
+    window.clearTimeout(ambientTimerRef.current);
     if (
       refs.closingRef.current &&
       refs.transitionPhaseRef.current !== "descent"
@@ -140,6 +155,7 @@ export const useMossLoop = ({
       return;
     }
     advanceMossMotion(refs, reduced, dt, now, width, height);
+    syncMossTrip(refs, now, width, height);
     syncMossScreenLayer(refs, width, height, reduced);
     syncMossStrip(refs, setStripIndex);
     const videoPlaying = syncVideoPlayback();
@@ -161,9 +177,10 @@ export const useMossLoop = ({
       const next = (deadline ?? now) + AMBIENT_FRAME_MS;
       refs.ambientDeadlineRef.current =
         next > now ? next : now + AMBIENT_FRAME_MS;
-    } else {
-      refs.ambientDeadlineRef.current = null;
+      sleepUntilFrame(refs.ambientDeadlineRef.current - now);
+      return;
     }
+    refs.ambientDeadlineRef.current = null;
     scheduleFrame();
   };
   return {

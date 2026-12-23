@@ -101,3 +101,27 @@ fn agx(c: vec3f) -> vec3f {
 fn skyBehindCloud(alt: f32) -> f32 {
   return smoothstep(0.32, MOSS_CLOUD_SEAL, alt);
 }
+
+// The marched clouds as they show on the screen, by day and `night`.
+fn readCloud(clouds: texture_2d<f32>, samp: sampler, uv: vec2f, night: f32, alt: f32) -> vec4f {
+  let dims = vec2f(textureDimensions(clouds, 0));
+  // The march dithers its first step with a pattern that evens out over any
+  // 3x3 texels. Four taps two thirds of a texel out weigh those nine equally.
+  let h = (2.0 / 3.0) / max(dims, vec2f(1.0));
+  var c = textureSampleLevel(clouds, samp, uv + vec2f(-h.x, -h.y), 0.0);
+  c += textureSampleLevel(clouds, samp, uv + vec2f(h.x, -h.y), 0.0);
+  c += textureSampleLevel(clouds, samp, uv + vec2f(-h.x, h.y), 0.0);
+  c += textureSampleLevel(clouds, samp, uv + vec2f(h.x, h.y), 0.0);
+  c *= 0.25;
+
+  // The tone curve holds white vapour back at a light grey. By day open it up
+  // but leave blue sky alone. Inside the deck light comes from all around, so
+  // there the shade lifts and the bright banks stay short of a glare.
+  let day = 1.0 - night;
+  let vapour = smoothstep(0.42, 0.74, min(c.r, min(c.g, c.b)));
+  let inDeck = 1.0 - smoothstep(MOSS_CLOUD_SEAL, 0.97, alt);
+  let gained = c.rgb * 1.13;
+  let sunlit = mix(c.rgb, gained - 0.5 * max(gained - 0.93, vec3f(0.0)), vapour);
+  let veiled = c.rgb + (1.0 - c.rgb) * 0.36;
+  return vec4f(mix(c.rgb, mix(sunlit, veiled, inDeck), day), c.a);
+}

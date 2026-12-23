@@ -18,6 +18,7 @@ import type {
 import { createMossViewport } from "./moss-renderer-viewport";
 import type { createWakeResources } from "./moss-renderer-wake";
 import { FRAME } from "./moss-shaders";
+import { createPlaneTexture } from "./moss-sky-plane";
 
 interface DrawOptions {
   canvas: HTMLCanvasElement;
@@ -52,11 +53,18 @@ export const createMossDraw = ({
   let clear = true;
   const timer = reduced ? null : createMossCloudTimer(device);
   let destroyed = false;
-  const viewport = createMossViewport(canvas, shared, frameBuffer, () => {
-    invalidated = true;
-    timer?.resetSamples();
-    screen.markDirty();
-  });
+  const plane = createPlaneTexture(device, shared.format);
+  const viewport = createMossViewport(
+    canvas,
+    shared,
+    frameBuffer,
+    plane.view,
+    () => {
+      invalidated = true;
+      timer?.resetSamples();
+      screen.markDirty();
+    }
+  );
   const wakeFrame = () => {
     if (!destroyed) {
       options.onFrameNeeded?.();
@@ -180,6 +188,7 @@ export const createMossDraw = ({
     destroy() {
       destroyed = true;
       viewport.destroy();
+      plane.destroy();
       timer?.destroy();
     },
     render,
