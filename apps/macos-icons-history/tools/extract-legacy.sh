@@ -143,27 +143,34 @@ decode() {  # decoded cpio stream of $TMP/Payload
 }
 # bsdtar warnings that are harmless here: patterns that match nothing in a given package, and hard
 # links whose first copy was not extracted (the second pass fetches those files).
-benign='(Not found in archive|Error exit delayed|Can.t create .*: No such file|hard ?link)'
+benign='(Not found in archive|Error exit delayed|Can.t create .*: No such file|hard ?link|Hard-link target .* does not exist)'
+# DAMAGED names packages (colon-separated) whose archive breaks off part way, where no better copy
+# of the disc exists: what comes before the break is kept, and VERIFY=1 is needed to prove it whole.
+DAMAGED=":${DAMAGED:-}:"
+[[ $DAMAGED == "::" ]] || (( VERIFY )) || { echo "DAMAGED needs VERIFY=1" >&2; exit 1; }
 i=0
 for p in $PKGS; do
+  ok=$benign; [[ $DAMAGED == *":${p:t}:"* ]] && ok="($benign|Truncated input file)"
   i=$((i + 1))
   print -n "\r  package $i/${#PKGS} ${p:t}                    "
   take_payload "$p" || continue
   # List every entry (for the audit) and extract the icon files, from one decode; both must read
   # the whole archive cleanly.
-  if ! decode | bsdtar -tf - > "$TMP/list.txt" 2> "$TMP/list.err"; then
+  if ! decode | bsdtar -tf - > "$TMP/list.txt" 2> "$TMP/list.err" &&
+     { [[ $ok == $benign ]] || ! grep -q 'Truncated input file' "$TMP/list.err"; }; then
     echo; echo "failed listing ${p:t}:" >&2; head "$TMP/list.err" >&2; exit 1
   fi
   decode | bsdtar -xf - -C "$WORK/root" "${PATTERNS[@]}" 2> "$TMP/x.err" || true
-  if grep -vE "$benign" "$TMP/x.err" | grep -q .; then
-    echo; echo "failed extracting ${p:t}:" >&2; grep -vE "$benign" "$TMP/x.err" | head >&2; exit 1
+  if grep -vE "$ok" "$TMP/x.err" | grep -q .; then
+    echo; echo "failed extracting ${p:t}:" >&2; grep -vE "$ok" "$TMP/x.err" | head >&2; exit 1
   fi
   if (( VERIFY )); then
     decode | bsdtar -xf - -C "$TMP/full" '*.app/*' '*CoreTypes.bundle/*' 2> "$TMP/x.err" || true
-    if grep -vE "$benign" "$TMP/x.err" | grep -q .; then
-      echo; echo "failed extracting apps from ${p:t}:" >&2; grep -vE "$benign" "$TMP/x.err" | head >&2; exit 1
+    if grep -vE "$ok" "$TMP/x.err" | grep -q .; then
+      echo; echo "failed extracting apps from ${p:t}:" >&2; grep -vE "$ok" "$TMP/x.err" | head >&2; exit 1
     fi
   fi
+  [[ $ok == $benign ]] || { echo; echo "  ${p:t} is damaged: kept its first $(wc -l < "$TMP/list.txt" | tr -d ' ') entries"; }
   sed 's|^\./||' "$TMP/list.txt" > "$WORK/lists/$i.txt"
   rm -f "$TMP/Payload"
 done
@@ -233,7 +240,8 @@ done
 python3 -I "$HERE/icon-refs.py" "$WORK/root" "$WORK/all-paths.txt.gz" "$TMP/icon-refs.txt"
 
 if (( VERIFY )); then
-  python3 -I "$HERE/verify-apps.py" "$TMP/full" "$WORK/root" | tee "$WORK/codesign.txt"
+  # LEAVE_OUT names bundles (colon-separated paths) to go without if their signature fails.
+  python3 -I "$HERE/verify-apps.py" "$TMP/full" "$WORK/root" ${(s.:.)LEAVE_OUT:-} | tee "$WORK/codesign.txt"
   grep -q '^FAILED 0$' "$WORK/codesign.txt" || { echo "code signature check failed" >&2; exit 1; }
 fi
 

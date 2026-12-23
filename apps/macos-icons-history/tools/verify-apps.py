@@ -2,8 +2,10 @@
 """Check that the icon files in a skeleton are Apple's own, for installers that came from outside
 Apple (copies whose installer packages carry no signature of their own).
 
-usage: verify-apps.py <full> <skeleton-root>
+usage: verify-apps.py <full> <skeleton-root> [<bundle to leave out>...]
   full: the same packages' bundles extracted whole (every .app, and CoreTypes.bundle).
+  bundles named to be left out are removed from the skeleton if they fail, instead of failing the
+  whole installer: for one looked into by hand, whose icon is then simply not taken.
 
 Since 10.5, Apple's bundles carry a code signature that seals Info.plist and every file in
 Contents/Resources. For each bundle that holds a skeleton file, `codesign --verify` with the
@@ -11,8 +13,10 @@ requirement APPLE proves the bundle (icons included) is exactly what Apple signe
 skeleton's copy of each file must then be byte-identical to the bundle's.
 
 Prints one line per bundle that is not verified, then the totals:
-  VERIFIED n / UNSIGNED n / UNCHECKED n / FAILED n
-UNSIGNED bundles carry no signature at all (nothing to check either way); FAILED ones carry a
+  VERIFIED n / TESTSIGNED n / UNSIGNED n / UNCHECKED n / FAILED n
+UNSIGNED bundles carry no signature at all (nothing to check either way); TESTSIGNED ones are
+intact, but sealed with the test certificate of 10.5's betas, which does not lead to Apple's root
+and so proves nothing about who made them (a release with any is "unverified"); FAILED ones carry a
 signature that does not hold, or a skeleton file that differs: any FAILED means a modified copy.
 """
 import filecmp
@@ -24,7 +28,7 @@ import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 
-full, skel = sys.argv[1], sys.argv[2]
+full, skel, leave_out = sys.argv[1], sys.argv[2], sys.argv[3:]
 # Apple's own signature. Bundles of 10.5–10.9 are signed by "Software Signing" (OU Apple Software)
 # under Apple Root CA with certificates that expired in 2015, which today's "anchor apple" no longer
 # matches; so the chain is also named explicitly. --no-strict accepts their version 1 resource
@@ -34,6 +38,8 @@ APPLE = ('=anchor apple or (anchor apple generic'
          ' and certificate root = H"611e5b662c593a08ff58d14ae22452d198df6c60"'
          ' and certificate leaf[subject.CN] = "Software Signing"'
          ' and certificate leaf[subject.OU] = "Apple Software")')
+# 10.5's betas: signed by "Generic Fake Apple Code Signer" under a self-signed CoreOS test root.
+TEST = '=certificate root = H"e98f5cc5094d831d6f7dde25c0d6222126c864bf"'
 BUNDLE_EXT = ('.app', '.bundle', '.framework', '.appex', '.plugin', '.prefPane')
 
 
@@ -146,10 +152,29 @@ def borrows_code(path):
     return not os.path.realpath(exe).startswith(os.path.realpath(path) + os.sep)
 
 
+def signed_by(path, requirement):
+    """Whether the signature itself holds and meets the requirement, whatever the sealed files say:
+    once codesign finds an odd file it stops there and never says whose signature it was."""
+    return subprocess.run(['codesign', '--verify', '--no-strict', '--ignore-resources',
+                           '-R', requirement, path], capture_output=True).returncode == 0
+
+
+def leftover(path):
+    """Whether only translated files of an app are here, with no Info.plist, code or signature
+    (InkServer in a 10.5 beta, whose language packages outlived it): nothing of it is exported."""
+    return not any(os.path.lexists(os.path.join(path, 'Contents', n)) for n in
+                   ('Info.plist', 'Info-macos.plist', 'MacOS', '_CodeSignature', 'CodeResources'))
+
+
 def check_at(b, path):
+    if path.endswith('.app') and leftover(path):
+        return b, 'UNSIGNED', '(only translated files: no Info.plist or code)'
     if borrows_code(path):
         return b, 'UNSIGNED', '(its code is a link to another bundle)'
-    r = subprocess.run(['codesign', '--verify', '--no-strict', '-R', APPLE, path],
+    # A test signature counts as one only when it is not Apple's and names that exact certificate.
+    test = not signed_by(path, APPLE) and signed_by(path, TEST)
+    requirement, good = (TEST, 'TESTSIGNED') if test else (APPLE, 'VERIFIED')
+    r = subprocess.run(['codesign', '--verify', '--no-strict', '-R', requirement, path],
                        capture_output=True, text=True)
     if r.returncode != 0:
         msg = ' '.join(r.stderr.split())
@@ -161,7 +186,7 @@ def check_at(b, path):
         # every other file still matches the seal. Accept the bundle unless one of them is what an
         # icon depends on (Info.plist, the declared icon file, an icns or asset catalog); any other
         # of them the skeleton picked up (toolbar TIFFs) is removed from it, unverified.
-        detail = subprocess.run(['codesign', '--verify', '--no-strict', '-vvvv', '-R', APPLE, path],
+        detail = subprocess.run(['codesign', '--verify', '--no-strict', '-vvvv', '-R', requirement, path],
                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True).stdout
         problems = [l for l in detail.splitlines() if l.startswith('file ')]
         kinds = ('file added: ', 'file missing: ', 'file modified: ')
@@ -171,8 +196,12 @@ def check_at(b, path):
         odd = {k: [r for r in v if not nested(r)] for k, v in odd.items()}
         added = odd['file added: '] + odd['file missing: '] + odd['file modified: ']
         used = {os.path.relpath(r, b) for r in bundles[b]}
-        critical = {u for u in used if critical_file(b, u)}
-        if problems and all(l.startswith(kinds) for l in problems) and not critical & set(added):
+        # A translation's own copy of the icon, added by its language package, is not needed while a
+        # sealed copy of the same name remains.
+        sealed = {os.path.basename(u) for u in used - set(added)}
+        critical = {u for u in used if critical_file(b, u) and
+                    not ('.lproj/' in u and os.path.basename(u) in sealed)}
+        if signed_by(path, requirement) and problems and all(l.startswith(kinds) for l in problems) and not critical & set(added):
             for u in used & set(added):   # not an icon file, and not verified: leave it out
                 os.remove(os.path.join(skel, b, u))
                 bundles[b].remove(os.path.join(b, u))
@@ -182,19 +211,24 @@ def check_at(b, path):
                            for r in bundles[b])
             if files_ok:
                 short = lambda v: ", ".join(v[:3]) + (f" and {len(v) - 3} more" if len(v) > 3 else "")
-                return b, 'VERIFIED', '(' + '; '.join(f'{k[5:-2]}: {short(v)}' for k, v in odd.items() if v) + ')'
+                return b, good, '(' + '; '.join(f'{k[5:-2]}: {short(v)}' for k, v in odd.items() if v) + ')'
         return b, 'FAILED', msg
     for rel in bundles[b]:
         other = os.path.join(full, rel)
         if not os.path.exists(other) or not filecmp.cmp(os.path.join(skel, rel), other, shallow=False):
             return b, 'FAILED', f'skeleton copy differs: {rel}'
-    return b, 'VERIFIED', ''
+    return b, good, ''
 
 
 removed = []
-counts = {'VERIFIED': 0, 'THIRDPARTY': 0, 'UNSIGNED': 0, 'UNCHECKED': 0, 'FAILED': 0}
+counts = {'VERIFIED': 0, 'TESTSIGNED': 0, 'THIRDPARTY': 0, 'UNSIGNED': 0, 'UNCHECKED': 0, 'LEFTOUT': 0, 'FAILED': 0}
 with ThreadPoolExecutor(8) as pool:
     for b, status, msg in sorted(pool.map(check, sorted(bundles))):
+        if status == 'FAILED' and b in leave_out:
+            status = 'LEFTOUT'
+            for rel in bundles[b]:
+                os.remove(os.path.join(skel, rel))
+                removed.append(rel)
         counts[status] += 1
         if status not in ('VERIFIED', 'THIRDPARTY') or msg:
             print(f'{status:8} {b}  {msg}'.rstrip())
