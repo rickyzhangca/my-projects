@@ -8,6 +8,26 @@
   .reader-paper {
     @apply px-1 pt-8 antialiased transition-[background-color,color] duration-300 ease-out sm:px-14 sm:pt-12 lg:pt-16;
   }
+  /*
+   * The text is longer than the sheet it flies in on, and ran on below it over
+   * the desk. In flight it keeps to the sheet, less the little its box is taller
+   * than the sheet at first; the rest shows once the sheet has landed. The clip
+   * is not animated in flight: an animated one missed the first frames.
+   */
+  .reader-text-landing {
+    clip-path: inset(0 -50vw 6% -50vw);
+  }
+  .reader-text-landed {
+    animation: reader-text-landed 0.2s ease-out;
+  }
+  @keyframes reader-text-landed {
+    from {
+      clip-path: inset(0 -50vw 6% -50vw);
+    }
+    to {
+      clip-path: inset(0 -50vw -100vh -50vw);
+    }
+  }
   .reader-column {
     @apply mx-auto max-w-[34em] text-[17px] lg:text-[19px];
   }
