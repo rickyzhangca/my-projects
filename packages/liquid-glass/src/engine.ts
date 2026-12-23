@@ -19,7 +19,7 @@
 // FORK: changed from upstream (marked FORK): `curve` on GlassLens and its `blob`, corners that ease
 // into their edges (glass-corner.ts). Without it they are circles, as upstream's.
 // `live` surroundings are never read back to the CPU, the shared canvas grows in steps, and glass under
-// `data-glass-still` is not drawn anew.
+// `data-glass-still` is not drawn anew. `prepareGlassEngine` links the shader ahead, in the background.
 
 import { fitCorner } from './glass-corner'
 
@@ -1716,7 +1716,9 @@ void main() {
 }
 `
 
-function createEngine(): GlassEngine | null {
+// FORK: linking, apart from the rest of the engine, so that it can begin ahead of it.
+const ATTR = 0
+function beginEngine() {
   const glCanvas = document.createElement('canvas')
   const gl = glCanvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false })
   if (!gl) return null
@@ -1733,7 +1735,37 @@ function createEngine(): GlassEngine | null {
   if (!vs || !fs || !program) return null
   gl.attachShader(program, vs)
   gl.attachShader(program, fs)
+  gl.bindAttribLocation(program, ATTR, 'a')
   gl.linkProgram(program)
+  // What mixes two pictures of the surroundings (see `mixerOf`), begun along with it. Both
+  // programs draw one triangle, read from the same place.
+  const shader = compile(gl.FRAGMENT_SHADER, MIX)
+  const mixing = gl.createProgram()
+  if (shader && mixing) {
+    gl.attachShader(mixing, vs)
+    gl.attachShader(mixing, shader)
+    gl.bindAttribLocation(mixing, ATTR, 'a')
+    gl.linkProgram(mixing)
+  }
+  return { fs, gl, glCanvas, mixing: shader ? mixing : null, program, vs }
+}
+
+/** FORK: the triangle, bound for either program to draw. */
+function bindTriangle(gl: WebGL2RenderingContext) {
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
+  gl.enableVertexAttribArray(ATTR)
+  gl.vertexAttribPointer(ATTR, 2, gl.FLOAT, false, 0, 0)
+}
+
+/** FORK: what `prepareGlassEngine` began, for `createEngine` to go on with. */
+let begun: ReturnType<typeof beginEngine> | undefined
+
+function createEngine(): GlassEngine | null {
+  const start = begun === undefined ? beginEngine() : begun
+  begun = undefined
+  if (!start) return null
+  const { fs, gl, glCanvas, mixing, program, vs } = start
   // A shader's own status is asked for only when linking fails: every such question waits for
   // the GPU, and a program that linked has answered it.
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
@@ -1741,11 +1773,7 @@ function createEngine(): GlassEngine | null {
     return null
   }
   gl.useProgram(program)
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
-  const attr = gl.getAttribLocation(program, 'a')
-  gl.enableVertexAttribArray(attr)
-  gl.vertexAttribPointer(attr, 2, gl.FLOAT, false, 0, 0)
+  bindTriangle(gl)
 
   // Shared canvases for textured lenses: what lies beneath, and what rides on top.
   // Each view keeps its own pair of textures, so a frame that only moves the light re-uses them.
@@ -1960,15 +1988,8 @@ function createEngine(): GlassEngine | null {
   const mixerOf = () => {
     if (mixer !== undefined) return mixer
     mixer = null
-    const shader = compile(gl.FRAGMENT_SHADER, MIX)
-    const mixing = gl.createProgram()
     const fbo = gl.createFramebuffer()
-    if (!shader || !mixing || !fbo) return null
-    gl.attachShader(mixing, vs)
-    gl.attachShader(mixing, shader)
-    // The one triangle both programs draw is read from the same place.
-    gl.bindAttribLocation(mixing, attr, 'a')
-    gl.linkProgram(mixing)
+    if (!mixing || !fbo) return null
     if (!gl.getProgramParameter(mixing, gl.LINK_STATUS)) return null
     gl.useProgram(mixing)
     gl.uniform1i(gl.getUniformLocation(mixing, 'uWas'), 4)
@@ -3624,6 +3645,32 @@ function createEngine(): GlassEngine | null {
 let engine: GlassEngine | null | undefined
 
 /** The shared engine (created on first use, client only). `null` = no WebGL2: use the CSS look. */
+/**
+ * FORK: has the browser compile and link the shader in the background, and resolves once it has.
+ * `getGlassEngine` alone asks for the result at once, which on a first visit (nothing cached yet)
+ * holds up everything the page draws for some 150ms. The GPU then makes it ready at its first
+ * draw, for as long again: that is had here too, 1px of it, before anything moves. Never rejects; without
+ * KHR_parallel_shader_compile it resolves at once.
+ */
+export async function prepareGlassEngine() {
+  if (typeof window === 'undefined' || engine !== undefined || begun !== undefined) return
+  begun = beginEngine()
+  if (!begun) return
+  const { gl, program } = begun
+  const parallel = gl.getExtension('KHR_parallel_shader_compile')
+  while (parallel && engine === undefined && !gl.isContextLost() && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) {
+    await new Promise((resolve) => setTimeout(resolve, 8))
+  }
+  if (engine !== undefined || gl.isContextLost() || !gl.getProgramParameter(program, gl.LINK_STATUS)) return
+  gl.useProgram(program)
+  bindTriangle(gl)
+  gl.viewport(0, 0, 1, 1)
+  gl.drawArrays(gl.TRIANGLES, 0, 3)
+  gl.clear(gl.COLOR_BUFFER_BIT)
+  // The canvas is not on the page, so nothing else sends this off.
+  gl.flush()
+}
+
 export function getGlassEngine(): GlassEngine | null {
   if (typeof window === 'undefined') return null
   if (engine === undefined) engine = createEngine()
