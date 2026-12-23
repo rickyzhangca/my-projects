@@ -13,6 +13,9 @@ const suppressTouchContextMenu = (event: Event) => {
   }
 };
 
+/** The reader fades the desk out as its paper grows; this is safely past it. */
+const DESK_COVERED_MS = 600;
+
 interface CanvasWindowEffectsOptions {
   bringItemToFront: (id: string) => void;
   containerRef: RefObject<HTMLDivElement | null>;
@@ -61,7 +64,7 @@ export const useCanvasWindowEffects = ({
     const timer = window.setTimeout(() => {
       pauseLamp(true, "canvas");
       container?.setAttribute("data-desk-covered", "");
-    }, 450);
+    }, DESK_COVERED_MS);
     return () => {
       window.clearTimeout(raiseTimer);
       window.clearTimeout(timer);

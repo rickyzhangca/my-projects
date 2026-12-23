@@ -1,11 +1,11 @@
-import { animate, cancelFrame, frame } from "motion/react";
+import { animate, useMotionValue, usePresence } from "motion/react";
 import { type RefObject, useLayoutEffect, useRef } from "react";
 
 import { SPRING_PRESETS } from "@/lib/animation";
 
 import {
-  BACKDROP_SPREAD_CLOSE,
-  BACKDROP_SPREAD_OPEN,
+  BACKDROP_FADE_IN,
+  BACKDROP_FADE_OUT,
   RETURN_FADE,
   RETURN_FADE_MIN_SCROLL,
 } from "./reader-shell-types";
@@ -24,94 +24,32 @@ export function useReaderPresence(
   }, [isPresent]);
 }
 
-export function useReaderBackdropSpread({
-  backdrop,
-  contentLayoutId,
-  isPresent,
-  reducedMotion,
-  viewportRef,
-}: {
-  backdrop: HTMLDivElement | null;
-  contentLayoutId: string | undefined;
-  isPresent: boolean;
-  reducedMotion: boolean | null;
-  viewportRef: RefObject<HTMLDivElement | null>;
-}) {
-  const spreadRef = useRef(reducedMotion ? 1 : 0);
-  // Expand the white sheet smoothly out from the flying paper card to the
-  // full viewport on open, and pull it back in from all four screen edges
-  // into the shrinking paper on close so the whole screen reads as one sheet.
-  // The backdrop arrives as state: Base UI's portal mounts it after the
-  // dialog's first layout effect, so a ref read there found nothing and the
-  // sheet faded in full screen instead of spreading from the paper.
+/**
+ * How far the desk has faded behind the reader. A value of its own rather than
+ * an `animate` prop: that would run on the compositor, on another clock than
+ * the paper's projection, and be half way before a busy page had moved the
+ * paper at all. Not being an `exit`, it holds the closing reader itself.
+ */
+export function useReaderBackdropFade(reducedMotion: boolean) {
+  const [isPresent, safeToRemove] = usePresence();
+  const opacity = useMotionValue(reducedMotion ? 1 : 0);
   useLayoutEffect(() => {
-    if (!(backdrop && contentLayoutId)) {
-      return;
-    }
+    const target = isPresent ? 1 : 0;
     if (reducedMotion) {
-      spreadRef.current = isPresent ? 1 : 0;
-      backdrop.style.clipPath = "";
+      opacity.set(target);
+      safeToRemove?.();
       return;
     }
-    const writeClip = () => {
-      const surface = viewportRef.current?.querySelector<HTMLElement>(
-        "[data-paper-surface]"
-      );
-      const spread = Math.max(0, Math.min(1, spreadRef.current));
-      if (!surface || spread >= 0.998) {
-        backdrop.style.clipPath = "";
-        return;
-      }
-      const rect = surface.getBoundingClientRect();
-      if (!(rect.width > 0 && rect.height > 0)) {
-        return;
-      }
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
-      const stay = 1 - spread;
-      const top = Math.max(0, rect.top * stay);
-      const right = Math.max(0, (vw - rect.right) * stay);
-      const bottom = Math.max(0, (vh - rect.bottom) * stay);
-      const left = Math.max(0, rect.left * stay);
-      // Keep the paper's own corners so the sheet never shows as a
-      // differently shaped layer around it.
-      const radius = 3 * stay;
-      backdrop.style.clipPath = `inset(${top.toFixed(1)}px ${right.toFixed(1)}px ${bottom.toFixed(1)}px ${left.toFixed(1)}px round ${radius.toFixed(1)}px)`;
-    };
-    const syncFrame = () => {
-      writeClip();
-    };
-    frame.postRender(syncFrame, true);
     const controls = animate(
-      spreadRef.current,
-      isPresent ? 1 : 0,
+      opacity,
+      target,
       isPresent
-        ? {
-            ...BACKDROP_SPREAD_OPEN,
-            onComplete: () => {
-              spreadRef.current = 1;
-              cancelFrame(syncFrame);
-              backdrop.style.clipPath = "";
-            },
-            onUpdate: (value) => {
-              spreadRef.current = value;
-            },
-          }
-        : {
-            ...BACKDROP_SPREAD_CLOSE,
-            onComplete: () => {
-              spreadRef.current = 0;
-            },
-            onUpdate: (value) => {
-              spreadRef.current = value;
-            },
-          }
+        ? BACKDROP_FADE_IN
+        : { ...BACKDROP_FADE_OUT, onComplete: () => safeToRemove?.() }
     );
-    return () => {
-      controls.stop();
-      cancelFrame(syncFrame);
-    };
-  }, [backdrop, contentLayoutId, isPresent, reducedMotion]);
+    return () => controls.stop();
+  }, [isPresent, opacity, reducedMotion, safeToRemove]);
+  return opacity;
 }
 
 export function useReaderReturnSlide(

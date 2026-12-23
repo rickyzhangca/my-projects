@@ -90,14 +90,25 @@ for (const slug of PROJECTION_ARTICLES) {
       expect(
         frames.some((frame) => frame.scaleX > 0.35 && frame.scaleX < 0.9)
       ).toBe(true);
-      // The white sheet draws in from the screen's edges while the paper is
-      // still mostly reader-sized (it fades only later); don't require a
-      // frame in a narrow width band.
+      // The desk fades out as far as the paper has grown, under a sheet with
+      // no edge of its own, and is back before the paper is on its card.
+      expect(frames.some((frame) => frame.backdropHasEdge)).toBe(false);
+      const cardWidth = Math.min(...opening.map((frame) => frame.surfaceWidth));
       expect(
-        closing.some(
+        Math.max(
+          ...opening.map((frame) =>
+            Math.abs(
+              (frame.surfaceWidth - cardWidth) / (readerWidth - cardWidth) -
+                frame.backdropOpacity
+            )
+          )
+        )
+      ).toBeLessThan(0.2);
+      expect(
+        closing.every(
           (frame) =>
-            frame.surfaceWidth > readerWidth * 0.75 &&
-            (frame.backdropGathers || frame.backdropOpacity < 0.9)
+            frame.surfaceWidth > readerWidth - surfaceTravel * 0.9 ||
+            frame.backdropOpacity < 0.1
         )
       ).toBe(true);
       expect(returningPaper.length).toBeGreaterThan(0);

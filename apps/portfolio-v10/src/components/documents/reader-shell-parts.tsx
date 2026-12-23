@@ -3,23 +3,14 @@ import { ScrollArea } from "@base-ui/react/scroll-area";
 import { GlassButton } from "@my-projects/liquid-glass/glass-button";
 import { ArrowLeftIcon } from "@phosphor-icons/react";
 import { motion } from "motion/react";
-import type {
-  MouseEvent,
-  PointerEvent,
-  ReactNode,
-  Ref,
-  RefObject,
-} from "react";
+import type { MouseEvent, PointerEvent, ReactNode, RefObject } from "react";
 
 import { SPRING_PRESETS } from "@/lib/animation";
 import { tw } from "@/lib/utils";
 
+import { useReaderBackdropFade } from "./reader-shell-hooks";
 import { ReaderPaper } from "./reader-shell-paper";
-import {
-  BACKDROP_FADE_IN,
-  BACKDROP_FADE_OUT,
-  type ReaderShellProps,
-} from "./reader-shell-types";
+import type { ReaderShellProps } from "./reader-shell-types";
 import {
   READER_BACK_BUTTON_CLASS,
   READER_GLASS_MATERIAL,
@@ -27,25 +18,17 @@ import {
 } from "./reader-toolbar";
 
 export function ReaderBackdrop({
-  backdropRef,
   reducedMotion,
 }: {
-  backdropRef: Ref<HTMLDivElement>;
   reducedMotion: boolean | null;
 }) {
+  const opacity = useReaderBackdropFade(!!reducedMotion);
   return (
     <motion.div
-      animate={{ opacity: 1 }}
       aria-hidden
       className="pointer-events-none absolute inset-0 bg-white dark:bg-[#161616]"
       data-reader-backdrop
-      exit={{
-        opacity: 0,
-        transition: reducedMotion ? { duration: 0 } : BACKDROP_FADE_OUT,
-      }}
-      initial={{ opacity: reducedMotion ? 1 : 0 }}
-      ref={backdropRef}
-      transition={reducedMotion ? { duration: 0 } : BACKDROP_FADE_IN}
+      style={{ opacity }}
     />
   );
 }

@@ -5,15 +5,11 @@ import {
   useIsPresent,
   useReducedMotion,
 } from "motion/react";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useRef } from "react";
 
 import { tw } from "@/lib/utils";
 
-import {
-  useReaderBackdropSpread,
-  useReaderPresence,
-  useReaderReturnSlide,
-} from "./reader-shell-hooks";
+import { useReaderPresence, useReaderReturnSlide } from "./reader-shell-hooks";
 import {
   ReaderBackdrop,
   ReaderToolbar,
@@ -50,22 +46,11 @@ function ReaderDialog({
 }: Omit<ReaderShellProps, "isOpen" | "onExitComplete">) {
   const isPresent = useIsPresent();
   const reducedMotion = useReducedMotion();
-  const [backdrop, setBackdrop] = useState<HTMLDivElement | null>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const documentRef = useRef<HTMLDivElement>(null);
   const returnScrollRef = useRef(0);
   useReaderPresence(isPresent, viewportRef);
-  // Expand the white sheet smoothly out from the flying paper card to the
-  // full viewport on open, and pull it back in from all four screen edges
-  // into the shrinking paper on close so the whole screen reads as one sheet.
-  useReaderBackdropSpread({
-    backdrop,
-    contentLayoutId,
-    isPresent,
-    reducedMotion,
-    viewportRef,
-  });
   useReaderReturnSlide(isPresent, documentRef, returnScrollRef, viewportRef);
   const beginClose = useCallback(
     (method: "button" | "keyboard" | "outside_click") => {
@@ -156,10 +141,7 @@ function ReaderDialog({
         >
           <Dialog.Title className="sr-only">{title}</Dialog.Title>
           {contentLayoutId ? (
-            <ReaderBackdrop
-              backdropRef={setBackdrop}
-              reducedMotion={reducedMotion}
-            />
+            <ReaderBackdrop reducedMotion={reducedMotion} />
           ) : null}
           <ReaderViewport
             className={className}
