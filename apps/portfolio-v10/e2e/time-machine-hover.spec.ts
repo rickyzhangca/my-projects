@@ -67,9 +67,10 @@ test("a window one click opens lights up under the pointer", async ({
     labelBox.y + labelBox.height / 2
   );
   await expect.poll(() => veilOf(focusedVeil)).toBeLessThan(0.001);
-  await expect(page.locator("[data-time-machine-scroller]")).toHaveCSS(
-    "cursor",
-    "pointer"
+  // Asked for, not shown: the site keeps the default cursor (base.css).
+  await expect(page.locator("[data-time-machine-scroller]")).toHaveAttribute(
+    "style",
+    /cursor: pointer/u
   );
   await page.mouse.click(
     labelBox.x + labelBox.width / 2,
