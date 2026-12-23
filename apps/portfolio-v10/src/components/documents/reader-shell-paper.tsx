@@ -1,9 +1,10 @@
 import { motion, useIsPresent } from "motion/react";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 
 import { SPRING_PRESETS } from "@/lib/animation";
 import { tw } from "@/lib/utils";
 
+import { ReaderPaperHalo } from "./reader-paper-halo";
 import type { ReaderShellProps } from "./reader-shell-types";
 import { useReaderLanding } from "./use-reader-landing";
 
@@ -85,6 +86,7 @@ function ReaderProjectedPaper({
   "children" | "className" | "contentLayoutId" | "layoutId" | "paperAspectRatio"
 > & { reducedMotion: boolean }) {
   const isPresent = useIsPresent();
+  const surfaceRef = useRef<HTMLDivElement>(null);
   const { landingClass, startLanding } = useReaderLanding();
   const transition = reducedMotion ? { duration: 0 } : SPRING_PRESETS.smooth;
   return (
@@ -93,10 +95,12 @@ function ReaderProjectedPaper({
       data-paper-frame
       style={{ aspectRatio: paperAspectRatio }}
     >
+      {reducedMotion ? null : <ReaderPaperHalo surfaceRef={surfaceRef} />}
       <motion.div
         className="absolute inset-0 bg-white dark:bg-[#161616]"
         data-paper-surface
         layoutId={reducedMotion ? undefined : layoutId}
+        ref={surfaceRef}
         style={{ aspectRatio: paperAspectRatio, borderRadius: 3 }}
         transition={transition}
       />

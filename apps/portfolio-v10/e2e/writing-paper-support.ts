@@ -35,6 +35,8 @@ interface ProjectionFrame {
   contentWidth: number;
   dialogOpacity: number;
   elapsed: number;
+  haloOffset: number;
+  haloOpacity: number;
   headingHeight: number;
   headingWidth: number;
   insetX: number;
@@ -109,6 +111,8 @@ export async function recordProjection(
               ? Number(getComputedStyle(dialog).opacity)
               : 0;
             const backdrop = dialog?.querySelector("[data-reader-backdrop]");
+            const halo = dialog?.querySelector("[data-paper-halo]");
+            const haloBounds = halo?.getBoundingClientRect();
             frames.push({
               backdropHasEdge:
                 !!backdrop && getComputedStyle(backdrop).clipPath !== "none",
@@ -119,6 +123,14 @@ export async function recordProjection(
               contentWidth: contentBounds.width,
               dialogOpacity,
               elapsed: performance.now() - start,
+              haloOffset: haloBounds
+                ? Math.max(
+                    Math.abs(haloBounds.left - surfaceBounds.left),
+                    Math.abs(haloBounds.top - surfaceBounds.top),
+                    Math.abs(haloBounds.width - surfaceBounds.width)
+                  )
+                : Number.POSITIVE_INFINITY,
+              haloOpacity: halo ? Number(getComputedStyle(halo).opacity) : 0,
               headingHeight: heading.offsetHeight,
               headingWidth: heading.offsetWidth,
               insetX: contentBounds.left - surfaceBounds.left,

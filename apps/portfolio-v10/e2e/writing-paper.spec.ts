@@ -190,6 +190,7 @@ test("reduced motion keeps the inset without trapping or clipping the reader", a
     "transform",
     "none"
   );
+  await expect(dialog.locator("[data-paper-halo]")).toHaveCount(0);
   await expect(dialog.locator("[data-reader-viewport]")).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);

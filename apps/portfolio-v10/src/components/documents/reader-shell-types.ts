@@ -15,11 +15,10 @@ export const RETURN_FADE = { duration: 0.1, ease: "easeOut" } as const;
  * The sheet behind a projected reader covers the whole window and has no edge
  * of its own: the desk fades out under it exactly as far as the paper has
  * grown, being on the paper's own spring. One that spread from the paper cut
- * across the folders in a hard line. Closing, it clears a little ahead of the
- * paper, whose crossfade with the card must not happen under a veil.
+ * across the folders in a hard line. Closing is the same the other way: a desk
+ * that cleared ahead of the paper left the paper's halo standing on it.
  */
-export const BACKDROP_FADE_IN = SPRING_PRESETS.smooth;
-export const BACKDROP_FADE_OUT = SPRING_PRESETS.quick;
+export const BACKDROP_FADE = SPRING_PRESETS.smooth;
 
 export interface ReaderShellProps {
   actions?: ReactNode;

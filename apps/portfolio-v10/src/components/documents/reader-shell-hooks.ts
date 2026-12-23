@@ -4,8 +4,7 @@ import { type RefObject, useLayoutEffect, useRef } from "react";
 import { SPRING_PRESETS } from "@/lib/animation";
 
 import {
-  BACKDROP_FADE_IN,
-  BACKDROP_FADE_OUT,
+  BACKDROP_FADE,
   RETURN_FADE,
   RETURN_FADE_MIN_SCROLL,
 } from "./reader-shell-types";
@@ -44,8 +43,8 @@ export function useReaderBackdropFade(reducedMotion: boolean) {
       opacity,
       target,
       isPresent
-        ? BACKDROP_FADE_IN
-        : { ...BACKDROP_FADE_OUT, onComplete: () => safeToRemove?.() }
+        ? BACKDROP_FADE
+        : { ...BACKDROP_FADE, onComplete: () => safeToRemove?.() }
     );
     return () => controls.stop();
   }, [isPresent, opacity, reducedMotion, safeToRemove]);

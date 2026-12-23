@@ -91,27 +91,31 @@ for (const slug of PROJECTION_ARTICLES) {
         frames.some((frame) => frame.scaleX > 0.35 && frame.scaleX < 0.9)
       ).toBe(true);
       // The desk fades out as far as the paper has grown, under a sheet with
-      // no edge of its own, and is back before the paper is on its card.
+      // no edge of its own, and comes back the same way.
       expect(frames.some((frame) => frame.backdropHasEdge)).toBe(false);
-      const cardWidth = Math.min(...opening.map((frame) => frame.surfaceWidth));
+      const cardWidth = Math.min(...frames.map((frame) => frame.surfaceWidth));
+      const growth = (frame: { surfaceWidth: number }) =>
+        (frame.surfaceWidth - cardWidth) / (readerWidth - cardWidth);
       expect(
         Math.max(
-          ...opening.map((frame) =>
-            Math.abs(
-              (frame.surfaceWidth - cardWidth) / (readerWidth - cardWidth) -
-                frame.backdropOpacity
-            )
+          ...frames.map((frame) =>
+            Math.abs(growth(frame) - frame.backdropOpacity)
           )
         )
       ).toBeLessThan(0.2);
+      expect(returningPaper.length).toBeGreaterThan(0);
+      // The halo that hides the paper's straight edge stays on the paper, is
+      // full while the desk is faded, and is gone before the paper lands.
+      const lit = frames.filter((frame) => frame.haloOpacity > 0);
+      expect(Math.max(...lit.map((frame) => frame.haloOffset))).toBeLessThan(1);
+      expect(
+        frames.every((frame) => growth(frame) < 0.8 || frame.haloOpacity > 0.9)
+      ).toBe(true);
       expect(
         closing.every(
-          (frame) =>
-            frame.surfaceWidth > readerWidth - surfaceTravel * 0.9 ||
-            frame.backdropOpacity < 0.1
+          (frame) => growth(frame) > 0.05 || frame.haloOpacity < 0.1
         )
       ).toBe(true);
-      expect(returningPaper.length).toBeGreaterThan(0);
     }
   });
 }
