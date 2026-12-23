@@ -41,6 +41,12 @@ const shared = {
     // Files stay under 200 lines, blank lines and comments included: split a
     // module by what its parts do rather than raising the limit.
     "max-lines": ["error", { max: 200 }],
+    // `default-case` asks every switch for a default, so one counts as covering
+    // the rest of a union.
+    "typescript/switch-exhaustiveness-check": [
+      "error",
+      { considerDefaultExhaustiveForUnions: true },
+    ],
   },
 };
 
