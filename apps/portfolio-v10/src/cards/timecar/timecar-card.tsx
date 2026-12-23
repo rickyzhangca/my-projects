@@ -80,7 +80,7 @@ export const TimecarCard = ({
       });
   }, []);
 
-  useWarmInView(buttonRef, warm);
+  useWarmInView(buttonRef, warm, obscured);
 
   const handleClick = useCallback(() => {
     if (trip !== "departing" && trip !== "away" && !isBoarding) {

@@ -19,7 +19,10 @@ const readSheet = async (url: string) => {
   const response = await fetch(url);
   const sheet = await createImageBitmap(await response.blob());
   const size = sheet.height;
-  const context = new OffscreenCanvas(sheet.width, size).getContext("2d");
+  // Kept off the GPU: reading back from it waits for everything it is doing.
+  const context = new OffscreenCanvas(sheet.width, size).getContext("2d", {
+    willReadFrequently: true,
+  });
   if (!context) {
     throw new Error("No canvas to read a sheet on");
   }

@@ -17,9 +17,15 @@ import { useWarmInView } from "./use-warm-in-view";
 
 let see: (isIntersecting: boolean) => void;
 
-const Car = ({ warm }: { warm: () => void }) => {
+const Car = ({
+  isPaused = false,
+  warm,
+}: {
+  isPaused?: boolean;
+  warm: () => void;
+}) => {
   const ref = useRef<HTMLDivElement | null>(null);
-  useWarmInView(ref, warm);
+  useWarmInView(ref, warm, isPaused);
   return <div ref={ref} />;
 };
 
@@ -73,6 +79,20 @@ describe("useWarmInView", () => {
     see(false);
     await act(() => vi.advanceTimersByTimeAsync(2000));
     expect(warm).not.toHaveBeenCalled();
+  });
+
+  it("waits while something else is open", async () => {
+    const warm = vi.fn();
+    const { rerender } = render(<Car warm={warm} />);
+    see(true);
+    await act(() => vi.advanceTimersByTimeAsync(300));
+    rerender(<Car isPaused warm={warm} />);
+    await act(() => vi.advanceTimersByTimeAsync(5000));
+    expect(warm).not.toHaveBeenCalled();
+    rerender(<Car warm={warm} />);
+    see(true);
+    await act(() => vi.advanceTimersByTimeAsync(900));
+    expect(warm).toHaveBeenCalledTimes(1);
   });
 
   it("leaves it to the hover on a slow or metered connection", async () => {
