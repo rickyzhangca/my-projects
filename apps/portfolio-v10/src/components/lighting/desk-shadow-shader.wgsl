@@ -87,6 +87,10 @@ const SHADOW_DEPTH = 1.16;
 // Frosted emerald glass transmits a deep forest-green tinted shadow rather
 // than pure cool grey (kept dark so it reads as tinted shadow, not a glow).
 const GLASS_TRANSMISSION_SCALE = 0.80;
+/// By day a dyed sleeve lets some of the lamp through: its shadow takes this
+/// much of the dye. Below its own colour, or it reads as a patch of light.
+const DYED_SHADOW_SHARE = 0.42;
+const DYED_SHADOW_DEPTH = 0.62;
 const GLASS_SHADOW_TINT = vec3f(0.04, 0.25, 0.19);
 // Deep nocturnal void linear radiance (maps cleanly to #06070a through AgX).
 const NOCTURNE_VOID_LINEAR = vec3f(0.0022, 0.0026, 0.0036);
@@ -387,6 +391,7 @@ fn deskVisibility(p: vec2f) -> vec4f {
   var totalShadowAccum = 0.0;
   var glassShadowAccum = 0.0;
   var glassTintAccum = 0.0;
+  var dyedShadow = vec4f(0.0);
   var bounce = vec3f(0.0);
 
   for (var i = 0u; i < count; i++) {
@@ -465,6 +470,9 @@ fn deskVisibility(p: vec2f) -> vec4f {
     let combined = 1.0 - (1.0 - clamp(dirShadow, 0.0, 0.95)) * (1.0 - clamp(contactShadow, 0.0, 0.95));
     transmission *= 1.0 - combined;
     totalShadowAccum += combined;
+    if (isFolder && !isGlass && caster.caustic.w > 0.0) {
+      dyedShadow += vec4f(caster.caustic.rgb, 1.0) * dirShadow;
+    }
     if (isGlass) {
       glassShadowAccum += dirShadow;
       // Smoothly tint the glass shadow's transmitted core emerald-green,
@@ -481,6 +489,10 @@ fn deskVisibility(p: vec2f) -> vec4f {
     let denom = max(totalShadowAccum, 0.0001);
     let tintMix = clamp(glassTintAccum / denom, 0.0, 1.0);
     lampTint = mix(baseShadowTint, GLASS_SHADOW_TINT, tintMix);
+  }
+  if (dyedShadow.w > 0.0001) {
+    let share = DYED_SHADOW_SHARE * clamp(dyedShadow.w / max(totalShadowAccum, 0.0001), 0.0, 1.0);
+    lampTint = mix(lampTint, dyedShadow.rgb / dyedShadow.w * DYED_SHADOW_DEPTH, share);
   }
   if (g.stripB.w > 0.5 && !RELIEF_ONLY) {
     // Oak's half-resolution target carries the additive part of the
