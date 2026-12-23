@@ -67,6 +67,7 @@ export const writeTripFrame = (
     lamp?.height ?? 1,
     lamp ? 1 : 0
   );
+  gl.uniform1f(locations.night, frame.night ? 1 : 0);
   gl.uniform2f(
     locations.steam,
     frame.steam.amount,

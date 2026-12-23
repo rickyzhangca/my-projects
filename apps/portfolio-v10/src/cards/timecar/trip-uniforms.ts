@@ -35,6 +35,7 @@ export const getTripUniforms = (
     skid: uniform("uSkid"),
     steam: uniform("uSteam"),
     lamp: uniform("uLamp"),
+    night: uniform("uNight"),
     steamGrid: uniform("uSteamGrid"),
     steamRegion: uniform("uSteamRegion"),
     steamSheet: uniform("uSteamSheet"),

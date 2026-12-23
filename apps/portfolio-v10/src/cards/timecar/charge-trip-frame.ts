@@ -111,6 +111,7 @@ export const makeChargeTripFrame = (input: FrameInput) => {
       ? Math.min(1, Math.max(0, (RETURN_MS - since) / SKID_FADE_MS))
       : 0,
     lamp: steam > 0 ? getLamp() : undefined,
+    night: document.documentElement.dataset.lighting === "nocturne",
     steam: arriving
       ? { amount: steam, since: since - ARRIVAL.steamFromMs }
       : { amount: 0, since: 0 },

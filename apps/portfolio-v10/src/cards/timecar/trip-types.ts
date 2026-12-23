@@ -49,6 +49,8 @@ export interface TripFrame {
    * desk and how high; undefined for the room's daylight.
    */
   lamp?: { height: number; x: number; y: number };
+  /** Whether the room is dark, lit by its low tube instead of the lamp. */
+  night: boolean;
   /**
    * The slice, or the ball of light that opens into it: where it stands,
    * local px, how far open (0-1), how grown the ball is (0-1), ms since it
