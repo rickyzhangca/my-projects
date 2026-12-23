@@ -29,6 +29,7 @@ export async function expandWriting(page: Page) {
 }
 
 interface ProjectionFrame {
+  backdropGathers: boolean;
   backdropOpacity: number;
   contentOpacity: number;
   contentWidth: number;
@@ -109,6 +110,8 @@ export async function recordProjection(
               : 0;
             const backdrop = dialog?.querySelector("[data-reader-backdrop]");
             frames.push({
+              backdropGathers:
+                !!backdrop && getComputedStyle(backdrop).clipPath !== "none",
               backdropOpacity:
                 dialogOpacity *
                 (backdrop ? Number(getComputedStyle(backdrop).opacity) : 1),

@@ -90,13 +90,14 @@ for (const slug of PROJECTION_ARTICLES) {
       expect(
         frames.some((frame) => frame.scaleX > 0.35 && frame.scaleX < 0.9)
       ).toBe(true);
-      // The backdrop starts fading while the paper is still mostly
-      // reader-sized; don't require a frame in a narrow width band.
+      // The white sheet draws in from the screen's edges while the paper is
+      // still mostly reader-sized (it fades only later); don't require a
+      // frame in a narrow width band.
       expect(
         closing.some(
           (frame) =>
             frame.surfaceWidth > readerWidth * 0.75 &&
-            frame.backdropOpacity < 0.9
+            (frame.backdropGathers || frame.backdropOpacity < 0.9)
         )
       ).toBe(true);
       expect(returningPaper.length).toBeGreaterThan(0);

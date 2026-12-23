@@ -97,6 +97,8 @@ test("a distant bag starts only when it approaches the viewport", async ({
   await page.mouse.wheel(0, 175);
   await expect(bag).toHaveAttribute("data-swag-bag", "ready");
   await expect(bag).not.toBeInViewport();
-  expect(urls.filter((url) => ATLAS.test(url))).toHaveLength(1);
+  // One size of it. The preload and the bag both ask, and share one download
+  // only with the HTTP cache, which the fixtures' routing turns off.
+  expect(new Set(urls.filter((url) => ATLAS.test(url))).size).toBe(1);
   expect(urls.filter((url) => ORIGINAL.test(url))).toHaveLength(0);
 });
