@@ -35,7 +35,7 @@ export const prepareBag = async (
     }),
   ]);
   const aspects = tiles.map((tile) => tile.aspect);
-  const renderer: SwagBagRenderer | null = createSwagBagRenderer(
+  const renderer: SwagBagRenderer | null = await createSwagBagRenderer(
     canvas,
     atlas,
     tiles,

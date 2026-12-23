@@ -1,5 +1,10 @@
 /** GLSL for the swag bag (see swag-bag-shader.ts). The fragment entry point: shades one pixel of the bag. */
-export const BAG_MAIN = /* glsl */ `void main() {
+export const BAG_MAIN = /* glsl */ `// Where the film's height is read for its slope: here, and either side.
+const vec2 AROUND[5] = vec2[5](
+  vec2(0.0), vec2(1.0, 0.0), vec2(-1.0, 0.0), vec2(0.0, 1.0), vec2(0.0, -1.0));
+const float SLOPE_REACH = 0.6;
+
+void main() {
   vec2 p = vLocal;
   float sdf = bagSdf(p);
   float coverage = clamp(0.5 - sdf * uPixel, 0.0, 1.0);
@@ -17,11 +22,14 @@ export const BAG_MAIN = /* glsl */ `void main() {
   // The film's own coordinates: the emboss, print and window travel with it.
   vec2 m = isFront ? toFilm(p) : p;
 
-  float h = macroHeight(p);
-  float e = 0.6;
-  vec2 grad = vec2(
-    macroHeight(p + vec2(e, 0.0)) - macroHeight(p - vec2(e, 0.0)),
-    macroHeight(p + vec2(0.0, e)) - macroHeight(p - vec2(0.0, e))) / (2.0 * e);
+  // In a loop, not five calls: each call is a copy of all of macroHeight for
+  // the GPU to compile, which held a first visit's page up by 120 ms more.
+  float heights[5];
+  for (int i = 0; i < 5; i++) {
+    heights[i] = macroHeight(p + AROUND[i] * SLOPE_REACH);
+  }
+  float h = heights[0];
+  vec2 grad = vec2(heights[1] - heights[2], heights[3] - heights[4]) / (2.0 * SLOPE_REACH);
   vec3 n = normalize(vec3(-grad, 1.0));
   // Normals pass: the film's dome and folds as colour, as the WebGPU
   // surfaces draw theirs.

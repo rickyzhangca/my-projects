@@ -29,16 +29,16 @@ export type {
 
 /**
  * Draws the swag bag into a WebGL2 canvas sized to the bag (and the strip
- * above its zip into the frame's back canvas). Returns null where WebGL2 is
+ * above its zip into the frame's back canvas). Resolves to null where WebGL2 is
  * unavailable, so the caller keeps its DOM bag.
  */
-export const createSwagBagRenderer = (
+export const createSwagBagRenderer = async (
   canvas: HTMLCanvasElement,
   atlas: HTMLImageElement,
   tiles: readonly BagTile[],
   print: BagPrint,
   maps: BagMaps
-): SwagBagRenderer | null => {
+): Promise<SwagBagRenderer | null> => {
   const gl = canvas.getContext("webgl2", {
     alpha: true,
     antialias: false,
@@ -54,10 +54,8 @@ export const createSwagBagRenderer = (
   };
   canvas.addEventListener("webglcontextlost", handleLost);
 
-  const { locations, program, quad, textures, units, vao } = createBagProgram(
-    gl,
-    maps
-  );
+  const { locations, program, quad, textures, units, vao } =
+    await createBagProgram(gl, maps);
   const pile = createBagPile(gl, textures, atlas, tiles, print);
 
   const draw = (layer: number) => {

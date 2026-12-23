@@ -14,29 +14,23 @@ import {
   FILM_COLS,
   FILM_ROWS,
 } from "@/lib/swag-bag";
+import { buildProgram } from "@/lib/webgl-program";
 
-import { compile, createTexture } from "./swag-bag-renderer-gl";
+import { createTexture } from "./swag-bag-renderer-gl";
 import type { BagFolds, BagMaps } from "./swag-bag-renderer-types";
 import { SWAG_BAG_FRAGMENT, SWAG_BAG_VERTEX } from "./swag-bag-shader";
 
 /** Builds the bag's program, quad, textures and static uniforms. */
-export const createBagProgram = (
+export const createBagProgram = async (
   gl: WebGL2RenderingContext,
   { folds, process }: BagMaps
 ) => {
-  const program = gl.createProgram();
-  const vertex = compile(gl, gl.VERTEX_SHADER, SWAG_BAG_VERTEX);
-  const fragment = compile(gl, gl.FRAGMENT_SHADER, SWAG_BAG_FRAGMENT);
-  gl.attachShader(program, vertex);
-  gl.attachShader(program, fragment);
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    throw new Error(
-      `Swag bag program: ${gl.getProgramInfoLog(program) ?? "link failed"}`
-    );
-  }
-  gl.deleteShader(vertex);
-  gl.deleteShader(fragment);
+  const program = await buildProgram(
+    gl,
+    "Swag bag",
+    SWAG_BAG_VERTEX,
+    SWAG_BAG_FRAGMENT
+  );
 
   const quad = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, quad);
@@ -134,7 +128,7 @@ export const createBagProgram = (
   return { locations, program, quad, textures, units, vao };
 };
 
-export type BagProgram = ReturnType<typeof createBagProgram>;
+export type BagProgram = Awaited<ReturnType<typeof createBagProgram>>;
 
 const setMapUniforms = (
   gl: WebGL2RenderingContext,
