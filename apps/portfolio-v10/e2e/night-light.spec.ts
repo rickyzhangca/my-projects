@@ -36,19 +36,36 @@ test("by night light crosses a desk whose cards lie there already", async ({
   expect(await page.evaluate(veilAnimation)).toBe("none");
 });
 
-test("night falls as a light going off and another coming on", async ({
+test("day turns to night on a lit desk, never through the dark", async ({
   page,
 }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/");
   await waitForCanvasEntrance(page);
-  const root = page.locator("html");
+  await page.evaluate(() => {
+    const seen = { mixes: [] as number[], veils: 0 };
+    Object.assign(window, { nightSeen: seen });
+    const desk = document.querySelector("[data-desk-frame]");
+    const look = () => {
+      const root = getComputedStyle(document.documentElement);
+      seen.mixes.push(Number(root.getPropertyValue("--night")));
+      if (desk && getComputedStyle(desk, "::after").content !== "none") {
+        seen.veils += 1;
+      }
+      requestAnimationFrame(look);
+    };
+    look();
+  });
   await page.emulateMedia({ colorScheme: "dark" });
-  // The day's light stays until the dark hides the change.
-  await expect(root).toHaveAttribute("data-night-falls", "dark");
-  await expect(root).toHaveAttribute("data-night-falls", "light");
-  await expect(root).toHaveCSS("--night", "1");
-  expect(await page.evaluate(veilAnimation)).toBe("night-light");
-  await expect(root).not.toHaveAttribute("data-night-falls");
-  expect(await page.evaluate(veilAnimation)).toBe("none");
+  await expect(page.locator("html")).toHaveCSS("--night", "1");
+  const { mixes, veils } = await page.evaluate(
+    () =>
+      (window as unknown as { nightSeen: { mixes: number[]; veils: number } })
+        .nightSeen
+  );
+  expect(veils).toBe(0);
+  // It passes through the hours between, as the way back does.
+  const between = mixes.filter((mix) => mix > 0 && mix < 1);
+  expect(between.length).toBeGreaterThan(3);
+  expect(mixes).toEqual(mixes.toSorted((a, b) => a - b));
 });

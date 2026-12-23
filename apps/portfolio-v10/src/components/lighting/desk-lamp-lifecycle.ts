@@ -40,22 +40,6 @@ export const hideLampScene = (hidden: boolean) => {
   state.wake();
 };
 
-/**
- * Keep the day's light on a desk that is turning to night, until the dark
- * hides the change; `lands` then makes it in one frame, without the ease.
- */
-export const holdNight = (held: boolean, lands = false) => {
-  if (state.nightHeld === held && !lands) {
-    return;
-  }
-  state.nightHeld = held;
-  if (lands) {
-    state.nocturneMix = targetNightMix();
-    updateStudioRig();
-  }
-  state.wake();
-};
-
 export const isLampSceneHidden = () => state.sceneHidden;
 export const isLampPaused = () => state.pauses.size > 0;
 export const getLampResumeGeneration = () => state.resumeGeneration;

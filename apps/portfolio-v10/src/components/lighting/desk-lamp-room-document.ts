@@ -4,7 +4,6 @@ import { useEffect, useLayoutEffect } from "react";
 import { lightingModeAtom, renderPassAtom } from "@/context/atoms";
 
 import { setLightingMode, setRenderPass } from "./desk-lamp";
-import { fallToNight } from "./night-fall";
 
 export const ROOM_FADE_MS = 700;
 const DESK_COLOR =
@@ -21,12 +20,8 @@ export const useRoomDocument = () => {
   useLayoutEffect(() => {
     setLightingMode(lightingMode);
     const root = document.documentElement;
-    const wasDay = root.dataset.lighting === "lamp";
     root.classList.toggle("dark", lightingMode === "nocturne");
     root.dataset.lighting = lightingMode;
-    if (wasDay && lightingMode === "nocturne") {
-      return fallToNight();
-    }
   }, [lightingMode]);
 
   useEffect(

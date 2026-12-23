@@ -28,7 +28,6 @@ interface LampState {
   lightingMode: LightingMode;
   lit: LampPosition;
   markPrePaint: () => void;
-  nightHeld: boolean;
   nocturneMix: number;
   pauses: Set<string>;
   renderPass: RenderPass;
@@ -44,7 +43,6 @@ interface LampState {
 export const lampState: LampState = {
   config: DEFAULT_LAMP_CONFIG,
   lightingMode: "lamp",
-  nightHeld: false,
   nocturneMix: 0,
   effectiveHeightPx: DEFAULT_LAMP_CONFIG.heightPx,
   renderPass: "final",
