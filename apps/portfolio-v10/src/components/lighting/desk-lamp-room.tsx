@@ -12,6 +12,7 @@ import { useRoomPosition } from "./desk-lamp-room-position";
 import { startLampShadows } from "./desk-lamp-shadows";
 import { runDeskShadowPlane } from "./desk-shadow-plane";
 import { RenderOverlay } from "./render-overlay";
+import { runRoomLight } from "./room-light";
 
 interface DeskLampRoomProps {
   onShadowsCast?: () => void;
@@ -24,6 +25,7 @@ export const DeskLampRoom = ({
 }: DeskLampRoomProps) => {
   const ref = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const lightCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const planeCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const cameraScaleRef = useRef(1);
   const cameraOriginRef = useRef({ left: 0, top: 0 });
@@ -61,6 +63,16 @@ export const DeskLampRoom = ({
     return () => {
       window.removeEventListener("resize", draw);
     };
+  }, [config]);
+
+  useEffect(() => {
+    const canvas = lightCanvasRef.current;
+    if (!canvas) {
+      return;
+    }
+    return runRoomLight(canvas, config, () => {
+      ref.current?.setAttribute("data-lamp-light", "");
+    });
   }, [config]);
 
   useEffect(
@@ -124,6 +136,11 @@ export const DeskLampRoom = ({
           ref={canvasRef}
           style={{ willChange: "transform" }}
           width={ROOM_CANVAS_SIZE}
+        />
+        <canvas
+          className="absolute inset-0 h-full w-full"
+          ref={lightCanvasRef}
+          style={{ imageRendering: "pixelated" }}
         />
       </div>
       {hasRenderOverlay(renderOverlays) ? (
