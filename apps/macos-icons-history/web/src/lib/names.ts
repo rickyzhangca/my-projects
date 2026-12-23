@@ -62,6 +62,7 @@ const RENAMED: Record<string, string> = {
   MusicRecognitionMac: "Music Recognition",
   "com.apple.IncompatibleAppDisplay": "Incompatible App Display",
   iCloudUserNotificationsd: "iCloud User Notifications",
+  NetAuthAgent: "NetAuth Agent",
   SSAssistanceCursor: "Screen Sharing Assistance Cursor",
   SSDragHelper: "Screen Sharing Drag Helper",
   SSInvitationAgent: "Screen Sharing Invitation Agent",
@@ -96,6 +97,7 @@ const TITLE: Record<string, string> = {
   "com.apple.prerelease.SimpleText": "SimpleText (Carbon)",
   "com.apple.prerelease.MultipleUsers": "Multiple Users (DP4)",
   "com.apple.airport.diskagent": "AirPort Disk Agent",
+  "com.apple.spotlightlauncher": "Spotlight (Applications)",
   "com.apple.TransferNow": "Setup Assistant (Transfer)",
 };
 
