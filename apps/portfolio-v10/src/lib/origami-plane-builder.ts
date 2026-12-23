@@ -2,6 +2,7 @@ import { cutPolyByPlane } from "./origami-plane-builder-cut";
 import type { BuilderPoly } from "./origami-plane-builder-types";
 import { finalizeSheetModel } from "./origami-plane-finalize";
 import {
+  cross3,
   dot3,
   normalize3,
   rotatePointAroundAxis,
@@ -33,7 +34,6 @@ export const createSheetBuilder = (width: number, length: number) => {
   let polys: BuilderPoly[] = [
     {
       cur: initialUv.map(([s, t]): Vec3 => [L - t, s, 0]),
-      side: 0,
       steps: [],
       uv: initialUv,
       zOrder: 0,
@@ -43,47 +43,45 @@ export const createSheetBuilder = (width: number, length: number) => {
   let minBot = 0;
 
   const splitAndFold = (options: {
-    angleRad: number;
+    /** For the folds that shape the body; a flat one turns over by itself. */
+    angleRad?: number;
     axisDir: Vec3;
     filter?: (poly: BuilderPoly) => boolean;
-    is3D?: boolean;
     name: string;
     planeNormal: Vec3;
     planeOrigin: Vec3;
-    setSide?: -1 | 0 | 1 | null;
-    toTop?: boolean | null;
+    /** A flat fold: whether the flap ends on top of the sheet or under it. */
+    onTop?: boolean;
     window: readonly [number, number];
   }) => {
-    const {
-      angleRad,
-      axisDir,
-      filter,
-      is3D = false,
-      name,
-      planeNormal,
-      planeOrigin,
-      setSide = null,
-      toTop = null,
-      window,
-    } = options;
+    const { axisDir, filter, name, onTop, planeNormal, planeOrigin, window } =
+      options;
     const ax = normalize3(axisDir);
     const nrm = normalize3(planeNormal);
+    const is3D = onTop === undefined;
+    // A flap that ends under the sheet swings down on its way there, and one
+    // that ends on top swings up. Half a turn ends the same either way round,
+    // so with the wrong sign a flap went over the sheet, sank through it and
+    // was gone, or came up out of it as a sudden triangle.
+    const swingsUp = cross3(ax, nrm)[2] > 0;
+    const angleRad =
+      options.angleRad ?? (swingsUp === onTop ? Math.PI : -Math.PI);
     const next: BuilderPoly[] = [];
     const EPS = 1e-4;
     const prevMax = maxTop;
     const prevMin = minBot;
 
     const computeNextZ = (oldZ: number): number => {
-      if (toTop === null) {
+      if (is3D) {
         return oldZ;
       }
-      if (toTop) {
-        const z = prevMax + (prevMax - oldZ) + 1;
-        maxTop = Math.max(maxTop, z);
+      if (onTop) {
+        const z = prevMin - (oldZ - prevMin) - 1;
+        minBot = Math.min(minBot, z);
         return z;
       }
-      const z = prevMin - (oldZ - prevMin) - 1;
-      minBot = Math.min(minBot, z);
+      const z = prevMax + (prevMax - oldZ) + 1;
+      maxTop = Math.max(maxTop, z);
       return z;
     };
 
@@ -105,7 +103,6 @@ export const createSheetBuilder = (width: number, length: number) => {
           cur: p.cur.map((v) =>
             rotatePointAroundAxis(v, planeOrigin, ax, angleRad)
           ),
-          side: setSide ?? p.side,
           steps: [
             ...p.steps,
             {
@@ -139,7 +136,6 @@ export const createSheetBuilder = (width: number, length: number) => {
           cur: posCur.map((v) =>
             rotatePointAroundAxis(v, planeOrigin, ax, angleRad)
           ),
-          side: setSide ?? p.side,
           steps: [
             ...p.steps,
             {
