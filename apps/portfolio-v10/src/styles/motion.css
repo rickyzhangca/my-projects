@@ -61,6 +61,15 @@
     animation-name: canvas-item-fade, canvas-item-fall-low;
   }
 }
+/*
+ * A layer of its own keeps the pixels it was first drawn with: on a screen of
+ * density 1 the papers stayed as drawn at 1.24 and shrunk, a fifth less sharp
+ * for as long as they lay there. Down, they go without one for two frames
+ * (use-canvas-entrance.ts) and are drawn again at size.
+ */
+[data-entrance-landed] .canvas-entrance-item .will-change-transform {
+  will-change: auto;
+}
 @starting-style {
   .canvas-control {
     opacity: 0;

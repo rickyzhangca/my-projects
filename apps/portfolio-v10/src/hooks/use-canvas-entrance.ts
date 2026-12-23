@@ -110,9 +110,17 @@ export const useCanvasEntrance = (
     if (phase !== "playing") {
       return;
     }
-    const timer = setTimeout(() => setPhase("done"), durationMs);
+    const root = rootRef.current;
+    const timer = setTimeout(() => {
+      setPhase("done");
+      // For the two frames it takes to draw what fell again, at rest.
+      root?.toggleAttribute("data-entrance-landed", true);
+      nextFrame()
+        .then(nextFrame)
+        .then(() => root?.removeAttribute("data-entrance-landed"));
+    }, durationMs);
     return () => clearTimeout(timer);
-  }, [phase, durationMs]);
+  }, [phase, durationMs, rootRef]);
 
   return phase;
 };
