@@ -6,6 +6,7 @@ import {
 } from "./desk-lamp";
 import { holdFolderReadiness } from "./folder-readiness";
 import { FADE_IN_MS } from "./lit-surface-constants";
+import { readReceiverHeight, readShown } from "./lit-surface-options";
 import {
   cancelPendingDraw,
   isLampMovingFastAt,
@@ -93,11 +94,8 @@ export const runLitSurface = <Surface extends { destroy: () => void }>({
       paceFrame(time, getNocturneMix() >= 1 ? lamp : getLampPointer());
       const now = performance.now();
       const own = step?.(elapsed) ?? [];
-      const shown = prominence?.() ?? 1;
-      const receiverZ =
-        typeof receiverHeight === "function"
-          ? receiverHeight()
-          : receiverHeight;
+      const shown = readShown({ element, prominence });
+      const receiverZ = readReceiverHeight(receiverHeight);
       const measured = geometry.value.measure(
         element,
         lamp,
