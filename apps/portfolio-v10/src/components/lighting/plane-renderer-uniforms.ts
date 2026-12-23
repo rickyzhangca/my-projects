@@ -10,11 +10,14 @@ import {
 import { packReceiverProxies, RECEIVER_PROXIES_FLOATS } from "./desk-proxies";
 import { packStudioRig } from "./lighting-rig";
 import { CASTERS_OFFSET, RIG_OFFSET } from "./plane-mesh-shader.wgsl?receiver";
+import type { PlaneBounds, PlaneRegion } from "./plane-renderer-bounds";
+import { FOLD_MAP_REACH, isFolding } from "./plane-renderer-folds";
 import type { PlaneRenderFrame, PlaneRoomTint } from "./plane-renderer-types";
 
 export { UNIFORM_FLOATS as PLANE_FLOATS } from "./plane-mesh-shader.wgsl?receiver";
 
 const PLANE_ROOM_OFFSET = CASTERS_OFFSET + RECEIVER_PROXIES_FLOATS;
+const REGION_OFFSET = PLANE_ROOM_OFFSET + 28;
 export const VERTEX_FLOATS = 12;
 export const VERTEX_STRIDE = VERTEX_FLOATS * 4;
 export const MAX_VERTICES = 512;
@@ -74,8 +77,8 @@ export const createMeshUpdater = (
 export const packPlaneFrame = (
   frame: PlaneRenderFrame,
   foldProgress: number,
-  vertexCount: number,
-  vertexScratch: Float32Array,
+  bounds: PlaneBounds,
+  region: PlaneRegion,
   data: Float32Array
 ) => {
   const { rotation } = frame;
@@ -107,23 +110,12 @@ export const packPlaneFrame = (
   data[20] = rotation[0];
   data[21] = rotation[1];
   data[22] = rotation[2];
-  let maxShadowHeight = 0;
-  for (let i = 0; i < vertexCount; i += 1) {
-    const offset = i * VERTEX_FLOATS;
-    const height =
-      frame.planePos.z +
-      frame.scale *
-        (rotation[6] * vertexScratch[offset] +
-          rotation[7] * vertexScratch[offset + 1] +
-          rotation[8] * vertexScratch[offset + 2]);
-    maxShadowHeight = Math.max(maxShadowHeight, height);
-  }
-  data[23] = maxShadowHeight;
+  data[23] = bounds.top;
 
   data[24] = rotation[3];
   data[25] = rotation[4];
   data[26] = rotation[5];
-  data[27] = 0;
+  data[27] = bounds.low;
 
   data[28] = rotation[6];
   data[29] = rotation[7];
@@ -133,6 +125,14 @@ export const packPlaneFrame = (
   packStudioRig(frame.rig, data, RIG_OFFSET);
   packReceiverProxies(frame.shadows, data, CASTERS_OFFSET);
   packRoomTint(frame, data);
+
+  data.set(region.world, REGION_OFFSET);
+  data[REGION_OFFSET + 4] = region.x;
+  data[REGION_OFFSET + 5] = region.y;
+  data[REGION_OFFSET + 8] = frame.planePos.x;
+  data[REGION_OFFSET + 9] = frame.planePos.y;
+  data[REGION_OFFSET + 10] = FOLD_MAP_REACH * frame.scale;
+  data[REGION_OFFSET + 11] = isFolding(foldProgress) ? 1 : 0;
 };
 
 const NO_ROOM: PlaneRoomTint = {

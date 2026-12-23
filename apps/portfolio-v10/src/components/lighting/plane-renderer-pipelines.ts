@@ -1,4 +1,5 @@
 import type { Gpu } from "./gpu";
+import { createFoldLayout, createFoldPipelines } from "./plane-renderer-folds";
 import { VERTEX_STRIDE } from "./plane-renderer-uniforms";
 
 export const MSAA_SAMPLES = 4;
@@ -50,6 +51,8 @@ export const createPlanePipelines = async (
     ],
   });
 
+  const foldLayout = createFoldLayout(gpu.device);
+
   const shadowAtlasLayout = gpu.device.createPipelineLayout({
     bindGroupLayouts: [group0Layout],
   });
@@ -95,67 +98,80 @@ export const createPlanePipelines = async (
     },
   };
 
-  const [shadowAtlasPipeline, shadowPipeline, meshPipeline] = await Promise.all(
-    [
-      gpu.device.createRenderPipelineAsync({
-        depthStencil: {
-          depthCompare: "less",
-          depthWriteEnabled: true,
-          format: "depth24plus",
-        },
-        fragment: {
-          entryPoint: "fsShadowAtlas",
-          module,
-          targets: [{ format: "r8unorm" }],
-        },
-        layout: shadowAtlasLayout,
-        primitive: { cullMode: "none", topology: "triangle-list" },
-        vertex: {
-          buffers: [vertexBufferLayout],
-          entryPoint: "vsShadowAtlas",
-          module,
-        },
+  const createCanvasPipeline = (entryPoint: string) =>
+    gpu.device.createRenderPipelineAsync({
+      fragment: {
+        entryPoint,
+        module,
+        targets: [{ blend: premultipliedBlend, format: gpu.format }],
+      },
+      layout: mainPipelineLayout,
+      primitive: { topology: "triangle-strip" },
+      vertex: { entryPoint: "vsShadow", module },
+    });
+
+  const [
+    shadowAtlasPipeline,
+    shadowPipeline,
+    bodyPipeline,
+    foldPipelines,
+    meshPipeline,
+  ] = await Promise.all([
+    gpu.device.createRenderPipelineAsync({
+      depthStencil: {
+        depthCompare: "less",
+        depthWriteEnabled: true,
+        format: "depth24plus",
+      },
+      fragment: {
+        entryPoint: "fsShadowAtlas",
+        module,
+        targets: [{ format: "r8unorm" }],
+      },
+      layout: shadowAtlasLayout,
+      primitive: { cullMode: "none", topology: "triangle-list" },
+      vertex: {
+        buffers: [vertexBufferLayout],
+        entryPoint: "vsShadowAtlas",
+        module,
+      },
+    }),
+    createCanvasPipeline("fsShadow"),
+    createCanvasPipeline("fsBody"),
+    createFoldPipelines(
+      gpu.device,
+      module,
+      shadowAtlasLayout,
+      vertexBufferLayout
+    ),
+    gpu.device.createRenderPipelineAsync({
+      depthStencil: {
+        depthCompare: "less",
+        depthWriteEnabled: true,
+        format: "depth24plus",
+      },
+      fragment: {
+        entryPoint: "fsMesh",
+        module,
+        targets: [{ blend: premultipliedBlend, format: gpu.format }],
+      },
+      layout: gpu.device.createPipelineLayout({
+        bindGroupLayouts: [group0Layout, foldLayout],
       }),
-      gpu.device.createRenderPipelineAsync({
-        depthStencil: {
-          depthCompare: "always",
-          depthWriteEnabled: false,
-          format: "depth24plus",
-        },
-        fragment: {
-          entryPoint: "fsShadow",
-          module,
-          targets: [{ blend: premultipliedBlend, format: gpu.format }],
-        },
-        layout: mainPipelineLayout,
-        multisample: { count: MSAA_SAMPLES },
-        primitive: { topology: "triangle-strip" },
-        vertex: { entryPoint: "vsShadow", module },
-      }),
-      gpu.device.createRenderPipelineAsync({
-        depthStencil: {
-          depthCompare: "less",
-          depthWriteEnabled: true,
-          format: "depth24plus",
-        },
-        fragment: {
-          entryPoint: "fsMesh",
-          module,
-          targets: [{ blend: premultipliedBlend, format: gpu.format }],
-        },
-        layout: mainPipelineLayout,
-        multisample: { count: MSAA_SAMPLES },
-        primitive: { cullMode: "none", topology: "triangle-list" },
-        vertex: {
-          buffers: [vertexBufferLayout],
-          entryPoint: "vsMesh",
-          module,
-        },
-      }),
-    ]
-  );
+      multisample: { count: MSAA_SAMPLES },
+      primitive: { cullMode: "none", topology: "triangle-list" },
+      vertex: {
+        buffers: [vertexBufferLayout],
+        entryPoint: "vsMesh",
+        module,
+      },
+    }),
+  ]);
 
   return {
+    bodyPipeline,
+    foldLayout,
+    foldPipelines,
     group0Layout,
     group1Layout,
     meshPipeline,

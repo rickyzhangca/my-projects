@@ -26,6 +26,7 @@ export interface PaperPlaneFace {
   id: string;
   points: readonly PaperPlanePoint[];
   shade: number;
+  side: "back" | "front";
   transform: string;
 }
 
@@ -150,6 +151,7 @@ export const getPaperPlaneProjection = (
         id: `${panelIndex}-${i}`,
         points,
         shade: 0.12 * (1 - diffuse),
+        side: front ? "front" : "back",
         transform: faceTransform,
       });
     }

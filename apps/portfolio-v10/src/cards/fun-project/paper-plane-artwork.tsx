@@ -7,7 +7,7 @@ import {
   DART_SHEET_WIDTH,
   type PaperPlaneVariant,
 } from "@/lib/origami-plane";
-import { ARROWHEAD_INK_ANCHOR } from "@/lib/origami-plane-ink";
+import { ARROWHEAD_INK_ANCHOR, PAPER_SIDES } from "@/lib/origami-plane-ink";
 
 import {
   getPaperPlaneProjection,
@@ -52,18 +52,19 @@ const PaperFacet = ({
     <g clipPath={`url(#${id})`}>
       <g transform={face.transform}>
         <rect
-          fill="#fcfcfb"
+          fill={PAPER_SIDES[face.side].fill}
           height={PAPER_SHEET_SIZE.height}
           width={PAPER_SHEET_SIZE.width}
         />
         <rect
           fill={`url(#${gridId})`}
           height={PAPER_SHEET_SIZE.height}
+          opacity={PAPER_SIDES[face.side].print}
           width={PAPER_SHEET_SIZE.width}
         />
         <line
           stroke="#da7070"
-          strokeOpacity="0.24"
+          strokeOpacity={0.24 * PAPER_SIDES[face.side].print}
           strokeWidth="0.75"
           x1="34"
           x2="34"
@@ -73,7 +74,7 @@ const PaperFacet = ({
         <image
           height={ARROWHEAD_INK_ANCHOR.height}
           href={sideProjectsInkUrl}
-          opacity="0.92"
+          opacity={PAPER_SIDES[face.side].ink}
           transform={INK_TRANSFORM}
           width={ARROWHEAD_INK_ANCHOR.width}
         />

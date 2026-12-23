@@ -1,13 +1,16 @@
 import type { PaperPlaneVariant } from "@/lib/origami-plane";
 
-import { configureCanvas, UNIFORM_USAGE } from "./gpu";
+import { UNIFORM_USAGE } from "./gpu";
 import { getFrameEncoder } from "./gpu-frame";
 import {
   createPlaneBindGroupFactory,
-  createRenderAttachments,
   createShadowAtlas,
 } from "./plane-renderer-bindings";
-import { drawPlanePasses } from "./plane-renderer-passes";
+import { createPlaneBody } from "./plane-renderer-body";
+import { measurePlane } from "./plane-renderer-bounds";
+import { createPlaneCanvases } from "./plane-renderer-canvases";
+import { createFoldMap } from "./plane-renderer-folds";
+import { drawPlaneMesh, drawPlaneShadow } from "./plane-renderer-passes";
 import { getSharedResources, loadPlaneBake } from "./plane-renderer-resources";
 import type { PaperPlaneSurface } from "./plane-renderer-types";
 import {
@@ -29,12 +32,15 @@ const VERTEX_BUFFER_USAGE = 0x28;
 
 /**
  * Attaches a 4x MSAA depth-tested 3D WebGPU paper airplane renderer with an
- * exact 16-sample area-light 3D mesh shadow atlas to any canvas.
+ * exact 16-sample area-light 3D mesh shadow atlas to any canvas. The desk
+ * gives the shadow a coarser canvas of its own: it spreads far past the paper
+ * and has no detail to lose, while the paper is as sharp as the zoom asks.
  */
 export const attachPaperPlane = async (
   canvas: HTMLCanvasElement,
   initialVariant: PaperPlaneVariant,
-  signal: AbortSignal
+  signal: AbortSignal,
+  shadowCanvas?: HTMLCanvasElement
 ): Promise<PaperPlaneSurface> => {
   const [shared, initialBake] = await Promise.all([
     getSharedResources(),
@@ -43,6 +49,9 @@ export const attachPaperPlane = async (
   const {
     gpu,
     value: {
+      bodyPipeline,
+      foldLayout,
+      foldPipelines,
       group0Layout,
       group1Layout,
       meshPipeline,
@@ -77,6 +86,7 @@ export const attachPaperPlane = async (
     shadowReadBindGroups,
   } = createShadowAtlas(gpu.device, group1Layout);
   const passOptions = {
+    bodyPipeline,
     filteredShadowViews,
     meshPipeline,
     shadowAtlasPipeline,
@@ -100,17 +110,19 @@ export const attachPaperPlane = async (
     [initialVariant, makeBindGroup(initialBake.value)],
   ]);
 
-  const context = configureCanvas(canvas, gpu);
+  const canvases = createPlaneCanvases(gpu, canvas, shadowCanvas);
   const data = new Float32Array(PLANE_FLOATS);
 
   const updateMesh = createMeshUpdater(gpu.device, vertexBuffer, vertexScratch);
 
-  const attachments = createRenderAttachments(gpu);
+  const body = createPlaneBody(gpu, group1Layout);
+  const folds = createFoldMap(gpu.device, foldLayout);
 
   return {
     destroy: () => {
-      context.unconfigure();
-      attachments.destroy();
+      canvases.destroy();
+      body.destroy();
+      folds.destroy();
       shadowAtlasTexture.destroy();
       for (const texture of filteredShadowTextures) {
         texture.destroy();
@@ -133,36 +145,51 @@ export const attachPaperPlane = async (
       if (!activeBindGroup) {
         return;
       }
-      const pw = Math.max(1, Math.round(frame.pixelWidth));
-      const ph = Math.max(1, Math.round(frame.pixelHeight));
-      if (canvas.width !== pw || canvas.height !== ph) {
-        canvas.width = pw;
-        canvas.height = ph;
-      }
-      const { depthTexture, msaaTexture } = attachments.ensure(pw, ph);
-      if (!(msaaTexture && depthTexture)) {
-        return;
-      }
-
+      const view = canvases.fit(frame);
       const foldProgress = Math.min(1, Math.max(0, frame.foldProgress));
       const vertexCount = updateMesh(frame.variant, foldProgress);
+      const bounds = measurePlane(
+        frame,
+        view,
+        vertexScratch,
+        vertexCount,
+        VERTEX_FLOATS
+      );
+      const { region, targets } = body.fit(bounds, view);
 
-      packPlaneFrame(frame, foldProgress, vertexCount, vertexScratch, data);
+      packPlaneFrame(frame, foldProgress, bounds, region, data);
       gpu.device.queue.writeBuffer(uniformBuffer, 0, data);
 
       const sharedEncoder = getFrameEncoder(gpu.device);
       const encoder = sharedEncoder ?? gpu.device.createCommandEncoder();
+      const hasShadow = frame.shadowOpacity > 0.001;
+      const hasBody = frame.bodyOpacity > 0.001;
 
-      drawPlanePasses(
-        passOptions,
-        encoder,
-        activeBindGroup,
-        frame,
-        vertexCount,
-        context,
-        msaaTexture,
-        depthTexture
-      );
+      if (hasShadow) {
+        drawPlaneShadow(passOptions, encoder, activeBindGroup, vertexCount);
+      }
+      if (hasBody) {
+        const foldBindGroup = folds.draw(
+          encoder,
+          foldPipelines,
+          activeBindGroup,
+          vertexBuffer,
+          vertexCount,
+          foldProgress
+        );
+        drawPlaneMesh(
+          passOptions,
+          encoder,
+          activeBindGroup,
+          foldBindGroup,
+          vertexCount,
+          targets
+        );
+      }
+      canvases.draw(passOptions, encoder, activeBindGroup, {
+        body: hasBody ? { region, targets } : null,
+        hasShadow,
+      });
       if (!sharedEncoder) {
         gpu.device.queue.submit([encoder.finish()]);
       }
