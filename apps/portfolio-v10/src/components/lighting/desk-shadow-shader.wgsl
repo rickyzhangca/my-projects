@@ -93,6 +93,9 @@ const NOCTURNE_VOID_LINEAR = vec3f(0.0022, 0.0026, 0.0036);
 // How brightly the night's low tube rakes the laminate: enough that the desk is
 // there to lie on, and to be shadowed; the far corner still sinks into the void.
 const LAMINATE_GRAZE = 5.0;
+// Light from the desk's edge is what shows a surface's grain. At its true
+// strength this one would move a desk so dark by less than one of 255 steps.
+const LAMINATE_NIGHT_GRAIN = 10.0;
 const CONTACT_OPACITY = 0.20;
 const CONTACT_BLUR = 3.0;
 const CONTACT_FADE = 0.15;
@@ -529,7 +532,7 @@ fn finishDesk(in: VertexOut, nDesk: vec3f, wood: vec3f, slope: vec2f, rough: f32
   }
 
   // The baked laminate, world-locked: rougher patches scatter a touch more.
-  let albedoGrain = 1.0 + (rough - 0.62) * 0.3;
+  let albedoGrain = 1.0 + (rough - 0.62) * LAMINATE_NIGHT_GRAIN;
   let alpha = rough * rough;
 
   // 3-point Gauss-Legendre grazing sheen from the world horizon strip [stripA, stripB],
