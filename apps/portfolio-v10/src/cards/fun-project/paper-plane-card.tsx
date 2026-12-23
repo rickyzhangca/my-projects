@@ -132,6 +132,7 @@ export const PaperPlaneCard = ({
             animate={domBodyAnimate}
             hidden={domHidden}
             idPrefix={id}
+            isLit={isLit}
             variant={variant}
           />
 
