@@ -100,6 +100,8 @@ const RESTING_LIFT = 12.0;
 // Shadow length cap, as a multiple of the badge's height above the desk: the
 // DOM shadows' (lamp-shadow.ts), so the badge's shadow matches the cards'.
 const MAX_REACH_PER_LIFT = 1.6;
+// How many times its own top the light stands above the desk, at least.
+const SHADOW_LAMP_LIFT = 3.0;
 // Room kept between the blurred shadow's end and the canvas edge, in local px.
 const EDGE_CLEARANCE = 4.0;
 const RIM_WHITE = vec3f(1.0);
@@ -196,19 +198,20 @@ fn shadowLampAt() -> vec3f {
   let maxExtentZ = badge.shape.x * length(badge.rotZ.xy);
   let top = lift + maxExtentZ + badge.shape.y + badge.shape.z;
   let reach = min(
-    lift * mix(MAX_REACH_PER_LIFT, 3.8, nocturne),
+    lift * mix(MAX_REACH_PER_LIFT, 2.4, nocturne),
     badge.light.w - MAX_PENUMBRA - EDGE_CLEARANCE
   );
   // Similar triangles: a point `top` above the desk, under a lamp `lampZ`
   // above it at horizontal distance d, throws a shadow d * top / (lampZ - top).
   // The edge furthest from the lamp is a radius further away than the middle.
-  let lampZ = lamp.z + lift;
+  // Side on, the badge stands taller than the night's tube: rays through it
+  // met no desk, and the shadow filled the canvas to its square edge. For the
+  // shadow the lamp is always well above it.
+  let lampZ = max(lamp.z + lift, top * SHADOW_LAMP_LIFT);
   let maxDistance = reach * max(lampZ - top, 1.0) / top - badge.shape.x;
   let distance = length(lamp.xy);
-  if (distance <= maxDistance) {
-    return lamp;
-  }
-  return vec3f(lamp.xy * (max(maxDistance, 0.0) / distance), lamp.z);
+  let near = min(max(maxDistance, 0.0) / max(distance, 1e-4), 1.0);
+  return vec3f(lamp.xy * near, lampZ - lift);
 }
 
 fn falloffAt(p: vec3f) -> f32 {

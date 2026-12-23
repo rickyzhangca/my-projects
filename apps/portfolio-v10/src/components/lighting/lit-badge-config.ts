@@ -14,7 +14,7 @@ export interface LitBadgeProps {
   rotation: MotionValue<number>;
 }
 
-/** Room around the badge for its shadow, in local px (covers 3.8x Nocturne reach). */
+/** Room around the badge for its shadow, in local px (covers the night reach). */
 export const SHADOW_MARGIN = 108;
 
 /** Matches the DOM flip's CSS perspective. */

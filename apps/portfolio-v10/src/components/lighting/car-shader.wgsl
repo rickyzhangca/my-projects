@@ -144,7 +144,7 @@ fn shadowAt(p: vec2f, lift: f32, strength: f32, domBlur: f32) -> f32 {
   let projected = lamp.xy + (p - lamp.xy) * (lamp.z - lift) / max(lamp.z, lift + 1.0);
   let delta = projected - p;
   let len = length(delta);
-  let maxReachMult = mix(1.6, 3.8, nocturne);
+  let maxReachMult = mix(1.6, 2.4, nocturne);
   let marginBound = max(g.photoRect.x - 24.0, lift * 1.6);
   let maxReach = mix(lift * 1.6, min(lift * maxReachMult, marginBound), nocturne);
   let lampDelta = delta * min(1.0, maxReach / max(len, 0.0001));

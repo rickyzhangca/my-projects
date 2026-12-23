@@ -12,8 +12,8 @@ import { oakAlbedo, oakCoordinates } from "./oak-coordinates.wgsl";
 // Unified z = 0 bare-desk shadow plane rendered behind all cards.
 // In Desk Lamp mode, draws analytic Gaussian soft shadows + contact shadows
 // with multiplicative light transmission. In Nocturne Backlit Mode, renders
-// the matte laminate desk (baked relief and roughness, shared with the day), grazing horizon strip light falling off
-// toward #06070a void, crisp dark contact AO, long low-angle shadows
+// the matte laminate desk (baked relief and roughness, shared with the day), a broad strip light falling off gently
+// over the room's even light, crisp dark contact AO, low-angle shadows
 // (zero outer colour smudges on the desk), AgX tonemapping, and IGN dither.
 // All coordinates are in viewport CSS px ("screen px").
 
@@ -92,14 +92,21 @@ const GLASS_TRANSMISSION_SCALE = 0.80;
 const DYED_SHADOW_SHARE = 0.42;
 const DYED_SHADOW_DEPTH = 0.62;
 const GLASS_SHADOW_TINT = vec3f(0.04, 0.25, 0.19);
-// Deep nocturnal void linear radiance (maps cleanly to #06070a through AgX).
-const NOCTURNE_VOID_LINEAR = vec3f(0.0022, 0.0026, 0.0036);
-// How brightly the night's low tube rakes the laminate: enough that the desk is
-// there to lie on, and to be shadowed; the far corner still sinks into the void.
-const LAMINATE_GRAZE = 5.0;
-// Light from the desk's edge is what shows a surface's grain. At its true
-// strength this one would move a desk so dark by less than one of 255 steps.
-const LAMINATE_NIGHT_GRAIN = 10.0;
+// The room's own light on the night desk (linear), the same from corner to
+// corner: without it the desk fell from grey beside the tube to a black hole.
+const NIGHT_ROOM_LINEAR = vec3f(0.0050, 0.0055, 0.0065);
+// The tube's share. For the desk it stands as tall as a window rather than as
+// a bare tube at its edge, and reaches across the page.
+const LAMINATE_GRAZE = 0.165;
+const LAMINATE_LIGHT_HEIGHT = 0.35;
+const LAMINATE_LIGHT_SPAN = 1.6;
+// Drawn a little stronger than it is, and twice as fine, or it would move a
+// desk so dark by less than one of 255 steps. Coarser or stronger is blotches.
+const LAMINATE_NIGHT_GRAIN = 3.5;
+// A night shadow's length, in heights of what casts it (receiver-shadows.wgsl
+// and the objects' own shaders have the same). At 14, as light that low truly
+// throws it, a folder's lay a hand away and the folder hung in the air.
+const NIGHT_REACH = 2.4;
 const CONTACT_OPACITY = 0.20;
 const CONTACT_BLUR = 3.0;
 const CONTACT_FADE = 0.15;
@@ -177,17 +184,18 @@ fn deskStripTap(
   tapPos: vec3f,
   t: f32,
   weight: f32,
-  vpSpan: f32,
+  // x: height added to the light, y: how far it reaches, both in screen px.
+  spread: vec2f,
   alpha: f32,
 ) -> vec3f {
-  let lVec = tapPos - vec3f(p, 0.0);
+  let lVec = tapPos + vec3f(-p, spread.x);
   let lDist = length(lVec);
   let lDir = lVec / max(lDist, 0.0001);
   let ndl = max(dot(nDesk, lDir), 0.0);
   if (ndl <= 0.0) {
     return vec3f(0.0);
   }
-  let atten = 1.0 / (1.0 + rigSafePow(lDist / (vpSpan * 0.85), 2.05));
+  let atten = 1.0 / (1.0 + rigSafePow(lDist / spread.y, 2.05));
   let halfVec = normalize(lDir + vec3f(0.0, 0.0, 1.0));
   let ndh = max(dot(nDesk, halfVec), 0.0);
   // Broad matte laminate GGX lobe (the baked roughness, ~0.62, a ~0.38)
@@ -357,6 +365,10 @@ fn shadeDesk(in: VertexOut, p: vec2f, visibility: vec4f, room: vec3f) -> vec4f {
     let laminate = textureSample(laminateTex, laminateSampler, worldP / LAMINATE_TILE);
     slope = (laminate.xy * 255.0 - 128.0) / 127.0 * LAMINATE_MAX_SLOPE;
     rough = laminate.z;
+    if (g.nocturne.x > 0.0) {
+      let fine = textureSample(laminateTex, laminateSampler, worldP / LAMINATE_TILE * 2.0);
+      rough = mix(rough, fine.z, clamp(g.nocturne.x, 0.0, 1.0));
+    }
   }
   let nDesk = normalize(vec3f(-slope.x, -slope.y, 1.0));
   // Keep the neutral desk flat in Normals, but show the oak's pore relief.
@@ -383,7 +395,7 @@ fn deskVisibility(p: vec2f) -> vec4f {
   let scale = max(g.light.w, 0.01);
   let count = min(u32(g.viewport.z + 0.5), MAX_DESK_CASTERS);
   let nocturne = clamp(g.nocturne.x, 0.0, 1.0);
-  let maxReachMult = mix(1.6, 14.0, nocturne);
+  let maxReachMult = mix(1.6, NIGHT_REACH, nocturne);
   let vpSpan = max(max(g.viewport.x, g.viewport.y), 1.0);
   let falloffSpan = mix(lamp.z * 1.9, vpSpan * 0.95, nocturne);
 
@@ -551,21 +563,22 @@ fn finishDesk(in: VertexOut, nDesk: vec3f, wood: vec3f, slope: vec2f, rough: f32
   let alpha = rough * rough;
 
   // 3-point Gauss-Legendre grazing sheen from the world horizon strip [stripA, stripB],
-  // falling off cleanly into deep #06070a void across the desk.
+  // falling off gently across the desk over the room's even light.
   let sA = g.stripA.xyz;
   let sB = g.stripB.xyz;
   let tap0 = mix(sA, sB, 0.11270167);
   let tap1 = mix(sA, sB, 0.5);
   let tap2 = mix(sA, sB, 0.88729833);
   let glowGain = 0.72 + 0.28 * clamp(nocturneGlow, 0.0, 2.0);
+  let spread = vpSpan * select(vec2f(LAMINATE_LIGHT_HEIGHT, LAMINATE_LIGHT_SPAN), vec2f(0.0, 0.85), oak);
   let deskGraze = (
-    deskStripTap(p, nDesk, tap0, 0.11270167, 0.27777778, vpSpan, alpha) +
-    deskStripTap(p, nDesk, tap1, 0.5, 0.44444444, vpSpan, alpha) +
-    deskStripTap(p, nDesk, tap2, 0.88729833, 0.27777778, vpSpan, alpha)
+    deskStripTap(p, nDesk, tap0, 0.11270167, 0.27777778, spread, alpha) +
+    deskStripTap(p, nDesk, tap1, 0.5, 0.44444444, spread, alpha) +
+    deskStripTap(p, nDesk, tap2, 0.88729833, 0.27777778, spread, alpha)
   ) * glowGain;
 
   var deskHdr =
-    NOCTURNE_VOID_LINEAR * albedoGrain * (0.24 + 0.76 * transmission) +
+    NIGHT_ROOM_LINEAR * albedoGrain * (0.24 + 0.76 * transmission) +
     deskGraze * LAMINATE_GRAZE * albedoGrain * transmission * transmission;
   if (oak) {
     // Cool skylight balances the warm stock. Only the strip brings its hue back.
