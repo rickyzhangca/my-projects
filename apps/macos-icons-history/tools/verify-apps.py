@@ -131,7 +131,24 @@ def only_linked(path):
     return 'adhoc,linker-signed' in info and 'Sealed Resources=none' in info
 
 
+def borrows_code(path):
+    """Whether the bundle has no signature of its own and its executable, by a link, is another's:
+    Tk's Wish in Git Gui (10.7's previews), where codesign would follow the link to the running
+    Mac's own copy, or the app around it (VoiceOver Utility's cache builder), whose signature
+    covers that app's Info.plist and not this one."""
+    if os.path.exists(os.path.join(path, 'Contents', '_CodeSignature')):
+        return False
+    try:
+        with open(os.path.join(path, 'Contents', 'Info.plist'), 'rb') as f:
+            exe = os.path.join(path, 'Contents', 'MacOS', plistlib.load(f)['CFBundleExecutable'])
+    except Exception:
+        return False
+    return not os.path.realpath(exe).startswith(os.path.realpath(path) + os.sep)
+
+
 def check_at(b, path):
+    if borrows_code(path):
+        return b, 'UNSIGNED', '(its code is a link to another bundle)'
     r = subprocess.run(['codesign', '--verify', '--no-strict', '-R', APPLE, path],
                        capture_output=True, text=True)
     if r.returncode != 0:
