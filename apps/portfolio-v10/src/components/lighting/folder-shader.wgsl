@@ -738,40 +738,6 @@ fn frostSpread(uv: vec2f, radiusPx: f32, size: vec2f) -> vec3f {
   return acc / 8.0;
 }
 
-/** The skin's tilt at its rims, and that of its waves (slopes). */
-const SKIN_DOME = 0.035;
-const SKIN_WAVE = 0.0026;
-/** The day's windows as slopes: from one to the next, half a one, its blur. */
-const WINDOW_PITCH = 0.14;
-const WINDOW_HALF = 0.026;
-const WINDOW_SOFT = 0.008;
-/** Its light on the sleeve. More bleached the labels' backdrop. */
-const WINDOW_SHEEN = 0.16;
-
-/// How far the sleeve's skin tilts from level: domed over its papers, flattest
-/// in the middle, with the slow waves of a thin sheet, no two alike. Worked out
-/// here because the baked normals are 8-bit, and a mirror showed their steps.
-fn skinTilt(localP: vec2f) -> vec2f {
-  let q = localP / vec2f(120.0, 170.0) - 1.0;
-  let phase = folderSeed() * 0.37;
-  let waves = vec2f(
-    sin(localP.y * 0.021 + localP.x * 0.009 + phase.x) + 0.5 * sin(localP.y * 0.047 - localP.x * 0.018 + phase.y),
-    sin(localP.x * 0.026 - localP.y * 0.008 + phase.y),
-  );
-  return q * q * q * SKIN_DOME + waves * SKIN_WAVE;
-}
-
-/// One tall window of the day room as satin plastic mirrors it, by the tilt
-/// that meets the eye. Its panes bend with the skin and slide over the sleeve
-/// as the desk is panned.
-fn dayWindow(tilt: vec2f) -> f32 {
-  let across = tilt.x + tilt.y * 0.5;
-  let cell = (fract(across / WINDOW_PITCH + 0.12) - 0.5) * WINDOW_PITCH;
-  let frame = 1.0 - smoothstep(WINDOW_HALF - WINDOW_SOFT, WINDOW_HALF + WINDOW_SOFT, abs(cell));
-  let mullion = smoothstep(0.0, WINDOW_SOFT * 1.6, abs(cell + 0.012));
-  return frame * mix(0.35, 1.0, mullion) * smoothstep(0.26, -0.16, tilt.y);
-}
-
 @fragment
 fn fs(in: VertexOut) -> @location(0) vec4f {
   let p = in.local;
@@ -985,14 +951,8 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
     let hLamp = normalize(lLamp + v);
     let nhLamp = max(dot(n, hLamp), 0.0);
     let fresnelV = rigPow5(1.0 - max(dot(n, v), 0.0));
-    // Satin polypropylene: a wide haze round a narrower core, and the room.
-    let satin = pow(nhLamp, 9.0) * 0.07 + pow(nhLamp, 60.0) * 0.10 + pow(nhLamp, 420.0) * 0.09;
-    let sparkle = 0.72 + 0.56 * valueNoise(p * 1.3 + folderSeed());
-    let windows = dayWindow(2.0 * (skinTilt(localP) - vec2f(tan(phi), 0.0)) - v.xy / v.z) * sparkle;
-    // Dimmed behind the printed name and title, which are white.
-    let labelBand = smoothstep(225.0, 268.0, localP.y) * (1.0 - smoothstep(322.0, 336.0, localP.y));
-    let lampSpec = (satin * lampFalloff + windows * WINDOW_SHEEN * (1.0 - 0.7 * labelBand))
-      * rShadow.direct * (1.0 - nocturne);
+    let lampSpec = (pow(nhLamp, 14.0) * 0.065 + pow(nhLamp, 48.0) * 0.025)
+      * lampFalloff * rShadow.direct * (1.0 - nocturne);
     let nocturneSpec = (stripSpec * 0.55 + sbMask * 0.065 * (0.45 + 0.55 * rShadow.direct))
       * nocturne;
     // The bending hinge sweeps its normal through every angle between flat and
