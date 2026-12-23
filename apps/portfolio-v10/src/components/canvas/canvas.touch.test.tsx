@@ -7,6 +7,7 @@ import {
 } from "@testing-library/react";
 import {
   afterEach,
+  beforeAll,
   beforeEach,
   describe,
   expect,
@@ -58,6 +59,10 @@ vi.mock("@/components/articles/article-modal", async () => {
   const { modalMocks } = await import("./canvas-test-support");
   return { ArticleModal: modalMocks.ArticleModal };
 });
+
+// The Close button's face is a chunk of its own, slow to load on a busy
+// machine: not something for each test's own time to wait for.
+beforeAll(() => import("./canvas-close-face"), 30_000);
 
 beforeEach(() => {
   vi.useFakeTimers();
