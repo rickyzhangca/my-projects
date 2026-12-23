@@ -106,6 +106,10 @@ const vec3 SOFTBOX = vec3(-0.29, -0.38, 0.878);
 /** The horizon tube's ends, cool to warm, and its 3-point quadrature. */
 /** Night: the tube's sheen on the dome, the edge hairline and its halo. */
 const float NIGHT_SHEEN = 1.4;
+const float NIGHT_ROOM = 0.8;
+const float NIGHT_GLINT = 0.8;
+const float NIGHT_PILE = 0.72;
+const float NIGHT_FILM_GLINT = 0.16;
 const float NIGHT_RIM = 5.0;
 const float NIGHT_HALO = 0.6;
 const float NIGHT_HALO_WIDTH = 8.0;

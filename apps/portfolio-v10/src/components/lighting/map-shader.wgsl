@@ -52,6 +52,18 @@ const EDGE_ROLL_PX: f32 = 1.6;
 // lit a bright band down its left side.
 const EDGE_GLOW_REACH: f32 = 6.0;
 const EDGE_WASH_REACH: f32 = 300.0;
+// Eight layers of folded paper never lie flat: the cover bows up from its
+// cuts, by this slope there, and settles into the fold down its left side.
+const BOW_SLOPE: f32 = 0.05;
+const FOLD_SLOPE: f32 = 0.16;
+const FOLD_REACH: f32 = 7.0;
+
+// The bowed cover's slope: outward, as a normal's xy.
+fn bowNormal(p: vec2f, size: vec2f) -> vec2f {
+  let c = p / size * 2.0 - 1.0;
+  let fold = exp(-max(p.x, 0.0) / FOLD_REACH);
+  return vec2f(c.x * c.x * c.x * BOW_SLOPE * 1.6 - fold * FOLD_SLOPE, c.y * c.y * c.y * BOW_SLOPE);
+}
 
 struct VertexOut {
   @builtin(position) position: vec4f,
@@ -150,7 +162,8 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
   let nz = sqrt(max(1.0 - dot(nxy, nxy), 0.0));
 
   let pulp = pulpSlope(p, footprint);
-  let n = normalize(vec3f(nxy - pulp, max(nz, 0.08)));
+  let bow = bowNormal(p, size) * (1.0 - roll);
+  let n = normalize(vec3f(nxy + bow - pulp, max(nz, 0.08)));
   let v = vec3f(0.0, 0.0, 1.0);
   // Normals pass: the sheet's own surface, opaque over the printed map.
   if (rigIsNormalsPass(map.rig)) {
@@ -219,8 +232,10 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
     let edgeDistance = rigEdgeLitDistance(p, vec2f(0.0), size, stripDir);
     let wash = exp(-edgeDistance / EDGE_WASH_REACH) * rShadow.direct;
     let glow = exp(-edgeDistance / EDGE_GLOW_REACH) * rShadow.direct;
+    // A light this low finds every lean of the bow.
+    let rake = clamp(1.0 + dot(bow - pulp * 0.6, stripDir) * 16.0, 0.15, 3.2);
     // Grey paper under the rig, as a luminance multiplier over the print.
-    let paperLin = studio.diffuse * 0.42 + (RIG_STRIP_MID * rigStripTint(map.rig)) * (wash * 0.10 + glow * 0.26);
+    let paperLin = studio.diffuse * 0.42 * mix(1.0, rake, 0.35) + (RIG_STRIP_MID * rigStripTint(map.rig)) * (wash * 0.10 * rake + glow * 0.26);
     let baseSrgb = rigToneMapLinearToSrgb(paperLin);
     nocturneTone = clamp(dot(baseSrgb, vec3f(0.2126, 0.7152, 0.0722)), 0.22, 0.80);
 

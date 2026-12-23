@@ -10,7 +10,11 @@ import {
   rigToneMapLinearToSrgb,
   evalStudioSoftboxDir,
   evalNocturneIrradiance,
-  evalDirectionalCutRim
+  evalDirectionalCutRim,
+  RIG_STRIP_COOL,
+  rigStripTint,
+  rigStripDir2D,
+  rigEdgeLitDistance
 } from "./studio-rig.wgsl";
 
 // @receiver-shadows
@@ -119,6 +123,12 @@ const FIBRE_HEIGHT = 0.1;
 const WRINKLE_CELL = 46.0;
 const WRINKLE_TILT = 0.05;
 const CREASE_SOFTNESS = 0.07;
+
+// How far the horizon light carries over a dark sheet (local px), how much of
+// it there is, and how much of the grain it finds.
+const RAKE_REACH = 210.0;
+const RAKE_LIGHT = 0.034;
+const RAKE_GRAIN = 7.0;
 
 fn hash(p: vec2f) -> f32 {
   let q = fract(p * vec2f(0.1031, 0.1030));
@@ -545,7 +555,14 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
       + studioN.directDiffuse * (0.02 + 0.025 * fibreCover * paper.texture.y);
     let softboxMask = evalStudioSoftboxDir(nightN, v, paper.rig.softbox.xyz, 0.58);
     let paperSheen = vec3f(0.90, 0.94, 1.0) * softboxMask * 0.014 * (0.35 + 0.65 * rShadow.direct);
-    let paperHdr = fibreHighlight + paperSheen + cutRimHdr * 0.45;
+    // Dark stock under a light this low is lit from its near edges in, or
+    // the sheets lie on the lit desk as black cut-outs.
+    let stripDir = rigStripDir2D(p, paper.rig);
+    let inward = rigEdgeLitDistance(p, vec2f(0.0), paper.size, stripDir);
+    let grain = clamp(1.0 + dot(nightN.xy, stripDir) * RAKE_GRAIN, 0.4, 2.2);
+    let rake = RIG_STRIP_COOL * rigStripTint(paper.rig)
+      * (exp(-inward / RAKE_REACH) * grain * RAKE_LIGHT * rShadow.direct);
+    let paperHdr = fibreHighlight + paperSheen + cutRimHdr * 0.45 + rake;
     let darkPaperBase = vec3f(0.042, 0.046, 0.056);
     nocturneLight = max(
       rigToneMapLinearToSrgb(darkPaperBase + paperHdr) - rigToneMapLinearToSrgb(darkPaperBase),

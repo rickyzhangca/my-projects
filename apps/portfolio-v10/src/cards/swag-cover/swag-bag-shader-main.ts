@@ -97,7 +97,9 @@ export const BAG_MAIN = /* glsl */ `void main() {
   vec3 sheen = vec3(0.0);
   if (nightMix > 0.001) {
     sheen = stripSheen(vec3(p, h), n);
-    foil += FOIL_F0 * sheen * NIGHT_SHEEN * nightMix;
+    // The dark room leaves the flat film dark; only its folds find the tube.
+    foil *= mix(1.0, NIGHT_ROOM, nightMix);
+    foil += FOIL_F0 * (sheen * NIGHT_SHEEN + tubeGlints(vec3(p, h), n, mn) * NIGHT_GLINT) * nightMix;
   }
 
   // Print: dead-matte black ink, laid over the emboss.
@@ -120,6 +122,11 @@ export const BAG_MAIN = /* glsl */ `void main() {
       fresnel * environment(r, 0.05) +
       soften(keySpecular(n, l, 0.045, vec3(FILM_F0)) * 0.04) +
       0.012 * (ambient + uKeyColor * 0.25);
+    if (nightMix > 0.001) {
+      // The clear film has the same folds, and the pile lies in its shade.
+      clear *= mix(1.0, NIGHT_PILE, nightMix);
+      clear += tubeGlints(vec3(p, h), n, n) * NIGHT_FILM_GLINT * nightMix;
+    }
     color = mix(foil, clear, inWindow);
   }
   // The metallisation ends in a fine dark line around the window.
