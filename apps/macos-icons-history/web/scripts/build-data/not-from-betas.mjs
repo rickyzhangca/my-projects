@@ -28,6 +28,17 @@ export const NOT_FROM_BETAS = {
     "com.apple.widget.ServerStatus",
     "com.apple.xgrid.admin",
   ],
+  10.8: [
+    "com.apple.InstallAssistant.OSX8DP1",
+    "com.apple.AutoPartition",
+    "com.apple.Mac-OS-X-Utilities", // OS X Utilities in 10.8, with the same icon
+    "com.apple.RawCameraSupport", // Image Capture's icon
+    "com.apple.MassStorageCamera", // the release's, but for its shading
+    "com.apple.PTPCamera",
+    "com.apple.familycontrols.useragent", // 10.6's, but for its edges
+    "com.apple.frameworks.diskimages.diuiagent", // 10.7's icon under a new identifier
+  ],
+  10.9: ["com.apple.InstallAssistant.OSX9Seed1"],
   "10.10": [
     "com.apple.AmbientDisplayUI",
     "com.apple.InstallAssistant.OSX10Seed1",
