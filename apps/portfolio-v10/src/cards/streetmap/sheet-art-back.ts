@@ -3,7 +3,7 @@ import {
   PANEL_WIDTH,
   SHEET_HEIGHT,
   SHEET_WIDTH,
-} from "@/lib/map-fold";
+} from "@/lib/map/map-fold";
 
 import { drawCreases } from "./sheet-art-creases";
 import { FONT, INK, PAPER, UNDRAWN, YELLOW } from "./sheet-art-layout";

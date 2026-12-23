@@ -1,14 +1,14 @@
 import { afterEach, describe, expect, it } from "vite-plus/test";
 
-import { mossTrip, resetMossTrip } from "@/lib/moss-trip";
+import { mossTrip, resetMossTrip } from "@/lib/moss/moss-trip";
 import {
   CIRCUIT_POINTS,
   getCircuit,
   getCircuitPoint,
   getSkySize,
-} from "@/lib/plane-circuit";
-import { angleDelta } from "@/lib/plane-flight-math";
-import { toScreen } from "@/lib/plane-flight-path";
+} from "@/lib/plane/plane-circuit";
+import { angleDelta } from "@/lib/plane/plane-flight-math";
+import { toScreen } from "@/lib/plane/plane-flight-path";
 
 import { createDive } from "./plane-flight-dive";
 import type { FlightStep } from "./plane-flight-overlay-types";

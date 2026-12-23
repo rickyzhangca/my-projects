@@ -1,7 +1,7 @@
 import type { MotionValue } from "motion/react";
 import type { RefObject } from "react";
 
-import type { TurnedCamera } from "@/lib/time-machine-projection";
+import type { TurnedCamera } from "@/lib/time-machine/time-machine-projection";
 
 /**
  * - timeline: zoomed out, initially centred on the newest earlier version.

@@ -1,8 +1,14 @@
 import type { Transition } from "motion/react";
 
 import type { PlaneClearance } from "@/context/atoms";
-import { REPULSION_TRANSITION, SPRING_PRESETS } from "@/lib/animation";
-import { computeRepulsionOffsets, type RepulsionConfig } from "@/lib/repulsion";
+import {
+  REPULSION_TRANSITION,
+  SPRING_PRESETS,
+} from "@/lib/animation/animation";
+import {
+  computeRepulsionOffsets,
+  type RepulsionConfig,
+} from "@/lib/canvas/repulsion";
 import type { CanvasItem, Position } from "@/types/canvas";
 
 export type RepulsionKind =

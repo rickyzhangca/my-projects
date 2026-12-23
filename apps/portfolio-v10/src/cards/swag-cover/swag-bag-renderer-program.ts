@@ -13,7 +13,7 @@ import {
   FILM_CELL,
   FILM_COLS,
   FILM_ROWS,
-} from "@/lib/swag-bag";
+} from "@/lib/swag/swag-bag";
 import { buildProgram } from "@/lib/webgl-program";
 
 import { createTexture } from "./swag-bag-renderer-gl";

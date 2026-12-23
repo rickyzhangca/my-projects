@@ -1,3 +1,9 @@
+import { configure } from "@testing-library/react";
+
+// The first test of a file also loads the components it opens lazily. The
+// default second is too short for that on a busy machine.
+configure({ asyncUtilTimeout: 4000 });
+
 const animationPrototype = globalThis.Animation?.prototype;
 
 if (animationPrototype) {

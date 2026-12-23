@@ -1,4 +1,4 @@
-import type { PaperPlaneVariant } from "@/lib/origami-plane";
+import type { PaperPlaneVariant } from "@/lib/origami/origami-plane";
 
 import {
   getPaperPlaneProjection,

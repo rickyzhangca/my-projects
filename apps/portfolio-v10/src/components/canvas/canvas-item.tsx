@@ -1,6 +1,6 @@
 import { type CSSProperties, memo } from "react";
 
-import { getEntranceOrigin } from "@/lib/canvas-entrance";
+import { getEntranceOrigin } from "@/lib/canvas/canvas-entrance";
 
 import {
   CanvasItemContent,

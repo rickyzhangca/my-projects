@@ -1,6 +1,9 @@
 import { add, dot, scale, subtract, type Vec3 } from "@/lib/space";
-import type { Rect, TimelineGeometry } from "@/lib/time-machine";
-import { getFocalLength, type Lens } from "@/lib/time-machine-projection";
+import type { Rect, TimelineGeometry } from "@/lib/time-machine/time-machine";
+import {
+  getFocalLength,
+  type Lens,
+} from "@/lib/time-machine/time-machine-projection";
 
 import type { Pose } from "../time-machine-types";
 

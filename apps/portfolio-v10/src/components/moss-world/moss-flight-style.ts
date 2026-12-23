@@ -1,10 +1,13 @@
 import type { RefObject } from "react";
 
-import { showDeskPastPage } from "@/components/lighting/desk-flight";
+import { showDeskPastPage } from "@/components/lighting/desk/desk-flight";
 import { clamp } from "@/lib/math";
 
-import { type FlightLens, getRowBox } from "./moss-flight-lens";
-import type { MossGlassLens, MossTransitionState } from "./moss-renderer-types";
+import { type FlightLens, getRowBox } from "./renderer/moss-flight-lens";
+import type {
+  MossGlassLens,
+  MossTransitionState,
+} from "./renderer/moss-renderer-types";
 
 interface ForegroundRefs {
   backButton: RefObject<HTMLButtonElement | null>;

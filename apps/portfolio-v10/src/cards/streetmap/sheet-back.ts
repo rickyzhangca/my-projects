@@ -1,4 +1,4 @@
-import { FOLD_COLUMNS, SHEET_HEIGHT, SHEET_WIDTH } from "@/lib/map-fold";
+import { FOLD_COLUMNS, SHEET_HEIGHT, SHEET_WIDTH } from "@/lib/map/map-fold";
 
 import { drawSheetBack } from "./sheet-art";
 import { PANELS } from "./sheet-config";

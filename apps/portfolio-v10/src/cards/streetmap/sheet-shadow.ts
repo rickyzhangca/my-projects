@@ -4,7 +4,7 @@ import {
   type PanelPlacement,
   transformPoint,
   type Vec3,
-} from "@/lib/map-fold";
+} from "@/lib/map/map-fold";
 
 interface SheetShadow {
   context: CanvasRenderingContext2D | null;

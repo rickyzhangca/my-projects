@@ -5,7 +5,7 @@ import { ArrowLeftIcon } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import type { MouseEvent, PointerEvent, ReactNode, RefObject } from "react";
 
-import { SPRING_PRESETS } from "@/lib/animation";
+import { SPRING_PRESETS } from "@/lib/animation/animation";
 import { tw } from "@/lib/utils";
 
 import { useReaderBackdropFade } from "./reader-shell-hooks";

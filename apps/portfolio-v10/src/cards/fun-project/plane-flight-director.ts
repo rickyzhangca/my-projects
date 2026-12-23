@@ -1,18 +1,21 @@
 import { clamp, smoothstep01 } from "@/lib/math";
-import { mossTrip } from "@/lib/moss-trip";
+import { mossTrip } from "@/lib/moss/moss-trip";
 import {
   type LocalPlanePose,
   PLANE_LANDING_DURATION_MS,
   type ScreenPoint,
   type ViewportSize,
-} from "@/lib/plane-flight";
-import { sampleLandingFlight, TOUCHDOWN_T } from "@/lib/plane-flight-landing";
-import { toScreen } from "@/lib/plane-flight-path";
+} from "@/lib/plane/plane-flight";
+import {
+  sampleLandingFlight,
+  TOUCHDOWN_T,
+} from "@/lib/plane/plane-flight-landing";
+import { toScreen } from "@/lib/plane/plane-flight-path";
 import {
   getTakeoffDuration,
   sampleTakeoffFlight,
-} from "@/lib/plane-flight-takeoff";
-import { getSkyLight } from "@/lib/plane-sky";
+} from "@/lib/plane/plane-flight-takeoff";
+import { getSkyLight } from "@/lib/plane/plane-sky";
 
 import { createDive } from "./plane-flight-dive";
 import type { FlightStep, PlaneFlightMode } from "./plane-flight-overlay-types";

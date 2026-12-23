@@ -1,13 +1,13 @@
 import { type RefObject, useEffect, useLayoutEffect, useRef } from "react";
 
-import type { CarGlow } from "@/components/lighting/car-glow";
+import type { CarGlow } from "@/components/lighting/car/car-glow";
 import {
   type LampPosition,
   subscribeLamp,
-} from "@/components/lighting/desk-lamp";
+} from "@/components/lighting/lamp/desk-lamp";
 
-import { MARGIN } from "./charge-config";
-import { mountChargeRuntime } from "./charge-runtime";
+import { MARGIN } from "./charge/charge-config";
+import { mountChargeRuntime } from "./charge/charge-runtime";
 import type { Trip } from "./trip";
 
 interface FluxChargeProps {

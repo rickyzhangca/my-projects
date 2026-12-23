@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef } from "react";
 
 import { mossProjects } from "@/scenes/data/moss-projects";
 
-import type { MossRenderFrameState } from "./moss-renderer-types";
 import { loadSelectedMossVideo, releaseMossMedia } from "./moss-world-media";
 import type { MossWorldRefs } from "./moss-world-refs";
 import {
@@ -12,6 +11,7 @@ import {
   getNextMossStill,
   loadMossStill,
 } from "./moss-world-still";
+import type { MossRenderFrameState } from "./renderer/moss-renderer-types";
 
 interface PreloadOptions {
   activeIndex: number;

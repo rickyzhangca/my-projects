@@ -1,4 +1,4 @@
-import { FOLD_ROWS, PANEL_HEIGHT, PANEL_WIDTH } from "@/lib/map-fold";
+import { FOLD_ROWS, PANEL_HEIGHT, PANEL_WIDTH } from "@/lib/map/map-fold";
 
 export const createFaceSlicer = (resolution: number) => {
   const sizeFace = (canvas: HTMLCanvasElement, bleed: number) => {

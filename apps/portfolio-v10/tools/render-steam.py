@@ -14,7 +14,7 @@ and packs; `--bake` only simulates into `<out dir>/cache`; `--render`
 renders from that cache (`--frames` a range of them); `--pack` packs the
 rendered frames, `COLS` by `ROWS`, into `--sheet` (by default
 `src/assets/timecar/steam.webp`, with cwebp); `--preview` is a quick,
-coarse run. The layout must match `STEAM_SHEET` in `src/lib/flux-charge.ts`.
+coarse run. The layout must match `STEAM_SHEET` in `src/lib/time-machine/flux-charge.ts`.
 
 The steam is relightable: each frame is rendered three times, under the
 room's sky and one of three suns (`LIGHTS`, 120 degrees apart round the

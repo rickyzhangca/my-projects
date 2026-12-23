@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { getCanvasLayout } from "@/lib/canvas-layout";
+import { getCanvasLayout } from "@/lib/canvas/canvas-layout";
 import { createCompactScene } from "@/scenes/compact-scene";
 import { createHomeItems } from "@/scenes/home-items";
 

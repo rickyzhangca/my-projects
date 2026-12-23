@@ -10,7 +10,7 @@ import fpsrIcon from "@/assets/fun-projects/icons/fpsr-light.webp";
 import kiwiIcon from "@/assets/fun-projects/icons/kiwi-light.webp";
 import macosIcon from "@/assets/fun-projects/icons/macos-light.webp";
 import svgoIcon from "@/assets/fun-projects/icons/svgo-light.webp";
-import type { MossProject } from "@/lib/moss-project";
+import type { MossProject } from "@/lib/moss/moss-project";
 
 /** First half of the 10-project catalogue for Moss World. */
 export const mossProjectsA: readonly MossProject[] = [

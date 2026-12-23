@@ -12,7 +12,7 @@ import {
   BAG_ZIP_GAP,
   BAG_ZIP_Y,
   getBagPileSlots,
-} from "@/lib/swag-bag";
+} from "@/lib/swag/swag-bag";
 
 import { type BagTile, getBagAtlas } from "./bag-preview";
 

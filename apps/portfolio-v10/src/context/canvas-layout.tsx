@@ -1,6 +1,9 @@
 import { createContext, useContext } from "react";
 
-import { type CanvasLayout, DESKTOP_CANVAS_LAYOUT } from "@/lib/canvas-layout";
+import {
+  type CanvasLayout,
+  DESKTOP_CANVAS_LAYOUT,
+} from "@/lib/canvas/canvas-layout";
 
 interface CanvasEnvironment {
   /** Primary input is a finger: no hover, so hints must open on tap. */

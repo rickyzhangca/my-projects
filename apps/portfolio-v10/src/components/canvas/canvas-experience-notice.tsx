@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
-import type { CanvasEntrancePhase } from "@/hooks/use-canvas-entrance";
-import type { LightingMode } from "@/lib/lamp-config";
+import type { CanvasEntrancePhase } from "@/hooks/canvas/use-canvas-entrance";
+import type { LightingMode } from "@/lib/lamp/lamp-config";
 import { tw } from "@/lib/utils";
 
 /** What keeps this visit from the full desk, if anything. */

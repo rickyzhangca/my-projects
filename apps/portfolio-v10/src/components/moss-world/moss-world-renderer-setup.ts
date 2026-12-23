@@ -6,14 +6,14 @@ import {
   useLayoutEffect,
 } from "react";
 
-import { clampMossCamera } from "@/lib/moss-floor";
+import { clampMossCamera } from "@/lib/moss/moss-floor";
 
-import { createMossRenderer } from "./moss-renderer";
 import {
   getViewportSize,
   prefersReducedMotion,
 } from "./moss-world-environment";
 import type { MossWorldRefs } from "./moss-world-refs";
+import { createMossRenderer } from "./renderer/moss-renderer";
 
 interface SetupOptions {
   activeIndex: number;

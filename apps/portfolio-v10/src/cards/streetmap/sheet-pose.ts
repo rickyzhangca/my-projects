@@ -10,7 +10,7 @@ import {
   transformDirection,
   transformPoint,
   type Vec3,
-} from "@/lib/map-fold";
+} from "@/lib/map/map-fold";
 
 import { buildFaceShadeBackground } from "./sheet-shading";
 

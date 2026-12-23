@@ -1,4 +1,4 @@
-import type { Size } from "@/lib/time-machine";
+import type { Size } from "@/lib/time-machine/time-machine";
 
 import { getLayerQuality } from "./layer-quality";
 

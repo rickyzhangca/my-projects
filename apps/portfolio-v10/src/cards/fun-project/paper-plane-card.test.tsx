@@ -8,12 +8,12 @@ import {
 import { createStore, Provider } from "jotai";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
-import { FunProjectGroup } from "@/components/groups/fun-project-group";
-import * as litSurface from "@/components/lighting/lit-surface";
-import { LampDeskContext } from "@/components/lighting/use-lamp-desk";
+import { FunProjectGroup } from "@/components/groups/fun-project/fun-project-group";
+import { LampDeskContext } from "@/components/lighting/lamp/use-lamp-desk";
+import * as litSurface from "@/components/lighting/surface/lit-surface";
 import { deskLampAtom } from "@/context/atoms";
 import { CanvasSessionContext } from "@/context/canvas-session";
-import { PLANE_LAUNCH_HANDOFF_MS } from "@/lib/plane-flight";
+import { PLANE_LAUNCH_HANDOFF_MS } from "@/lib/plane/plane-flight";
 import { MockProvider } from "@/test-utils/mock-provider";
 import { renderWithDesktopCanvas } from "@/test-utils/render-desktop-canvas";
 import {
@@ -113,7 +113,7 @@ describe("PaperPlaneCard", () => {
       .mockReturnValue(() => undefined);
     const store = createStore();
     store.set(deskLampAtom, true);
-    const desk = await import("@/components/lighting/lamp-desk");
+    const desk = await import("@/components/lighting/lamp/lamp-desk");
     const renderPlane = (launchTick: number) => (
       <Provider store={store}>
         <LampDeskContext.Provider value={desk}>

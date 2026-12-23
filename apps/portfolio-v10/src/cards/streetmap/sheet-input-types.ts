@@ -1,4 +1,4 @@
-import type { MapBounds, MapView } from "@/lib/map-view";
+import type { MapBounds, MapView } from "@/lib/map/map-view";
 
 import type { MapTiles } from "./map-tiles";
 

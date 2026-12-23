@@ -1,13 +1,16 @@
 import { type RefObject, useContext, useEffect, useMemo, useRef } from "react";
 
 import type { TimecarCardContent } from "@/cards/registry";
-import type { CarGlow } from "@/components/lighting/car-glow";
-import { isLampVisible } from "@/components/lighting/lamp-shadows";
+import type { CarGlow } from "@/components/lighting/car/car-glow";
+import { isLampVisible } from "@/components/lighting/lamp/lamp-shadows";
 import {
   LampDeskContext,
   preloadLampTexture,
-} from "@/components/lighting/use-lamp-desk";
-import { onTimecarPictureWanted, putTimecarLayer } from "@/lib/timecar-picture";
+} from "@/components/lighting/lamp/use-lamp-desk";
+import {
+  onTimecarPictureWanted,
+  putTimecarLayer,
+} from "@/lib/time-machine/timecar-picture";
 import { tw } from "@/lib/utils";
 
 interface TimecarBodyProps {

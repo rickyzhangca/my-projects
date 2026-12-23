@@ -12,13 +12,13 @@ import { RenderCard } from "@/cards/render-card";
 import { RESUME_CARD_PREVIEW_INSET } from "@/cards/resume/resume-data";
 import { PaperCardProjection } from "@/components/documents/paper-card-projection";
 import { deskLampAtom } from "@/context/atoms";
-import { useDraggable } from "@/hooks/use-draggable";
+import { useDraggable } from "@/hooks/draggable/use-draggable";
 import {
   KEEP_TRANSFORM_ON_MAIN_THREAD,
   REPULSION_TRANSITION,
   SPRING_PRESETS,
   TRANSITIONS,
-} from "@/lib/animation";
+} from "@/lib/animation/animation";
 import { getDocumentLayoutId } from "@/lib/document-motion";
 import { tw } from "@/lib/utils";
 

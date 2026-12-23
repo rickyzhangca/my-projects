@@ -22,8 +22,8 @@ vi.mock("react-zoom-pan-pinch", async () => {
   const { zoomPanMock } = await import("./canvas-test-support");
   return zoomPanMock;
 });
-vi.mock("@/lib/auto-pan", async (original) => {
-  const actual = await original<typeof import("@/lib/auto-pan")>();
+vi.mock("@/lib/canvas/auto-pan", async (original) => {
+  const actual = await original<typeof import("@/lib/canvas/auto-pan")>();
   return {
     ...actual,
     getAutoPanTarget: vi.fn(actual.getAutoPanTarget),
@@ -34,7 +34,7 @@ vi.mock("./canvas-item", async () => {
   const { canvasItemMock } = await import("./canvas-test-support");
   return { CanvasItemRenderer: canvasItemMock.CanvasItemRenderer };
 });
-vi.mock("./canvas-controls", () => ({
+vi.mock("./controls/canvas-controls", () => ({
   CanvasControls: () => null,
 }));
 vi.mock("@/components/about/about-modal", async () => {

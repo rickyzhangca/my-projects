@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef } from "react";
 
 import { AnalyticsEvents, track } from "@/lib/analytics";
-import { clampScroll } from "@/lib/time-machine";
+import { clampScroll } from "@/lib/time-machine/time-machine";
 
 import { FRAME_REVEAL_AFTER_OPEN_MS } from "./time-machine-constants";
 import type { useTimeMachineScroll } from "./time-machine-scroll";

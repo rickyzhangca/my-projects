@@ -1,7 +1,7 @@
 import { memo } from "react";
 
 import type { StickyNoteCardContent } from "@/cards/registry";
-import { PaperLighting } from "@/components/lighting/lit-paper";
+import { PaperLighting } from "@/components/lighting/paper/lit-paper";
 import { tw } from "@/lib/utils";
 
 interface StickyNoteCardProps {

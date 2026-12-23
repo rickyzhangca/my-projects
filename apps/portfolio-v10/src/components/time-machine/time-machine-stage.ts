@@ -1,8 +1,9 @@
 import { animate } from "motion/react";
 import { useEffect, useLayoutEffect } from "react";
 
-import { clampScroll } from "@/lib/time-machine";
+import { clampScroll } from "@/lib/time-machine/time-machine";
 
+import { useTimeMachineFrameWriter } from "./frame/time-machine-frame-writer";
 import {
   type CameraMove,
   getShot,
@@ -16,7 +17,6 @@ import {
   LANDING_SCALE,
   ROOM_FADE_MS,
 } from "./time-machine-constants";
-import { useTimeMachineFrameWriter } from "./time-machine-frame-writer";
 import { getPose } from "./time-machine-helpers";
 import type { useTimeMachineState } from "./time-machine-state";
 import { startTravel } from "./time-machine-travel";

@@ -1,6 +1,6 @@
-import { getTimecarPicture, PICTURE } from "@/lib/timecar-picture";
+import { getTimecarPicture, PICTURE } from "@/lib/time-machine/timecar-picture";
 
-import type { CarMesh } from "./car-mesh";
+import type { CarMesh } from "./car/car-mesh";
 import type { Pass } from "./passes";
 import { PHOTO } from "./track";
 import { UNITS } from "./units";

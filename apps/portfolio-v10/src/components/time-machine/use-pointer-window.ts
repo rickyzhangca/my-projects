@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 
-import { getWindowAt } from "@/lib/time-machine-camera";
+import { getWindowAt } from "@/lib/time-machine/time-machine-camera";
 
 import {
   LABEL_HIT_PAD_X,

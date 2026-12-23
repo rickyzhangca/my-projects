@@ -1,4 +1,4 @@
-import type { LightingMode } from "@/lib/lamp-config";
+import type { LightingMode } from "@/lib/lamp/lamp-config";
 
 /** The visitor's choice: follow the system, or keep the desk light or dark. */
 export type ColorScheme = "auto" | "light" | "dark";

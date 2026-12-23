@@ -1,0 +1,188 @@
+import { packReceiverProxies } from "../desk/desk-proxies";
+import {
+  cachePerDevice,
+  compileShader,
+  configureCanvas,
+  createMipmappedTextureArray,
+  createQuadPipeline,
+  drawQuad,
+  UNIFORM_USAGE,
+} from "../gpu/gpu";
+import { uploadMipmappedTextureLayer } from "../gpu/gpu-textures";
+import { loadLampBitmap } from "../lamp/lamp-bitmap";
+import { packStudioRig } from "../rig/lighting-rig";
+import type { BadgeSurface } from "./badge-renderer-types";
+import shaderSource, {
+  CASTERS_OFFSET,
+  RIG_OFFSET,
+  UNIFORM_FLOATS,
+} from "./badge-shader.wgsl?receiver";
+
+/** Photo texels on a side: crisp at the camera's closest zoom. */
+const PHOTO_SIZE = 512;
+
+const getPipeline = cachePerDevice(async (gpu) => ({
+  pipeline: await createQuadPipeline(
+    gpu,
+    await compileShader(gpu.device, shaderSource)
+  ),
+  sampler: gpu.device.createSampler({
+    magFilter: "linear",
+    minFilter: "linear",
+    mipmapFilter: "linear",
+  }),
+}));
+
+// One photo, cropped to a centred square as object-cover crops the DOM image.
+const rasterizePhoto = async (src: string, signal: AbortSignal) => {
+  const image = await loadLampBitmap(src, undefined, signal);
+  const side = Math.min(image.width, image.height);
+  const canvas = new OffscreenCanvas(PHOTO_SIZE, PHOTO_SIZE);
+  const context = canvas.getContext("2d");
+  if (!context) {
+    image.close();
+    throw new Error("No 2D context for the badge photo");
+  }
+  context.imageSmoothingQuality = "high";
+  context.drawImage(
+    image,
+    (image.width - side) / 2,
+    (image.height - side) / 2,
+    side,
+    side,
+    0,
+    0,
+    PHOTO_SIZE,
+    PHOTO_SIZE
+  );
+  image.close();
+  return createImageBitmap(canvas, {
+    colorSpaceConversion: "none",
+    premultiplyAlpha: "premultiply",
+  });
+};
+
+/**
+ * The first frame needs only the current photo. Reserve the other layers
+ * without fetching their photos or building their mipmaps yet.
+ */
+export const attachBadge = async (
+  canvas: HTMLCanvasElement,
+  photos: string[],
+  firstIndex: number,
+  signal: AbortSignal
+): Promise<BadgeSurface> => {
+  const {
+    gpu,
+    value: { pipeline, sampler },
+  } = await getPipeline();
+  const first = await rasterizePhoto(photos[firstIndex], signal);
+  const texture = await createMipmappedTextureArray(
+    gpu.device,
+    [first],
+    photos.length
+  );
+  if (signal.aborted) {
+    texture.destroy();
+    signal.throwIfAborted();
+  }
+
+  const buffer = gpu.device.createBuffer({
+    size: UNIFORM_FLOATS * 4,
+    usage: UNIFORM_USAGE,
+  });
+  const bindGroup = gpu.device.createBindGroup({
+    entries: [
+      { binding: 0, resource: { buffer } },
+      {
+        binding: 1,
+        resource: texture.createView({ dimension: "2d-array" }),
+      },
+      { binding: 2, resource: sampler },
+    ],
+    layout: pipeline.getBindGroupLayout(0),
+  });
+  const context = configureCanvas(canvas, gpu);
+  const data = new Float32Array(UNIFORM_FLOATS);
+  const loaded = new Map([[firstIndex, 0]]);
+  const pending = new Map<number, Promise<void>>();
+  const preparePhoto = async (index: number) => {
+    if (loaded.has(index)) {
+      return;
+    }
+    let task = pending.get(index);
+    if (!task) {
+      const layer = (index - firstIndex + photos.length) % photos.length;
+      task = rasterizePhoto(photos[index], signal)
+        .then((bitmap) =>
+          uploadMipmappedTextureLayer(
+            gpu.device,
+            texture,
+            bitmap,
+            layer,
+            signal
+          )
+        )
+        .then(() => {
+          loaded.set(index, layer);
+        })
+        .finally(() => pending.delete(index));
+      pending.set(index, task);
+    }
+    await task;
+  };
+
+  return {
+    destroy: () => {
+      context.unconfigure();
+      buffer.destroy();
+      texture.destroy();
+    },
+    preparePhoto,
+    render: (frame) => {
+      const { rotX, rotY, rotZ } = frame.rotation;
+      data.set([
+        frame.width,
+        frame.height,
+        frame.intensity,
+        0,
+        frame.light.x,
+        frame.light.y,
+        frame.light.z,
+        frame.margin,
+        frame.shape.radius,
+        frame.shape.halfThickness,
+        frame.shape.dome,
+        frame.shape.rim,
+        frame.lift,
+        frame.perspective,
+        loaded.get(frame.front) ?? 0,
+        loaded.get(frame.back) ?? loaded.get(frame.front) ?? 0,
+        frame.drawDeskShadow ? 1 : 0,
+        0,
+        0,
+        0,
+        rotX[0],
+        rotX[1],
+        rotX[2],
+        0,
+        rotY[0],
+        rotY[1],
+        rotY[2],
+        0,
+        rotZ[0],
+        rotZ[1],
+        rotZ[2],
+        0,
+      ]);
+      packStudioRig(frame.rig, data, RIG_OFFSET);
+      packReceiverProxies(frame.shadows, data, CASTERS_OFFSET);
+      gpu.device.queue.writeBuffer(buffer, 0, data);
+      drawQuad(gpu, canvas, context, pipeline, bindGroup, {
+        height: frame.pixelHeight,
+        width: frame.pixelWidth,
+      });
+    },
+  };
+};
+export type { BadgeShape, BadgeSurface } from "./badge-renderer-types";

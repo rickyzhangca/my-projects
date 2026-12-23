@@ -1,15 +1,15 @@
 import burstSheetUrl from "@/assets/timecar/burst.webp";
 import flameSheetUrl from "@/assets/timecar/flames.webp";
-import { getTimelineGeometry } from "@/lib/time-machine";
+import { getTimelineGeometry } from "@/lib/time-machine/time-machine";
 
 import { FLOOR, loadBakedSheet, WHEEL } from "../baked-sheet";
 import { readColor } from "../read-color";
-import { createPages } from "../room-space-pages";
+import { createPages } from "../room/room-space-pages";
 import { takeTurn } from "../take-turn";
 import { TIMELINE, WINDOW_COUNT } from "../time-machine-constants";
 import { getScreenshotNow } from "../version-screenshot";
-import { loadCarAtlas } from "./car-atlas";
-import { loadCarMesh } from "./car-mesh";
+import { loadCarAtlas } from "./car/car-atlas";
+import { loadCarMesh } from "./car/car-mesh";
 import { createLayerDraw } from "./layer-draw";
 import type { LayerFrame } from "./layer-uniforms";
 import { createPasses } from "./passes";

@@ -8,15 +8,15 @@ import type {
 } from "react";
 import { useCallback } from "react";
 
-import type { MossProject } from "@/lib/moss-project";
+import type { MossProject } from "@/lib/moss/moss-project";
 import {
   MOSS_SCREEN_HEIGHT,
   MOSS_SCREEN_WIDTH,
-} from "@/lib/moss-screen-layout";
+} from "@/lib/moss/moss-screen-layout";
 import { tw } from "@/lib/utils";
 
-import { MossDock } from "./moss-dock";
-import { MossScreenInfo } from "./moss-screen-info";
+import { MossDock } from "./dock/moss-dock";
+import { MossScreenInfo } from "./screen/moss-screen-info";
 
 interface MossHudProps {
   activeIndex: number;

@@ -6,8 +6,8 @@ import {
   getOpenDuration,
   getOpenPose,
   OPEN_POSE,
-} from "@/lib/map-fold";
-import { type MapView, panMapView, zoomMapView } from "@/lib/map-view";
+} from "@/lib/map/map-fold";
+import { type MapView, panMapView, zoomMapView } from "@/lib/map/map-view";
 
 import type { MapTiles } from "./map-tiles";
 import {

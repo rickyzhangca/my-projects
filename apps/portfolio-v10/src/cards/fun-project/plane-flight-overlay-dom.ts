@@ -1,7 +1,7 @@
-import { PLANE_PERSPECTIVE } from "@/components/lighting/lit-plane-support";
+import { PLANE_PERSPECTIVE } from "@/components/lighting/plane/lit-plane-support";
 import { smoothstep01 } from "@/lib/math";
-import { PLANE_HEIGHT, PLANE_WIDTH } from "@/lib/origami-plane";
-import { type FlightFramePose, REST_ROLL_RAD } from "@/lib/plane-flight";
+import { PLANE_HEIGHT, PLANE_WIDTH } from "@/lib/origami/origami-plane";
+import { type FlightFramePose, REST_ROLL_RAD } from "@/lib/plane/plane-flight";
 
 import { DOM_REST_SHADOW, DOM_REST_SHADOW_BLUR } from "./paper-plane-dom-pose";
 import { RAD_TO_DEG } from "./plane-flight-overlay-support";

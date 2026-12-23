@@ -40,7 +40,7 @@ import bake_common  # noqa: E402
 
 OUT = bake_common.opt("--out", bake_common.repo_path("src", "assets", "swag", "bag-process.webp"))
 
-# The bag, in local px (keep in step with src/lib/swag-bag-constants.ts).
+# The bag, in local px (keep in step with src/lib/swag/swag-bag-constants.ts).
 WIDTH, HEIGHT = 180, 240
 SIDE_SEAL, BOTTOM_SEAL, TOP_SEAL = 8, 10, 7
 ZIP_Y, ZIP_GAP, ZIP_BAND = 19, 4, 2.5

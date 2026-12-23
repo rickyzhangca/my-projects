@@ -5,17 +5,17 @@ import {
   getLampPointer,
   getNocturneMix,
   getStudioRig,
-} from "@/components/lighting/desk-lamp";
-import { projectStudioRigToLocal } from "@/components/lighting/lighting-rig";
+} from "@/components/lighting/lamp/desk-lamp";
 import {
   PLANE_EYE_OFFSET_Y,
   PLANE_PERSPECTIVE,
   PLANE_SHADOW_MARGIN,
-} from "@/components/lighting/lit-plane-support";
-import type { PaperPlaneSurface } from "@/components/lighting/plane-renderer";
-import type { PaperPlaneVariant } from "@/lib/origami-plane";
-import { buildPlaneMatrix, type ViewportSize } from "@/lib/plane-flight";
-import { getRoomGradientTones } from "@/lib/room-gradient";
+} from "@/components/lighting/plane/lit-plane-support";
+import type { PaperPlaneSurface } from "@/components/lighting/plane/plane-renderer";
+import { projectStudioRigToLocal } from "@/components/lighting/rig/lighting-rig";
+import { getRoomGradientTones } from "@/lib/lamp/room-gradient";
+import type { PaperPlaneVariant } from "@/lib/origami/origami-plane";
+import { buildPlaneMatrix, type ViewportSize } from "@/lib/plane/plane-flight";
 
 import { queryFlightReceiverShadows } from "./plane-flight-overlay-shadows";
 import {

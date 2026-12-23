@@ -2,12 +2,12 @@
 
 import { Suspense, useContext, useId } from "react";
 
-import { LampDeskContext } from "@/components/lighting/use-lamp-desk";
+import { LampDeskContext } from "@/components/lighting/lamp/use-lamp-desk";
 import {
   PLANE_HEIGHT,
   PLANE_REST_ROTATE_DEG,
   PLANE_WIDTH,
-} from "@/lib/origami-plane";
+} from "@/lib/origami/origami-plane";
 
 import { usePaperPlaneCore } from "./paper-plane-core";
 import { getDomBodyAnimate, getDomShadowAnimate } from "./paper-plane-dom-pose";

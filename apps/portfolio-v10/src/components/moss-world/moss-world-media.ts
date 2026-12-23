@@ -1,11 +1,11 @@
 import { useCallback } from "react";
 
-import type { MossProjectSlide } from "@/lib/moss-project";
+import type { MossProjectSlide } from "@/lib/moss/moss-project";
 
-import type { MossSlideSource } from "./moss-renderer-types";
 import { prefersReducedMotion } from "./moss-world-environment";
 import type { MossWorldRefs } from "./moss-world-refs";
 import { getMossSlide, getMossStill } from "./moss-world-still";
+import type { MossSlideSource } from "./renderer/moss-renderer-types";
 
 const getSelectedSlide = (refs: MossWorldRefs) =>
   getMossSlide(refs.activeIndexRef.current, refs.slideIndicesRef.current);

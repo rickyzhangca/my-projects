@@ -3,7 +3,7 @@ import {
   PANEL_WIDTH,
   SHEET_HEIGHT,
   SHEET_WIDTH,
-} from "@/lib/map-fold";
+} from "@/lib/map/map-fold";
 
 import { drawFrontPrint } from "./sheet-art";
 import {

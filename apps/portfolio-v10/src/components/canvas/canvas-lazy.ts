@@ -1,8 +1,8 @@
 import { type ComponentType, lazy, useEffect, useState } from "react";
 
 import type { DocumentModalsProps } from "@/components/documents/document-modals";
+import type { ActiveDocument } from "@/hooks/canvas/use-canvas-interactions";
 import { whenPageIdle } from "@/hooks/page-idle";
-import type { ActiveDocument } from "@/hooks/use-canvas-interactions";
 
 // Desktop chrome stays out of the static graph, but loads while the scene
 // prepares its first view rather than waiting for the window load event. Its
@@ -10,7 +10,7 @@ import type { ActiveDocument } from "@/hooks/use-canvas-interactions";
 // held back all the page draws.
 export const CanvasControls = lazy(async () => {
   const [module] = await Promise.all([
-    import("./canvas-controls"),
+    import("./controls/canvas-controls"),
     import("@my-projects/liquid-glass/engine")
       .then(({ prepareGlassEngine }) => prepareGlassEngine())
       .catch(() => undefined),

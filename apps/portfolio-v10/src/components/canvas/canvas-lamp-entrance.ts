@@ -9,14 +9,14 @@ import {
   useState,
 } from "react";
 
+import { usePendingLitFolders } from "@/components/lighting/folder/folder-readiness";
 import {
   hideLampScene,
   holdLampShadows,
   setLightingMode,
-} from "@/components/lighting/desk-lamp";
-import { usePendingLitFolders } from "@/components/lighting/folder-readiness";
+} from "@/components/lighting/lamp/desk-lamp";
 import { lightingModeAtom } from "@/context/atoms";
-import { useCanvasEntrance } from "@/hooks/use-canvas-entrance";
+import { useCanvasEntrance } from "@/hooks/canvas/use-canvas-entrance";
 import { useSystemColorScheme } from "@/hooks/use-color-scheme";
 import {
   useDefaultDeskLamp,
@@ -28,9 +28,9 @@ import {
   ENTRANCE_FALL_MS,
   getEntranceDelays,
   getFallCenter,
-} from "@/lib/canvas-entrance";
-import type { CanvasLayout } from "@/lib/canvas-layout";
-import type { LightingMode } from "@/lib/lamp-config";
+} from "@/lib/canvas/canvas-entrance";
+import type { CanvasLayout } from "@/lib/canvas/canvas-layout";
+import type { LightingMode } from "@/lib/lamp/lamp-config";
 import type { CanvasItem } from "@/types/canvas";
 
 const LAMP_START_TIMEOUT_MS = 10_000;

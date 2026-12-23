@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { getTimelineGeometry } from "@/lib/time-machine";
+import { getTimelineGeometry } from "@/lib/time-machine/time-machine";
 
 import {
   APPROACH_SCALE,

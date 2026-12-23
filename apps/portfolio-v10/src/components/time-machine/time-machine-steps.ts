@@ -1,6 +1,6 @@
 import { type MouseEvent, useCallback } from "react";
 
-import { isWindowInView } from "@/lib/time-machine-camera";
+import { isWindowInView } from "@/lib/time-machine/time-machine-camera";
 
 import { TIMELINE, WINDOW_COUNT } from "./time-machine-constants";
 import { useTimeMachineLifts } from "./time-machine-lifts";

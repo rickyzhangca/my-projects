@@ -1,5 +1,5 @@
 import { DesktopCanvasContentProvider } from "@/components/canvas/desktop-canvas-content";
-import { DESKTOP_CANVAS_LAYOUT } from "@/lib/canvas-layout";
+import { DESKTOP_CANVAS_LAYOUT } from "@/lib/canvas/canvas-layout";
 import { initialItems } from "@/scenes/home-scene";
 
 import { App } from "./app";

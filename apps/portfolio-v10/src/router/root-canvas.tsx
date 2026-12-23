@@ -10,8 +10,8 @@ import {
 } from "react";
 
 import { lightingModeAtom } from "@/context/atoms";
-import { isCompactViewport } from "@/lib/canvas-layout";
-import type { LightingMode } from "@/lib/lamp-config";
+import { isCompactViewport } from "@/lib/canvas/canvas-layout";
+import type { LightingMode } from "@/lib/lamp/lamp-config";
 
 /** How long a resize must rest before the desk changes layout. */
 export const CANVAS_RESIZE_SETTLE_MS = 200;

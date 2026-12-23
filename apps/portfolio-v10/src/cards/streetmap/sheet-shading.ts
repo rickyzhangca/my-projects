@@ -1,4 +1,4 @@
-import type { CreaseEdgeShading, FaceCreaseShading } from "@/lib/map-fold";
+import type { CreaseEdgeShading, FaceCreaseShading } from "@/lib/map/map-fold";
 
 const CREASE_AO_RGB = "26,22,16";
 const CREASE_BOUNCE_RGB = "255,241,214";

@@ -3,11 +3,11 @@ import { createStore, Provider } from "jotai";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { DesktopCanvasContentProvider } from "@/components/canvas/desktop-canvas-content";
-import { FunProjectGroup } from "@/components/groups/fun-project-group";
+import { FunProjectGroup } from "@/components/groups/fun-project/fun-project-group";
 import { paperPlaneVariantAtom, planeClearanceAtom } from "@/context/atoms";
-import { PLANE_HEIGHT, PLANE_WIDTH } from "@/lib/origami-plane";
-import { PLANE_ROTATED_AABB_WIDTH } from "@/lib/plane-clearance";
-import { REST_YAW_RAD } from "@/lib/plane-flight-math";
+import { PLANE_HEIGHT, PLANE_WIDTH } from "@/lib/origami/origami-plane";
+import { PLANE_ROTATED_AABB_WIDTH } from "@/lib/plane/plane-clearance";
+import { REST_YAW_RAD } from "@/lib/plane/plane-flight-math";
 import { createMockFunStack } from "@/test-utils/test-helpers";
 
 import { measurePlaneClearance } from "./paper-plane-clearance";

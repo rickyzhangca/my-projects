@@ -14,7 +14,7 @@ export { warmTimeMachine } from "./time-machine-helpers";
 
 /**
  * Mission Control for the portfolio's versions, as one camera over a row of
- * windows (`src/lib/time-machine.ts`). Opening zooms out from the live
+ * windows (`src/lib/time-machine/time-machine.ts`). Opening zooms out from the live
  * canvas onto the newest earlier version, with the present's window
  * sliding left; opening a version flies the camera onto it; closing flies
  * back until the present fills the screen.

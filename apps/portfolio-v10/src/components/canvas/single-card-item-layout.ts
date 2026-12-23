@@ -1,7 +1,7 @@
 import type { Transition } from "motion/react";
 
 import { getInteractionPolicy } from "@/cards/registry";
-import { LAMP_LIFT } from "@/components/lighting/lamp-shadows";
+import { LAMP_LIFT } from "@/components/lighting/lamp/lamp-shadows";
 import type { CanvasSingleItem, Position } from "@/types/canvas";
 
 export interface SingleCardItemProps {

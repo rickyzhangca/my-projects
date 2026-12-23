@@ -12,12 +12,12 @@ import { useCanvasSession } from "@/context/canvas-session";
 import {
   type ActiveDocument,
   useCanvasInteractions,
-} from "@/hooks/use-canvas-interactions";
-import { useCanvasState } from "@/hooks/use-canvas-state";
-import { useCanvasViewport } from "@/hooks/use-canvas-viewport";
+} from "@/hooks/canvas/use-canvas-interactions";
+import { useCanvasState } from "@/hooks/canvas/use-canvas-state";
+import { useCanvasViewport } from "@/hooks/canvas/use-canvas-viewport";
 import { useOpenItemLink } from "@/hooks/use-open-item-link";
 import { useIgnoreSyntheticMouseEvents } from "@/hooks/use-touch-input";
-import type { PanBounds } from "@/lib/pan-bounds";
+import type { PanBounds } from "@/lib/canvas/pan-bounds";
 import type { CanvasItem } from "@/types/canvas";
 
 import { useCloseButton } from "./canvas-close-button";

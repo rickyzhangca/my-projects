@@ -1,26 +1,26 @@
 import { useCallback, useLayoutEffect } from "react";
 
-import { pauseLamp } from "@/components/lighting/desk-lamp";
+import { pauseLamp } from "@/components/lighting/lamp/desk-lamp";
 import {
   getMossFlightDuration,
   getMossFlightProgress,
-} from "@/lib/moss-flight";
+} from "@/lib/moss/moss-flight";
 import {
   getDefaultMossCamera,
   MOSS_FLOOR,
   worldToViewport,
   zoomMossCameraAtPoint,
-} from "@/lib/moss-floor";
-import { isInMossMedia, MOSS_MEDIA_BOX } from "@/lib/moss-screen-layout";
+} from "@/lib/moss/moss-floor";
+import { isInMossMedia, MOSS_MEDIA_BOX } from "@/lib/moss/moss-screen-layout";
 
 import { applyDeskFlightStyle } from "./moss-flight-style";
-import type { MossRenderFrameState } from "./moss-renderer-types";
-import { captureDeskSnapshot } from "./moss-sweep";
 import {
   getViewportSize,
   prefersReducedMotion,
 } from "./moss-world-environment";
 import type { MossWorldRefs } from "./moss-world-refs";
+import type { MossRenderFrameState } from "./renderer/moss-renderer-types";
+import { captureDeskSnapshot } from "./sweep/moss-sweep";
 
 interface ControlOptions {
   getFrameState: () => MossRenderFrameState;

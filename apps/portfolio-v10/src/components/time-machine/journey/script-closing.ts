@@ -1,5 +1,5 @@
 import { ease } from "@/lib/space";
-import type { Lens } from "@/lib/time-machine-projection";
+import type { Lens } from "@/lib/time-machine/time-machine-projection";
 
 import { CAR, findThroughMs, getSpeed, type Script } from "./script";
 import { lensToRoad, type Track } from "./track";

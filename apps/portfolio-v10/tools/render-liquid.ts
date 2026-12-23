@@ -4,12 +4,12 @@ import { parseArgs } from "node:util";
 
 import { init } from "vgpu/node";
 
-import { createLiquidPass } from "../src/components/lighting/desk-liquid-pass.ts";
+import { createLiquidPass } from "../src/components/lighting/desk/desk-liquid-pass.ts";
 import {
   liquidArrival,
   POUR_MS,
   pourProgress,
-} from "../src/components/lighting/desk-liquid.ts";
+} from "../src/components/lighting/desk/desk-liquid.ts";
 import { loadShader } from "./shaders.ts";
 
 const { values } = parseArgs({
@@ -115,10 +115,10 @@ function check(field: Uint16Array) {
 
 const gpu = await init();
 try {
-  const source = await simulate(gpu.gpu, await loadShader("desk-liquid"));
+  const source = await simulate(gpu.gpu, await loadShader("desk/desk-liquid"));
   const production = await simulate(
     gpu.gpu,
-    await loadShader("desk-liquid", true)
+    await loadShader("desk/desk-liquid", true)
   );
   assert.deepEqual(production, source, "Minified liquid field changed");
   check(production);

@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
 
-import { FRAME } from "../src/components/moss-world/moss-shaders";
+import { FRAME } from "../src/components/moss-world/renderer/moss-shaders";
 import { test, waitForCanvasEntrance } from "./fixtures";
 
 const GPU_ERROR = /Moss World|WebGPU|GPUValidationError|GPUTexture/u;

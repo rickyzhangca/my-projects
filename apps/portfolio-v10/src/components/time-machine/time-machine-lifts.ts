@@ -1,7 +1,7 @@
 import { animate } from "motion/react";
 import { useCallback, useEffect, useRef } from "react";
 
-import { isWindowInView } from "@/lib/time-machine-camera";
+import { isWindowInView } from "@/lib/time-machine/time-machine-camera";
 
 import {
   LIFT_SPRING,

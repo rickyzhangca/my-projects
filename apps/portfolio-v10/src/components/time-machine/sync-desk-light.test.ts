@@ -4,7 +4,9 @@ import { syncDeskLight } from "./sync-desk-light";
 
 const { sync } = vi.hoisted(() => ({ sync: vi.fn() }));
 
-vi.mock("@/components/lighting/desk-lamp", () => ({ syncPausedLampNow: sync }));
+vi.mock("@/components/lighting/lamp/desk-lamp", () => ({
+  syncPausedLampNow: sync,
+}));
 
 describe("relighting the desk on the way home", () => {
   beforeEach(() => {

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef } from "react";
 
-import { formatVersionDate, type Size } from "@/lib/time-machine";
-import { getPageLayout } from "@/lib/time-machine-page";
+import { formatVersionDate, type Size } from "@/lib/time-machine/time-machine";
+import { getPageLayout } from "@/lib/time-machine/time-machine-page";
 
 import { WindowLight } from "./time-machine-window-light";
 import { useDarkSystem } from "./version-screenshot";

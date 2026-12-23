@@ -1,0 +1,125 @@
+import { FOLDER_SHAPE_SIZE } from "@/lib/folder-shape";
+
+import type { getStudioRig } from "../lamp/desk-lamp";
+import { DEFAULT_GLASS_CAUSTIC, type DeskProxy } from "./desk-proxies";
+import {
+  CASTER_FLOATS,
+  HEADER_FLOATS,
+  MAX_CASTERS,
+} from "./desk-shadow-plane-entrance";
+
+// Scale the metre of stock against a 230 mm document folder.
+export const OAK_WIDTH = (1000 * FOLDER_SHAPE_SIZE.width) / 230;
+
+export const writeShadowCaster = (
+  data: Float32Array,
+  count: number,
+  proxy: DeskProxy,
+  fadeAlpha: number,
+  riseLift: number
+): string | null => {
+  if (count >= MAX_CASTERS || fadeAlpha <= 0.002) {
+    return null;
+  }
+  const base = HEADER_FLOATS + count * CASTER_FLOATS;
+  const depthOpacity = proxy.opacity * proxy.depth * fadeAlpha;
+  const bottomZ = proxy.bottomZ + riseLift;
+  const topZ = proxy.topZ + riseLift;
+  const extraLift = proxy.extraLift + riseLift;
+  const flags =
+    (proxy.glass ? 1 : 0) +
+    (proxy.shape === "folder" ? 2 : 0) +
+    (proxy.paper ? 4 : 0);
+  const hasExplicitCaustic =
+    proxy.causticR !== undefined &&
+    proxy.causticG !== undefined &&
+    proxy.causticB !== undefined;
+  let causticR = 0;
+  let causticG = 0;
+  let causticB = 0;
+  let causticStrength = 0;
+  if (hasExplicitCaustic) {
+    causticR = proxy.causticR ?? 0;
+    causticG = proxy.causticG ?? 0;
+    causticB = proxy.causticB ?? 0;
+    causticStrength = causticR + causticG + causticB > 0.001 ? 1 : 0;
+  } else if (proxy.glass) {
+    [causticR, causticG, causticB] = DEFAULT_GLASS_CAUSTIC;
+    causticStrength = 1;
+  }
+  const { cx, cy, halfW, halfH, cosA, sinA, radius } = proxy;
+  data[base] = cx;
+  data[base + 1] = cy;
+  data[base + 2] = halfW;
+  data[base + 3] = halfH;
+  data[base + 4] = cosA;
+  data[base + 5] = sinA;
+  data[base + 6] = radius;
+  data[base + 7] = depthOpacity;
+  data[base + 8] = bottomZ;
+  data[base + 9] = topZ;
+  data[base + 10] = extraLift;
+  data[base + 11] = flags;
+  data[base + 12] = causticR;
+  data[base + 13] = causticG;
+  data[base + 14] = causticB;
+  data[base + 15] = causticStrength;
+  return `${Math.round(cx * 4)},${Math.round(cy * 4)},${Math.round(halfW * 4)},${Math.round(halfH * 4)},${Math.round(cosA * 100)},${Math.round(bottomZ * 4)},${Math.round(topZ * 4)},${Math.round(depthOpacity * 100)},${flags},${Math.round(causticR * 255)},${Math.round(causticG * 255)},${Math.round(causticB * 255)};`;
+};
+
+export const writeShadowHeader = (
+  data: Float32Array,
+  {
+    cameraOrigin,
+    cameraScale,
+    count,
+    heightPx,
+    intensity,
+    lamp,
+    nocturneGlow,
+    nocturneMix,
+    oak,
+    studioRig,
+    vh,
+    vw,
+  }: {
+    cameraOrigin: { left: number; top: number };
+    cameraScale: number;
+    count: number;
+    heightPx: number;
+    intensity: number;
+    lamp: { x: number; y: number };
+    nocturneGlow: number;
+    nocturneMix: number;
+    oak: boolean;
+    studioRig: ReturnType<typeof getStudioRig>;
+    vh: number;
+    vw: number;
+  }
+) => {
+  data[0] = vw;
+  data[1] = vh;
+  data[2] = count;
+  data[3] = intensity;
+  data[4] = lamp.x;
+  data[5] = lamp.y;
+  data[6] = heightPx;
+  data[7] = cameraScale;
+  data[8] = nocturneMix;
+  data[9] = nocturneGlow;
+  data[10] = studioRig.horizon.angleRad;
+  data[11] = studioRig.renderPass;
+  data[12] = cameraOrigin.left;
+  data[13] = cameraOrigin.top;
+  data[14] = studioRig.stripTint.x;
+  data[15] = studioRig.stripTint.y;
+  data[16] = studioRig.horizon.ax;
+  data[17] = studioRig.horizon.ay;
+  data[18] = studioRig.horizon.z;
+  data[19] = studioRig.stripTint.z;
+  data[20] = studioRig.horizon.bx;
+  data[21] = studioRig.horizon.by;
+  data[22] = studioRig.horizon.z;
+  // Oak Veneer 04 spans one metre along the grain.
+  data[23] = oak ? OAK_WIDTH : 0;
+};

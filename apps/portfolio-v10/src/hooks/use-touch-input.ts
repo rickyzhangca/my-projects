@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { COARSE_POINTER_QUERY } from "@/lib/canvas-layout";
+import { COARSE_POINTER_QUERY } from "@/lib/canvas/canvas-layout";
 
 /** How long after a touch pointer ends that mouse events count as its echo. */
 export const SYNTHETIC_MOUSE_WINDOW_MS = 1000;

@@ -9,7 +9,7 @@ import {
 } from "react";
 
 import type { TimecarCardContent } from "@/cards/registry";
-import { createCarGlow } from "@/components/lighting/car-glow";
+import { createCarGlow } from "@/components/lighting/car/car-glow";
 import { warmTimeMachine } from "@/components/time-machine/load-time-machine";
 import { deskLampAtom } from "@/context/atoms";
 import { hoverOnly } from "@/hooks/use-touch-input";

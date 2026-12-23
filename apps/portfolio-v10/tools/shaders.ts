@@ -13,14 +13,14 @@ import {
   RECEIVER_HEADER_FLOATS,
   RECEIVER_PROXIES_FLOATS,
   SHADOW_PAIRS,
-} from "../src/components/lighting/desk-proxies-types.ts";
+} from "../src/components/lighting/desk/desk-proxies-types.ts";
 import {
   CLOUD_DETAIL_SIZE,
   CLOUD_VOL_SIZE,
   WAKE_GRID_H,
   WAKE_GRID_W,
-} from "../src/components/moss-world/moss-shaders.ts";
-import { MOSS_LIGHT_GRID_CEILING } from "../src/lib/moss-cloud-quality.ts";
+} from "../src/components/moss-world/renderer/moss-shaders.ts";
+import { MOSS_LIGHT_GRID_CEILING } from "../src/lib/moss/moss-cloud-quality.ts";
 import {
   getMossEyeZ,
   MOSS_CLOUD_SEAL,
@@ -29,12 +29,12 @@ import {
   MOSS_FLIGHT_EYE_DISTANCE,
   MOSS_IPAD_ALTITUDE,
   MOSS_WORLD_SPAN_RATE,
-} from "../src/lib/moss-flight.ts";
+} from "../src/lib/moss/moss-flight.ts";
 
 const components = join(import.meta.dirname, "../src/components");
 export const lighting = join(components, "lighting");
 export const moss = join(components, "moss-world/shaders");
-const receiver = join(lighting, "receiver-shadows.wgsl");
+const receiver = join(lighting, "rig/receiver-shadows.wgsl");
 const marker = "// @receiver-shadows";
 const math = join(moss, "common-math.wgsl");
 const gridHeight = getMossEyeZ(MOSS_LIGHT_GRID_CEILING) + MOSS_EXTRA_DEPTH;

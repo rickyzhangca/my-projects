@@ -1,4 +1,4 @@
-import { formatVersionDate } from "@/lib/time-machine";
+import { formatVersionDate } from "@/lib/time-machine/time-machine";
 
 import { TIMELINE, WINDOW_COUNT } from "./time-machine-constants";
 import { DepthOfField } from "./time-machine-depth-of-field";

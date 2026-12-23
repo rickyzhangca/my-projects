@@ -1,11 +1,11 @@
 import type { RefObject } from "react";
 
-import { clampSlideIndex, formatGlowRgbCss } from "@/lib/moss-project";
+import { clampSlideIndex, formatGlowRgbCss } from "@/lib/moss/moss-project";
 import { tw } from "@/lib/utils";
 import { mossProjects } from "@/scenes/data/moss-projects";
 
-import { MossFallbackMedia } from "./moss-fallback-media";
 import { MossHud } from "./moss-hud";
+import { MossFallbackMedia } from "./screen/moss-fallback-media";
 
 interface MossWorldViewProps {
   activeIndex: number;

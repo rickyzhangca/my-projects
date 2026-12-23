@@ -1,7 +1,7 @@
 import { afterEach, expect, it } from "vite-plus/test";
 
-import { mossTrip, resetMossTrip } from "@/lib/moss-trip";
-import { HOVER_LOCAL_POSE } from "@/lib/plane-flight";
+import { mossTrip, resetMossTrip } from "@/lib/moss/moss-trip";
+import { HOVER_LOCAL_POSE } from "@/lib/plane/plane-flight";
 
 import { createFlightDirector } from "./plane-flight-director";
 import type { FlightStep } from "./plane-flight-overlay-types";

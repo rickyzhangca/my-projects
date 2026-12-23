@@ -1,18 +1,18 @@
 import { useState } from "react";
 
-import { getDefaultMossCamera, type MossCamera } from "@/lib/moss-floor";
-import type { MossProjectSlide } from "@/lib/moss-project";
+import { getDefaultMossCamera, type MossCamera } from "@/lib/moss/moss-floor";
+import type { MossProjectSlide } from "@/lib/moss/moss-project";
 import { mossProjects } from "@/scenes/data/moss-projects";
 
+import { computeAscentZ } from "./moss-world-environment";
+import type { MossWorldProps } from "./moss-world-props";
 import type {
   MossGlassLens,
   MossRenderer,
   MossRenderMode,
   MossSlideSource,
   MossTransitionState,
-} from "./moss-renderer-types";
-import { computeAscentZ } from "./moss-world-environment";
-import type { MossWorldProps } from "./moss-world-props";
+} from "./renderer/moss-renderer-types";
 
 const ref = <T>(current: T) => ({ current });
 

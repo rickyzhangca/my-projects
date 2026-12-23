@@ -1,16 +1,16 @@
 import { useStore } from "jotai";
 import { useEffect, useLayoutEffect, useState } from "react";
 
-import { isDeskLampSupported } from "@/components/lighting/desk-lamp";
+import { isDeskLampSupported } from "@/components/lighting/lamp/desk-lamp";
 import { colorSchemeAtom, lightingModeAtom } from "@/context/atoms";
-import type { CanvasEntrancePhase } from "@/hooks/use-canvas-entrance";
+import type { CanvasEntrancePhase } from "@/hooks/canvas/use-canvas-entrance";
 import { resolveLightingMode } from "@/hooks/use-color-scheme";
 import {
   type ColorScheme,
   LAMP_START_ATTRIBUTE,
   NOCTURNE_START_ATTRIBUTE,
 } from "@/lib/color-scheme";
-import type { LightingMode } from "@/lib/lamp-config";
+import type { LightingMode } from "@/lib/lamp/lamp-config";
 
 /**
  * Whether the desk lamp is coming on by default: `pending` while WebGPU is

@@ -1,7 +1,7 @@
 import { createStore } from "jotai";
 import { afterEach, expect, it, vi } from "vite-plus/test";
 
-import { DEFAULT_LAMP_CONFIG } from "@/lib/lamp-config";
+import { DEFAULT_LAMP_CONFIG } from "@/lib/lamp/lamp-config";
 
 import { lightingModeAtom, playgroundOverrideCountAtom } from "./atoms";
 import {

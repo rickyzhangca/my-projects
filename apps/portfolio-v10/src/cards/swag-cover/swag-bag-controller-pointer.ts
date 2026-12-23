@@ -1,6 +1,6 @@
 import { mix } from "@/lib/math";
-import type { BagSimulation } from "@/lib/swag-bag";
-import { BAG_WIDTH } from "@/lib/swag-bag";
+import type { BagSimulation } from "@/lib/swag/swag-bag";
+import { BAG_WIDTH } from "@/lib/swag/swag-bag";
 
 import {
   ACCELERATION_SMOOTHING,

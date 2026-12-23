@@ -1,9 +1,9 @@
 """
 Bakes UV-space paper craft maps for the portfolio's constructive 3D rigid-origami
-paper airplanes (`src/lib/origami-plane.ts`) in Cycles on Apple Silicon GPU.
+paper airplanes (`src/lib/origami/origami-plane.ts`) in Cycles on Apple Silicon GPU.
 
 Uses the exact same constructive sequential folding (`split_and_fold`) on the
-306 x 396 (8.5 x 11" at 36 px/in) sheet as `src/lib/origami-plane.ts`, and
+306 x 396 (8.5 x 11" at 36 px/in) sheet as `src/lib/origami/origami-plane.ts`, and
 dilates exposed outer-wing AO & PRT across interior/keel UV seams so bilinear
 filtering and mipmapping never bleed dark pocket/keel texels onto visible
 center-spine or nose-cap seams.
@@ -57,7 +57,7 @@ CWEBP = shutil.which("cwebp") or "/opt/homebrew/bin/cwebp"
 os.makedirs(OUT_DIR, exist_ok=True)
 os.makedirs(TMP_DIR, exist_ok=True)
 
-# --- Exact geometry constants matching src/lib/origami-plane.ts --------------
+# --- Exact geometry constants matching src/lib/origami/origami-plane.ts --------------
 SHEET_W = 306.0
 SHEET_L = 396.0
 HALF_W = SHEET_W * 0.5
@@ -85,7 +85,7 @@ def rot_vec(v, axis, angle):
 
 
 class SheetBuilder:
-    """Exact mirror of createSheetBuilder in src/lib/origami-plane.ts."""
+    """Exact mirror of createSheetBuilder in src/lib/origami/origami-plane.ts."""
 
     def __init__(self, width, length):
         self.width = width

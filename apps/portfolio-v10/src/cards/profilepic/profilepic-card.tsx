@@ -10,8 +10,8 @@ import {
 } from "react";
 
 import type { ProfilePicCardContent } from "@/cards/registry";
-import type { BadgeSurface } from "@/components/lighting/badge-renderer-types";
-import { LampDeskContext } from "@/components/lighting/use-lamp-desk";
+import type { BadgeSurface } from "@/components/lighting/badge/badge-renderer-types";
+import { LampDeskContext } from "@/components/lighting/lamp/use-lamp-desk";
 import { deskLampAtom } from "@/context/atoms";
 import { hoverOnly } from "@/hooks/use-touch-input";
 import { tw } from "@/lib/utils";

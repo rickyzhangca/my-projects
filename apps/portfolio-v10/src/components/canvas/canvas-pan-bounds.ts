@@ -1,9 +1,9 @@
 import { getInteractionPolicy } from "@/cards/registry";
-import type { useCanvasInteractions } from "@/hooks/use-canvas-interactions";
-import type { useCanvasViewport } from "@/hooks/use-canvas-viewport";
-import type { CanvasLayout } from "@/lib/canvas-layout";
-import type { FanConfig } from "@/lib/fan";
-import { getCompactPanBounds } from "@/lib/pan-bounds";
+import type { useCanvasInteractions } from "@/hooks/canvas/use-canvas-interactions";
+import type { useCanvasViewport } from "@/hooks/canvas/use-canvas-viewport";
+import type { CanvasLayout } from "@/lib/canvas/canvas-layout";
+import type { FanConfig } from "@/lib/canvas/fan";
+import { getCompactPanBounds } from "@/lib/canvas/pan-bounds";
 import type { CanvasState } from "@/types/canvas";
 
 /** The phone camera's bounds for what the scene shows right now. */

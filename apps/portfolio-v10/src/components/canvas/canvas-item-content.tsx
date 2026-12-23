@@ -2,7 +2,7 @@ import type { Transition } from "motion/react";
 import { useCallback, useContext } from "react";
 
 import { SingleCardItem } from "@/components/canvas/single-card-item";
-import { CardStack } from "@/components/groups/card-group";
+import { CardStack } from "@/components/groups/card-group/card-group";
 import { DesktopCanvasContentContext } from "@/context/desktop-canvas-content";
 import type { CanvasItem, Position } from "@/types/canvas";
 

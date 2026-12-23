@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
-import { BAG_WIDTH, createBagSimulation } from "@/lib/swag-bag";
+import { BAG_WIDTH, createBagSimulation } from "@/lib/swag/swag-bag";
 
 import { startSwagBag } from "./swag-bag-controller";
 import { prepareBag } from "./swag-bag-controller-prepare";

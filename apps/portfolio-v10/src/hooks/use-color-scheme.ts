@@ -1,7 +1,7 @@
 import { useStore } from "jotai";
 import { useEffect } from "react";
 
-import { turnLight } from "@/components/lighting/light-turn";
+import { turnLight } from "@/components/lighting/lamp/light-turn";
 import { colorSchemeAtom, lightingModeAtom } from "@/context/atoms";
 import {
   type ColorScheme,

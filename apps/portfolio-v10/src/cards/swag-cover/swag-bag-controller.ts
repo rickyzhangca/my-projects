@@ -1,5 +1,5 @@
-import { subscribeLamp } from "@/components/lighting/desk-lamp";
-import { getVisibleBagStickers } from "@/lib/swag-bag";
+import { subscribeLamp } from "@/components/lighting/lamp/desk-lamp";
+import { getVisibleBagStickers } from "@/lib/swag/swag-bag";
 
 import {
   isOnScreen,

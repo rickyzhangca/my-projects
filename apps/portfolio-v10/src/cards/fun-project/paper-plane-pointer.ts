@@ -2,7 +2,7 @@
 
 import { type PointerEvent, useCallback } from "react";
 
-import { getPressedPlanePose } from "@/lib/plane-flight";
+import { getPressedPlanePose } from "@/lib/plane/plane-flight";
 
 import { measurePlaneClearance } from "./paper-plane-clearance";
 import type { usePaperPlaneCore } from "./paper-plane-core";

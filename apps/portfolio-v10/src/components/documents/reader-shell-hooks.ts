@@ -1,7 +1,7 @@
 import { animate, useMotionValue, usePresence } from "motion/react";
 import { type RefObject, useLayoutEffect, useRef } from "react";
 
-import { SPRING_PRESETS } from "@/lib/animation";
+import { SPRING_PRESETS } from "@/lib/animation/animation";
 
 import {
   BACKDROP_FADE,

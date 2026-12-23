@@ -1,31 +1,31 @@
 import { smoothstep } from "@/lib/math";
-import { mossTrip } from "@/lib/moss-trip";
+import { mossTrip } from "@/lib/moss/moss-trip";
 import {
   CIRCUIT_POINTS,
   getCircuit,
   getCruiseSpeed,
   getSkyLength,
   getSkySize,
-} from "@/lib/plane-circuit";
+} from "@/lib/plane/plane-circuit";
 import type {
   FlightFramePose,
   LocalPlanePose,
   ScreenPoint,
   ViewportSize,
-} from "@/lib/plane-flight";
-import type { Waypoint3D } from "@/lib/plane-flight-math";
-import { samplePlanePath, toScreen } from "@/lib/plane-flight-path";
+} from "@/lib/plane/plane-flight";
+import type { Waypoint3D } from "@/lib/plane/plane-flight-math";
+import { samplePlanePath, toScreen } from "@/lib/plane/plane-flight-path";
 import {
   getTakeoffExitRate,
   getTakeoffWaypoints,
   poseTakeoff,
-} from "@/lib/plane-flight-takeoff";
+} from "@/lib/plane/plane-flight-takeoff";
 import {
   APPROACH_POINTS,
   getCircuitWaypoints,
   getGlideSway,
   getSkyWaypoints,
-} from "@/lib/plane-sky";
+} from "@/lib/plane/plane-sky";
 
 interface SkyLegOptions {
   initialPose: LocalPlanePose;

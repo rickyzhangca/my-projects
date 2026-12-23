@@ -1,6 +1,6 @@
 import { createRef, type RefObject } from "react";
 
-import { FOLD_PARAMS, PANEL_HEIGHT, PANEL_WIDTH } from "@/lib/map-fold";
+import { FOLD_PARAMS, PANEL_HEIGHT, PANEL_WIDTH } from "@/lib/map/map-fold";
 
 import {
   BACK_SHADE_STYLE,

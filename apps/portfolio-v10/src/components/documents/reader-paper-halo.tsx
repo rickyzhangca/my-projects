@@ -8,7 +8,7 @@ import {
 } from "motion/react";
 import { type RefObject, useLayoutEffect, useRef } from "react";
 
-import { SPRING_PRESETS } from "@/lib/animation";
+import { SPRING_PRESETS } from "@/lib/animation/animation";
 
 /**
  * The halo's strength by how far an opening paper has grown. In the first third

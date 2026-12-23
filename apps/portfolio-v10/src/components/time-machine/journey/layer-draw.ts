@@ -1,8 +1,8 @@
-import { getRaisedItems } from "../desk-items";
+import { getRaisedItems } from "../desk/desk-items";
 import { fitCanvas, getWindowSize } from "../fit-canvas";
 import type { Rgb } from "../read-color";
-import { drawCar } from "./car-layer";
-import type { CarMesh } from "./car-mesh";
+import { drawCar } from "./car/car-layer";
+import type { CarMesh } from "./car/car-mesh";
 import { drawFlames } from "./flames-layer";
 import { createGlowLayer } from "./glow-layer";
 import { createItemsLayer } from "./items-layer";

@@ -3,15 +3,15 @@ import { useMemo, useRef } from "react";
 
 import { planeClearanceAtom } from "@/context/atoms";
 import type { useCanvasSession } from "@/context/canvas-session";
-import type { ActiveDocument } from "@/hooks/use-canvas-interactions";
+import type { ActiveDocument } from "@/hooks/canvas/use-canvas-interactions";
 import { useViewportConfig } from "@/hooks/use-viewport-config";
-import type { CanvasLayout } from "@/lib/canvas-layout";
-import type { FanConfig } from "@/lib/fan";
+import type { CanvasLayout } from "@/lib/canvas/canvas-layout";
+import type { FanConfig } from "@/lib/canvas/fan";
 import {
   computeRepulsionOffsets,
   computeStackCardRepulsion,
   type RepulsionConfig,
-} from "@/lib/repulsion";
+} from "@/lib/canvas/repulsion";
 import type { ArticleSource } from "@/types/article";
 import type { CanvasState, Position } from "@/types/canvas";
 

@@ -1,4 +1,4 @@
-import { type DeskItem, getRaisedItems } from "../desk-items";
+import { type DeskItem, getRaisedItems } from "../desk/desk-items";
 import { buildItemSolids, ITEM_FLOATS } from "./item-solids";
 
 /** The desk's items in the journey's layer: sides to see, tops to hide by. */

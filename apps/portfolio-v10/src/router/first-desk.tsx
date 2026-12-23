@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 
-import { FIRST_POOL_STOPS } from "@/lib/first-desk";
+import { FIRST_POOL_STOPS } from "@/lib/desk/first-desk";
 
 const POOL_STYLE = {
   "--first-pool": FIRST_POOL_STOPS.join(", "),

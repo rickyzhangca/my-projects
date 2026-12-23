@@ -1,10 +1,10 @@
 import { motion, useReducedMotion } from "motion/react";
 
-import { LAMP_DEPTH, LAMP_LIFT } from "@/components/lighting/lamp-shadows";
-import { PaperLighting } from "@/components/lighting/lit-paper";
+import { LAMP_DEPTH, LAMP_LIFT } from "@/components/lighting/lamp/lamp-shadows";
+import { PaperLighting } from "@/components/lighting/paper/lit-paper";
 import { useCanvasEnvironment } from "@/context/canvas-layout";
 import { useCanvasSession } from "@/context/canvas-session";
-import { SPRING_PRESETS } from "@/lib/animation";
+import { SPRING_PRESETS } from "@/lib/animation/animation";
 import {
   getDocumentContentLayoutId,
   getDocumentLayoutId,

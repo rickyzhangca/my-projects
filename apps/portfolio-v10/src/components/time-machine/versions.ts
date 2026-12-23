@@ -1,4 +1,4 @@
-import type { PageWidth } from "@/lib/time-machine-page";
+import type { PageWidth } from "@/lib/time-machine/time-machine-page";
 
 export interface PortfolioVersion {
   /** When it went live, "YYYY-MM"; shown as "Jan 2025" under its window. */

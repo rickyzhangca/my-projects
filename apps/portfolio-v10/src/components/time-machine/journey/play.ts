@@ -1,7 +1,7 @@
 import { cancelFrame, frame } from "motion/react";
 import type { RefObject } from "react";
 
-import { fadeDeskStage } from "@/lib/desk-stage";
+import { fadeDeskStage } from "@/lib/desk/desk-stage";
 
 import type { CameraMove } from "../time-machine-camera-shot";
 import { CAMERA_KEYS } from "../time-machine-constants";

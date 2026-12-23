@@ -1,7 +1,7 @@
 import {
   COARSE_POINTER_QUERY,
   COMPACT_VIEWPORT_MAX_WIDTH_PX,
-} from "@/lib/canvas-layout";
+} from "@/lib/canvas/canvas-layout";
 import {
   COLOR_SCHEME_STORAGE_KEY,
   DARK_SCHEME_QUERY,

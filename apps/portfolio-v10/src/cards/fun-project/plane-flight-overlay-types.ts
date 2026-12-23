@@ -1,11 +1,11 @@
 import type { RefObject } from "react";
 
-import type { PaperPlaneVariant } from "@/lib/origami-plane";
+import type { PaperPlaneVariant } from "@/lib/origami/origami-plane";
 import type {
   FlightFramePose,
   LocalPlanePose,
   ScreenPoint,
-} from "@/lib/plane-flight";
+} from "@/lib/plane/plane-flight";
 
 export type PlaneFlightMode = "takeoff" | "landing";
 

@@ -17,7 +17,7 @@
   "sha256": "080dbce09733fa7183b5b0ee270538260f3cd285d40bde28fbba006112fb7853",
   "shared": {
     "bottomSeal": {
-      "file": "src/lib/swag-bag-constants.ts",
+      "file": "src/lib/swag/swag-bag-constants.ts",
       "name": "BAG_BOTTOM_SEAL",
       "value": 10
     },
@@ -32,17 +32,17 @@
       "value": 110
     },
     "sideSeal": {
-      "file": "src/lib/swag-bag-constants.ts",
+      "file": "src/lib/swag/swag-bag-constants.ts",
       "name": "BAG_SIDE_SEAL",
       "value": 8
     },
     "topSeal": {
-      "file": "src/lib/swag-bag-constants.ts",
+      "file": "src/lib/swag/swag-bag-constants.ts",
       "name": "BAG_TOP_SEAL",
       "value": 7
     },
     "zipY": {
-      "file": "src/lib/swag-bag-constants.ts",
+      "file": "src/lib/swag/swag-bag-constants.ts",
       "name": "BAG_ZIP_Y",
       "value": 19
     }

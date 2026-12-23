@@ -1,5 +1,5 @@
-import { SHEET_HEIGHT, SHEET_WIDTH } from "@/lib/map-fold";
-import type { MapView } from "@/lib/map-view";
+import { SHEET_HEIGHT, SHEET_WIDTH } from "@/lib/map/map-fold";
+import type { MapView } from "@/lib/map/map-view";
 
 import type { MapTiles } from "./map-tiles";
 import {

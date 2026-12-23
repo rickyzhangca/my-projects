@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 
-import { type Size, WINDOW_RADIUS_PX } from "@/lib/time-machine";
+import { type Size, WINDOW_RADIUS_PX } from "@/lib/time-machine/time-machine";
 
 interface LiftShadowProps {
   index: number;

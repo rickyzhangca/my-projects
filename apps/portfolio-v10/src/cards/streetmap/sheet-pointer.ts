@@ -1,4 +1,4 @@
-import { panMapView, zoomMapView } from "@/lib/map-view";
+import { panMapView, zoomMapView } from "@/lib/map/map-view";
 
 import { type SheetInput, toFrame } from "./sheet-input-types";
 

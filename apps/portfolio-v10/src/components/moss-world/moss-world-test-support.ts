@@ -1,7 +1,10 @@
 import { act } from "@testing-library/react";
 import { vi } from "vite-plus/test";
 
-import type { MossRenderer, MossRenderFrameState } from "./moss-renderer";
+import type {
+  MossRenderer,
+  MossRenderFrameState,
+} from "./renderer/moss-renderer";
 
 export const mockFrameClock = () => {
   let now = 0;
@@ -28,20 +31,25 @@ export const mockFrameClock = () => {
   };
 };
 
+export const createMockRenderer = (
+  overrides: Partial<MossRenderer> = {}
+): MossRenderer => ({
+  animated: true,
+  canvas: document.createElement("canvas"),
+  captureFrameBitmap: vi.fn().mockResolvedValue(null),
+  destroy: vi.fn(),
+  hitTestScreen: vi.fn(() => null),
+  render: vi.fn(),
+  resize: vi.fn(),
+  setActiveMedia: vi.fn(),
+  ...overrides,
+});
+
 export const mockAnimatedRenderer = (
   createMossRendererMock: ReturnType<typeof vi.fn>
 ) => {
   const draw = vi.fn<(state: MossRenderFrameState) => void>();
-  const renderer: MossRenderer = {
-    animated: true,
-    canvas: document.createElement("canvas"),
-    captureFrameBitmap: vi.fn().mockResolvedValue(null),
-    destroy: vi.fn(),
-    hitTestScreen: vi.fn(() => null),
-    render: draw,
-    resize: vi.fn(),
-    setActiveMedia: vi.fn(),
-  };
+  const renderer = createMockRenderer({ render: draw });
   createMossRendererMock.mockResolvedValue(renderer);
   return { draw, renderer };
 };

@@ -26,12 +26,12 @@ const captureDeskSnapshotMock = vi.hoisted(() =>
   vi.fn(() => document.createElement("canvas"))
 );
 
-vi.mock("@/components/lighting/desk-lamp", () => ({
+vi.mock("@/components/lighting/lamp/desk-lamp", () => ({
   pauseLamp: pauseLampMock,
   syncPausedLampNow: syncPausedLampNowMock,
 }));
 
-vi.mock("./moss-renderer", () => ({
+vi.mock("./renderer/moss-renderer", () => ({
   createMossRenderer: createMossRendererMock,
 }));
 
@@ -40,7 +40,7 @@ vi.mock("./moss-renderer", () => ({
 vi.mock("@number-flow/react", () => ({
   default: ({ value }: { value: number }) => <span>{value}</span>,
 }));
-vi.mock("./moss-sweep", () => ({
+vi.mock("./sweep/moss-sweep", () => ({
   captureDeskSnapshot: captureDeskSnapshotMock,
 }));
 

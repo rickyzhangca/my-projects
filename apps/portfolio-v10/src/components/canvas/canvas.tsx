@@ -5,13 +5,16 @@ import { TransformComponent, TransformWrapper } from "react-zoom-pan-pinch";
 import {
   LampDeskContext,
   useLampDesk,
-} from "@/components/lighting/use-lamp-desk";
+} from "@/components/lighting/lamp/use-lamp-desk";
 import {
   CanvasEntranceSettledContext,
   CanvasEnvironmentContext,
 } from "@/context/canvas-layout";
 import { useCoarsePointer } from "@/hooks/use-touch-input";
-import { type CanvasLayout, DESKTOP_CANVAS_LAYOUT } from "@/lib/canvas-layout";
+import {
+  type CanvasLayout,
+  DESKTOP_CANVAS_LAYOUT,
+} from "@/lib/canvas/canvas-layout";
 import type { CanvasItem } from "@/types/canvas";
 
 import { renderCanvasChrome } from "./canvas-chrome";

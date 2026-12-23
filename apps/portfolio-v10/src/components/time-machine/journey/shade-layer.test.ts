@@ -1,6 +1,6 @@
 import { expect, it } from "vite-plus/test";
 
-import type { DeskItem } from "../desk-items";
+import type { DeskItem } from "../desk/desk-items";
 import { SHADE_FLOATS, writeShades } from "./shade-layer";
 
 const makeItem = (item: Partial<DeskItem>) =>

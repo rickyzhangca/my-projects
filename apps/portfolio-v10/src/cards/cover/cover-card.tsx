@@ -1,7 +1,7 @@
 import { memo, useContext } from "react";
 
 import type { CoverCardContent } from "@/cards/registry";
-import { FolderSurfaceReadyContext } from "@/components/lighting/lit-folder";
+import { FolderSurfaceReadyContext } from "@/components/lighting/folder/lit-folder";
 import { tw } from "@/lib/utils";
 
 import {

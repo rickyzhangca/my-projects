@@ -1,4 +1,4 @@
-import type { Lens } from "@/lib/time-machine-projection";
+import type { Lens } from "@/lib/time-machine/time-machine-projection";
 
 import type { Side } from "./track";
 

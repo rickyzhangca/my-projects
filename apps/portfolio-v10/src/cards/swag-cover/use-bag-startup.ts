@@ -1,6 +1,6 @@
 import { type RefObject, useContext, useLayoutEffect, useState } from "react";
 
-import { isLampVisible } from "@/components/lighting/lamp-shadows";
+import { isLampVisible } from "@/components/lighting/lamp/lamp-shadows";
 import { CanvasEntranceSettledContext } from "@/context/canvas-layout";
 
 // A near miss should warm on the settled desk, not compete with its first view.

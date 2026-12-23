@@ -27,21 +27,21 @@ vi.mock("@/components/canvas/single-card-item", () => ({
   },
 }));
 
-vi.mock("@/components/groups/card-group", () => ({
+vi.mock("@/components/groups/card-group/card-group", () => ({
   CardStack: (props: unknown) => {
     cardStackMock(props);
     return <div data-testid="card-stack" />;
   },
 }));
 
-vi.mock("@/components/groups/fun-project-group", () => ({
+vi.mock("@/components/groups/fun-project/fun-project-group", () => ({
   FunProjectGroup: (props: unknown) => {
     funProjectGroupMock(props);
     return <div data-testid="fun-project-group" />;
   },
 }));
 
-vi.mock("@/components/groups/swag-group", () => ({
+vi.mock("@/components/groups/swag/swag-group", () => ({
   SwagGroup: (props: unknown) => {
     swagGroupMock(props);
     return <div data-testid="swag-group" />;

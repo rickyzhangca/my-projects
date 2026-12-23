@@ -11,7 +11,7 @@ import {
 } from "@/components/documents/reader-toolbar";
 import { useCanvasEnvironment } from "@/context/canvas-layout";
 import { AnalyticsEvents, track } from "@/lib/analytics";
-import { SPRING_PRESETS } from "@/lib/animation";
+import { SPRING_PRESETS } from "@/lib/animation/animation";
 import { getDocumentContentLayoutId } from "@/lib/document-motion";
 
 import { ResumeSheet } from "./resume-sheet";

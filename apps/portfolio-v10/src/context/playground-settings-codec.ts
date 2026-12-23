@@ -6,12 +6,12 @@ import {
   DEFAULT_LAMP_CONFIG,
   LAMP_SETTING_BOUNDS,
   type LampConfig,
-} from "@/lib/lamp-config";
+} from "@/lib/lamp/lamp-config";
 import {
   DEFAULT_PAPER_PLANE_VARIANT,
   PAPER_PLANE_VARIANTS,
   type PaperPlaneVariant,
-} from "@/lib/origami-plane-types";
+} from "@/lib/origami/origami-plane-types";
 import {
   NO_RENDER_OVERLAYS,
   RENDER_PASS_INDEX,

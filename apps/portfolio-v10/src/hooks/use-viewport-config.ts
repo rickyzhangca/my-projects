@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from "react";
 
-import type { RepulsionConfig } from "@/lib/repulsion";
+import type { RepulsionConfig } from "@/lib/canvas/repulsion";
 
 interface ViewportDimensions {
   height: number;

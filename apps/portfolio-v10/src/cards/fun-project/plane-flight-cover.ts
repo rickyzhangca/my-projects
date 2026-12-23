@@ -1,7 +1,7 @@
-import { mossTrip } from "@/lib/moss-trip";
-import { PLANE_WIDTH } from "@/lib/origami-plane";
-import type { FlightFramePose, ViewportSize } from "@/lib/plane-flight";
-import { toScreen } from "@/lib/plane-flight-path";
+import { mossTrip } from "@/lib/moss/moss-trip";
+import { PLANE_WIDTH } from "@/lib/origami/origami-plane";
+import type { FlightFramePose, ViewportSize } from "@/lib/plane/plane-flight";
+import { toScreen } from "@/lib/plane/plane-flight-path";
 
 /** The paper's reach from its centre, however it turns, over its length. */
 const REACH = 0.68;

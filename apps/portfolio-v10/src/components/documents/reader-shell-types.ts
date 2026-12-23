@@ -1,7 +1,7 @@
 import type { Transition } from "motion/react";
 import type { ReactNode } from "react";
 
-import { SPRING_PRESETS } from "@/lib/animation";
+import { SPRING_PRESETS } from "@/lib/animation/animation";
 
 /**
  * Closing from further down than this, the reader text fades out while the

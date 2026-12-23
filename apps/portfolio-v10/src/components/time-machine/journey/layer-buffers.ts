@@ -1,5 +1,5 @@
 import { takeTurn } from "../take-turn";
-import { type CarMesh, SURFACE } from "./car-mesh";
+import { type CarMesh, SURFACE } from "./car/car-mesh";
 import { createBurnMap, FLAMES } from "./fire";
 import { MAX_SPARKS, SPARK_FLOATS } from "./sparks";
 import { UNITS } from "./units";

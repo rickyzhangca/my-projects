@@ -1,23 +1,23 @@
 import type { RefObject } from "react";
 
-import { dropDeskLean } from "@/lib/desk-lean";
-import { fadeDeskStage, holdDeskStage } from "@/lib/desk-stage";
-import type { TimelineGeometry } from "@/lib/time-machine";
+import { dropDeskLean } from "@/lib/desk/desk-lean";
+import { fadeDeskStage, holdDeskStage } from "@/lib/desk/desk-stage";
+import type { TimelineGeometry } from "@/lib/time-machine/time-machine";
 import {
   getPictureScale,
   holdTimecarPicture,
   PICTURE,
   recordTimecar,
   stopRecordingTimecar,
-} from "@/lib/timecar-picture";
-import { getTimecar } from "@/lib/timecar-rider";
+} from "@/lib/time-machine/timecar-picture";
+import { getTimecar } from "@/lib/time-machine/timecar-rider";
 
-import { takeDeskPicture } from "./desk-picture";
+import { takeDeskPicture } from "./desk/desk-picture";
 import { createJourney, type Journey } from "./journey/journey";
 import { getJourneyLayer } from "./journey/layer";
 import { dropJourney, type JourneyMove, playJourney } from "./journey/play";
 import { BOARD_MS } from "./journey/script-opening";
-import { loadRoomSpace } from "./room-space";
+import { loadRoomSpace } from "./room/room-space";
 import { syncDeskLight } from "./sync-desk-light";
 import { getShot } from "./time-machine-camera-shot";
 import { CAMERA_KEYS } from "./time-machine-constants";

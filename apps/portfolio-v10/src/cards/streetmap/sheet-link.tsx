@@ -1,4 +1,4 @@
-import { PANEL_HEIGHT, PANEL_WIDTH } from "@/lib/map-fold";
+import { PANEL_HEIGHT, PANEL_WIDTH } from "@/lib/map/map-fold";
 
 import {
   BLOCK_LINK,

@@ -4,7 +4,7 @@ import {
   PANEL_WIDTH,
   SHEET_HEIGHT,
   SHEET_WIDTH,
-} from "@/lib/map-fold";
+} from "@/lib/map/map-fold";
 
 /** A small seeded generator, so the paper wears the same way every time. */
 const createRandom = (seed: number) => {

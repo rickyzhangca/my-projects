@@ -7,9 +7,9 @@ import {
   getProjectPreview,
   getResponsiveImageSources,
 } from "@/cards/responsive-image";
-import { LAMP_LIFT } from "@/components/lighting/lamp-shadows";
-import { LampSprite } from "@/components/lighting/lamp-sprite";
-import { PaperLighting } from "@/components/lighting/lit-paper";
+import { LAMP_LIFT } from "@/components/lighting/lamp/lamp-shadows";
+import { LampSprite } from "@/components/lighting/lamp/lamp-sprite";
+import { PaperLighting } from "@/components/lighting/paper/lit-paper";
 import { deskLampAtom } from "@/context/atoms";
 import { tw } from "@/lib/utils";
 

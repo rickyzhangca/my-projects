@@ -7,7 +7,7 @@ import { FluxCharge } from "./flux-charge";
 
 /** Shared fixtures for the TimecarCard tests. */
 
-export const PIXEL = "data:image/gif;base64,R0lGODlhAQABAAAAACw=";
+const PIXEL = "data:image/gif;base64,R0lGODlhAQABAAAAACw=";
 export const content: TimecarCardContent = {
   image: PIXEL,
   image2x: PIXEL,

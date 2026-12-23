@@ -6,12 +6,15 @@ import {
   type Rect,
   type Size,
   type TimelineGeometry,
-} from "@/lib/time-machine";
-import { getTimelineCamera, getWindowCamera } from "@/lib/time-machine-camera";
-import { isTurned } from "@/lib/time-machine-projection";
+} from "@/lib/time-machine/time-machine";
+import {
+  getTimelineCamera,
+  getWindowCamera,
+} from "@/lib/time-machine/time-machine-camera";
+import { isTurned } from "@/lib/time-machine/time-machine-projection";
 
 import { loadJourneyLayer } from "./journey/layer";
-import { loadRoomSpace } from "./room-space";
+import { loadRoomSpace } from "./room/room-space";
 import { CAMERA_KEYS, LINE_HEIGHT_PX } from "./time-machine-constants";
 import type { CameraValues, Phase, Pose } from "./time-machine-types";
 import { getScreenshotNow } from "./version-screenshot";

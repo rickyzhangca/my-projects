@@ -1,6 +1,6 @@
 import processUrl from "@/assets/swag/bag-process.webp?no-inline";
 import foldsUrl from "@/assets/swag/bag-wrinkles.png";
-import { type BagSimulation, createBagSimulation } from "@/lib/swag-bag";
+import { type BagSimulation, createBagSimulation } from "@/lib/swag/swag-bag";
 
 import { BagAtlasError, type BagTile, getBagAtlas } from "./bag-preview";
 import {

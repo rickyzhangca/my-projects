@@ -1,9 +1,9 @@
 import { useLayoutEffect } from "react";
 
-import { getMossFlightDuration } from "@/lib/moss-flight";
-import { MOSS_FLOOR, worldToViewport } from "@/lib/moss-floor";
-import { mossTrip, resetMossTrip, stepSkyPlane } from "@/lib/moss-trip";
-import { getTypeShare } from "@/lib/plane-sky";
+import { getMossFlightDuration } from "@/lib/moss/moss-flight";
+import { MOSS_FLOOR, worldToViewport } from "@/lib/moss/moss-floor";
+import { mossTrip, resetMossTrip, stepSkyPlane } from "@/lib/moss/moss-trip";
+import { getTypeShare } from "@/lib/plane/plane-sky";
 
 import type { MossWorldRefs } from "./moss-world-refs";
 

@@ -10,7 +10,7 @@ export const PROJECTION_ARTICLES = [
   "verification-asymmetry",
 ] as const;
 
-// Below 640px the canvas picks its compact layout (src/lib/canvas-layout.ts).
+// Below 640px the canvas picks its compact layout (src/lib/canvas/canvas-layout.ts).
 export const isCompact = (page: Page) =>
   (page.viewportSize()?.width ?? 1440) < 640;
 

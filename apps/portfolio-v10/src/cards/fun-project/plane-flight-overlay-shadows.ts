@@ -1,7 +1,7 @@
 import {
   type LocalShadowProxy,
   queryReceiverProxies,
-} from "@/components/lighting/desk-proxies";
+} from "@/components/lighting/desk/desk-proxies";
 
 import { IDENTITY_LINEAR, NO_SHADOWS } from "./plane-flight-overlay-support";
 

@@ -123,7 +123,7 @@ html,
 }
 
 /*
- * Canvas entrance (src/lib/canvas-entrance.ts, src/hooks/use-canvas-entrance.ts).
+ * Canvas entrance (src/lib/canvas/canvas-entrance.ts, src/hooks/canvas/use-canvas-entrance.ts).
  * Items stay hidden while the first view gets ready, then come down onto the
  * desk: together on a desktop (motion.css), in one wave on a phone or tablet. Only opacity and transform animate, as CSS animations, so the
  * compositor runs them even while React and image decoding hold the main

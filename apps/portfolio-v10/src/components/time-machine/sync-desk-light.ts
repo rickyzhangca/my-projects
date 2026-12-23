@@ -1,7 +1,7 @@
-import { syncPausedLampNow } from "@/components/lighting/desk-lamp";
+import { syncPausedLampNow } from "@/components/lighting/lamp/desk-lamp";
 
-import { readDeskCovers } from "./desk-covers";
-import { lowerDeskItems, readDeskItems } from "./desk-items";
+import { readDeskCovers } from "./desk/desk-covers";
+import { lowerDeskItems, readDeskItems } from "./desk/desk-items";
 
 /**
  * Relights the desk for where it is about to be: whole, square and full size,

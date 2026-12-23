@@ -1,6 +1,6 @@
 import { frameData } from "motion/react";
 
-import { projectTubes, TUBE_COUNT, TUBE_PHOTO } from "./car-tubes";
+import { projectTubes, TUBE_COUNT, TUBE_PHOTO } from "./car/car-tubes";
 import { getCarRide, getFrameShake, type LayerFrame } from "./layer-uniforms";
 import type { Pass } from "./passes";
 

@@ -2,10 +2,10 @@ import {
   clampSlideIndex,
   type MossProjectSlide,
   wrapSlideIndex,
-} from "@/lib/moss-project";
+} from "@/lib/moss/moss-project";
 import { mossProjects } from "@/scenes/data/moss-projects";
 
-import { getMossOrder, stepMossStation } from "./moss-order";
+import { getMossOrder, stepMossStation } from "./dock/moss-order";
 
 export const getMossSlide = (projectIndex: number, indices: number[]) => {
   const project = mossProjects[projectIndex];

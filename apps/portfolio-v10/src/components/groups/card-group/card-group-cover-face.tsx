@@ -1,0 +1,171 @@
+"use no memo";
+
+import { motion } from "motion/react";
+
+import { RenderCard } from "@/cards/render-card";
+import {
+  FolderLighting,
+  FolderSurfaceReadyContext,
+} from "@/components/lighting/folder/lit-folder";
+import { LAMP_DEPTH, LAMP_LIFT } from "@/components/lighting/lamp/lamp-shadows";
+import { LampSprite } from "@/components/lighting/lamp/lamp-sprite";
+import { KEEP_TRANSFORM_ON_MAIN_THREAD } from "@/lib/animation/animation";
+import { FOLDER_MASK_IMAGE } from "@/lib/folder-shape";
+import { tw } from "@/lib/utils";
+import type { CanvasStackItem } from "@/types/canvas";
+
+import {
+  COVER_PEEK_PERSPECTIVE_PX,
+  COVER_PRESS,
+  COVER_PRESS_SCALE,
+  FOLDER_OUTLINE,
+} from "./card-group-constants";
+import type { StackCoverWithSize, useStackCover } from "./card-group-cover";
+import { folderBoardProps } from "./card-group-cover-board";
+import type { useCoverInteraction } from "./card-group-interaction";
+
+interface StackCoverFaceProps {
+  cardCount: number;
+  cover: ReturnType<typeof useStackCover>;
+  coverWithSize: StackCoverWithSize;
+  interaction: ReturnType<typeof useCoverInteraction>;
+  isDragged: boolean;
+  isExpanded: boolean;
+  onMeasure: (id: string, height: number) => void;
+  stack: CanvasStackItem;
+}
+
+export function StackCoverFace({
+  cardCount,
+  cover,
+  coverWithSize,
+  interaction,
+  isDragged,
+  isExpanded,
+  onMeasure,
+  stack,
+}: StackCoverFaceProps) {
+  const {
+    cardPreviews,
+    coverCaustic,
+    coverLogoRect,
+    coverMaterial,
+    coverOptics,
+    hasOptics,
+    isTransmissiveLitReady,
+    setFolderLitReady,
+  } = cover;
+  const {
+    coverAngle,
+    coverHandlers,
+    coverOpenDeg,
+    coverOpenTransition,
+    isPanelPressed,
+    isPeeking,
+  } = interaction;
+  const maskSize = `${coverWithSize.size.width}px ${coverWithSize.size.height ?? 0}px`;
+  return (
+    <motion.div
+      animate={{
+        opacity: 1,
+        rotate: 0,
+        scale: 1,
+        x: 0,
+        y: 0,
+      }}
+      aria-expanded={isExpanded}
+      aria-label={
+        stack.cover.kind === "folder-cover"
+          ? `Toggle ${stack.cover.content.label} folder`
+          : `Toggle ${stack.cover.content.company}`
+      }
+      className="absolute top-0 left-0 drop-shadow-[0_8px_16px_rgba(0,0,0,0.16)] transition-[filter] will-change-transform hover:drop-shadow-[0_12px_20px_rgba(0,0,0,0.32)]"
+      data-desk-face=""
+      data-lamp-caustic={coverCaustic}
+      data-lamp-depth={LAMP_DEPTH.folder}
+      data-lamp-glass={
+        coverWithSize.kind === "cover" &&
+        coverWithSize.content.board.material === "glass"
+          ? ""
+          : undefined
+      }
+      data-lamp-shadow={isDragged ? LAMP_LIFT.dragged : LAMP_LIFT.folder}
+      data-lamp-shape="folder"
+      // The scene's entrance moves the whole item; see canvas-item.
+      initial={false}
+      key={coverWithSize.id}
+      {...coverHandlers}
+      role="button"
+      style={{
+        pointerEvents: "auto",
+        zIndex: (stack.cover ? 2 : 0) + cardCount,
+      }}
+      tabIndex={0}
+    >
+      <LampSprite outline={FOLDER_OUTLINE} />
+      {/* Pressed while open, only the cover and back panel give; the
+        papers already lie on the desk. An inner layer, because
+        Motion's whileTap would take over Enter, which toggles the
+        folder. */}
+      <motion.div
+        animate={{ scale: isPanelPressed ? COVER_PRESS_SCALE : 1 }}
+        className="relative"
+        initial={false}
+        transition={COVER_PRESS}
+      >
+        <motion.div
+          animate={{ rotateY: coverOpenDeg }}
+          className="relative"
+          data-folder-open=""
+          initial={false}
+          style={{
+            rotateY: coverAngle,
+            transformOrigin: "0 50%",
+            transformPerspective: COVER_PEEK_PERSPECTIVE_PX,
+          }}
+          // The folder shader reads this inline angle every frame;
+          // a WAAPI transform would leave it flat until the end and
+          // the frost, lift and light would jump as it settled.
+          transformTemplate={KEEP_TRANSFORM_ON_MAIN_THREAD}
+          transition={coverOpenTransition}
+        >
+          <FolderLighting
+            {...folderBoardProps(coverWithSize, coverLogoRect)}
+            cardPreviews={cardPreviews}
+            isExpanded={isExpanded}
+            isPeeking={isPeeking}
+            material={coverMaterial ?? "cardstock"}
+            onReadyChange={setFolderLitReady}
+            optics={coverOptics}
+            papers={isExpanded ? 0 : stack.stack.length}
+          />
+          <div
+            className={tw("relative", hasOptics && "z-20")}
+            style={{
+              maskImage: FOLDER_MASK_IMAGE,
+              maskPosition: "center",
+              maskRepeat: "no-repeat",
+              maskSize,
+              WebkitMaskImage: FOLDER_MASK_IMAGE,
+              WebkitMaskPosition: "center",
+              WebkitMaskRepeat: "no-repeat",
+              WebkitMaskSize: maskSize,
+            }}
+          >
+            <FolderSurfaceReadyContext.Provider value={isTransmissiveLitReady}>
+              <RenderCard
+                card={coverWithSize}
+                className="shadow-none hover:shadow-none"
+                onMeasure={
+                  coverWithSize.kind === "folder-cover"
+                    ? undefined
+                    : (h) => onMeasure(coverWithSize.id, h)
+                }
+              />
+            </FolderSurfaceReadyContext.Provider>
+          </div>
+        </motion.div>
+      </motion.div>
+    </motion.div>
+  );
+}

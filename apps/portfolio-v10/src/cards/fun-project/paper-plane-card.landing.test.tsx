@@ -1,14 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
-import { getRegisteredDeskCasters } from "@/components/lighting/desk-proxies";
-import { LitPaperPlane } from "@/components/lighting/lit-plane";
-import { PLANE_REST_ROTATE_DEG } from "@/lib/origami-plane";
+import { getRegisteredDeskCasters } from "@/components/lighting/desk/desk-proxies";
+import { LitPaperPlane } from "@/components/lighting/plane/lit-plane";
+import { PLANE_REST_ROTATE_DEG } from "@/lib/origami/origami-plane";
 import {
   PLANE_LANDING_DURATION_MS,
   REST_LOCAL_POSE,
   REST_ROLL_RAD,
   sampleLandingFlight,
-} from "@/lib/plane-flight";
+} from "@/lib/plane/plane-flight";
 import { renderWithProviders } from "@/test-utils/test-helpers";
 
 import { PaperPlaneCard } from "./paper-plane-card";

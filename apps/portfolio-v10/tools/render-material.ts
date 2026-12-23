@@ -76,7 +76,7 @@ const {
   request,
 } = await prepareRelief(process.argv.includes("--oak"), lights);
 const surface = decode(stock);
-const shader = await loadShader("desk-shadow-shader", true);
+const shader = await loadShader("desk/desk-shadow-shader", true);
 const gpu = await init();
 const frames = await renderLaminateRelief({
   ...request,

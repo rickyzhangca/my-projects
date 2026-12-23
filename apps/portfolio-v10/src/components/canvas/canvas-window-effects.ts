@@ -2,8 +2,8 @@
 
 import { type RefObject, useEffect, useLayoutEffect } from "react";
 
-import { pauseLamp, wakeLamp } from "@/components/lighting/desk-lamp";
-import { watchLampScene } from "@/components/lighting/lamp-scene";
+import { pauseLamp, wakeLamp } from "@/components/lighting/lamp/desk-lamp";
+import { watchLampScene } from "@/components/lighting/lamp/lamp-scene";
 import type { CanvasSession } from "@/context/canvas-session";
 
 /** A long press would open the browser's image and text menu over the canvas. */

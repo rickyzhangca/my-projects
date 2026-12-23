@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 
-import { getTimelineGeometry } from "@/lib/time-machine";
-import { getPageLayout } from "@/lib/time-machine-page";
+import { getTimelineGeometry } from "@/lib/time-machine/time-machine";
+import { getPageLayout } from "@/lib/time-machine/time-machine-page";
 
 import { getScreenshot, type PortfolioVersion } from "./versions";
 

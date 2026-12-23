@@ -2,7 +2,7 @@ import { CaretLeftIcon, CaretRightIcon, XIcon } from "@phosphor-icons/react";
 
 import { tw } from "@/lib/utils";
 
-import { RoomButtonGlass } from "./room-button-glass";
+import { RoomButtonGlass } from "./room/room-button-glass";
 import { STEP_BUTTON_CLASS, STEP_BUTTON_STYLE } from "./time-machine-constants";
 import type { TimeMachineEnv } from "./time-machine-env";
 

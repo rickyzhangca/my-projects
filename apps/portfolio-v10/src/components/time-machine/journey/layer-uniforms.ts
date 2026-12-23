@@ -2,12 +2,12 @@ import { frameData } from "motion/react";
 
 import { getRumble, getRumbleStrength } from "@/lib/rumble";
 
-import { getDeskCovers } from "../desk-covers";
-import { getRaisedItems } from "../desk-items";
+import { getDeskCovers } from "../desk/desk-covers";
+import { getRaisedItems } from "../desk/desk-items";
 import type { Rgb } from "../read-color";
-import { setRoomUniforms, type RoomSpaceFrame } from "../room-uniforms";
+import { setRoomUniforms, type RoomSpaceFrame } from "../room/room-uniforms";
 import { getBurstLight } from "./burst";
-import { toRoadShake } from "./car-tubes";
+import { toRoadShake } from "./car/car-tubes";
 import { FLAME_GAP, FLAMES } from "./fire";
 import { getRide } from "./item-solids";
 import type { Pass } from "./passes";

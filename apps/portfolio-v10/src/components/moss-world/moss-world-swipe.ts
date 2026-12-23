@@ -1,8 +1,7 @@
-import { getMossCameraScale } from "@/lib/moss-floor";
-import { MOSS_SCREEN_WIDTH } from "@/lib/moss-screen-layout";
+import { getMossCameraScale } from "@/lib/moss/moss-floor";
+import { MOSS_SCREEN_WIDTH } from "@/lib/moss/moss-screen-layout";
 
-import { getMossNeighbour } from "./moss-order";
-import type { MossSlideSource } from "./moss-renderer-types";
+import { getMossNeighbour } from "./dock/moss-order";
 import {
   getViewportSize,
   prefersReducedMotion,
@@ -10,6 +9,7 @@ import {
 import { getMossSlideSource, showMossMedia } from "./moss-world-media";
 import type { MossWorldRefs } from "./moss-world-refs";
 import { getMossSlide } from "./moss-world-still";
+import type { MossSlideSource } from "./renderer/moss-renderer-types";
 
 /**
  * Dragging sideways pages the projects as iOS Photos does: the pictures

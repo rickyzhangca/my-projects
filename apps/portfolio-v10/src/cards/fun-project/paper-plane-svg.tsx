@@ -2,12 +2,12 @@
 
 import { motion } from "motion/react";
 
-import { SPRING_PRESETS } from "@/lib/animation";
+import { SPRING_PRESETS } from "@/lib/animation/animation";
 import {
   type PaperPlaneVariant,
   PLANE_HEIGHT,
   PLANE_WIDTH,
-} from "@/lib/origami-plane";
+} from "@/lib/origami/origami-plane";
 import { tw } from "@/lib/utils";
 
 import { PaperPlaneArtworkContents } from "./paper-plane-artwork";

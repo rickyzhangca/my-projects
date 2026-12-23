@@ -3,9 +3,9 @@
 import { useAtomValue, useSetAtom } from "jotai";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import type { PlaneInteractionState } from "@/components/lighting/lit-plane";
-import { VARIANT_BAKE_URLS } from "@/components/lighting/plane-bake-urls";
-import { preloadLampTexture } from "@/components/lighting/use-lamp-desk";
+import { preloadLampTexture } from "@/components/lighting/lamp/use-lamp-desk";
+import type { PlaneInteractionState } from "@/components/lighting/plane/lit-plane";
+import { VARIANT_BAKE_URLS } from "@/components/lighting/plane/plane-bake-urls";
 import {
   deskLampAtom,
   paperPlaneVariantAtom,
@@ -16,7 +16,7 @@ import {
   type LocalPlanePose,
   REST_LOCAL_POSE,
   type ScreenPoint,
-} from "@/lib/plane-flight";
+} from "@/lib/plane/plane-flight";
 
 import type { PlaneFlightMode } from "./plane-flight-overlay";
 

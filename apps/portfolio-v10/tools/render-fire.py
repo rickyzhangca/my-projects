@@ -12,7 +12,7 @@ It bakes into `<out dir>/cache`, renders `<out dir>/frame-####.png` and
 packs them, `COLS` by `ROWS`, into `--sheet` (by default
 `src/assets/timecar/fire.webp`, with cwebp). `--pack` only repacks frames
 already rendered; `--preview` is a quick, coarse run that packs nothing.
-The layout must match `FIRE_SHEET` in `src/lib/flux-charge.ts`.
+The layout must match `FIRE_SHEET` in `src/lib/time-machine/flux-charge.ts`.
 
 The sheet loops: its last `BLEND` frames are cross-faded into its first, so
 the shader can run it round. It does not tile along the track by itself; the

@@ -1,9 +1,9 @@
 import { type RefObject, useLayoutEffect, useRef } from "react";
 
-import { pauseLamp } from "@/components/lighting/desk-lamp";
-import { holdDeskLean, releaseDeskLean } from "@/lib/desk-lean";
+import { pauseLamp } from "@/components/lighting/lamp/desk-lamp";
+import { holdDeskLean, releaseDeskLean } from "@/lib/desk/desk-lean";
 
-import { lowerDeskItems } from "./desk-items";
+import { lowerDeskItems } from "./desk/desk-items";
 import { releaseLane } from "./journey/journey";
 import { syncDeskLight } from "./sync-desk-light";
 

@@ -5,7 +5,7 @@ import {
   BAG_WIDTH,
   FILM_COLS,
   FILM_ROWS,
-} from "@/lib/swag-bag";
+} from "@/lib/swag/swag-bag";
 
 import type { BagTile } from "./bag-preview";
 import { context2d } from "./swag-bag-renderer-canvas";

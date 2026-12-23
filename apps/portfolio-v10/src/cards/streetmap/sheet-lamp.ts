@@ -1,5 +1,8 @@
-import { getLampConfig, subscribeLamp } from "@/components/lighting/desk-lamp";
-import type { Vec3 } from "@/lib/map-fold";
+import {
+  getLampConfig,
+  subscribeLamp,
+} from "@/components/lighting/lamp/desk-lamp";
+import type { Vec3 } from "@/lib/map/map-fold";
 
 export const createSheetLamp = (
   stage: HTMLDivElement,

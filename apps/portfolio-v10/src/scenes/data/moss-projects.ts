@@ -1,4 +1,4 @@
-import type { MossProject } from "@/lib/moss-project";
+import type { MossProject } from "@/lib/moss/moss-project";
 
 import { mossProjectsA } from "./moss-projects-a";
 import { mossProjectsB } from "./moss-projects-b";

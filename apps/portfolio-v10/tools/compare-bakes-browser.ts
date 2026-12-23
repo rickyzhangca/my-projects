@@ -5,8 +5,8 @@ import { fileURLToPath } from "node:url";
 
 import { chromium } from "@playwright/test";
 
-import { createLaminateTile } from "../src/components/lighting/desk-laminate-tile.ts";
-import { TOTAL_FLOATS } from "../src/components/lighting/desk-shadow-plane-entrance.ts";
+import { createLaminateTile } from "../src/components/lighting/desk/desk-laminate-tile.ts";
+import { TOTAL_FLOATS } from "../src/components/lighting/desk/desk-shadow-plane-entrance.ts";
 import {
   type LaminateReliefRequest,
   renderLaminateRelief,
@@ -38,7 +38,7 @@ export const prepareRelief = async (oak: boolean, lights: number[][]) => {
   const path = oak
     ? join(root, "src/assets/desk/white-oak.webp")
     : writeLaminate();
-  const shader = await loadShader("desk-shadow-shader");
+  const shader = await loadShader("desk/desk-shadow-shader");
   const albedo = Number(shader.match(ALBEDO)?.[1]);
   if (!(albedo > 0)) {
     throw new Error("Could not read desk albedo");

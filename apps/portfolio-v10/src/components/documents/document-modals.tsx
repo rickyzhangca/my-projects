@@ -1,7 +1,7 @@
 import { AboutModal } from "@/components/about/about-modal";
 import { ArticleModal } from "@/components/articles/article-modal";
 import { ResumeModal } from "@/components/resume/resume-modal";
-import type { ActiveDocument } from "@/hooks/use-canvas-interactions";
+import type { ActiveDocument } from "@/hooks/canvas/use-canvas-interactions";
 import { getDocumentLayoutId } from "@/lib/document-motion";
 import type { CanvasItem } from "@/types/canvas";
 

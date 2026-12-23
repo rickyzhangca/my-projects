@@ -7,7 +7,7 @@ import mirrorIcon from "@/assets/fun-projects/icons/mirror-light.webp";
 import octiconsIcon from "@/assets/fun-projects/icons/octicons-light.webp";
 import paopaoIcon from "@/assets/fun-projects/icons/paopao-light.webp";
 import slidesIcon from "@/assets/fun-projects/icons/slides-light.webp";
-import type { MossProject } from "@/lib/moss-project";
+import type { MossProject } from "@/lib/moss/moss-project";
 
 /** Second half of the 10-project catalogue for Moss World. */
 export const mossProjectsB: readonly MossProject[] = [

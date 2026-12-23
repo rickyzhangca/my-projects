@@ -1,11 +1,11 @@
 import {
   PLANE_EYE_OFFSET_Y,
   PLANE_PERSPECTIVE,
-} from "@/components/lighting/lit-plane-support";
+} from "@/components/lighting/plane/lit-plane-support";
 import {
   DEFAULT_PAPER_PLANE_VARIANT,
   type PaperPlaneVariant,
-} from "@/lib/origami-plane";
+} from "@/lib/origami/origami-plane";
 import {
   buildPlaneHulls,
   computeSeparationVector,
@@ -13,8 +13,8 @@ import {
   PLANE_SHEET_HULL,
   planeLocalToWorldDelta,
   screenToPlaneLocal,
-} from "@/lib/plane-clearance";
-import { convexHull, type OutlinePoint } from "@/lib/plane-outline";
+} from "@/lib/plane/plane-clearance";
+import { convexHull, type OutlinePoint } from "@/lib/plane/plane-outline";
 import type { Position } from "@/types/canvas";
 
 // Clearance stays conservative in the original card-space envelope; the DOM

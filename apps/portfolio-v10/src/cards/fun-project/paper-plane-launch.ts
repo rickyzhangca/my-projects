@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-import { getChargePower, type ScreenPoint } from "@/lib/plane-flight";
+import { getChargePower, type ScreenPoint } from "@/lib/plane/plane-flight";
 
 import type { usePaperPlaneCore } from "./paper-plane-core";
 import { prefersReducedMotion } from "./paper-plane-shapes";

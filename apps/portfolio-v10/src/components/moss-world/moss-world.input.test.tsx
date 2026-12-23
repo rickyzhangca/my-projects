@@ -8,7 +8,7 @@ import {
   vi,
 } from "vite-plus/test";
 
-import type { MossRenderer, MossRenderFrameState } from "./moss-renderer";
+import type { MossRenderFrameState } from "./renderer/moss-renderer";
 
 const pauseLampMock = vi.hoisted(() => vi.fn());
 const syncPausedLampNowMock = vi.hoisted(() => vi.fn());
@@ -17,12 +17,12 @@ const captureDeskSnapshotMock = vi.hoisted(() =>
   vi.fn(() => document.createElement("canvas"))
 );
 
-vi.mock("@/components/lighting/desk-lamp", () => ({
+vi.mock("@/components/lighting/lamp/desk-lamp", () => ({
   pauseLamp: pauseLampMock,
   syncPausedLampNow: syncPausedLampNowMock,
 }));
 
-vi.mock("./moss-renderer", () => ({
+vi.mock("./renderer/moss-renderer", () => ({
   createMossRenderer: createMossRendererMock,
 }));
 
@@ -31,14 +31,19 @@ vi.mock("./moss-renderer", () => ({
 vi.mock("@number-flow/react", () => ({
   default: ({ value }: { value: number }) => <span>{value}</span>,
 }));
-vi.mock("./moss-sweep", () => ({
+vi.mock("./sweep/moss-sweep", () => ({
   captureDeskSnapshot: captureDeskSnapshotMock,
 }));
 
-import { MOSS_FLOOR, type MossCamera, worldToViewport } from "@/lib/moss-floor";
+import {
+  MOSS_FLOOR,
+  type MossCamera,
+  worldToViewport,
+} from "@/lib/moss/moss-floor";
 import { mossProjects } from "@/scenes/data/moss-projects";
 
 import { MossWorld } from "./moss-world";
+import { createMockRenderer } from "./moss-world-test-support";
 
 describe("MossWorld", () => {
   beforeEach(() => {
@@ -59,21 +64,13 @@ describe("MossWorld", () => {
       async () => new Response(new Blob(["image"]))
     );
     const renderedStates: MossRenderFrameState[] = [];
-    const mockRenderer: MossRenderer = {
+    const mockRenderer = createMockRenderer({
       animated: false,
-      canvas: document.createElement("canvas"),
-      captureFrameBitmap: vi.fn().mockResolvedValue(null),
-      destroy: vi.fn(),
       hitTestScreen: vi.fn(() => ({ u: 0.5, v: 0.5 })),
       render: vi.fn((state: MossRenderFrameState) => {
-        renderedStates.push({
-          ...state,
-          camera: { ...state.camera },
-        });
+        renderedStates.push({ ...state, camera: { ...state.camera } });
       }),
-      resize: vi.fn(),
-      setActiveMedia: vi.fn(),
-    };
+    });
     createMossRendererMock.mockResolvedValue(mockRenderer);
 
     // Enable reduced motion so camera updates apply synchronously on the next frame.

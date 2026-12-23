@@ -10,10 +10,13 @@ import {
 import { loadTimeMachine } from "@/components/time-machine/load-time-machine";
 import { timecarLeavingAtom } from "@/context/atoms";
 import { useCanvasSession } from "@/context/canvas-session";
-import { waitForDeskStage } from "@/lib/desk-stage";
-import { STOPPED_MS } from "@/lib/flux-charge";
-import { getPictureScale, recordTimecar } from "@/lib/timecar-picture";
-import { offerTimecar } from "@/lib/timecar-rider";
+import { waitForDeskStage } from "@/lib/desk/desk-stage";
+import { STOPPED_MS } from "@/lib/time-machine/flux-charge";
+import {
+  getPictureScale,
+  recordTimecar,
+} from "@/lib/time-machine/timecar-picture";
+import { offerTimecar } from "@/lib/time-machine/timecar-rider";
 
 import type { Trip } from "./trip";
 

@@ -1,7 +1,7 @@
 import { type Ref, useId } from "react";
 
-import type { PaperPlaneVariant } from "@/lib/origami-plane";
-import { PLANE_HEIGHT, PLANE_WIDTH } from "@/lib/origami-plane";
+import type { PaperPlaneVariant } from "@/lib/origami/origami-plane";
+import { PLANE_HEIGHT, PLANE_WIDTH } from "@/lib/origami/origami-plane";
 
 import { PaperPlaneArtworkContents } from "./paper-plane-artwork";
 import { DOM_REST_SHADOW_BLUR } from "./paper-plane-dom-pose";

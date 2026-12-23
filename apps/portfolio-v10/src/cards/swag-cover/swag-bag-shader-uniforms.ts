@@ -1,4 +1,4 @@
-import { ZIP_SEGMENTS } from "@/lib/swag-zip";
+import { ZIP_SEGMENTS } from "@/lib/swag/swag-zip";
 
 /** GLSL for the swag bag (see swag-bag-shader.ts). Header, uniforms and the constants of the bag's materials and lights. */
 export const BAG_UNIFORMS = /* glsl */ `#version 300 es

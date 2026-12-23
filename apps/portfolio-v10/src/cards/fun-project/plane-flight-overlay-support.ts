@@ -1,6 +1,6 @@
-import type { LocalShadowProxy } from "@/components/lighting/desk-proxies";
-import { PLANE_REST_ROTATE_DEG } from "@/lib/origami-plane";
-import type { ScreenPoint } from "@/lib/plane-flight";
+import type { LocalShadowProxy } from "@/components/lighting/desk/desk-proxies";
+import { PLANE_REST_ROTATE_DEG } from "@/lib/origami/origami-plane";
+import type { ScreenPoint } from "@/lib/plane/plane-flight";
 
 export const MAX_FLIGHT_DPR = 2;
 export const RAD_TO_DEG = 180 / Math.PI;

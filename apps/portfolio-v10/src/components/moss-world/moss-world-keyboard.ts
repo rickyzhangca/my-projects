@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 
-import { MOSS_STATION_COUNT } from "@/lib/moss-project";
+import { MOSS_STATION_COUNT } from "@/lib/moss/moss-project";
 
-import { getMossOrder } from "./moss-order";
+import { getMossOrder } from "./dock/moss-order";
 import type { MossWorldRefs } from "./moss-world-refs";
 
 /** Digit keys 1 to 9 jump to the first nine icons in the dock. */

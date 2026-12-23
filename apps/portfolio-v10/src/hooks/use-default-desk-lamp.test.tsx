@@ -3,7 +3,7 @@ import { Provider, useAtomValue } from "jotai";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
-import type { CanvasEntrancePhase } from "@/hooks/use-canvas-entrance";
+import type { CanvasEntrancePhase } from "@/hooks/canvas/use-canvas-entrance";
 
 const wrapper = ({ children }: { children: ReactNode }) => (
   <Provider>{children}</Provider>

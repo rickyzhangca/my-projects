@@ -1,7 +1,7 @@
 import {
   MOSS_FLIGHT_IPAD_CLOUD,
   requestsMossClassicFlight,
-} from "@/lib/moss-flight";
+} from "@/lib/moss/moss-flight";
 
 /** 1: the flight's eye travels through the deck; 0: the classic zoom. */
 export const MOSS_FLIGHT_EYE =

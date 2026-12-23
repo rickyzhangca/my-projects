@@ -4,7 +4,7 @@ import {
   getLampPointer,
   getNocturneMix,
   getStudioRig,
-} from "@/components/lighting/desk-lamp";
+} from "@/components/lighting/lamp/desk-lamp";
 import { mix } from "@/lib/math";
 
 import {

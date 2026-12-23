@@ -31,7 +31,7 @@ import bake_common  # noqa: E402
 ARGS = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
 OUT = ARGS[0] if ARGS else "/tmp/swag-bag-wrinkles.png"
 
-# The bag, in local px (keep in step with src/lib/swag-bag.ts).
+# The bag, in local px (keep in step with src/lib/swag/swag-bag.ts).
 WIDTH, HEIGHT = 180, 240
 SIDE_SEAL, BOTTOM_SEAL = 8, 10
 ZIP_BAND_BOTTOM = 25.5

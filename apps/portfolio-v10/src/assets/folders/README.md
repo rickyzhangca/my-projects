@@ -18,7 +18,7 @@ Built as genuine hard-surface & thin-shell 3D BMesh solids and path-traced in **
 
 ## Coordinate & Normal Conventions
 
-Matches `src/components/lighting/folder-shader.wgsl`, `src/components/lighting/map-shader.wgsl`, and `src/lib/folder-shape.ts`:
+Matches `src/components/lighting/folder/folder-shader.wgsl`, `src/components/lighting/map/map-shader.wgsl`, and `src/lib/folder-shape.ts`:
 
 - **Local desk space:** `+x` right (`0..240` full UV frame; front cover occupies `0..235`), `+y` down (`0..340`), `+z` up out of the desk toward the viewer.
 - **Texture UV:** `(0, 0)` top-left, `(1, 1)` bottom-right.

@@ -2,8 +2,11 @@
 
 import { useCallback, useEffect, useRef } from "react";
 
-import { wakeLamp } from "@/components/lighting/desk-lamp";
-import { PLANE_LANDING_DELAY_MS, REST_LOCAL_POSE } from "@/lib/plane-flight";
+import { wakeLamp } from "@/components/lighting/lamp/desk-lamp";
+import {
+  PLANE_LANDING_DELAY_MS,
+  REST_LOCAL_POSE,
+} from "@/lib/plane/plane-flight";
 
 import type { usePaperPlaneCore } from "./paper-plane-core";
 import { prefersReducedMotion } from "./paper-plane-shapes";

@@ -1,4 +1,4 @@
-import { type DeskItem, getRaisedItems } from "../desk-items";
+import { type DeskItem, getRaisedItems } from "../desk/desk-items";
 
 /** Its middle and half its size; its turn, corners and thickness; its base. */
 export const SHADE_FLOATS = 9;

@@ -1,6 +1,6 @@
 import type { RefObject } from "react";
 
-import type { TimelineGeometry } from "@/lib/time-machine";
+import type { TimelineGeometry } from "@/lib/time-machine/time-machine";
 
 import { DEPTH_LAYERS } from "./time-machine-constants";
 

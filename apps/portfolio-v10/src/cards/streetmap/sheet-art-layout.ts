@@ -1,4 +1,4 @@
-import { SHEET_HEIGHT, SHEET_WIDTH } from "@/lib/map-fold";
+import { SHEET_HEIGHT, SHEET_WIDTH } from "@/lib/map/map-fold";
 
 /**
  * The street map's printed artwork, in sheet px: the paper, the frame and

@@ -1,10 +1,13 @@
 import { motionValue } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { getTimelineGeometry, type Point } from "@/lib/time-machine";
+import {
+  getTimelineGeometry,
+  type Point,
+} from "@/lib/time-machine/time-machine";
 
 import type { Journey } from "./journey/journey";
-import { createRoomGlassScene } from "./room-button-glass";
+import { createRoomGlassScene } from "./room/room-button-glass";
 import { INITIAL_INDEX, WINDOW_COUNT } from "./time-machine-constants";
 import {
   getPose,

@@ -9,16 +9,16 @@ import {
   FIELD_FORMAT,
   LIQUID_GROUP,
   STEP_BYTES,
-} from "../src/components/lighting/desk-liquid-pass.ts";
-import { WAVE } from "../src/components/lighting/desk-liquid.ts";
+} from "../src/components/lighting/desk/desk-liquid-pass.ts";
+import { WAVE } from "../src/components/lighting/desk/desk-liquid.ts";
 import {
   HEADER_FLOATS,
   TOTAL_FLOATS,
-} from "../src/components/lighting/desk-shadow-plane-entrance.ts";
+} from "../src/components/lighting/desk/desk-shadow-plane-entrance.ts";
 import {
   FRAME,
   FRAME_FLOATS,
-} from "../src/components/moss-world/moss-shaders.ts";
+} from "../src/components/moss-world/renderer/moss-shaders.ts";
 import { compileEntry, lighting, moss, receiverLayout } from "./shaders.ts";
 
 const { values } = parseArgs({ options: { gpu: { type: "boolean" } } });
@@ -116,7 +116,7 @@ async function check(entry: string) {
   };
 }
 const modules = [lighting, moss].flatMap((directory) =>
-  readdirSync(directory)
+  readdirSync(directory, { encoding: "utf8", recursive: true })
     .sort()
     .map((file) => join(directory, file))
     .filter(

@@ -1,7 +1,7 @@
 import { smoothstep01 } from "@/lib/math";
 
-import { STOCK_LOOK } from "../desk-item-stock";
-import type { DeskItem } from "../desk-items";
+import { STOCK_LOOK } from "../desk/desk-item-stock";
+import type { DeskItem } from "../desk/desk-items";
 import type { Track } from "./track";
 
 /** x, y, height, up the side 0 to 1; normal x, y, look, thickness; colour. */

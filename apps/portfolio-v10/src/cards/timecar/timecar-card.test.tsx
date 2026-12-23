@@ -8,9 +8,9 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
-import * as deskLamp from "@/components/lighting/desk-lamp";
+import * as deskLamp from "@/components/lighting/lamp/desk-lamp";
 import { CanvasSessionContext } from "@/context/canvas-session";
-import { OPEN_MS, RETURN_MS } from "@/lib/flux-charge";
+import { OPEN_MS, RETURN_MS } from "@/lib/time-machine/flux-charge";
 
 vi.mock("@/assets/timecar/car-light.avif", () => ({
   default: "data:image/gif;base64,R0lGODlhAQABAAAAACw=",

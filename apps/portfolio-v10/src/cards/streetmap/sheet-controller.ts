@@ -1,7 +1,7 @@
 import type { RefObject } from "react";
 
 import type { StreetmapCardContent } from "@/cards/registry";
-import { clampMapView, type MapView } from "@/lib/map-view";
+import { clampMapView, type MapView } from "@/lib/map/map-view";
 
 import type { MapTiles } from "./map-tiles";
 import { bakeSheetBack } from "./sheet-back";

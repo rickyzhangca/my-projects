@@ -1,4 +1,4 @@
-import { BAG_HEIGHT, BAG_WIDTH, type BagSticker } from "@/lib/swag-bag";
+import { BAG_HEIGHT, BAG_WIDTH, type BagSticker } from "@/lib/swag/swag-bag";
 
 import type { BagTile } from "./bag-preview";
 import {

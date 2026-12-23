@@ -1,7 +1,7 @@
 import { motion, useIsPresent } from "motion/react";
 import { useCallback, useRef, useState } from "react";
 
-import { SPRING_PRESETS } from "@/lib/animation";
+import { SPRING_PRESETS } from "@/lib/animation/animation";
 import { tw } from "@/lib/utils";
 
 import { ReaderPaperHalo } from "./reader-paper-halo";

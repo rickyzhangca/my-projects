@@ -2,13 +2,13 @@ import { useAtomValue } from "jotai";
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 
 import type { StreetmapCardContent } from "@/cards/registry";
-import { LAMP_LIFT } from "@/components/lighting/lamp-shadows";
-import { MapLighting } from "@/components/lighting/lit-map";
+import { LAMP_LIFT } from "@/components/lighting/lamp/lamp-shadows";
+import { MapLighting } from "@/components/lighting/map/lit-map";
 import { deskLampAtom } from "@/context/atoms";
 import { useCanvasEnvironment } from "@/context/canvas-layout";
 import { whenPageIdle } from "@/hooks/page-idle";
 import { hoverOnly } from "@/hooks/use-touch-input";
-import { FOLD_PARAMS, PANEL_HEIGHT, PANEL_WIDTH } from "@/lib/map-fold";
+import { FOLD_PARAMS, PANEL_HEIGHT, PANEL_WIDTH } from "@/lib/map/map-fold";
 import { tw } from "@/lib/utils";
 
 import { StreetmapCoverFace } from "./streetmap-cover-face";

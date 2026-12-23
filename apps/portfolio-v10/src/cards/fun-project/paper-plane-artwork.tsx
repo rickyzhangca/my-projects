@@ -1,13 +1,16 @@
 "use no memo";
 
 import sideProjectsInkUrl from "@/assets/paper-plane/side-projects-ink.webp";
-import { getArrowheadUpperWingAffine } from "@/components/lighting/plane-renderer-affine";
+import { getArrowheadUpperWingAffine } from "@/components/lighting/plane/plane-renderer-affine";
 import {
   DART_SHEET_LENGTH,
   DART_SHEET_WIDTH,
   type PaperPlaneVariant,
-} from "@/lib/origami-plane";
-import { ARROWHEAD_INK_ANCHOR, PAPER_SIDES } from "@/lib/origami-plane-ink";
+} from "@/lib/origami/origami-plane";
+import {
+  ARROWHEAD_INK_ANCHOR,
+  PAPER_SIDES,
+} from "@/lib/origami/origami-plane-ink";
 
 import {
   getPaperPlaneProjection,

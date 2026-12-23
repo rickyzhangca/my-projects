@@ -1,21 +1,21 @@
 import { atom } from "jotai";
 import { atomWithStorage, createJSONStorage } from "jotai/utils";
 
+import { DEFAULT_FAN_CONFIG, type FanConfig } from "@/lib/canvas/fan";
+import {
+  DEFAULT_REPULSION_CONFIG,
+  type RepulsionConfig,
+} from "@/lib/canvas/repulsion";
 import {
   COLOR_SCHEME_STORAGE_KEY,
   type ColorScheme,
   isColorScheme,
 } from "@/lib/color-scheme";
-import { DEFAULT_FAN_CONFIG, type FanConfig } from "@/lib/fan";
 import {
   DAY_LAMP_SETTINGS,
   type LightingMode,
   NIGHT_LAMP_SETTINGS,
-} from "@/lib/lamp-config";
-import {
-  DEFAULT_REPULSION_CONFIG,
-  type RepulsionConfig,
-} from "@/lib/repulsion";
+} from "@/lib/lamp/lamp-config";
 import type { Position } from "@/types/canvas";
 
 import { playgroundOverridesAtom } from "./playground-settings";

@@ -5,10 +5,10 @@ import {
   clampStationIndex,
   MOSS_STATION_COUNT,
   wrapSlideIndex,
-} from "@/lib/moss-project";
+} from "@/lib/moss/moss-project";
 import { mossProjects } from "@/scenes/data/moss-projects";
 
-import { getMossDirection, stepMossStation } from "./moss-order";
+import { getMossDirection, stepMossStation } from "./dock/moss-order";
 import type { useMossMedia } from "./moss-world-media";
 import type { MossWorldRefs } from "./moss-world-refs";
 

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-import type { PanMotion } from "@/hooks/use-canvas-viewport";
+import type { PanMotion } from "@/hooks/canvas/use-canvas-viewport";
 import type { ViewportState } from "@/types/canvas";
 
 /** The camera's glide from the first view to a linked item. */

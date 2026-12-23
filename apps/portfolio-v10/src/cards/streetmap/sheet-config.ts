@@ -1,4 +1,4 @@
-import { FOLD_COLUMNS, FOLD_ROWS } from "@/lib/map-fold";
+import { FOLD_COLUMNS, FOLD_ROWS } from "@/lib/map/map-fold";
 
 import { LANDSCAPE_PRINT, PORTRAIT_PRINT, type PrintLayout } from "./sheet-art";
 

@@ -1,4 +1,4 @@
-import { viewportToWorld } from "@/lib/moss-floor";
+import { viewportToWorld } from "@/lib/moss/moss-floor";
 
 import { getViewportSize } from "./moss-world-environment";
 import {

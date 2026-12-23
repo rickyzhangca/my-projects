@@ -15,7 +15,7 @@ vi.mock("motion/react", async () => {
   return createFramerMotionMock();
 });
 
-vi.mock("@/components/lighting/lit-paper", () => ({
+vi.mock("@/components/lighting/paper/lit-paper", () => ({
   PaperLighting: ({ hidden }: { hidden: boolean }) => (
     <div data-testid="paper-lighting" hidden={hidden} />
   ),

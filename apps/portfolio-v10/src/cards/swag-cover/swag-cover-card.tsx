@@ -10,8 +10,8 @@ import {
 } from "react";
 
 import type { SwagCoverCardContent } from "@/cards/registry";
-import { holdFolderReadiness } from "@/components/lighting/folder-readiness";
-import { LAMP_LIFT } from "@/components/lighting/lamp-shadows";
+import { holdFolderReadiness } from "@/components/lighting/folder/folder-readiness";
+import { LAMP_LIFT } from "@/components/lighting/lamp/lamp-shadows";
 import { deskLampAtom } from "@/context/atoms";
 import { useCanvasSession } from "@/context/canvas-session";
 import {
@@ -19,7 +19,7 @@ import {
   BAG_RADIUS,
   BAG_TITLE_SIZE,
   BAG_WIDTH,
-} from "@/lib/swag-bag";
+} from "@/lib/swag/swag-bag";
 import { tw } from "@/lib/utils";
 
 import { BagAtlasError, getBagTiles } from "./bag-preview";

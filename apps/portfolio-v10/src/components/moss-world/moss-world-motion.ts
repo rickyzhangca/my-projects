@@ -1,5 +1,5 @@
 import { clamp } from "@/lib/math";
-import { clampMossCamera } from "@/lib/moss-floor";
+import { clampMossCamera } from "@/lib/moss/moss-floor";
 
 import type { MossWorldRefs } from "./moss-world-refs";
 

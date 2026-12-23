@@ -1,4 +1,4 @@
-import { springCss } from "@/lib/spring-css";
+import { springCss } from "@/lib/animation/spring-css";
 
 import { EARLIER_VERSIONS } from "./versions";
 

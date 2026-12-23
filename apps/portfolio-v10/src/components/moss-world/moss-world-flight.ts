@@ -1,10 +1,10 @@
-import { syncPausedLampNow } from "@/components/lighting/desk-lamp";
+import { syncPausedLampNow } from "@/components/lighting/lamp/desk-lamp";
 import { clamp } from "@/lib/math";
 import {
   getMossFlightDuration,
   getMossFlightPose,
   MOSS_CLOUD_SEAL,
-} from "@/lib/moss-flight";
+} from "@/lib/moss/moss-flight";
 
 import { getMossIpadFlight } from "./moss-flight-mode";
 import {

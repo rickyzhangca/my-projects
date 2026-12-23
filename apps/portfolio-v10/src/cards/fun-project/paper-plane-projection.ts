@@ -1,7 +1,7 @@
 import {
   PLANE_EYE_OFFSET_Y,
   PLANE_PERSPECTIVE,
-} from "@/components/lighting/lit-plane-support";
+} from "@/components/lighting/plane/lit-plane-support";
 import {
   DART_HALF_WIDTH,
   getOrigamiModel,
@@ -10,9 +10,9 @@ import {
   PLANE_WIDTH,
   type Vec2,
   type Vec3,
-} from "@/lib/origami-plane";
-import { evalPanelPointRaw } from "@/lib/origami-plane-eval";
-import { buildPlaneMatrix, REST_LOCAL_POSE } from "@/lib/plane-flight";
+} from "@/lib/origami/origami-plane";
+import { evalPanelPointRaw } from "@/lib/origami/origami-plane-eval";
+import { buildPlaneMatrix, REST_LOCAL_POSE } from "@/lib/plane/plane-flight";
 
 import {
   getTriangleAffine,

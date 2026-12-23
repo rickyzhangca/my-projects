@@ -1,8 +1,11 @@
-import type { PaperPlaneSurface } from "@/components/lighting/plane-renderer";
-import { hideSkyPlane, mossTrip, skyPlane } from "@/lib/moss-trip";
-import { PLANE_WIDTH, type PaperPlaneVariant } from "@/lib/origami-plane";
-import type { ViewportSize } from "@/lib/plane-flight";
-import { toScreen } from "@/lib/plane-flight-path";
+import type { PaperPlaneSurface } from "@/components/lighting/plane/plane-renderer";
+import { hideSkyPlane, mossTrip, skyPlane } from "@/lib/moss/moss-trip";
+import {
+  PLANE_WIDTH,
+  type PaperPlaneVariant,
+} from "@/lib/origami/origami-plane";
+import type { ViewportSize } from "@/lib/plane/plane-flight";
+import { toScreen } from "@/lib/plane/plane-flight-path";
 
 import { getPlaneCover, getSeenPlane } from "./plane-flight-cover";
 import type { createFlightDirector } from "./plane-flight-director";
@@ -152,7 +155,7 @@ export const runPlaneFlight = ({
   };
 
   if (useGpu && canvas) {
-    import("@/components/lighting/plane-renderer")
+    import("@/components/lighting/plane/plane-renderer")
       .then(({ attachPaperPlane }) =>
         attachPaperPlane(canvas, variant, abort.signal)
       )

@@ -1,5 +1,5 @@
 import type { StreetmapCardContent } from "@/cards/registry";
-import type { MapBounds, MapView } from "@/lib/map-view";
+import type { MapBounds, MapView } from "@/lib/map/map-view";
 
 import { MapTiles } from "./map-tiles";
 import { getFrameSize, getPrintLayout } from "./sheet-config";

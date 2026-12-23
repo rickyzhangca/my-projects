@@ -1,4 +1,4 @@
-import type { BagSticker } from "@/lib/swag-bag";
+import type { BagSticker } from "@/lib/swag/swag-bag";
 
 /** One frame's light, in the bag's local px and linear colour. */
 export interface BagLight {

@@ -1,7 +1,7 @@
 import { motion } from "motion/react";
 
-import { LAMP_LIFT } from "@/components/lighting/lamp-shadows";
-import { LampSprite } from "@/components/lighting/lamp-sprite";
+import { LAMP_LIFT } from "@/components/lighting/lamp/lamp-shadows";
+import { LampSprite } from "@/components/lighting/lamp/lamp-sprite";
 import { tw } from "@/lib/utils";
 
 const CAPTION_CLOSE_TRANSITION = {

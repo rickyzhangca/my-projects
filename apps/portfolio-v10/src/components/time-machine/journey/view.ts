@@ -8,7 +8,7 @@ import {
   scale,
   type Vec3,
 } from "@/lib/space";
-import type { Lens } from "@/lib/time-machine-projection";
+import type { Lens } from "@/lib/time-machine/time-machine-projection";
 
 import { follow } from "./keys";
 

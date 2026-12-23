@@ -11,7 +11,7 @@ Each map is the model, seen through the photo's camera (orthographic, tilted
 lit by one light alone in a black room, so it holds only the light that
 light adds. The maps are luminance, grey tiles side by side in
 `src/assets/timecar/car-light.webp` (`CAR_LIGHT` in
-`src/lib/flux-charge.ts` names them; channels of one tile would bleed into
+`src/lib/time-machine/flux-charge.ts` names them; channels of one tile would bleed into
 each other through WebP's subsampled colour). Within a family (`FAMILIES`) the maps
 share one scale, so the page can blend neighbours as a light moves.
 

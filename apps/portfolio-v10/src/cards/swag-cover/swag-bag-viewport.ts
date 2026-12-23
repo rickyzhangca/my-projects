@@ -1,8 +1,8 @@
 import {
   createTransformCache,
   getFallScale,
-} from "@/components/lighting/lamp-transforms";
-import { BAG_WIDTH } from "@/lib/swag-bag";
+} from "@/components/lighting/lamp/lamp-transforms";
+import { BAG_WIDTH } from "@/lib/swag/swag-bag";
 
 import { choosePixelScale, ZOOM_SETTLE_MS } from "./swag-bag-controller-config";
 

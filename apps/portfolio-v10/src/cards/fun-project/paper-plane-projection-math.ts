@@ -1,4 +1,4 @@
-import type { Vec2 } from "@/lib/origami-plane";
+import type { Vec2 } from "@/lib/origami/origami-plane";
 
 export interface PaperPlanePoint {
   x: number;

@@ -2,13 +2,13 @@ import { useCallback } from "react";
 
 import { getGlassSwellPx } from "@/lib/glass-tokens";
 
-import { getFlightLens } from "./moss-flight-lens";
+import type { MossWorldRefs } from "./moss-world-refs";
+import { getFlightLens } from "./renderer/moss-flight-lens";
 import type {
   MossGlassLens,
   MossMeadowRipple,
   MossRenderFrameState,
-} from "./moss-renderer-types";
-import type { MossWorldRefs } from "./moss-world-refs";
+} from "./renderer/moss-renderer-types";
 
 const measureLens = (
   el: HTMLElement | null,

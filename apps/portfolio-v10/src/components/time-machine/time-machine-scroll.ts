@@ -1,8 +1,8 @@
 import { animate } from "motion/react";
 import { useCallback, useEffect, useLayoutEffect } from "react";
 
-import { clampScroll } from "@/lib/time-machine";
-import { getTimelineCamera } from "@/lib/time-machine-camera";
+import { clampScroll } from "@/lib/time-machine/time-machine";
+import { getTimelineCamera } from "@/lib/time-machine/time-machine-camera";
 
 import { followScroll } from "./time-machine-camera-shot";
 import { CAMERA_SPRING } from "./time-machine-constants";

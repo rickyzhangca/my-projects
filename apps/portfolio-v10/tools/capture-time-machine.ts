@@ -21,7 +21,10 @@ import path from "node:path";
 
 import { type Browser, chromium, type Page } from "@playwright/test";
 
-import { PAGE_ASPECT, PAGE_WIDTHS } from "../src/lib/time-machine-page.ts";
+import {
+  PAGE_ASPECT,
+  PAGE_WIDTHS,
+} from "../src/lib/time-machine/time-machine-page.ts";
 import { PROJECT_ROOT } from "./articles.ts";
 
 const ARCHIVE_ORIGIN = "https://archive.rickyzhang.me";

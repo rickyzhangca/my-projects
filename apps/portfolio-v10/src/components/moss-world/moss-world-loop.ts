@@ -8,12 +8,8 @@ import {
 
 import { clamp } from "@/lib/math";
 
-import { AMBIENT_FRAME_MS } from "./moss-cloud-cadence";
-import { useMossDockGlass } from "./moss-dock-glass";
+import { useMossDockGlass } from "./dock/moss-dock-glass";
 import { resetDeskWindowStyle as resetDeskStyle } from "./moss-flight-style";
-import type { MossRenderFrameState } from "./moss-renderer-types";
-import { useMossScreenPlace } from "./moss-screen-place";
-import { syncMossScreenLayer, syncMossStrip } from "./moss-screen-sync";
 import { syncMossTrip } from "./moss-trip-sync";
 import {
   getViewportSize,
@@ -22,6 +18,10 @@ import {
 import { advanceMossFlight } from "./moss-world-flight";
 import { advanceMossMotion, isMossSettled } from "./moss-world-motion";
 import type { MossWorldRefs } from "./moss-world-refs";
+import { AMBIENT_FRAME_MS } from "./renderer/moss-cloud-cadence";
+import type { MossRenderFrameState } from "./renderer/moss-renderer-types";
+import { useMossScreenPlace } from "./screen/moss-screen-place";
+import { syncMossScreenLayer, syncMossStrip } from "./screen/moss-screen-sync";
 
 /** How long before a settled frame is due the loop asks for it. */
 const WAKE_EARLY_MS = 12;

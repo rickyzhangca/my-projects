@@ -5,7 +5,7 @@ import { memo, useCallback, useContext, useEffect, useState } from "react";
 
 import chassisImage from "@/assets/id1/id1-chassis.webp";
 import type { Id1CardContent } from "@/cards/registry";
-import { LampDeskContext } from "@/components/lighting/use-lamp-desk";
+import { LampDeskContext } from "@/components/lighting/lamp/use-lamp-desk";
 import { deskLampAtom } from "@/context/atoms";
 import {
   ID1_BAKE_FRAME,

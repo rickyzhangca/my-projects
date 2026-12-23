@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { getLeanLens } from "@/lib/desk-lean";
+import { getLeanLens } from "@/lib/desk/desk-lean";
 import { dot, subtract, type Vec3 } from "@/lib/space";
-import { getTimelineGeometry } from "@/lib/time-machine";
-import { getLens } from "@/lib/time-machine-projection";
+import { getTimelineGeometry } from "@/lib/time-machine/time-machine";
+import { getLens } from "@/lib/time-machine/time-machine-projection";
 
 import { getPose } from "../time-machine-helpers";
 import type { Script } from "./script";

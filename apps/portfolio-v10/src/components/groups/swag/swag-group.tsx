@@ -1,0 +1,168 @@
+// Preserve the original group's React Compiler bailout across its split hooks.
+"use no memo";
+
+import { motion, type Transition } from "motion/react";
+import { Suspense } from "react";
+
+import { useDraggable } from "@/hooks/draggable/use-draggable";
+import {
+  KEEP_TRANSFORM_ON_MAIN_THREAD,
+  REPULSION_TRANSITION,
+  SPRING_PRESETS,
+  TRANSITIONS,
+} from "@/lib/animation/animation";
+import { tw } from "@/lib/utils";
+import type { CanvasSwagStackItem, Position } from "@/types/canvas";
+
+import { useSwagCover } from "./swag-group-cover";
+import { useSwagGrid } from "./swag-group-grid";
+import { SwagLabel, useSwagLabelReady } from "./swag-group-label";
+import { useSwagLabelInteractions } from "./swag-group-label-interactions";
+import { useRetainExpandedSwags } from "./swag-group-retain";
+import { SwagSticker } from "./swag-group-sticker";
+
+export { SWAG_RETURN_MS } from "./swag-group-retain";
+
+interface SwagGroupProps {
+  dragDisabled: boolean;
+  isExpanded: boolean;
+  item: CanvasSwagStackItem;
+  onBringToFront: () => void;
+  onCardHeightMeasured?: (cardId: string, height: number) => void;
+  onDragEnd?: () => void;
+  onDragStart?: () => void;
+  onPositionUpdate: (position: Position) => void;
+  onToggleExpanded: () => void;
+  repulsionOffset: Position;
+  repulsionTransition?: Transition;
+  scale: number;
+  setRootRef?: (el: HTMLDivElement | null) => void;
+}
+
+export const SwagGroup = ({
+  item,
+  scale,
+  isExpanded,
+  dragDisabled,
+  repulsionOffset,
+  repulsionTransition = REPULSION_TRANSITION,
+  onBringToFront,
+  onToggleExpanded,
+  onPositionUpdate,
+  onDragStart,
+  onDragEnd,
+  onCardHeightMeasured,
+  setRootRef,
+}: SwagGroupProps) => {
+  const cover = useSwagCover(
+    item,
+    isExpanded,
+    onToggleExpanded,
+    onCardHeightMeasured
+  );
+  const retainExpandedSwags = useRetainExpandedSwags(isExpanded);
+
+  const labelsReady = useSwagLabelReady(isExpanded);
+  const labels = useSwagLabelInteractions(isExpanded, item.swags);
+
+  const {
+    applyStickerZ,
+    flight,
+    isDesktop,
+    itemsContainerRef,
+    ripple,
+    swagLayout,
+    visibleBelowFold,
+  } = useSwagGrid({
+    coverWidth: cover.coverWidth,
+    isExpanded,
+    scale,
+    swagCount: item.swags.length,
+  });
+
+  const { isDragging, isDragged, handleMouseDown, currentPosition } =
+    useDraggable({
+      position: item.position,
+      scale,
+      disabled: dragDisabled,
+      onDragStart,
+      onDragThreshold: onBringToFront,
+      onDragEnd: (finalPosition) => {
+        onPositionUpdate(finalPosition);
+        onDragEnd?.();
+      },
+    });
+
+  return (
+    <motion.div
+      animate={{
+        x: repulsionOffset.x,
+        y: repulsionOffset.y,
+      }}
+      className={tw(
+        "absolute top-0 left-0 will-change-transform",
+        !isExpanded && "select-none",
+        !dragDisabled && "cursor-grab",
+        isDragging && "cursor-grabbing"
+      )}
+      data-expanded={isExpanded}
+      data-lamp-dragging={isDragged ? "" : undefined}
+      data-swag-stack-id={item.id}
+      onMouseDown={handleMouseDown}
+      onTouchStart={handleMouseDown}
+      ref={setRootRef}
+      style={{ zIndex: item.zIndex }}
+      transformTemplate={KEEP_TRANSFORM_ON_MAIN_THREAD}
+      transition={{
+        opacity: TRANSITIONS.opacity,
+        x: repulsionTransition,
+        y: repulsionTransition,
+      }}
+    >
+      <motion.div
+        animate={{
+          x: currentPosition.x,
+          y: currentPosition.y,
+        }}
+        className="absolute top-0 left-0 will-change-transform"
+        initial={false}
+        ref={itemsContainerRef}
+        transition={isDragging ? TRANSITIONS.none : SPRING_PRESETS.quick}
+      >
+        {cover.element}
+
+        {/* Swag items in grid: every visible row shares one unified tuck/fan motion from behind the cover */}
+        {isExpanded || retainExpandedSwags
+          ? item.swags.map((swag, index) => (
+              <SwagSticker
+                applyStickerZ={applyStickerZ}
+                flight={flight}
+                index={index}
+                isDesktop={isDesktop}
+                isExpanded={isExpanded}
+                key={swag.src}
+                labels={labels}
+                labelsReady={labelsReady}
+                layout={swagLayout}
+                retainExpandedSwags={retainExpandedSwags}
+                ripple={ripple}
+                swag={swag}
+                visibleBelowFold={visibleBelowFold}
+              />
+            ))
+          : null}
+        {labels.activeLabel ? (
+          <Suspense fallback={null}>
+            <SwagLabel
+              anchor={labels.activeLabel.anchor}
+              caption={labels.activeLabel.swag.caption}
+              label={labels.activeLabel.swag.label}
+              onClose={labels.handleCloseLabel}
+              pointer={labels.activeLabel.pointer}
+            />
+          </Suspense>
+        ) : null}
+      </motion.div>
+    </motion.div>
+  );
+};

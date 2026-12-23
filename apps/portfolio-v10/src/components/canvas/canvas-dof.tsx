@@ -4,10 +4,10 @@ import { motion } from "motion/react";
 import { useCallback, useLayoutEffect, useRef } from "react";
 import type { ReactZoomPanPinchRef } from "react-zoom-pan-pinch";
 
-import { syncLampTransform } from "@/components/lighting/desk-lamp";
-import type { useCanvasViewport } from "@/hooks/use-canvas-viewport";
+import { syncLampTransform } from "@/components/lighting/lamp/desk-lamp";
+import type { useCanvasViewport } from "@/hooks/canvas/use-canvas-viewport";
 import { getFilmGrain } from "@/lib/film-grain";
-import type { LightingMode } from "@/lib/lamp-config";
+import type { LightingMode } from "@/lib/lamp/lamp-config";
 import { tw } from "@/lib/utils";
 import type { CanvasItem, ViewportState } from "@/types/canvas";
 

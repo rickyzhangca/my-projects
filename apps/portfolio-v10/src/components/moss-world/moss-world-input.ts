@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-import { viewportToWorld } from "@/lib/moss-floor";
+import { viewportToWorld } from "@/lib/moss/moss-floor";
 import { mossProjects } from "@/scenes/data/moss-projects";
 
 import { getViewportSize } from "./moss-world-environment";

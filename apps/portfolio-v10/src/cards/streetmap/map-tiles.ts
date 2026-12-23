@@ -3,7 +3,7 @@ import {
   getTileLevel,
   getVisibleTiles,
   type MapView,
-} from "@/lib/map-view";
+} from "@/lib/map/map-view";
 
 import { keyOf, TileLoader } from "./map-tile-loader";
 import type { TileIndex } from "./tile-index";

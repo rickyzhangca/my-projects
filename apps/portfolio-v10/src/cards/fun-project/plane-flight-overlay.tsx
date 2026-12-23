@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 
-import { HOVER_LOCAL_POSE, REST_LOCAL_POSE } from "@/lib/plane-flight";
+import { HOVER_LOCAL_POSE, REST_LOCAL_POSE } from "@/lib/plane/plane-flight";
 
 import { createFlightDirector } from "./plane-flight-director";
 import { PlaneFlightFallback } from "./plane-flight-overlay-fallback";

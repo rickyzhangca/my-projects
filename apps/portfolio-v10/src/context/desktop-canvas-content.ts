@@ -1,8 +1,8 @@
 import { createContext } from "react";
 
 import type { renderDesktopCard } from "@/cards/render-desktop-card";
-import type { FunProjectGroup } from "@/components/groups/fun-project-group";
-import type { SwagGroup } from "@/components/groups/swag-group";
+import type { FunProjectGroup } from "@/components/groups/fun-project/fun-project-group";
+import type { SwagGroup } from "@/components/groups/swag/swag-group";
 
 interface DesktopCanvasContent {
   FunProjectGroup: typeof FunProjectGroup;

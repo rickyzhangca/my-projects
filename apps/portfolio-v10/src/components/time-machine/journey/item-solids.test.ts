@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { STOCK_LOOK } from "../desk-item-stock";
-import type { DeskItem } from "../desk-items";
+import { STOCK_LOOK } from "../desk/desk-item-stock";
+import type { DeskItem } from "../desk/desk-items";
 import {
   buildItemSolids,
   getOutline,

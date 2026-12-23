@@ -1,5 +1,5 @@
 import type { StreetmapCardContent } from "@/cards/registry";
-import { PANEL_HEIGHT, PANEL_WIDTH } from "@/lib/map-fold";
+import { PANEL_HEIGHT, PANEL_WIDTH } from "@/lib/map/map-fold";
 
 /**
  * The rest of the folded sheet peeking out under the cover, in px and deg:

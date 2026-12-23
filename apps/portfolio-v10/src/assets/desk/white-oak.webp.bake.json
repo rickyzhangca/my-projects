@@ -14,7 +14,7 @@
   "sha256": "eb2d68f09a77ee003b9968ad59ad646a969d183b57dc4a5f06e68bf9a1892f87",
   "shared": {
     "slopeScale": {
-      "file": "src/components/lighting/desk-shadow-shader.wgsl",
+      "file": "src/components/lighting/desk/desk-shadow-shader.wgsl",
       "name": "OAK_SLOPE_SCALE",
       "value": 1600
     }

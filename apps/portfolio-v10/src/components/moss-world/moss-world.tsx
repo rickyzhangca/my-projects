@@ -2,10 +2,10 @@ import { useAtomValue } from "jotai";
 import { useState } from "react";
 
 import { lightingModeAtom } from "@/context/atoms";
-import { clampStationIndex, MOSS_STATION_COUNT } from "@/lib/moss-project";
+import { clampStationIndex, MOSS_STATION_COUNT } from "@/lib/moss/moss-project";
 import { mossProjects } from "@/scenes/data/moss-projects";
 
-import { getMossOrder } from "./moss-order";
+import { getMossOrder } from "./dock/moss-order";
 import { useMossTrip } from "./moss-trip-sync";
 import { useMossControls, usePauseDeskLamp } from "./moss-world-controls";
 import { useMossFrame } from "./moss-world-frame";

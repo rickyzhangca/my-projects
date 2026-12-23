@@ -1,5 +1,5 @@
-import { PLANE_WIDTH } from "@/lib/origami-plane";
-import type { FlightFramePose, ViewportSize } from "@/lib/plane-flight";
+import { PLANE_WIDTH } from "@/lib/origami/origami-plane";
+import type { FlightFramePose, ViewportSize } from "@/lib/plane/plane-flight";
 
 import { getSeenPlane } from "./plane-flight-cover";
 import type { FlightStep } from "./plane-flight-overlay-types";

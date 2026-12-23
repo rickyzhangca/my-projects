@@ -1,19 +1,22 @@
 import {
   PLANE_EYE_OFFSET_Y,
   PLANE_PERSPECTIVE,
-} from "@/components/lighting/lit-plane-support";
+} from "@/components/lighting/plane/lit-plane-support";
 import {
   type PaperPlaneVariant,
   PLANE_HEIGHT,
   PLANE_WIDTH,
-} from "@/lib/origami-plane";
-import { REST_LOCAL_POSE, sampleHoverChargePose } from "@/lib/plane-flight";
+} from "@/lib/origami/origami-plane";
+import {
+  REST_LOCAL_POSE,
+  sampleHoverChargePose,
+} from "@/lib/plane/plane-flight";
 import {
   convexHull,
   getLitPlaneOutline,
   type OutlinePoint,
   padOutline,
-} from "@/lib/plane-outline";
+} from "@/lib/plane/plane-outline";
 
 import { getPlaneSilhouette } from "./paper-plane-outline";
 

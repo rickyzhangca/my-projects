@@ -2,9 +2,9 @@ import { useContext } from "react";
 
 import type { FolderCoverCardContent } from "@/cards/registry";
 import { getResponsiveImageSources } from "@/cards/responsive-image";
-import { LAMP_LIFT } from "@/components/lighting/lamp-shadows";
-import { FolderSurfaceReadyContext } from "@/components/lighting/lit-folder";
-import { PaperLighting } from "@/components/lighting/lit-paper";
+import { FolderSurfaceReadyContext } from "@/components/lighting/folder/lit-folder";
+import { LAMP_LIFT } from "@/components/lighting/lamp/lamp-shadows";
+import { PaperLighting } from "@/components/lighting/paper/lit-paper";
 import { useCanvasEnvironment } from "@/context/canvas-layout";
 import { tw } from "@/lib/utils";
 

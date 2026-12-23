@@ -93,7 +93,7 @@ ASSETS = dict(
                 },
                 "frame": {**TOP_DOWN, "tiles": ["sheet 240 x 300", "sticky 200 x 200"]},
                 "shared": {
-                    "margin": {"value": 0.18, "file": "src/components/lighting/paper-shader.wgsl", "name": "CURL_MAP_MARGIN"},
+                    "margin": {"value": 0.18, "file": "src/components/lighting/paper/paper-shader.wgsl", "name": "CURL_MAP_MARGIN"},
                 },
             },
         ),
@@ -120,10 +120,10 @@ ASSETS = dict(
                 "shared": {
                     "cell": {"value": 0.5, "file": "src/cards/swag-cover/swag-bag-controller-config.ts", "name": "PROCESS_CELL"},
                     "levels": {"value": 110, "file": "src/cards/swag-cover/swag-bag-controller-config.ts", "name": "PROCESS_LEVELS"},
-                    "sideSeal": {"value": 8, "file": "src/lib/swag-bag-constants.ts", "name": "BAG_SIDE_SEAL"},
-                    "bottomSeal": {"value": 10, "file": "src/lib/swag-bag-constants.ts", "name": "BAG_BOTTOM_SEAL"},
-                    "topSeal": {"value": 7, "file": "src/lib/swag-bag-constants.ts", "name": "BAG_TOP_SEAL"},
-                    "zipY": {"value": 19, "file": "src/lib/swag-bag-constants.ts", "name": "BAG_ZIP_Y"},
+                    "sideSeal": {"value": 8, "file": "src/lib/swag/swag-bag-constants.ts", "name": "BAG_SIDE_SEAL"},
+                    "bottomSeal": {"value": 10, "file": "src/lib/swag/swag-bag-constants.ts", "name": "BAG_BOTTOM_SEAL"},
+                    "topSeal": {"value": 7, "file": "src/lib/swag/swag-bag-constants.ts", "name": "BAG_TOP_SEAL"},
+                    "zipY": {"value": 19, "file": "src/lib/swag/swag-bag-constants.ts", "name": "BAG_ZIP_Y"},
                 },
             },
         ),
@@ -163,7 +163,7 @@ ASSETS = dict(
                 },
                 "frame": {"space": "four horizontal 3072 x 384 oak strips, 1000 x 125 mm each"},
                 "shared": {
-                    "slopeScale": {"value": 1600, "file": "src/components/lighting/desk-shadow-shader.wgsl", "name": "OAK_SLOPE_SCALE"},
+                    "slopeScale": {"value": 1600, "file": "src/components/lighting/desk/desk-shadow-shader.wgsl", "name": "OAK_SLOPE_SCALE"},
                 },
             },
         ),

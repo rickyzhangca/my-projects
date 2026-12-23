@@ -1,5 +1,9 @@
 import { ATLAS_WIDTH, TILE_HEIGHT } from "@/assets/swag/bag-atlas";
-import { BAG_TITLE_BASELINE, BAG_TITLE_SIZE, BAG_WINDOW } from "@/lib/swag-bag";
+import {
+  BAG_TITLE_BASELINE,
+  BAG_TITLE_SIZE,
+  BAG_WINDOW,
+} from "@/lib/swag/swag-bag";
 
 import type { BagTile } from "./bag-preview";
 import type { BagPrint } from "./swag-bag-renderer-types";

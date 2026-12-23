@@ -1,4 +1,4 @@
-import type { LaneItem, LaneWay } from "@/lib/desk-lane";
+import type { LaneItem, LaneWay } from "@/lib/desk/desk-lane";
 import { mix } from "@/lib/math";
 
 import { CAR, type Script } from "./script";

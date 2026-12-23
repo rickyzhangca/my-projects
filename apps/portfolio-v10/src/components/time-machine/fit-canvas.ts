@@ -1,4 +1,4 @@
-import type { Size } from "@/lib/time-machine";
+import type { Size } from "@/lib/time-machine/time-machine";
 
 /**
  * Gives a WebGL canvas the viewport's size at `density`. That waits for all

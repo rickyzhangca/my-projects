@@ -14,14 +14,17 @@ import {
   vi,
 } from "vite-plus/test";
 
-import { formatVersionDate, getTimelineGeometry } from "@/lib/time-machine";
+import {
+  formatVersionDate,
+  getTimelineGeometry,
+} from "@/lib/time-machine/time-machine";
 
 import { TimeMachine } from "./time-machine";
 import { TIMELINE, WINDOW_COUNT } from "./time-machine-constants";
 
 const SCALE_PATTERN = /scale\(([\d.]+)\)/u;
 
-vi.mock("@/components/lighting/desk-lamp", () => ({
+vi.mock("@/components/lighting/lamp/desk-lamp", () => ({
   pauseLamp: vi.fn(),
   syncPausedLampNow: vi.fn(),
 }));

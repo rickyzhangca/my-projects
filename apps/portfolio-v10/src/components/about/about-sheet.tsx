@@ -5,7 +5,7 @@ import {
   parseSimpleMarkdown,
   type SimpleMarkdownBlock,
   type SimpleMarkdownInline,
-} from "@/lib/simple-markdown";
+} from "@/lib/markdown/simple-markdown";
 import { tw } from "@/lib/utils";
 
 const ABOUT_BLOCKS = parseSimpleMarkdown(aboutContent);

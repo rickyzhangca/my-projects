@@ -1,4 +1,4 @@
-import type { Size } from "@/lib/time-machine";
+import type { Size } from "@/lib/time-machine/time-machine";
 
 import type { GlowLayer } from "./glow-layer";
 import type { Pass, Passes } from "./passes";
