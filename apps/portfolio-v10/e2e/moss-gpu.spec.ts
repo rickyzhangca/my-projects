@@ -50,11 +50,13 @@ test("oak continues past the paused viewport on both legs of a flight", async ({
     expect(
       await flight.evaluate((el) => {
         const host = el.parentElement;
+        // Its reach is its own scale about its middle, not its box.
+        const scale = Number(getComputedStyle(el).scale);
         return (
           el instanceof HTMLCanvasElement &&
           host &&
-          el.clientWidth >= host.clientWidth * 4 &&
-          el.clientHeight >= host.clientHeight * 4 &&
+          el.clientWidth * scale >= host.clientWidth * 4 &&
+          el.clientHeight * scale >= host.clientHeight * 4 &&
           Math.abs(el.offsetLeft * 2 + el.clientWidth - host.clientWidth) <=
             1 &&
           Math.abs(el.offsetTop * 2 + el.clientHeight - host.clientHeight) <=
