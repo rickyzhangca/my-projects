@@ -516,9 +516,12 @@ fn finishDesk(in: VertexOut, nDesk: vec3f, wood: vec3f, slope: vec2f, rough: f32
   let relief = clamp(dot(nDesk, toLamp) / max(toLamp.z, 0.05) - 1.0, -0.2, 0.2) * transmission * g.viewport.w;
   let darken = max(-relief, 0.0);
   let brighten = max(relief, 0.0) * (1.0 - tinted);
+  // Light added past the alpha is more than the white page can take. Chromium
+  // stops at white; WebKit wraps the channel round to black, in specks.
+  let shade = 1.0 - (1.0 - tinted) * (1.0 - darken);
   var lampOut = vec4f(
-    lampTint * tinted + LAMINATE_DAY_ALBEDO * brighten,
-    1.0 - (1.0 - tinted) * (1.0 - darken),
+    min(lampTint * tinted + LAMINATE_DAY_ALBEDO * brighten, vec3f(shade)),
+    shade,
   );
   // Occlusion: a white desk under its shadows in grey, day or night (the
   // dark Nocturne desk hid them).
