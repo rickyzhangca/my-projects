@@ -19,7 +19,8 @@
 // FORK: changed from upstream (marked FORK): `curve` on GlassLens and its `blob`, corners that ease
 // into their edges (glass-corner.ts). Without it they are circles, as upstream's.
 // `live` surroundings are never read back to the CPU, the shared canvas grows in steps, and glass under
-// `data-glass-still` is not drawn anew. `prepareGlassEngine` links the shader ahead, in the background.
+// `data-glass-still` is not drawn anew. Empty glass is cleared once, and surroundings are not read back
+// either while the page turns its colours. `prepareGlassEngine` links the shader ahead, in the background.
 
 import { fitCorner } from './glass-corner'
 
@@ -1931,6 +1932,8 @@ function createEngine(): GlassEngine | null {
     dx: number
     dy: number
     glance: Uint8ClampedArray | null
+    /** FORK: the page turned its colours since the last picture: the next one shows something new, unread. */
+    turned: boolean
     w: number
     h: number
     at: number
@@ -2696,7 +2699,9 @@ function createEngine(): GlassEngine | null {
     let on = shown.get(v)
     if (!on) shown.set(v, (on = { sent: [], box: '' }))
     if (!m || m.width < 2 || m.height < 2) {
-      v.ctx.clearRect(0, 0, v.canvas.width, v.canvas.height)
+      // FORK: once. A canvas that is drawn on and never shown makes the browser wait for the GPU
+      // every few frames, and a closed popup's was cleared again on every frame of a day/night turn.
+      if (on.sent.length) v.ctx.clearRect(0, 0, v.canvas.width, v.canvas.height)
       on.sent.length = 0
       return
     }
@@ -2813,6 +2818,7 @@ function createEngine(): GlassEngine | null {
             dx: 0,
             dy: 0,
             glance: null,
+            turned: false,
             w: 0,
             h: 0,
             at: 0,
@@ -2874,8 +2880,11 @@ function createEngine(): GlassEngine | null {
         const same = a.pic.tex !== null && a.w === aw && a.h === ah && a.reach === reach
         // FORK: `live` glass always goes over to its new picture, without a glance at it: reading
         // it back on every frame held the main thread up until the GPU had caught up.
-        const glanced = over > 0 && !f.live ? glanceOf(around.canvas) : null
-        const isNew = f.live ? over > 0 : glanced && a.glance && unlike(glanced, a.glance)
+        // Nor does glass on a page that is turning its colours: what surrounds it is new for certain.
+        const known = f.live || a.turned
+        a.turned = false
+        const glanced = over > 0 && !known ? glanceOf(around.canvas) : null
+        const isNew = known ? over > 0 : glanced && (!a.glance || unlike(glanced, a.glance))
         if (same && isNew && mixerOf()) {
           begun = true
           a.since = now
@@ -3558,7 +3567,11 @@ function createEngine(): GlassEngine | null {
     true,
   )
   // Theme switches (class="dark", data-theme, color-scheme) re-read every colour.
-  new MutationObserver(invalidateAll).observe(document.documentElement, {
+  // FORK: and what surrounds the glass has changed with them (see `turned`).
+  new MutationObserver(() => {
+    for (const a of mirrored.values()) a.turned = true
+    invalidateAll()
+  }).observe(document.documentElement, {
     attributes: true,
     attributeFilter: ['class', 'data-theme', 'style'],
   })
