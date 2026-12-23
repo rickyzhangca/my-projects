@@ -626,7 +626,11 @@ fn fsMesh(in: MeshVertexOut) -> @location(0) vec4f {
     // plane was one even grey, as if cut from card.
     let lean = dot(n.xy, stripDir2D) * foldWeight;
     let along = dot(in.worldPos.xy - u.planePos.xy, stripDir2D) / (190.0 * max(u.camera.w, 0.1));
-    let rake = clamp(1.75 + lean * 2.8, 0.4, 2.4) * (0.95 + 0.55 * clamp(along, -1.0, 1.0));
+    // At rest the plane leans on its keel, both wings turned from the tube
+    // (`lean` about -0.45 and -0.56). Under a light on the horizon those few
+    // degrees are the difference between lit and not: past -0.42 it goes fast.
+    let rake = 2.1 * exp(9.0 * min(lean + 0.42, 0.0)) * (1.0 + 0.5 * max(lean + 0.42, 0.0))
+      * exp(0.55 * clamp(along, -1.2, 1.2));
 
     let hdr = albedoLin * ao * (
       studio.ambient * (0.64 * mix(1.0, prtSky, foldWeight * 0.7)) * (1.0 - rShadow.alpha) * mix(1.0, rake, 0.65 * foldWeight)
