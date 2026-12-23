@@ -1,3 +1,4 @@
+import { clamp } from "./math";
 import type { SolverBuffers } from "./swag-physics-buffers";
 import {
   MAX_OFFSET_PX,
@@ -6,7 +7,6 @@ import {
   TETHER_STIFFNESS,
   ROTATION_TORQUE_GAIN,
   MIN_COLLISION_DIST_SQ,
-  clamp,
   hashUnit,
 } from "./swag-physics-core";
 

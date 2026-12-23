@@ -2,7 +2,6 @@ import { describe, expect, it } from "vite-plus/test";
 
 import {
   clampMossCamera,
-  DEFAULT_MOSS_FLOOR_V3,
   getBaseMossScale,
   getDefaultMossCamera,
   getMinMossZoom,
@@ -10,28 +9,11 @@ import {
   MOSS_MAX_ZOOM,
   MOSS_NARROW_ANCHOR,
   MOSS_WIDE_ANCHOR,
-  normalizeMossFloorManifest,
   worldToViewport,
 } from "./moss-floor";
 import { FLOOR } from "./moss-floor-test-helpers";
 
 describe("moss floor v3 geometry & camera", () => {
-  it("normalizes v3 manifests and falls back cleanly on v2 or invalid data", () => {
-    expect(normalizeMossFloorManifest({ version: 2 })).toEqual(
-      DEFAULT_MOSS_FLOOR_V3
-    );
-    expect(normalizeMossFloorManifest(null)).toEqual(DEFAULT_MOSS_FLOOR_V3);
-    const custom = normalizeMossFloorManifest({
-      ...FLOOR,
-      ipad: { ...FLOOR.ipad, x: 1120, y: 810 },
-      world: { height: 1700, width: 2500 },
-    });
-    expect(custom.version).toBe(3);
-    expect(custom.world).toEqual({ height: 1700, width: 2500 });
-    expect(custom.ipad.x).toBe(1120);
-    expect(custom.ipad.y).toBe(810);
-  });
-
   it("frames the desktop and narrow resting scales while never exposing out-of-bounds borders", () => {
     const desktopScale = getBaseMossScale(1440, 860, FLOOR);
     expect(desktopScale).toBeCloseTo(860 / 720);

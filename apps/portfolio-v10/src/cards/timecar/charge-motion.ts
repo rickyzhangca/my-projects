@@ -7,7 +7,7 @@ import {
 } from "@/lib/flux-charge";
 
 import { BLUR_SHARE_PX, MAX_BLUR_PX, SHUTTER_MS } from "./charge-config";
-import type { Trip } from "./flux-charge";
+import type { Trip } from "./trip";
 
 interface MotionState {
   departedAt: number;

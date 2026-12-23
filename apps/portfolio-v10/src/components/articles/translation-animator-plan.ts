@@ -16,11 +16,11 @@ import {
 } from "./translation-animator-constants";
 
 /** Word-for-word Chinese, set solid: spaced out, it ran a line too long. */
-export function tighten(text: string) {
+function tighten(text: string) {
   return text.trim().replace(HAN_SPACE, "");
 }
 
-export function textWidth(text: string) {
+function textWidth(text: string) {
   return splitGraphemes(text).reduce(
     (sum, character) => sum + glyphWidth(character),
     0
@@ -32,7 +32,7 @@ export function textWidth(text: string) {
  * literal draft runs longest show their shortest phrasing instead, until
  * the block fits.
  */
-export function fitDrafts(plans: ChunkPlan[]) {
+function fitDrafts(plans: ChunkPlan[]) {
   const budget =
     plans.reduce((sum, plan) => sum + textWidth(plan.final), 0) * DRAFT_BUDGET;
   let total = plans.reduce((sum, plan) => sum + textWidth(plan.literal), 0);
@@ -56,7 +56,7 @@ export function fitDrafts(plans: ChunkPlan[]) {
   }
 }
 
-export interface ChunkPlan {
+interface ChunkPlan {
   candidates: string[];
   draftAt: number;
   final: string;
@@ -67,7 +67,7 @@ export interface ChunkPlan {
   targetIndex: number;
 }
 
-export interface ShownText {
+interface ShownText {
   /** Wording it is scrambling away from, until `since + SWAP_MS`. */
   from: string;
   since: number;

@@ -7,7 +7,7 @@ import {
 import { getSampleSource } from "./room-button-glass-scene";
 import type { RoomGlassScene } from "./room-button-glass-types";
 
-export const traceSquircle = (
+const traceSquircle = (
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,

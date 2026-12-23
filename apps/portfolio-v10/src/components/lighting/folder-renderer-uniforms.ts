@@ -22,7 +22,7 @@ import type {
   FolderLogoInput,
 } from "./folder-renderer-types";
 
-export interface FolderUniformContext {
+interface FolderUniformContext {
   glows: readonly BoardGlow[];
   hasGridPattern: boolean;
   isArticleStack: boolean;

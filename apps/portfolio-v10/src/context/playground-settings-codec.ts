@@ -19,7 +19,7 @@ import {
   type RenderPass,
 } from "@/lib/render-pass";
 
-export type CursorMode = "more-native" | "pointer-allowed";
+type CursorMode = "more-native" | "pointer-allowed";
 type DeskBackground = "laminate" | "white-oak";
 
 export interface PlaygroundSettings {

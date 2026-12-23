@@ -6,7 +6,7 @@ import { ORB_Y, ROOM_DIM } from "./charge-config";
 import type { RoomDark } from "./charge-emission";
 import { isCarHome } from "./charge-motion";
 import type { createShade } from "./charge-shade";
-import type { Trip } from "./flux-charge";
+import type { Trip } from "./trip";
 
 interface DimFrame {
   departedAt: number;

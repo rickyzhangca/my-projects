@@ -13,7 +13,7 @@ const BAG_LIFT_SCALE = 1.1;
 const BAG_INSIDE_TOP = BAG_ZIP_SPLIT + BAG_SLIT_DEPTH + 6;
 export const SWAG_OUT_S = 0.62;
 export const SWAG_IN_S = 0.6;
-export const SWAG_BASE_DELAY_S = 0.02;
+const SWAG_BASE_DELAY_S = 0.02;
 const SWAG_OPEN_COL_STEP_S = 0.012;
 const SWAG_OPEN_ROW_STEP_S = 0.03;
 /** The last flying row sets off within this, however many rows fly. */

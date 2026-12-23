@@ -3,7 +3,7 @@ import type { RefObject } from "react";
 import type { CarGlow } from "@/components/lighting/car-glow";
 import type { LampPosition } from "@/components/lighting/desk-lamp";
 
-import type { Trip } from "./flux-charge";
+import type { Trip } from "./trip";
 
 export interface ChargeRuntimeOptions {
   arrivedRef: RefObject<number>;

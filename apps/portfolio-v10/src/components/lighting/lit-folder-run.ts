@@ -25,7 +25,7 @@ import { runNearDeskSurface } from "./near-desk-surface";
 
 export type FolderReadiness = "fading" | "pending" | "ready";
 
-export interface FolderRunInput {
+interface FolderRunInput {
   activeUntilRef: MutableRefObject<number>;
   boardBase: string | undefined;
   canvas: HTMLCanvasElement;

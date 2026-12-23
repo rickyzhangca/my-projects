@@ -1,5 +1,6 @@
+import { clamp } from "./math";
 import { evalPanelPointRaw } from "./origami-plane-eval";
-import { clamp, cross3, dot3, smoothstep, sub3 } from "./origami-plane-math";
+import { cross3, dot3, smoothstep, sub3 } from "./origami-plane-math";
 import { ARROWHEAD_MODEL, BASIC_DART_MODEL } from "./origami-plane-models";
 import type {
   OrigamiMesh,

@@ -1,4 +1,5 @@
-import { ease, mix } from "@/lib/space";
+import { mix } from "@/lib/math";
+import { ease } from "@/lib/space";
 
 /**
  * The jets the burst's cloud shoots out: thrown to their full length in a few

@@ -1,8 +1,8 @@
 import { wakeLamp } from "@/components/lighting/desk-lamp";
 import { getLanePose, type LaneItem } from "@/lib/desk-lane";
 import { poseDeskItem } from "@/lib/desk-pose";
+import { mix } from "@/lib/math";
 import { getRumble } from "@/lib/rumble";
-import { mix } from "@/lib/space";
 
 interface Pose {
   turn: number;

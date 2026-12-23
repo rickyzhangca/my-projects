@@ -1,3 +1,5 @@
+import { clamp } from "./math";
+
 /**
  * The view of a tiled map inside a printed frame: what part of the world the
  * frame shows, how the frame's px map to world px, and which tiles that needs.
@@ -24,7 +26,7 @@ export interface FrameSize {
   width: number;
 }
 
-export interface TilePyramid {
+interface TilePyramid {
   /** The finest level; level l is 2^l px across. */
   levels: number;
   /** Tile size in px. */
@@ -40,9 +42,6 @@ export const getMinMapScale = (bounds: MapBounds, frame: FrameSize) =>
     frame.width / (bounds.x1 - bounds.x0),
     frame.height / (bounds.y1 - bounds.y0)
   );
-
-const clamp = (value: number, min: number, max: number) =>
-  Math.min(max, Math.max(min, value));
 
 /** Keeps the scale in range and the frame's centre over the drawn city. */
 export const clampMapView = (
@@ -112,7 +111,7 @@ export const getTileLevel = (
   return clamp(level, 0, pyramid.levels);
 };
 
-export interface TileRange {
+interface TileRange {
   level: number;
   /** World px per tile at this level. */
   span: number;

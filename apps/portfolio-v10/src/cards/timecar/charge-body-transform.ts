@@ -9,7 +9,7 @@ import {
 import { getRumble, getRumbleStrength } from "@/lib/rumble";
 
 import { CUT_FEATHER_PX, MARGIN, ROAD_SHAKE } from "./charge-config";
-import type { Trip } from "./flux-charge";
+import type { Trip } from "./trip";
 
 interface BodyTransformFrame {
   departedAt: number;

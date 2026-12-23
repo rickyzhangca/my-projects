@@ -1,9 +1,9 @@
+import { smoothstep } from "@/lib/math";
 import { getSquirclePath, WINDOW_RADIUS_PX } from "@/lib/time-machine";
 import { toScreen } from "@/lib/time-machine-camera";
 
 import {
   RIM_OPACITY,
-  smoothstep,
   TIMELINE_CONTROLS_GAP_PX,
   VEIL_OPACITY,
   WINDOW_COUNT,

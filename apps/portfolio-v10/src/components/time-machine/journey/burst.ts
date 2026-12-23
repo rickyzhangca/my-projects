@@ -1,4 +1,5 @@
-import { ease, mix } from "@/lib/space";
+import { mix } from "@/lib/math";
+import { ease } from "@/lib/space";
 
 import { JETS, writeJets } from "./jets";
 
@@ -65,7 +66,7 @@ export const getBurstLight = (ms: number) => {
 
 const scatter = (index: number, step: number) => (index * step) % 1;
 
-export type Push = (...values: number[]) => void;
+type Push = (...values: number[]) => void;
 
 interface BurstKinds {
   burst: number;

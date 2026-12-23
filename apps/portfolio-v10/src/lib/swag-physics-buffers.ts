@@ -2,12 +2,12 @@ import type { SwagLayout } from "@/lib/canvas-layout";
 import { getSwagPosition } from "@/lib/card-layout";
 import type { FanConfig } from "@/lib/fan";
 
+import { clamp } from "./math";
 import {
   INITIAL_JITTER_PX,
   RADIUS_SCALE,
   RADIUS_MIN_FACTOR,
   RADIUS_SPAN_FACTOR,
-  clamp,
   hashUnit,
 } from "./swag-physics-core";
 

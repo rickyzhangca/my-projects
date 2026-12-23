@@ -3,7 +3,7 @@ import { getNocturneMix } from "./desk-lamp";
 import { configureCanvas, drawQuad, type Gpu } from "./gpu";
 
 /** What draws the desk past the page: fsOakFlight or fsFlight. */
-export interface DeskBackdrop {
+interface DeskBackdrop {
   bindGroup: GPUBindGroup;
   pipeline: GPURenderPipeline;
 }

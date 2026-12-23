@@ -20,7 +20,7 @@ import {
 
 import type { PlaneFlightMode } from "./plane-flight-overlay";
 
-export interface ActiveFlight {
+interface ActiveFlight {
   id: number;
   initialPose: LocalPlanePose;
   mode: PlaneFlightMode;

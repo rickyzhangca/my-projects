@@ -1,4 +1,5 @@
-import { ease, mix } from "@/lib/space";
+import { mix } from "@/lib/math";
+import { ease } from "@/lib/space";
 import type { Lens } from "@/lib/time-machine-projection";
 
 import { follow } from "./keys";

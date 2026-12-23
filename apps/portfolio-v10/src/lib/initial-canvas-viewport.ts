@@ -1,6 +1,6 @@
 import type { CanvasItem, ViewportState } from "@/types/canvas";
 
-export interface SceneBounds {
+interface SceneBounds {
   bottom: number;
   left: number;
   right: number;

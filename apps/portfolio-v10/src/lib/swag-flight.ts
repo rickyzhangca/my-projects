@@ -1,3 +1,5 @@
+import { mix, smoothstep } from "./math";
+
 /**
  * The path a sticker flies out of the swag bag to its place (and back in):
  * up out of the zip, a smooth arc over the top, and down onto its place.
@@ -11,14 +13,14 @@
  * at the origin.
  */
 
-export interface SwagFlightPose {
+interface SwagFlightPose {
   rotate: number;
   scale: number;
   x: number;
   y: number;
 }
 
-export interface SwagFlight {
+interface SwagFlight {
   rotate: number[];
   scale: number[];
   /** Keyframe time (0..1) from which the sticker is clear above the bag. */
@@ -30,7 +32,7 @@ export interface SwagFlight {
   y: number[];
 }
 
-export interface SwagFlightOptions {
+interface SwagFlightOptions {
   /** Height of the sticker's image box at scale 1. */
   imageHeight: number;
   /** Scale as it clears the zip: it swells a little as it is lifted. */
@@ -53,13 +55,6 @@ const RISE_TO = 0.45;
 const ACROSS_FROM = 0.04;
 const ACROSS_TO = 0.56;
 const FALL_FROM = 0.48;
-
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-
-const smoothstep = (edge0: number, edge1: number, value: number) => {
-  const t = Math.min(1, Math.max(0, (value - edge0) / (edge1 - edge0)));
-  return t * t * (3 - 2 * t);
-};
 
 /** Back in, played backwards: gathers pace, then drops into the bag. */
 const easeAlong = (u: number) =>
@@ -88,12 +83,12 @@ const poseAt = (
   const up = 1 - (1 - Math.min(s / RISE_TO, 1)) ** 2;
   const down = smoothstep(FALL_FROM, 1, s);
   return {
-    rotate: lerp(from.rotate, to.rotate, smoothstep(0.12, 0.95, s)),
+    rotate: mix(from.rotate, to.rotate, smoothstep(0.12, 0.95, s)),
     scale:
       s < LIFT_SHARE
-        ? lerp(from.scale, liftScale, s / LIFT_SHARE)
-        : lerp(liftScale, to.scale, smoothstep(LIFT_SHARE, 0.9, s)),
-    x: lerp(from.x, to.x, across),
+        ? mix(from.scale, liftScale, s / LIFT_SHARE)
+        : mix(liftScale, to.scale, smoothstep(LIFT_SHARE, 0.9, s)),
+    x: mix(from.x, to.x, across),
     y: from.y + (crest - from.y) * up + (to.y - crest) * down,
   };
 };

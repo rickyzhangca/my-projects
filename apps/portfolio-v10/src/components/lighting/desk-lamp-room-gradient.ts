@@ -4,7 +4,7 @@ import { FALLOFF_STEPS, getRoomFalloff } from "@/lib/room-falloff";
 /** Fixed backing store for the compositor-translated room radial gradient. */
 export const ROOM_CANVAS_SIZE = 512;
 /** Over this much of its size it fades out at each edge (ground.glsl). */
-export const COVER_FADE = 0.04;
+const COVER_FADE = 0.04;
 
 const toCss = ([red, green, blue, alpha]: readonly number[]) => {
   const [r, g, b] = [red, green, blue].map((channel) =>

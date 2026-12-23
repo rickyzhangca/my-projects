@@ -1,12 +1,5 @@
-import {
-  add,
-  dot,
-  mix,
-  normalize,
-  scale,
-  subtract,
-  type Vec3,
-} from "@/lib/space";
+import { mix } from "@/lib/math";
+import { add, dot, normalize, scale, subtract, type Vec3 } from "@/lib/space";
 import type { Lens } from "@/lib/time-machine-projection";
 import { PICTURE } from "@/lib/timecar-picture";
 import { TUBE_POINTS, TUBES } from "@/lib/timecar-tubes";
@@ -26,7 +19,7 @@ const PROUD_METRES = 0.12;
 const [COS, SIN] = [Math.cos(PHOTO.tilt), Math.sin(PHOTO.tilt)];
 
 /** Where a point of the photo is on the car itself, metres. */
-export const toCarPoint = (
+const toCarPoint = (
   { near, x, y }: { near: number; x: number; y: number },
   middle: number
 ): Vec3 => {
@@ -38,7 +31,7 @@ export const toCarPoint = (
   ];
 };
 
-export interface TubeFrame {
+interface TubeFrame {
   /** Each tube's box on screen: from and to, CSS px. */
   boxes: Float32Array;
   /** Which way the car's front and its left are on screen. */

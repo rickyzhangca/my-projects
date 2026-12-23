@@ -19,7 +19,7 @@ const UPPER_WIDTH = 0.68;
 const SPACE_WIDTH = 0.28;
 const UPPER_PATTERN = /\p{Lu}/u;
 
-export type ScrambleRandom = () => number;
+type ScrambleRandom = () => number;
 
 function isCjk(character: string) {
   return CJK_PATTERN.test(character);
@@ -68,7 +68,7 @@ export function placeGraphemes(characters: readonly string[]) {
   });
 }
 
-export interface PlannedCharacter {
+interface PlannedCharacter {
   /** When it scrambles (old text: when it leaves), in ms. */
   start: number;
   /** When it lands on its real glyph, in ms; unused for the old text. */
@@ -85,7 +85,7 @@ export interface ScramblePlan {
   to: PlannedCharacter[];
 }
 
-export interface ScrambleTiming {
+interface ScrambleTiming {
   /** Delay before the character at `share` (0 to 1 along the text) turns. */
   delayAt: (share: number) => number;
   /** Extra scramble time per character, 0 to `jitter` ms. */

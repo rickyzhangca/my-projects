@@ -1,7 +1,7 @@
 import { TRACKS } from "./charge-config";
 import { loadCarLight, resetCarLight } from "./charge-light-maps";
 import { loadOutline, type Outline } from "./charge-outline";
-import type { Trip } from "./flux-charge";
+import type { Trip } from "./trip";
 import type { TripRenderer } from "./trip-renderer";
 
 interface ChargeAssets {

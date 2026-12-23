@@ -2,7 +2,7 @@ import { useCallback } from "react";
 
 import { type Size, WINDOW_RADIUS_PX } from "@/lib/time-machine";
 
-export interface LiftShadowProps {
+interface LiftShadowProps {
   index: number;
   register: (index: number, element: HTMLDivElement | null) => void;
   /** The window's world size. */

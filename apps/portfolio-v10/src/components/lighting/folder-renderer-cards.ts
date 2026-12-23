@@ -1,7 +1,7 @@
 import { MAX_LIVE_CARDS } from "./folder-renderer-constants";
 import { parseCssTransform2D } from "./folder-renderer-transform";
 
-export const readInlineOpacity = (el: HTMLElement | null): number => {
+const readInlineOpacity = (el: HTMLElement | null): number => {
   if (!el) {
     return 1;
   }
@@ -13,7 +13,7 @@ export const readInlineOpacity = (el: HTMLElement | null): number => {
   return Number.isFinite(parsed) ? Math.min(1, Math.max(0, parsed)) : 0;
 };
 
-export const parseCardBoxSize = (
+const parseCardBoxSize = (
   raw: string | undefined
 ): readonly [number, number] => {
   if (!raw) {
@@ -48,7 +48,7 @@ export const readLiveCardElements = (
 export const readCoverOpen = (stackRootEl: HTMLElement | null) =>
   stackRootEl?.querySelector<HTMLElement>("[data-folder-open]") ?? null;
 
-export const ROTATE_Y_RE = /rotateY\(\s*(-?[\d.]+)deg\s*\)/iu;
+const ROTATE_Y_RE = /rotateY\(\s*(-?[\d.]+)deg\s*\)/iu;
 
 /**
  * How far the cover is open, radians, free edge lifted toward the viewer:

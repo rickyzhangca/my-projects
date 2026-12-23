@@ -1,3 +1,5 @@
+import { easeOutCubic, smoothstep01 } from "@/lib/math";
+
 import {
   getEffectiveLampHeight,
   getFrameTransformCache,
@@ -20,7 +22,6 @@ import {
   RECEIVER_ENTRANCE_DELAY_MS,
   RECEIVER_ENTRANCE_FADE_MS,
 } from "./lit-surface-constants";
-import { easeOutCubic, smoothstep } from "./lit-surface-entrance";
 import { isLampMovingFast } from "./lit-surface-pacing";
 import type { SurfaceView } from "./lit-surface-types";
 
@@ -127,7 +128,7 @@ export const measure = (
     entranceStart !== null &&
     now - entranceStart < MAX_RECEIVER_ENTRANCE_MS
   ) {
-    const alpha = smoothstep(
+    const alpha = smoothstep01(
       (now - entranceStart - RECEIVER_ENTRANCE_DELAY_MS) /
         RECEIVER_ENTRANCE_FADE_MS
     );

@@ -1,9 +1,8 @@
+import { clamp } from "@/lib/math";
+
 const DESK_ALT_EXP = 3.0;
 const DESK_MAX_TILT_DEG = 12;
 const DESK_MAX_SHIFT_V = 0.045;
-
-export const clamp = (value: number, min: number, max: number): number =>
-  Math.min(max, Math.max(min, value));
 
 export const computeDeskTransform = (alt: number, vh: number): string => {
   const scale = Math.exp(-DESK_ALT_EXP * alt);

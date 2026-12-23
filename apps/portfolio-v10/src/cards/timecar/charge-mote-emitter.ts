@@ -3,7 +3,7 @@ import { MOTES, type Point } from "@/lib/flux-charge";
 import { between } from "./charge-arcs";
 import { MOTE_LOOK } from "./charge-config";
 import type { Mote } from "./charge-motes";
-import type { Trip } from "./flux-charge";
+import type { Trip } from "./trip";
 
 interface MoteEmission {
   coils: Point[];

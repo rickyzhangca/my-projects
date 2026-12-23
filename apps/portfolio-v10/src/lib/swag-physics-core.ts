@@ -47,9 +47,6 @@ export interface SwagHoverRippleOptions {
   maxRotateDeg?: number;
 }
 
-export const clamp = (value: number, min: number, max: number): number =>
-  Math.min(max, Math.max(min, value));
-
 export const hashUnit = (seed: number): number => {
   const raw = Math.sin(seed * 12.9898 + 78.233) * 43_758.5453;
   return raw - Math.floor(raw);

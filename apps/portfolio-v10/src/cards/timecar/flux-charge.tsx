@@ -8,9 +8,7 @@ import {
 
 import { MARGIN } from "./charge-config";
 import { mountChargeRuntime } from "./charge-runtime";
-
-/** Where the car is in its trip to another version and back. */
-export type Trip = "parked" | "departing" | "away" | "returning";
+import type { Trip } from "./trip";
 
 interface FluxChargeProps {
   /** How far into its arrival the car comes back, ms: 0 for all of it. */

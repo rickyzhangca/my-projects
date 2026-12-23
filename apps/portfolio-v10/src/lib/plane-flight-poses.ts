@@ -1,4 +1,4 @@
-import { smoothstep } from "./plane-flight-math";
+import { smoothstep } from "./math";
 import type { LocalPlanePose } from "./plane-flight-types";
 
 /**

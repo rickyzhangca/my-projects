@@ -1,6 +1,6 @@
 import { getMossCameraScale, safeDim } from "./moss-floor-camera";
 import { MOSS_FLOOR } from "./moss-floor-manifest";
-import type { MossCamera, MossFloorV3Manifest } from "./moss-floor-types";
+import type { MossCamera, MossFloor } from "./moss-floor-types";
 
 /**
  * The iPad screen's own layout, in screen world px from its top-left. The
@@ -21,7 +21,7 @@ export const MOSS_MEDIA_ASPECT = 1332 / 900;
 /** The strip's one 14px line is 19px tall (CSS px at rest). */
 export const MOSS_INFO_HEIGHT_PX = 19;
 
-export interface MossMediaBox {
+interface MossMediaBox {
   height: number;
   width: number;
   x: number;
@@ -55,7 +55,7 @@ export const MOSS_DOCK_GAP = 10;
 export const MOSS_DOCK_PAD = 10;
 export const MOSS_DOCK_HEIGHT = MOSS_DOCK_ICON + MOSS_DOCK_PAD * 2;
 /** Matches the corners drawn into the icons themselves (~26% of a side). */
-export const MOSS_DOCK_ICON_RADIUS = MOSS_DOCK_ICON * 0.263;
+const MOSS_DOCK_ICON_RADIUS = MOSS_DOCK_ICON * 0.263;
 /** Concentric with the icons' corners. */
 export const MOSS_DOCK_RADIUS = MOSS_DOCK_ICON_RADIUS + MOSS_DOCK_PAD;
 
@@ -77,7 +77,7 @@ export const isInMossMedia = (
   v * MOSS_SCREEN_HEIGHT >= box.y &&
   v * MOSS_SCREEN_HEIGHT <= box.y + box.height;
 
-export interface MossScreenFlight {
+interface MossScreenFlight {
   /** World px the iPad is pushed sideways and down while flying. */
   offsetX: number;
   offsetY: number;
@@ -85,7 +85,7 @@ export interface MossScreenFlight {
   scale: number;
 }
 
-export interface MossScreenPlacement {
+interface MossScreenPlacement {
   /** CSS px per screen world px. */
   scale: number;
   /** Viewport CSS px of the screen's top-left corner. */
@@ -104,7 +104,7 @@ export const getMossScreenPlacement = (
   viewportWidth: number,
   viewportHeight: number,
   flight: MossScreenFlight | null = null,
-  floor: MossFloorV3Manifest = MOSS_FLOOR
+  floor: MossFloor = MOSS_FLOOR
 ): MossScreenPlacement => {
   const vw = safeDim(viewportWidth);
   const vh = safeDim(viewportHeight);

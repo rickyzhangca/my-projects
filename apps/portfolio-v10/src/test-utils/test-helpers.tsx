@@ -127,9 +127,6 @@ export const createMockSingle = (
     } satisfies CardInstance),
 });
 
-// Alias for backward compatibility
-export const createMockGroup = createMockStack;
-
 export const createMockFunStack = (
   id: string,
   x = 0,

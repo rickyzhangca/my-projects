@@ -6,6 +6,8 @@ import {
 import type { FanConfig } from "@/lib/fan";
 import type { CanvasItem, CanvasStackItem, Position } from "@/types/canvas";
 
+import { clamp01 } from "./math";
+
 export interface RepulsionConfig {
   /**
    * Canvas/world-space radius (px at `scale === 1`).
@@ -18,7 +20,7 @@ export interface RepulsionConfig {
   strengthPx: number;
 }
 
-export interface RepulsionSource {
+interface RepulsionSource {
   center: Position;
   itemId: string;
 }
@@ -37,8 +39,6 @@ export const DEFAULT_REPULSION_CONFIG: RepulsionConfig = {
   radiusPx: 1400,
   strengthPx: 200,
 };
-
-const clamp01 = (value: number) => Math.max(0, Math.min(1, value));
 
 const getItemCenter = (item: CanvasItem): Position => {
   if (item.kind === "single") {

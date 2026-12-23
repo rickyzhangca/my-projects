@@ -31,7 +31,7 @@ for (const [path, url] of Object.entries(urls)) {
   }
 }
 
-export interface ResponsiveImageSources {
+interface ResponsiveImageSources {
   src: string;
   srcSet?: string;
 }

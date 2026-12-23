@@ -119,11 +119,6 @@ export const CLOSE_PILL_HX = 44;
 export const LABEL_HIT_PAD_X = 4;
 export const LABEL_HIT_PAD_Y = 6;
 
-export const smoothstep = (edge0: number, edge1: number, value: number) => {
-  const t = Math.min(1, Math.max(0, (value - edge0) / (edge1 - edge0)));
-  return t * t * (3 - 2 * t);
-};
-
 /**
  * The step and close buttons. A step that has run out shrinks away rather
  * than dimming, and every press gives under the finger.
@@ -131,7 +126,7 @@ export const smoothstep = (edge0: number, edge1: number, value: number) => {
 export const STEP_BUTTON_CLASS =
   "glass-press pointer-events-auto flex size-14 cursor-pointer items-center justify-center rounded-full border border-white/35 bg-white/5 text-white hover:bg-white/10 disabled:pointer-events-none disabled:scale-50 disabled:opacity-0 data-[away]:pointer-events-none data-[away]:scale-50 data-[away]:opacity-0";
 /** A little overshoot as a button comes back or is let go. */
-export const BUTTON_SPRING = springCss(620, 26);
+const BUTTON_SPRING = springCss(620, 26);
 export const STEP_BUTTON_STYLE = {
   transition: `background-color 150ms ease, opacity 160ms ease, scale ${BUTTON_SPRING.duration}ms ${BUTTON_SPRING.easing}`,
 } as const;

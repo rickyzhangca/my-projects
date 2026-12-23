@@ -4,7 +4,8 @@ import type {
 } from "@my-projects/liquid-glass/glass-wave-model";
 import type { WaveRenderer } from "@my-projects/liquid-glass/glass-wave-renderer";
 
-import { clamp } from "./playground-sweep-palette";
+import { clamp } from "@/lib/math";
+
 import { pictureOf } from "./playground-sweep-snapshot";
 
 /** The popover's corner radius (`GlassPopoverContent`). */
@@ -32,7 +33,7 @@ interface LaidOut {
 }
 
 /** What the layout shares with the frame loop. */
-export interface SweepLayoutState {
+interface SweepLayoutState {
   /** The popover's box when the pictures were last laid out, and its scale. */
   laidOut: LaidOut | null;
   /** How much of the old controls shows, fading to `OLD_GHOST`. */

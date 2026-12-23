@@ -1,3 +1,5 @@
+import { mix } from "./math";
+
 /** Small vectors for the time machine's camera and car. */
 export type Vec3 = readonly [x: number, y: number, z: number];
 
@@ -30,9 +32,6 @@ export const cross = (a: Vec3, b: Vec3): Vec3 => [
 
 export const normalize = (a: Vec3): Vec3 =>
   scale(a, 1 / (Math.hypot(...a) || 1));
-
-export const mix = (from: number, to: number, share: number) =>
-  from + (to - from) * share;
 
 export const mixVec = (a: Vec3, b: Vec3, share: number): Vec3 => [
   mix(a[0], b[0], share),

@@ -6,7 +6,7 @@ export interface Linear2D {
   d: number;
 }
 
-export interface LampShadowInput {
+interface LampShadowInput {
   /** Caster center on screen, in px. */
   center: { x: number; y: number };
   lamp: { x: number; y: number };

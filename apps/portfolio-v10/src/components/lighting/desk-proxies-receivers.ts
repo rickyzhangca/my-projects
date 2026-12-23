@@ -14,9 +14,9 @@ import {
   type ReceiverShadowQuery,
 } from "./desk-proxies-types";
 
-export const qHalf = (value: number) => Math.round(value * 2);
+const qHalf = (value: number) => Math.round(value * 2);
 
-export const qHundred = (value: number) => Math.round(value * 100);
+const qHundred = (value: number) => Math.round(value * 100);
 
 /**
  * Finds up to `MAX_RECEIVER_PROXIES` elevated desk casters whose projected

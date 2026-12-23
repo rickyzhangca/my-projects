@@ -1,10 +1,10 @@
+import { mix } from "@/lib/math";
 import type { BagSimulation } from "@/lib/swag-bag";
 import { BAG_WIDTH } from "@/lib/swag-bag";
 
 import {
   ACCELERATION_SMOOTHING,
   DRAG_TAIL_MS,
-  mix,
 } from "./swag-bag-controller-config";
 
 interface BagPointerOptions {

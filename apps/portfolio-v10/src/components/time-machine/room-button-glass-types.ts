@@ -4,7 +4,7 @@ import type { Size } from "@/lib/time-machine";
 
 export type RoomGlassButtonId = "close" | "newer" | "older";
 
-export interface RoomWindowFrame {
+interface RoomWindowFrame {
   height: number;
   radius: number;
   veilOpacity: number;
@@ -13,7 +13,7 @@ export interface RoomWindowFrame {
   y: number;
 }
 
-export interface RoomButtonFrame {
+interface RoomButtonFrame {
   /** Optional half-width in CSS px; defaults to the 56px button's radius. */
   hx?: number;
   visible: boolean;

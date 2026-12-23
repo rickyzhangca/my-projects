@@ -5,7 +5,7 @@ import { ARRIVAL, DEPARTURE, getFlameIntensity } from "@/lib/flux-charge";
 import type { Arc } from "./charge-arcs";
 import { GLARE_MS, GLOW, ORB_Y } from "./charge-config";
 import type { getRift as readRift } from "./charge-rift";
-import type { Trip } from "./flux-charge";
+import type { Trip } from "./trip";
 import type { TripTrails } from "./trip-renderer";
 
 interface GlowFrame {

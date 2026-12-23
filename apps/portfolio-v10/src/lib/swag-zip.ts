@@ -37,7 +37,6 @@ export {
   ZIP_OPEN_PULL,
   ZIP_PEEK_PULL,
   ZIP_SEGMENTS,
-  zipSegmentAt,
 } from "./swag-zip-state";
 export type { Zip } from "./swag-zip-state";
 

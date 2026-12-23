@@ -12,7 +12,7 @@ export interface RoomDark {
   poolAt: number;
 }
 
-export interface EmissionFrame {
+interface EmissionFrame {
   /** How far into its run it is, 0 parked. */
   drive: number;
   heads: number;

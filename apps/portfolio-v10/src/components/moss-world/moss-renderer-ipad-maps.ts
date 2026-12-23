@@ -10,7 +10,7 @@ const TEX_MIP_RENDER = 0x16;
  * (normal xy, roughness, metallic), all in one framing (`ipad-pro.json`). */
 const IPAD_MAP_URLS = [ipadProUrl, ipadAlbedoUrl, ipadSurfaceUrl] as const;
 
-export interface IpadMaps {
+interface IpadMaps {
   ipadAlbedoTex: GPUTexture;
   ipadChassisTex: GPUTexture;
   ipadSurfaceTex: GPUTexture;

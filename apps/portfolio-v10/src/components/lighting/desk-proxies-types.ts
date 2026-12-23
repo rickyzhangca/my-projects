@@ -30,9 +30,9 @@ export const LAMP_CAUSTIC_ATTRIBUTE = "data-lamp-caustic";
 /** Default emerald caustic tint for frosted-glass casters (`#10b981`). */
 export const DEFAULT_GLASS_CAUSTIC = [16 / 255, 185 / 255, 129 / 255] as const;
 
-export const HEX_SHORT_PATTERN = /^#([0-9a-f]{3})$/iu;
+const HEX_SHORT_PATTERN = /^#([0-9a-f]{3})$/iu;
 
-export const HEX_FULL_PATTERN = /^#([0-9a-f]{6})$/iu;
+const HEX_FULL_PATTERN = /^#([0-9a-f]{6})$/iu;
 
 /**
  * Parses a hex colour (`#rgb` or `#rrggbb`) or normalized RGB tuple (`0..1`)

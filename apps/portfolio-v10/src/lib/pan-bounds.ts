@@ -4,7 +4,7 @@ import type { FanConfig } from "@/lib/fan";
 import type { CanvasItem, CanvasSingleItem } from "@/types/canvas";
 
 /** Allowed camera positions (the transform's translate) along one axis. */
-export interface PanRange {
+interface PanRange {
   max: number;
   min: number;
 }

@@ -6,6 +6,8 @@ import {
   useRef,
 } from "react";
 
+import { clamp } from "@/lib/math";
+
 import { AMBIENT_FRAME_MS } from "./moss-cloud-cadence";
 import { useMossDockGlass } from "./moss-dock-glass";
 import { resetDeskWindowStyle as resetDeskStyle } from "./moss-flight-style";
@@ -14,7 +16,6 @@ import { useMossScreenPlace } from "./moss-screen-place";
 import { syncMossScreenLayer, syncMossStrip } from "./moss-screen-sync";
 import { syncMossTrip } from "./moss-trip-sync";
 import {
-  clamp,
   getViewportSize,
   prefersReducedMotion,
 } from "./moss-world-environment";

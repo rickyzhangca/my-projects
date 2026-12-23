@@ -2,7 +2,7 @@ import { createContext } from "react";
 
 import type { SwagItem } from "@/types/canvas";
 
-export interface SwagBagState {
+interface SwagBagState {
   /**
    * The canvas under the loose stickers, where the bag draws the strip above
    * its zip: stickers rise from the slit over the zip's back half.

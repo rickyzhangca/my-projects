@@ -3,10 +3,10 @@ import type { ButtonHTMLAttributes, CSSProperties } from "react";
 import { tw } from "@/lib/utils";
 import type { SwagItem } from "@/types/canvas";
 
-export const SWAG_TRIGGER_CLASS =
+const SWAG_TRIGGER_CLASS =
   "relative cursor-default border-0 bg-transparent p-0";
 
-export const SwagImage = ({ swag }: { swag: SwagItem }) => (
+const SwagImage = ({ swag }: { swag: SwagItem }) => (
   <img
     alt={swag.label}
     className="aspect-3/2 w-full object-contain brightness-[calc(1_-_0.16*var(--night))] contrast-[calc(1_+_0.02*var(--night))]"
@@ -29,7 +29,7 @@ const SwagNightLight = ({ far, src }: { far: number; src: string }) => (
   />
 );
 
-export interface SwagImageButtonProps extends Omit<
+interface SwagImageButtonProps extends Omit<
   ButtonHTMLAttributes<HTMLButtonElement>,
   "children" | "type"
 > {

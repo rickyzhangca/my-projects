@@ -14,7 +14,7 @@ export const PAGE_ASPECT = 1.6;
 
 export type PageWidth = (typeof PAGE_WIDTHS)[number];
 
-export interface PageLayout {
+interface PageLayout {
   /** The page's own viewport, CSS px. */
   height: number;
   /** From the page's px to its window's. */

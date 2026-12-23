@@ -14,7 +14,7 @@ import {
   linearToSrgb,
   srgbToLinear,
   toneMapLinearToSrgb,
-} from "./studio-rig-wgsl";
+} from "./studio-rig-test-helpers";
 import STUDIO_RIG_WGSL from "./studio-rig.wgsl?raw";
 
 describe("Linear-HDR sRGB conversion and Analytic AgX Punchy invariants", () => {

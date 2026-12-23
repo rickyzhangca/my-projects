@@ -1,13 +1,13 @@
 /** Normalized linear-style RGB accent color in [0, 1] used for screen/ambient glow. */
-export type MossGlowColor = readonly [r: number, g: number, b: number];
+type MossGlowColor = readonly [r: number, g: number, b: number];
 
-export interface MossImageSlide {
+interface MossImageSlide {
   kind: "image";
   label: string;
   src: string;
 }
 
-export interface MossVideoSlide {
+interface MossVideoSlide {
   kind: "video";
   label: string;
   poster?: string;
@@ -54,25 +54,6 @@ export const wrapStationIndex = (index: number, count: number): number => {
   }
   const integer = Math.trunc(index);
   return ((integer % safeCount) + safeCount) % safeCount;
-};
-
-/** Moves from `current` by `delta`, either wrapping around ends (default) or clamping. */
-export const stepStationIndex = (
-  current: number,
-  delta: number,
-  count: number,
-  wrap = true
-): number => {
-  const safeCount = normalizeCount(count);
-  if (safeCount === 0) {
-    return 0;
-  }
-  const base = Number.isFinite(current) ? Math.trunc(current) : 0;
-  const offset = Number.isFinite(delta) ? Math.trunc(delta) : 0;
-  const next = base + offset;
-  return wrap
-    ? wrapStationIndex(next, safeCount)
-    : clampStationIndex(next, safeCount);
 };
 
 /** Clamps a slide index into `[0, slideCount - 1]`. */

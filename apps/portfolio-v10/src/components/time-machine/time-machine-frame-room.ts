@@ -1,5 +1,6 @@
 import type { RefObject } from "react";
 
+import { smoothstep } from "@/lib/math";
 import {
   getWindowRect,
   type TimelineGeometry,
@@ -9,7 +10,6 @@ import {
 import { type Journey, watchFire } from "./journey/journey";
 import { getJourneyLayer } from "./journey/layer";
 import { getRoomSpace, loadRoomSpace } from "./room-space";
-import { smoothstep } from "./time-machine-constants";
 import type { FrameEnv, FrameValues } from "./time-machine-frame-types";
 import { getPushedRect } from "./time-machine-helpers";
 

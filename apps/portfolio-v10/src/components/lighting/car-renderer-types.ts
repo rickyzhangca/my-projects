@@ -11,7 +11,7 @@ export interface CarMaps {
   surface: string;
 }
 
-export interface CarFrame {
+interface CarFrame {
   /** Whether the car draws its wide z = 0 body shadow itself. */
   drawBodyShadow: boolean;
   /** The car's own lights, in canvas local px. */

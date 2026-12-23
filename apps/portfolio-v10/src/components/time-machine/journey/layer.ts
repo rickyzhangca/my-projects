@@ -18,7 +18,7 @@ import { UNITS } from "./units";
 /** The slice shows the row's pages sharply for a moment before they are it. */
 const PAGE = { height: 640, width: 1024 };
 
-export interface JourneyLayer {
+interface JourneyLayer {
   canvas: HTMLCanvasElement;
   clear: () => void;
   draw: (frame: LayerFrame) => void;

@@ -12,7 +12,7 @@ import type { createChargeScene } from "./charge-scene";
 import type { createShade } from "./charge-shade";
 import type { ChargeState } from "./charge-state";
 import type { createDeskParting } from "./desk-parting";
-import type { Trip } from "./flux-charge";
+import type { Trip } from "./trip";
 
 interface LifecycleDependencies {
   assets: ReturnType<typeof createChargeAssets>;

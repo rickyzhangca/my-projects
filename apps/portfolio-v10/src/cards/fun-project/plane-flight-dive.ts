@@ -1,3 +1,4 @@
+import { clamp, smoothstep, smoothstep01 } from "@/lib/math";
 import { mossTrip } from "@/lib/moss-trip";
 import { createDescent } from "@/lib/plane-descent";
 import {
@@ -6,12 +7,11 @@ import {
   type ViewportSize,
 } from "@/lib/plane-flight";
 import { TOUCHDOWN_T } from "@/lib/plane-flight-landing";
-import { angleDelta, clamp, smoothstep } from "@/lib/plane-flight-math";
+import { angleDelta } from "@/lib/plane-flight-math";
 import { getFromScreen, toScreen } from "@/lib/plane-flight-path";
 import { PLANE_LANDING_TAIL_MS } from "@/lib/plane-flight-poses";
 import { getSkyLight } from "@/lib/plane-sky";
 
-import { smoothstep01 } from "./plane-flight-overlay-support";
 import type { FlightStep } from "./plane-flight-overlay-types";
 
 const MIN_DIVE_MS = 700;

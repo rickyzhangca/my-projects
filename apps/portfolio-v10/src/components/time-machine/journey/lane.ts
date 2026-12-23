@@ -1,5 +1,5 @@
 import type { LaneItem, LaneWay } from "@/lib/desk-lane";
-import { mix } from "@/lib/space";
+import { mix } from "@/lib/math";
 
 import { CAR, type Script } from "./script";
 import { PHOTO, type Track } from "./track";
@@ -16,7 +16,7 @@ const NEARLY = 0.45;
 /** Sliding, it slows to a stop. */
 const SLIDE_POWER = 2.4;
 
-export interface LaneTimes {
+interface LaneTimes {
   /** When the nose gets to it, ms; -Infinity where it is aside already. */
   comesMs: number;
   /** When the tail is past it, ms; Infinity where the car stays. */

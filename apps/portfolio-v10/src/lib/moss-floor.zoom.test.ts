@@ -4,8 +4,7 @@ import {
   getDefaultMossCamera,
   getMossCameraScale,
   hitTestMossIpadScreen,
-  type MossFloorV3Manifest,
-  panMossCameraByScreenDelta,
+  type MossFloor,
   toIpadLocal,
   viewportToWorld,
   zoomMossCameraAtPoint,
@@ -54,27 +53,6 @@ describe("moss floor v3 geometry & camera", () => {
     );
   });
 
-  it("pans 1:1 with pointer screen deltas and stops cleanly at world edges", () => {
-    const vw = 1440;
-    const vh = 860;
-    const start = getDefaultMossCamera(vw, vh, FLOOR);
-    const scale = getMossCameraScale(start, vw, vh, FLOOR);
-    const panned = panMossCameraByScreenDelta(start, 100, -60, vw, vh, FLOOR);
-    expect(panned.centerX).toBeCloseTo(start.centerX - 100 / scale);
-    expect(panned.centerY).toBeCloseTo(start.centerY + 60 / scale);
-
-    const clamped = panMossCameraByScreenDelta(
-      start,
-      50_000,
-      50_000,
-      vw,
-      vh,
-      FLOOR
-    );
-    expect(clamped.centerX).toBeCloseTo(vw / (2 * scale));
-    expect(clamped.centerY).toBeCloseTo(vh / (2 * scale));
-  });
-
   it("hit-tests the rotated iPad Pro screen including its rounded corners", () => {
     // Centre of the iPad maps to (0.5, 0.5).
     const centerHit = hitTestMossIpadScreen(FLOOR.ipad.x, FLOOR.ipad.y, FLOOR);
@@ -88,7 +66,7 @@ describe("moss floor v3 geometry & camera", () => {
     ).toBeNull();
 
     // Test 90-degree rotation local frame & rounded corner rejection.
-    const rotated: MossFloorV3Manifest = {
+    const rotated: MossFloor = {
       ...FLOOR,
       ipad: {
         ...FLOOR.ipad,

@@ -19,9 +19,6 @@ import type {
 import { setFrameUniforms } from "./swag-bag-renderer-uniforms";
 
 export type {
-  BagFolds,
-  BagFrame,
-  BagMaps,
   BagLight,
   BagPrint,
   SwagBagRenderer,

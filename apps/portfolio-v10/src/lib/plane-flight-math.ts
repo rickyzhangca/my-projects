@@ -1,16 +1,9 @@
+import { clamp } from "./math";
 import { PLANE_REST_ROTATE_DEG } from "./origami-plane";
 
-export const DEG = Math.PI / 180;
+const DEG = Math.PI / 180;
 export const REST_YAW_RAD = PLANE_REST_ROTATE_DEG * DEG;
 export const POSE_EPSILON = 1e-4;
-
-export const clamp = (value: number, min: number, max: number): number =>
-  Math.min(max, Math.max(min, value));
-
-export const smoothstep = (edge0: number, edge1: number, x: number): number => {
-  const t = clamp((x - edge0) / (edge1 - edge0), 0, 1);
-  return t * t * (3 - 2 * t);
-};
 
 export interface Waypoint3D {
   readonly x: number;

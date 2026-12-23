@@ -1,4 +1,5 @@
-import { ease, mix } from "@/lib/space";
+import { mix } from "@/lib/math";
+import { ease } from "@/lib/space";
 
 /** Along each tyre's track, a stretch that burns as one is this long, metres. */
 export const FLAME_GAP = 0.36;
@@ -29,7 +30,7 @@ const drift = (at: number) => {
   return mix(hash(from), hash(from + 1), ease(0, 1, at - from));
 };
 
-export interface Burn {
+interface Burn {
   /** How hot what is left on the ground glows, 0 to 1. */
   ember: number;
   /** How well fed the flames are, 0 to 1: under about 0.3 they burn blue. */

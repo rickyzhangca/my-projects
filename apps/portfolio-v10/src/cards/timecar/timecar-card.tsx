@@ -16,9 +16,9 @@ import { hoverOnly } from "@/hooks/use-touch-input";
 import { AnalyticsEvents, track } from "@/lib/analytics";
 import { tw } from "@/lib/utils";
 
-import type { Trip } from "./flux-charge";
 import { type FluxChargeType, loadFluxCharge } from "./load-flux-charge";
 import { TimecarBody } from "./timecar-body";
+import type { Trip } from "./trip";
 import { useTimecarTrip } from "./use-timecar-trip";
 import { useWarmInView } from "./use-warm-in-view";
 

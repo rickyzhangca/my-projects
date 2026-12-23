@@ -1,4 +1,5 @@
 import { syncPausedLampNow } from "@/components/lighting/desk-lamp";
+import { clamp } from "@/lib/math";
 import {
   getMossFlightDuration,
   getMossFlightPose,
@@ -12,7 +13,6 @@ import {
   resetHudFlightStyle,
 } from "./moss-flight-style";
 import {
-  clamp,
   computeAscentZ,
   computeDeskTransform,
   computePierceMist,

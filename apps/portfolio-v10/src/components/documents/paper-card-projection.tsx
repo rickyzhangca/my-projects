@@ -26,8 +26,6 @@ import {
 import { PaperNightEdge } from "./paper-card-projection-edge";
 import { usePaperLabelCorrection } from "./paper-card-projection-label";
 
-export { COMPACT_PAPER_PREVIEW_INSET } from "./paper-card-projection-config";
-
 export function PaperCardProjection({
   children,
   covered = false,

@@ -70,7 +70,7 @@ export const drawPriority = (
 };
 
 /** What the last draw of a surface was made from. */
-export interface DrawnState {
+interface DrawnState {
   at: number;
   glow: number;
   nocturne: number;

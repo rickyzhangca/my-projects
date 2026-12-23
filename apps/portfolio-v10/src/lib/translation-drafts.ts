@@ -8,7 +8,7 @@
 // Relative, so the Node content tooling can import this module too.
 import type { ArticleLocale } from "../types/article";
 
-export interface TranslationDraftChunk {
+interface TranslationDraftChunk {
   /** Final Chinese text of this chunk, punctuation included. */
   cn: string;
   /** Other ways the Chinese could say it, for the drafting flicker. */
@@ -42,7 +42,7 @@ export function normalizeDraftText(text: string) {
 }
 
 /** Joins chunk texts the way each language spaces its words. */
-export function joinChunks(locale: ArticleLocale, parts: readonly string[]) {
+function joinChunks(locale: ArticleLocale, parts: readonly string[]) {
   return locale === "cn"
     ? parts.join("")
     : parts

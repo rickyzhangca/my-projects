@@ -1,9 +1,8 @@
+import { clamp, mix, smoothstep } from "./math";
 import {
   angleDelta,
-  clamp,
   evalCatmullRom,
   REST_YAW_RAD,
-  smoothstep,
   type Waypoint3D,
 } from "./plane-flight-math";
 import type { ScreenPoint, ViewportSize } from "./plane-flight-types";
@@ -22,7 +21,6 @@ const LEAST_TURN = Math.PI * 0.95;
 const FULL_SECONDS = 4.2;
 const TURN_STEP = Math.PI * 0.12;
 
-const mix = (a: number, b: number, share: number) => a + (b - a) * share;
 const toPoint = (x: number, y: number): Waypoint3D => ({ x, y, z: 0 });
 
 /** Where `value` falls in a rising table, in entries. */
@@ -65,7 +63,7 @@ const getLastTurn = (target: ScreenPoint, { height, width }: ViewportSize) => {
  * left to turn goes once more round, or it would hang about there until the
  * camera caught up.
  */
-export const getDescentWaypoints = (
+const getDescentWaypoints = (
   from: ScreenPoint,
   target: ScreenPoint,
   viewport: ViewportSize,

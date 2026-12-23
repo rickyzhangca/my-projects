@@ -1,8 +1,8 @@
 import { useLayoutEffect, useRef } from "react";
 
 /** The bubble's corner radius, and the pointer's width and height, in px. */
-export const LABEL_RADIUS = 10;
-export const POINTER_WIDTH = 14;
+const LABEL_RADIUS = 10;
+const POINTER_WIDTH = 14;
 export const POINTER_HEIGHT = 7;
 
 /**
@@ -11,7 +11,7 @@ export const POINTER_HEIGHT = 7;
  * lets one glass layer fill both, so they blur one backdrop and meet with no
  * seam.
  */
-export const getLabelPath = (width: number, height: number) => {
+const getLabelPath = (width: number, height: number) => {
   const r = LABEL_RADIUS;
   const bottom = height - POINTER_HEIGHT;
   const mid = width / 2;

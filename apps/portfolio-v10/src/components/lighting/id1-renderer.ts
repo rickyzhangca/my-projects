@@ -151,4 +151,3 @@ export const attachId1 = async (
     },
   };
 };
-export type { Id1Frame, Id1Surface } from "./id1-renderer-types";

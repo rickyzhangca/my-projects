@@ -21,7 +21,7 @@ import {
 // Shared GPUDevice resources (compiled pipelines + Cycles maps)
 // ---------------------------------------------------------------------------
 
-export const createPassPipeline = (
+const createPassPipeline = (
   device: GPUDevice,
   module: GPUShaderModule,
   entryPoint: string,

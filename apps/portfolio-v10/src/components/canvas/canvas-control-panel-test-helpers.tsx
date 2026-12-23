@@ -32,7 +32,7 @@ export const renderPanel = (mode: "lamp" | "nocturne") => {
   return store;
 };
 
-export const RESET_NAME = /^Reset /u;
+const RESET_NAME = /^Reset /u;
 
 /** The visible tab's Reset; the hidden tab's sits inert beside it. */
 export const resetButton = () =>

@@ -1,4 +1,4 @@
-export interface WindowLightProps {
+interface WindowLightProps {
   registerRim: (element: SVGSVGElement | null) => void;
   registerVeil: (element: HTMLDivElement | null) => void;
   /** The rim's units: the window's world px, or the present's screen px. */

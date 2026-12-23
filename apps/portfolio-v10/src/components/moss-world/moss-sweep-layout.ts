@@ -4,14 +4,15 @@ import type {
 } from "@my-projects/liquid-glass/glass-wave-model";
 import type { WaveRenderer } from "@my-projects/liquid-glass/glass-wave-renderer";
 
+import { clamp } from "@/lib/math";
+
 import {
-  clamp,
   MAX_WAVE_DPR,
   PHONE_AREA,
   VIEWPORT_CORNER_PX,
 } from "./moss-sweep-shared";
 
-export interface SweepLayoutContext {
+interface SweepLayoutContext {
   beforeScreen: TexImageSource | null | undefined;
   canvas: HTMLCanvasElement;
   getCurrentAfter: () => TexImageSource | null;
@@ -23,7 +24,7 @@ export interface SweepLayoutContext {
   style: WaveStyle;
 }
 
-export interface SweepLayout {
+interface SweepLayout {
   heightPt: number;
   k: number;
   source: Rect;

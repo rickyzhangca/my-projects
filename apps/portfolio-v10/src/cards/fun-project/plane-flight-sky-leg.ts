@@ -1,3 +1,4 @@
+import { smoothstep } from "@/lib/math";
 import { mossTrip } from "@/lib/moss-trip";
 import {
   CIRCUIT_POINTS,
@@ -12,7 +13,7 @@ import type {
   ScreenPoint,
   ViewportSize,
 } from "@/lib/plane-flight";
-import { smoothstep, type Waypoint3D } from "@/lib/plane-flight-math";
+import type { Waypoint3D } from "@/lib/plane-flight-math";
 import { samplePlanePath, toScreen } from "@/lib/plane-flight-path";
 import {
   getTakeoffExitRate,

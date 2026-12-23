@@ -3,7 +3,6 @@ export {
   STACK_FLIGHT_MS,
   STACK_RETURN_MS,
   type StackFlight,
-  type StackFlightPath,
 } from "./animation-stack-constants";
 export {
   getSpringCrossingTime,

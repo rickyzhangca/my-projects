@@ -11,7 +11,7 @@ import {
 import { getChargeBounds } from "./charge-bounds";
 import { GLARE_MS, SKID_FADE_MS } from "./charge-config";
 import type { getRift } from "./charge-rift";
-import type { Trip } from "./flux-charge";
+import type { Trip } from "./trip";
 import type { TripFrame, TripTrails } from "./trip-renderer";
 
 export interface Trail {

@@ -5,7 +5,6 @@ export {
   PAPER,
   PORTRAIT_PRINT,
   type PrintLayout,
-  type PrintRect,
   UNDRAWN,
 } from "./sheet-art-layout";
 export { drawFrontPrint, drawScaleBar } from "./sheet-art-front";

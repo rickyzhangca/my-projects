@@ -14,7 +14,7 @@ export interface BadgeShape {
   rim: number;
 }
 
-export interface BadgeFrame {
+interface BadgeFrame {
   /** Photo indices on the front and back faces. */
   back: number;
   /** Whether the shader draws the badge's own z = 0 desk shadow. */

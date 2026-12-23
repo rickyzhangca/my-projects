@@ -7,7 +7,7 @@ import { WindowLight } from "./time-machine-window-light";
 import { useDarkSystem } from "./version-screenshot";
 import { getScreenshot, type PortfolioVersion } from "./versions";
 
-export interface VersionWindowProps {
+interface VersionWindowProps {
   hasFrame: boolean;
   /** Position on the timeline; the present is 0. */
   index: number;

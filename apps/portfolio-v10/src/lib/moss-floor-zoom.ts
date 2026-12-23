@@ -1,14 +1,13 @@
+import { clamp } from "./math";
 import {
-  clamp,
   clampMossCamera,
   getBaseMossScale,
   getMinMossZoom,
-  getMossCameraScale,
   MOSS_MAX_ZOOM,
   safeDim,
 } from "./moss-floor-camera";
 import { MOSS_FLOOR } from "./moss-floor-manifest";
-import type { MossCamera, MossFloorV3Manifest } from "./moss-floor-types";
+import type { MossCamera, MossFloor } from "./moss-floor-types";
 
 /**
  * Focal-point zoom: keeps the world point currently under `(cursorX, cursorY)`
@@ -22,7 +21,7 @@ export const zoomMossCameraAtPoint = (
   cursorY: number,
   viewportWidth: number,
   viewportHeight: number,
-  floor: MossFloorV3Manifest = MOSS_FLOOR
+  floor: MossFloor = MOSS_FLOOR
 ): MossCamera => {
   const vw = safeDim(viewportWidth);
   const vh = safeDim(viewportHeight);
@@ -48,33 +47,6 @@ export const zoomMossCameraAtPoint = (
     { centerX: nextCenterX, centerY: nextCenterY, zoom: targetZoom },
     vw,
     vh,
-    floor
-  );
-};
-
-/** Pans the camera by a pointer drag delta in CSS px, clamped to world bounds. */
-export const panMossCameraByScreenDelta = (
-  camera: MossCamera,
-  deltaScreenX: number,
-  deltaScreenY: number,
-  viewportWidth: number,
-  viewportHeight: number,
-  floor: MossFloorV3Manifest = MOSS_FLOOR
-): MossCamera => {
-  const scale = getMossCameraScale(
-    camera,
-    viewportWidth,
-    viewportHeight,
-    floor
-  );
-  return clampMossCamera(
-    {
-      centerX: camera.centerX - deltaScreenX / scale,
-      centerY: camera.centerY - deltaScreenY / scale,
-      zoom: camera.zoom,
-    },
-    viewportWidth,
-    viewportHeight,
     floor
   );
 };

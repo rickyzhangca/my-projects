@@ -1,5 +1,4 @@
-const clamp = (value: number, min: number, max: number) =>
-  Math.min(Math.max(value, min), max);
+import { clamp } from "@/lib/math";
 
 // ---------------------------------------------------------------------------
 // Reference Linear-HDR / sRGB / Analytic AgX Punchy helpers (exact JS mirror
@@ -28,13 +27,13 @@ const AGX_PUNCHY_SATURATION = 1.14;
 const AGX_PUNCHY_POWER = 1.08;
 
 /** Exact piecewise IEC 61966-2-1 sRGB-to-linear transfer for one channel. */
-export const srgbToLinearChannel = (c: number): number => {
+const srgbToLinearChannel = (c: number): number => {
   const x = Math.max(c, 0);
   return x <= 0.040_45 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
 };
 
 /** Exact piecewise IEC 61966-2-1 linear-to-sRGB transfer for one channel. */
-export const linearToSrgbChannel = (c: number): number => {
+const linearToSrgbChannel = (c: number): number => {
   const x = clamp(c, 0, 1);
   return x <= 0.003_130_8 ? x * 12.92 : 1.055 * x ** (1 / 2.4) - 0.055;
 };

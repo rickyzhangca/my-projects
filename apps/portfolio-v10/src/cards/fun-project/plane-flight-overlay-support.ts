@@ -10,13 +10,6 @@ export const REST_SIN = Math.sin(REST_YAW_RAD);
 export const IDENTITY_LINEAR = { a: 1, b: 0, c: 0, d: 1 } as const;
 export const NO_SHADOWS: readonly LocalShadowProxy[] = [];
 
-export const clamp01 = (value: number): number =>
-  Math.min(1, Math.max(0, value));
-export const smoothstep01 = (value: number): number => {
-  const t = clamp01(value);
-  return t * t * (3 - 2 * t);
-};
-
 export const measureElementCenter = (
   el: HTMLElement | null,
   fallback: ScreenPoint

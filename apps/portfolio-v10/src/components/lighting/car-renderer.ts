@@ -157,4 +157,4 @@ export const attachCar = async (
   };
 };
 export { packPrtStrip } from "./car-renderer-textures";
-export type { CarFrame, CarMaps, CarSurface } from "./car-renderer-types";
+export type { CarMaps } from "./car-renderer-types";

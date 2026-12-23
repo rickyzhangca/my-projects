@@ -57,11 +57,7 @@ export const toScreen = (
 });
 
 /** The world point under a screen point. */
-export const toWorld = (
-  viewport: Size,
-  camera: Camera,
-  point: Point
-): Point => ({
+const toWorld = (viewport: Size, camera: Camera, point: Point): Point => ({
   x: camera.x + (point.x - viewport.width / 2) / camera.scale,
   y: camera.y + (point.y - viewport.height / 2) / camera.scale,
 });

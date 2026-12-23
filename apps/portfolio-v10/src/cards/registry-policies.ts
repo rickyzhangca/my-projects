@@ -5,7 +5,7 @@
 /**
  * How a card responds to click/activation
  */
-export type ActivationType =
+type ActivationType =
   | "none" // No activation behavior
   | "open-modal" // Opens a modal (resume, about)
   | "toggle-focus"; // Toggles focused state (street map)
@@ -13,7 +13,7 @@ export type ActivationType =
 /**
  * How a card responds to drag interactions
  */
-export type DragPolicy =
+type DragPolicy =
   | "full" // Entire card is draggable
   | "handle" // Only a specific handle is draggable
   | "none"; // Card is not draggable

@@ -39,7 +39,7 @@ uniform vec3 uKeyPos;
 uniform vec3 uKeyColor;
 uniform vec3 uEnvTint;
 uniform vec3 uAmbient;
-// The dark studio's horizon tube (studio-rig-wgsl.ts), in local px:
+// The dark studio's horizon tube (studio-rig.wgsl), in local px:
 // xyz its two ends, w of A the night mix, w of B the glow.
 uniform vec4 uStripA;
 uniform vec4 uStripB;

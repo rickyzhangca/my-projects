@@ -185,8 +185,4 @@ export const attachBadge = async (
     },
   };
 };
-export type {
-  BadgeFrame,
-  BadgeShape,
-  BadgeSurface,
-} from "./badge-renderer-types";
+export type { BadgeShape, BadgeSurface } from "./badge-renderer-types";

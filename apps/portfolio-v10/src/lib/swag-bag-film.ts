@@ -1,3 +1,4 @@
+import { clamp } from "./math";
 import { blurField, isFreeCell, isStickerVisible } from "./swag-bag-confine";
 import {
   BAG_POCKET,
@@ -10,7 +11,6 @@ import {
   FINGER_REACH,
   PILE_BLUR_CELLS,
 } from "./swag-bag-constants";
-import { clamp } from "./swag-bag-math";
 import type { BagFinger, BagSticker } from "./swag-bag-types";
 
 /** Which film cells can lift: inside the seals, below the zip. */

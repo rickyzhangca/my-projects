@@ -1,3 +1,5 @@
+import { easeOutCubic } from "@/lib/math";
+
 import {
   areLampShadowsHeld,
   getEffectiveLampHeight,
@@ -16,7 +18,6 @@ import {
 } from "./desk-shadow-plane-casters";
 import {
   CASTER_FLOATS,
-  easeOutCubic,
   FADE_IN_MS,
   HEADER_FLOATS,
   MAX_PLANE_DIM,
@@ -26,7 +27,7 @@ import {
 import { drawQuad, type Gpu } from "./gpu";
 import { enqueueGpuDraw } from "./lit-surface";
 
-export interface ShadowPlaneUpdateInput {
+interface ShadowPlaneUpdateInput {
   abort: AbortController;
   buffer: GPUBuffer;
   canvas: HTMLCanvasElement;

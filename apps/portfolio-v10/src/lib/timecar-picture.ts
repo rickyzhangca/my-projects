@@ -24,7 +24,7 @@ interface Placement {
   width: number;
 }
 
-export interface TimecarPicture {
+interface TimecarPicture {
   canvas: OffscreenCanvas;
   /** Goes up whenever the picture changes. */
   version: number;

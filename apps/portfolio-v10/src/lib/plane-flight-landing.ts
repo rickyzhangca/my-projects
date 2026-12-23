@@ -1,9 +1,5 @@
-import {
-  angleDelta,
-  clamp,
-  REST_YAW_RAD,
-  smoothstep,
-} from "./plane-flight-math";
+import { clamp, smoothstep } from "./math";
+import { angleDelta, REST_YAW_RAD } from "./plane-flight-math";
 import type { Waypoint3D } from "./plane-flight-math";
 import {
   getFromScreen,

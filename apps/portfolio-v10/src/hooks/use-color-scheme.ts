@@ -10,7 +10,7 @@ import {
 } from "@/lib/color-scheme";
 
 /** Whether the system asks for dark; false where it cannot be asked. */
-export const prefersDarkScheme = () =>
+const prefersDarkScheme = () =>
   typeof window !== "undefined" &&
   typeof window.matchMedia === "function" &&
   window.matchMedia(DARK_SCHEME_QUERY).matches;

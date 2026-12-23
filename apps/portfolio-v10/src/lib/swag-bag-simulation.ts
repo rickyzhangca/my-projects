@@ -1,3 +1,4 @@
+import { clamp } from "./math";
 import { zipGapAtIn } from "./swag-bag-confine";
 import {
   RELAX_SWEEPS,
@@ -9,7 +10,6 @@ import {
   PILE_LIFT_RATE,
 } from "./swag-bag-constants";
 import { createFilmSolver } from "./swag-bag-film-solver";
-import { clamp } from "./swag-bag-math";
 import { stepBagSticker, toRealStep } from "./swag-bag-sticker-step";
 import {
   createBagStickers,

@@ -15,7 +15,7 @@ import { STOPPED_MS } from "@/lib/flux-charge";
 import { getPictureScale, recordTimecar } from "@/lib/timecar-picture";
 import { offerTimecar } from "@/lib/timecar-rider";
 
-import type { Trip } from "./flux-charge";
+import type { Trip } from "./trip";
 
 /** Without a time machine to open, the car comes back on its own. */
 const RETURN_WITHOUT_TIME_MACHINE_MS = 1200;

@@ -7,8 +7,9 @@ import {
 } from "@my-projects/liquid-glass/glass-wave-model";
 import type { DotBuffer } from "@my-projects/liquid-glass/glass-wave-renderer";
 
+import { clamp } from "@/lib/math";
+
 import {
-  clamp,
   DAY_COLORS,
   NIGHT_COLORS,
   paletteOf,

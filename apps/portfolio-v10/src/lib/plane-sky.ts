@@ -1,3 +1,4 @@
+import { smoothstep } from "./math";
 import type { ScreenBox } from "./moss-trip";
 import {
   CIRCUIT_POINTS,
@@ -5,7 +6,7 @@ import {
   getCircuit,
   getCircuitPoint,
 } from "./plane-circuit";
-import { smoothstep, type Waypoint3D } from "./plane-flight-math";
+import type { Waypoint3D } from "./plane-flight-math";
 import { getFromScreen } from "./plane-flight-path";
 import type { ViewportSize } from "./plane-flight-types";
 

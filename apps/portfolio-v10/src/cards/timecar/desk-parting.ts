@@ -4,7 +4,7 @@ import { type LaneItem, type LaneWay, offerDeskLane } from "@/lib/desk-lane";
 
 import { type PartedItem, setSince } from "./desk-parting-items";
 import { createPartedSet } from "./desk-parting-set";
-import type { Trip } from "./flux-charge";
+import type { Trip } from "./trip";
 
 /** The charge at which what is in the way is thrown clear of it. */
 const KICK_LEVEL = 0.18;

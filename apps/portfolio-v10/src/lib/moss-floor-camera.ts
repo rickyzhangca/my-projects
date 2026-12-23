@@ -1,8 +1,9 @@
+import { clamp } from "./math";
 import { MOSS_FLOOR } from "./moss-floor-manifest";
-import type { MossCamera, MossFloorV3Manifest } from "./moss-floor-types";
+import type { MossCamera, MossFloor } from "./moss-floor-types";
 
 /** Below this CSS width the iPad fills the width rather than the height. */
-export const MOSS_NARROW_VIEWPORT = 900;
+const MOSS_NARROW_VIEWPORT = 900;
 /**
  * Resting world span on desktop: the iPad (704 × 539 world px) carries the
  * screenshot, the project's text and the dock on its screen, so it fills most
@@ -17,21 +18,18 @@ const NARROW_FIT_HEIGHT = 820;
 export const MOSS_WIDE_ANCHOR = { x: 0.5, y: 0.465 } as const;
 export const MOSS_NARROW_ANCHOR = { x: 0.5, y: 0.45 } as const;
 /** Minimum allowed zoom floor (further raised if aspect ratio needs more to cover the world). */
-export const MOSS_MIN_ZOOM_FLOOR = 0.66;
+const MOSS_MIN_ZOOM_FLOOR = 0.66;
 /** Maximum allowed zoom multiplier over `getBaseMossScale`. */
 export const MOSS_MAX_ZOOM = 1.45;
-
-export const clamp = (value: number, min: number, max: number): number =>
-  Math.min(max, Math.max(min, value));
 
 export const safeDim = (value: number): number =>
   Number.isFinite(value) && value > 0 ? value : 1;
 
 /** Minimum CSS px per world px required so the viewport never exceeds world bounds. */
-export const getMinCoverScale = (
+const getMinCoverScale = (
   viewportWidth: number,
   viewportHeight: number,
-  floor: MossFloorV3Manifest = MOSS_FLOOR
+  floor: MossFloor = MOSS_FLOOR
 ): number => {
   const vw = safeDim(viewportWidth);
   const vh = safeDim(viewportHeight);
@@ -47,7 +45,7 @@ export const getMinCoverScale = (
 export const getBaseMossScale = (
   viewportWidth: number,
   viewportHeight: number,
-  floor: MossFloorV3Manifest = MOSS_FLOOR
+  floor: MossFloor = MOSS_FLOOR
 ): number => {
   const vw = safeDim(viewportWidth);
   const vh = safeDim(viewportHeight);
@@ -62,7 +60,7 @@ export const getBaseMossScale = (
 export const getMinMossZoom = (
   viewportWidth: number,
   viewportHeight: number,
-  floor: MossFloorV3Manifest = MOSS_FLOOR
+  floor: MossFloor = MOSS_FLOOR
 ): number => {
   const baseScale = getBaseMossScale(viewportWidth, viewportHeight, floor);
   const minCover = getMinCoverScale(viewportWidth, viewportHeight, floor);
@@ -78,7 +76,7 @@ export const getMossCameraScale = (
   camera: MossCamera,
   viewportWidth: number,
   viewportHeight: number,
-  floor: MossFloorV3Manifest = MOSS_FLOOR
+  floor: MossFloor = MOSS_FLOOR
 ): number =>
   camera.zoom * getBaseMossScale(viewportWidth, viewportHeight, floor);
 
@@ -87,7 +85,7 @@ export const clampMossCamera = (
   camera: MossCamera,
   viewportWidth: number,
   viewportHeight: number,
-  floor: MossFloorV3Manifest = MOSS_FLOOR
+  floor: MossFloor = MOSS_FLOOR
 ): MossCamera => {
   const vw = safeDim(viewportWidth);
   const vh = safeDim(viewportHeight);
@@ -118,7 +116,7 @@ export const clampMossCamera = (
 export const getDefaultMossCamera = (
   viewportWidth: number,
   viewportHeight: number,
-  floor: MossFloorV3Manifest = MOSS_FLOOR
+  floor: MossFloor = MOSS_FLOOR
 ): MossCamera => {
   const vw = safeDim(viewportWidth);
   const vh = safeDim(viewportHeight);

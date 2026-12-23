@@ -1,3 +1,4 @@
+import { clamp } from "./math";
 import { confineSticker } from "./swag-bag-confine";
 import {
   BAG_WIDTH,
@@ -9,7 +10,7 @@ import {
   REST_SPEED,
   PILE_LIFT_LAG,
 } from "./swag-bag-constants";
-import { degrees, clamp } from "./swag-bag-math";
+import { degrees } from "./swag-bag-math";
 import { getPileLift, getBagPileSlots } from "./swag-bag-pile";
 import type { BagSticker } from "./swag-bag-types";
 

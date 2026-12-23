@@ -1,3 +1,4 @@
+import { clamp } from "./math";
 import {
   BAG_BOTTOM_SEAL,
   BAG_HEIGHT,
@@ -10,7 +11,6 @@ import {
   FILM_COLS,
   FILM_ROWS,
 } from "./swag-bag-constants";
-import { clamp } from "./swag-bag-math";
 import type { BagSticker } from "./swag-bag-types";
 import { sampleZipProfile } from "./swag-zip";
 

@@ -1,3 +1,4 @@
+import { smoothstep } from "@/lib/math";
 import { LABEL_SPACE_PX } from "@/lib/time-machine";
 
 import {
@@ -5,7 +6,6 @@ import {
   DEPTH_LAYERS,
   DEPTH_YAW,
   SQUARED_YAW,
-  smoothstep,
 } from "./time-machine-constants";
 import type { FrameEnv, FrameValues } from "./time-machine-frame-types";
 

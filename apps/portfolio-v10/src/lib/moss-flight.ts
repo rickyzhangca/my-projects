@@ -42,7 +42,7 @@ export const MOSS_FLIGHT_IPAD_CLOUD =
 export const requestsMossClassicFlight = (search: string) =>
   new URLSearchParams(search).get("moss-flight") === "classic";
 
-export type MossFlightDirection = "ascent" | "descent";
+type MossFlightDirection = "ascent" | "descent";
 
 // Departures kick in at once (quarter sine) so a click answers immediately;
 // arrivals ease to rest with no jolt (raised cosine).

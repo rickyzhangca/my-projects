@@ -8,7 +8,7 @@ import {
 } from "./language-morph-types";
 import { easeInOut, languageTag } from "./translation-animator";
 
-export function landBlock(block: RunningBlock) {
+function landBlock(block: RunningBlock) {
   block.landed = true;
   block.element.replaceChildren(...block.restore);
   block.element.style.removeProperty("line-height");

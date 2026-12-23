@@ -1,3 +1,5 @@
+import { smoothstep01 } from "@/lib/math";
+
 import { STOCK_LOOK } from "../desk-item-stock";
 import type { DeskItem } from "../desk-items";
 import type { Track } from "./track";
@@ -105,11 +107,6 @@ export const buildItemSolids = (items: readonly DeskItem[]) => {
   };
 };
 
-const smooth = (t: number) => {
-  const s = Math.min(1, Math.max(0, t));
-  return s * s * (3 - 2 * s);
-};
-
 /** How high the car's tyres stand on what lies at `at` along its road, px. */
 export const getRide = (
   items: readonly DeskItem[],
@@ -124,7 +121,10 @@ export const getRide = (
     const across = Math.abs(cy - origin[1]) - reachY;
     if (hasSides && across < LANE_HALF * carScale) {
       const outside = Math.abs(cx - (origin[0] - at)) - reachX;
-      ride = Math.max(ride, top * smooth(1 - outside / (CLIMB * carScale)));
+      ride = Math.max(
+        ride,
+        top * smoothstep01(1 - outside / (CLIMB * carScale))
+      );
     }
   }
   return ride;

@@ -27,30 +27,15 @@ export type {
   TimecarCardContent,
 } from "./registry-content-extra";
 export type {
-  AboutCardInstance,
   ArticleCardInstance,
-  BaseCardInstance,
-  CardContentByKind,
-  CardDefinition,
   CardInstance,
-  CardKind,
   CoverCardInstance,
   FolderCoverCardInstance,
   FunProjectCardInstance,
-  Id1CardInstance,
-  ProfilePicCardInstance,
   ProjectCardInstance,
-  ResumeCardInstance,
   StickyNoteCardInstance,
-  StreetmapCardInstance,
   SwagCoverCardInstance,
-  TimecarCardInstance,
 } from "./registry-instances";
-export type {
-  ActivationType,
-  DragPolicy,
-  InteractionPolicy,
-} from "./registry-policies";
 
 // ============================================================================
 // Card Registry

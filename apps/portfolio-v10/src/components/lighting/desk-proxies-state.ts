@@ -1,15 +1,12 @@
 import type { DeskCasterState, DeskProxy } from "./desk-proxies-types";
 
-export const registeredCasters = new Map<
-  HTMLElement,
-  () => DeskCasterState | null
->();
+const registeredCasters = new Map<HTMLElement, () => DeskCasterState | null>();
 
-export const liveHeights = new WeakMap<HTMLElement, number>();
+const liveHeights = new WeakMap<HTMLElement, number>();
 
 export let currentProxies: DeskProxy[] = [];
 
-export let planeReady = false;
+let planeReady = false;
 
 /** Records a caster's smoothed live topZ (in local px) for receiver queries. */
 export const setLiveCasterHeight = (
@@ -51,9 +48,9 @@ export interface DeskProxiesCamera {
   top: number;
 }
 
-export let measuredProxies: DeskProxy[] = [];
+let measuredProxies: DeskProxy[] = [];
 
-export let measuredCamera: DeskProxiesCamera = { left: 0, scale: 1, top: 0 };
+let measuredCamera: DeskProxiesCamera = { left: 0, scale: 1, top: 0 };
 
 export let followedCamera = measuredCamera;
 

@@ -1,9 +1,9 @@
 import { ARRIVAL, getOrb, type getSliceTimes } from "@/lib/flux-charge";
 
 import { SLICE_OPEN_MS, SNAP_FLASH_MS } from "./charge-config";
-import type { Trip } from "./flux-charge";
+import type { Trip } from "./trip";
 
-export interface RiftState {
+interface RiftState {
   departedAt: number;
   emergedMs: number;
   rear: number;

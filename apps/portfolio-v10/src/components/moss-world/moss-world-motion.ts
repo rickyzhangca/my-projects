@@ -1,6 +1,6 @@
+import { clamp } from "@/lib/math";
 import { clampMossCamera } from "@/lib/moss-floor";
 
-import { clamp } from "./moss-world-environment";
 import type { MossWorldRefs } from "./moss-world-refs";
 
 const CAMERA_LERP_RATE = 18;

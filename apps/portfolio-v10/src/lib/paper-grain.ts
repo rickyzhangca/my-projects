@@ -4,7 +4,7 @@ const TILE_SCALE = 2;
 /** Fibres in each square of 100 px a side. */
 const DENSITY = 1100;
 /** The property papers read the grain from, unset until it is drawn. */
-export const PAPER_GRAIN_PROPERTY = "--paper-grain";
+const PAPER_GRAIN_PROPERTY = "--paper-grain";
 
 type Context = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 

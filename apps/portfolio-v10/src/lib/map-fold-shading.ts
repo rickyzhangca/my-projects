@@ -6,7 +6,8 @@ import {
   FOLD_ROWS,
   type FoldPose,
 } from "./map-fold-params";
-import { clamp01, radians } from "./map-fold-timeline";
+import { radians } from "./map-fold-timeline";
+import { clamp01 } from "./math";
 
 // ---------------------------------------------------------------------------
 // Light

@@ -1,4 +1,5 @@
 import { getHeldLean } from "@/lib/desk-lean";
+import { smoothstep } from "@/lib/math";
 import {
   type Point,
   type Rect,
@@ -22,7 +23,6 @@ import {
   LIFT_PX,
   LIFT_SCALE,
   SQUARED_YAW,
-  smoothstep,
   TURNED_YAW,
 } from "./time-machine-constants";
 import type { FrameEnv, FrameValues } from "./time-machine-frame-types";

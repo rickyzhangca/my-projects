@@ -20,11 +20,6 @@ export interface Position {
   y: number;
 }
 
-export interface Size {
-  height?: number;
-  width?: number;
-}
-
 export interface SwagItem {
   caption?: string;
   /** No words on it: allowed in the swag bag's window (see `swag.ts`). */
@@ -40,7 +35,7 @@ export interface ViewportState {
 }
 
 // Canvas item base properties
-export interface CanvasItemBase {
+interface CanvasItemBase {
   id: string;
   position: Position;
   zIndex: number;

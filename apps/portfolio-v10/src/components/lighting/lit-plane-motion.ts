@@ -1,5 +1,6 @@
 import type { MutableRefObject, RefObject } from "react";
 
+import { clamp01 } from "@/lib/math";
 import type { PaperPlaneVariant } from "@/lib/origami-plane";
 import {
   getChargedPose,
@@ -12,7 +13,6 @@ import {
 
 import { wakeLamp } from "./desk-lamp";
 import {
-  clamp01,
   FLAT_HOLD_S,
   foldingPose,
   type PlaneInteractionState,

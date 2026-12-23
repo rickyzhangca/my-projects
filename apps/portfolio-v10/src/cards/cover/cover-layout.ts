@@ -15,7 +15,7 @@ export const getBoardGlowGradients = (glows: readonly BoardGlow[]) =>
  * Where a company folder's logo sits on its board, in CSS px. The DOM logo
  * and the lamp's relief of it (lit-folder) must agree.
  */
-export const COVER_LOGO = { size: 84, x: 22, y: 22 } as const;
+const COVER_LOGO = { size: 84, x: 22, y: 22 } as const;
 
 /** The logo's box on one board, after its optical balancing. */
 export const getCoverLogoRect = (fit?: {

@@ -11,7 +11,7 @@ export interface BoundingBox {
   minY: number;
 }
 
-export interface VisibleViewport {
+interface VisibleViewport {
   maxX: number;
   maxY: number;
   minX: number;

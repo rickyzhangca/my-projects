@@ -47,7 +47,7 @@ export const LEAVE_PX = 700;
 /** From the slice it comes home by to its spot, photo px. */
 export const ARRIVE_PX = 600;
 /** How far out in front of the windows the road runs. */
-export const LANE = 430;
+const LANE = 430;
 const FLOOR_GAP = 104;
 /**
  * How far along the room's road the slice stands from where the camera rests,
@@ -139,7 +139,7 @@ const directionToRoad = ({ h, l, s }: Placement, v: Vec3): Vec3 => [
   dot(v, h),
 ];
 
-export const toRoadPoint = (placement: Placement, point: Vec3) =>
+const toRoadPoint = (placement: Placement, point: Vec3) =>
   directionToRoad(placement, subtract(point, placement.origin));
 
 export const lensToWorld = (placement: Placement, lens: Lens): Lens => ({

@@ -8,7 +8,7 @@ import type { Shape } from "./lit-sprite-shape";
  */
 export const RESOLUTION = 0.5;
 /** The bitmap reaches this many blur deviations past the outline. */
-export const BLUR_REACH = 3;
+const BLUR_REACH = 3;
 /**
  * The bitmap holds one blur and one resolution; it is drawn again once the
  * camera zooms this far, or the blur drifts this far. A sticker's blur

@@ -1,10 +1,10 @@
+import { clamp } from "@/lib/math";
 import { clampMossCamera, getBaseMossScale } from "@/lib/moss-floor";
 import {
   getMossScreenPlacement,
   MOSS_SCREEN_TEXT_PX,
 } from "@/lib/moss-screen-layout";
 
-import { clamp } from "./moss-world-environment";
 import type { MossWorldRefs } from "./moss-world-refs";
 
 /**

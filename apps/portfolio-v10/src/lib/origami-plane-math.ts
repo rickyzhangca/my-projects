@@ -1,9 +1,7 @@
+import { clamp } from "./math";
 import type { Vec3 } from "./origami-plane-types";
 
 export const DEG = Math.PI / 180;
-
-export const clamp = (value: number, min: number, max: number): number =>
-  Math.min(max, Math.max(min, value));
 
 export const smoothstep = (edge0: number, edge1: number, x: number): number => {
   const t = clamp((x - edge0) / Math.max(edge1 - edge0, 1e-6), 0, 1);

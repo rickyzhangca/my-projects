@@ -5,7 +5,6 @@ import {
   clampStationIndex,
   formatGlowRgbCss,
   MOSS_STATION_COUNT,
-  stepStationIndex,
   wrapSlideIndex,
   wrapStationIndex,
 } from "@/lib/moss-project";
@@ -84,15 +83,6 @@ describe("station and slide index helpers", () => {
     expect(wrapStationIndex(-10, 9)).toBe(8);
     expect(wrapStationIndex(Number.NaN, 9)).toBe(0);
     expect(wrapStationIndex(1, 0)).toBe(0);
-  });
-
-  it("steps station indices with wrapping or clamping", () => {
-    expect(stepStationIndex(0, -1, 9)).toBe(8);
-    expect(stepStationIndex(8, 1, 9)).toBe(0);
-    expect(stepStationIndex(3, 2, 9)).toBe(5);
-    expect(stepStationIndex(0, -1, 9, false)).toBe(0);
-    expect(stepStationIndex(8, 1, 9, false)).toBe(8);
-    expect(stepStationIndex(2, 3, 0)).toBe(0);
   });
 
   it("clamps and wraps slide indices", () => {

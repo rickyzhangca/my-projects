@@ -1,8 +1,8 @@
+import { mix } from "@/lib/math";
 import {
   add,
   cross,
   dot,
-  mix,
   mixVec,
   normalize,
   scale,

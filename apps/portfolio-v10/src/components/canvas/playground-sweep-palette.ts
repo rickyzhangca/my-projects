@@ -9,9 +9,6 @@ export const NIGHT_COLORS = [
 ] as const;
 export const DAY_COLORS = ["#dde2ea", "#ffffff", "#f2f4f8", "#ffffff"] as const;
 
-export const clamp = (value: number, min = 0, max = 1) =>
-  Math.min(max, Math.max(min, value));
-
 const rgbOf = (hex: string): RGB => [
   Number.parseInt(hex.slice(1, 3), 16),
   Number.parseInt(hex.slice(3, 5), 16),

@@ -1,5 +1,3 @@
-import type { ComponentType } from "react";
-
 import type {
   ArticleCardContent,
   CoverCardContent,
@@ -25,7 +23,7 @@ import type { InteractionPolicy } from "./registry-policies";
 /**
  * Base card instance interface - all cards have id, size, and content
  */
-export interface BaseCardInstance {
+interface BaseCardInstance {
   id: string;
   size: {
     width?: number;
@@ -56,17 +54,17 @@ export interface ProjectCardInstance extends BaseCardInstance {
   kind: "project";
 }
 
-export interface ResumeCardInstance extends BaseCardInstance {
+interface ResumeCardInstance extends BaseCardInstance {
   content: ResumeData;
   kind: "resume";
 }
 
-export interface AboutCardInstance extends BaseCardInstance {
+interface AboutCardInstance extends BaseCardInstance {
   content: AboutCardContent;
   kind: "about";
 }
 
-export interface Id1CardInstance extends BaseCardInstance {
+interface Id1CardInstance extends BaseCardInstance {
   content: Id1CardContent;
   kind: "id1";
 }
@@ -76,7 +74,7 @@ export interface StickyNoteCardInstance extends BaseCardInstance {
   kind: "stickynote";
 }
 
-export interface ProfilePicCardInstance extends BaseCardInstance {
+interface ProfilePicCardInstance extends BaseCardInstance {
   content: ProfilePicCardContent;
   kind: "profilepic";
 }
@@ -91,12 +89,12 @@ export interface SwagCoverCardInstance extends BaseCardInstance {
   kind: "swagcover";
 }
 
-export interface StreetmapCardInstance extends BaseCardInstance {
+interface StreetmapCardInstance extends BaseCardInstance {
   content: StreetmapCardContent;
   kind: "streetmap";
 }
 
-export interface TimecarCardInstance extends BaseCardInstance {
+interface TimecarCardInstance extends BaseCardInstance {
   content: TimecarCardContent;
   kind: "timecar";
 }
@@ -124,30 +122,7 @@ export type CardInstance =
  */
 export type CardKind = CardInstance["kind"];
 
-/**
- * Content type for a specific card kind
- */
-export type CardContentByKind<K extends CardKind> = Extract<
-  CardInstance,
-  { kind: K }
->["content"];
-
-/**
- * Card definition - maps kind to component and policy
- */
-export interface CardDefinition<K extends CardKind = CardKind> {
-  /** The React component that renders this card */
-  component: ComponentType<{ content: CardContentByKind<K> }>;
-  /** The interaction policy for this card */
-  interactionPolicy: InteractionPolicy;
-  /** The card kind identifier */
-  kind: K;
-}
-
-/**
- * Lazy card definition - allows deferring component import
- * This avoids circular dependency issues during the migration
- */
+/** How the canvas treats a kind of card; `render-card.tsx` draws it. */
 export interface LazyCardDefinition<K extends CardKind = CardKind> {
   interactionPolicy: InteractionPolicy;
   kind: K;

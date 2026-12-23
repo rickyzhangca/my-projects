@@ -5,9 +5,8 @@ export type DragInput =
 export const getTouchById = (touches: TouchList, identifier: number) =>
   Array.from(touches).find((touch) => touch.identifier === identifier);
 
-export const isTouchEvent = (
-  event: MouseEvent | TouchEvent
-): event is TouchEvent => "touches" in event;
+const isTouchEvent = (event: MouseEvent | TouchEvent): event is TouchEvent =>
+  "touches" in event;
 
 /** The input kind and pointer position a press starts a drag from, if any. */
 export const getDragStart = (

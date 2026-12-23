@@ -1,7 +1,7 @@
 import type { LampConfig } from "@/lib/lamp-config";
 import type { Linear2D } from "@/lib/lamp-shadow";
 
-export interface Vec2 {
+interface Vec2 {
   x: number;
   y: number;
 }
@@ -13,7 +13,7 @@ export interface Vec3 {
 }
 
 /** Stationary linear horizon tube light in viewport CSS px ("screen px"). */
-export interface ScreenHorizonStrip {
+interface ScreenHorizonStrip {
   angleRad: number;
   ax: number;
   ay: number;

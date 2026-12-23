@@ -2,7 +2,7 @@ import type { Arc } from "./charge-arcs";
 import type { Mote } from "./charge-motes";
 import type { SliceBolt } from "./charge-slice-bolts";
 import type { Trail } from "./charge-trip-frame";
-import type { Trip } from "./flux-charge";
+import type { Trip } from "./trip";
 import type { TripTrails } from "./trip-renderer";
 
 export interface ChargeState {

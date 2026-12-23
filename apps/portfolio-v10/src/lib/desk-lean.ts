@@ -91,9 +91,6 @@ export const dropDeskLean = () => {
   charge = 0;
 };
 
-/** Whether the time machine still has the desk. */
-export const isDeskHeld = () => isHeld;
-
 export const releaseDeskLean = () => {
   charge = 0;
   isHeld = false;

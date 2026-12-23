@@ -4,7 +4,7 @@ import { tw } from "@/lib/utils";
 
 import { FADE_MS, STEP_BUTTON_PX } from "./time-machine-constants";
 
-export interface WindowLabelProps {
+interface WindowLabelProps {
   children: string;
   index: number;
   /** Its window's button has keyboard focus. */

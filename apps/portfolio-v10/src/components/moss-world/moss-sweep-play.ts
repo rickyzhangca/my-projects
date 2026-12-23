@@ -1,11 +1,12 @@
 import { waveFront } from "@my-projects/liquid-glass/glass-wave-model";
 
+import { clamp } from "@/lib/math";
+
 import { buildWaveClipPath } from "./moss-sweep-clip";
 import { renderSweepFrame } from "./moss-sweep-frame";
 import { createSweepLayOut } from "./moss-sweep-layout";
 import { createSweepScene, skipSweep } from "./moss-sweep-scene";
 import {
-  clamp,
   getSharedWaveRenderer,
   supportsWave,
   WAVE_SPEED,

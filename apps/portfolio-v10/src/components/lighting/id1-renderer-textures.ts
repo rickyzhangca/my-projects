@@ -7,8 +7,8 @@ import { createMipmappedTextureArray, TEXTURE_USAGE } from "./gpu";
 import { loadLampBitmap, READ_BACK } from "./lamp-bitmap";
 
 /** `id1-prt.webp`: 4 x 8 grey tiles, a row per texture layer (four a layer). */
-export const PRT_COLUMNS = 4;
-export const PRT_ROWS = 8;
+const PRT_COLUMNS = 4;
+const PRT_ROWS = 8;
 
 const loadBitmap = (src: string) =>
   loadLampBitmap(src, {

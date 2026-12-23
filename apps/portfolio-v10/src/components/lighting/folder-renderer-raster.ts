@@ -14,8 +14,8 @@ import { drawRoundedRect } from "./folder-renderer-draw";
 
 // Safari keeps a 2D context's `filter` and reads it back, but draws through
 // it unblurred, so a probe checks that a blur actually spreads.
-export let filterBlurs: boolean | undefined;
-export const canFilterBlur = () => {
+let filterBlurs: boolean | undefined;
+const canFilterBlur = () => {
   if (filterBlurs === undefined) {
     const context = new OffscreenCanvas(16, 16).getContext("2d");
     if (context) {
@@ -29,7 +29,7 @@ export const canFilterBlur = () => {
   return filterBlurs;
 };
 
-export const drawBlurred = (
+const drawBlurred = (
   context: OffscreenCanvasRenderingContext2D,
   sigma: number,
   color: string,

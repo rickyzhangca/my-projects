@@ -1,5 +1,6 @@
 import { SWAG_LAYOUT } from "@/lib/card-layout";
 
+import { clamp } from "./math";
 import { createSolverBuffers } from "./swag-physics-buffers";
 import {
   PBD_ITERATIONS,
@@ -11,7 +12,6 @@ import {
   HOVER_RIPPLE_INFLUENCE_RADIUS_PX,
   HOVER_RIPPLE_CORE_RADIUS_PX,
   HOVER_RIPPLE_MAX_ROTATE_DEG,
-  clamp,
 } from "./swag-physics-core";
 import type {
   SwagPhysicsOffset,

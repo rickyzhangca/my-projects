@@ -89,7 +89,7 @@ float shoulder(float x) {
 
 // ---------------------------------------------------------------- night
 
-// \`rigHeightColor\` (studio-rig-wgsl.ts): Turbo over 0..40px with a faint
+// \`rigHeightColor\` (studio-rig.wgsl): Turbo over 0..40px with a faint
 // contour every 2px and a firmer one every 10px.
 vec3 heightColor(float z) {
   float x = clamp(max(z, 0.0) / 40.0, 0.0, 1.0);

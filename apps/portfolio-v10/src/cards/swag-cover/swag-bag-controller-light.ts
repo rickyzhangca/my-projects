@@ -5,12 +5,12 @@ import {
   getNocturneMix,
   getStudioRig,
 } from "@/components/lighting/desk-lamp";
+import { mix } from "@/lib/math";
 
 import {
   DAY_AMBIENT,
   DAY_KEY_COLOR,
   LAMP_KEY_COLOR,
-  mix,
   mix3,
   NO_LOOK,
   NO_STRIP,

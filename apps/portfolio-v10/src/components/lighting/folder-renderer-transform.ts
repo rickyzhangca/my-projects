@@ -1,18 +1,11 @@
 import { ARG_SPLIT_RE, TRANSFORM_FN_RE } from "./folder-renderer-constants";
 
 /** 2D affine matrix [a, b, c, d, tx, ty] mapping (x, y) -> (a*x+c*y+tx, b*x+d*y+ty). */
-export type Affine2D = readonly [
-  number,
-  number,
-  number,
-  number,
-  number,
-  number,
-];
+type Affine2D = readonly [number, number, number, number, number, number];
 
-export const IDENTITY_2D: Affine2D = [1, 0, 0, 1, 0, 0];
+const IDENTITY_2D: Affine2D = [1, 0, 0, 1, 0, 0];
 
-export const mulAffine2D = (l: Affine2D, r: Affine2D): Affine2D => [
+const mulAffine2D = (l: Affine2D, r: Affine2D): Affine2D => [
   l[0] * r[0] + l[2] * r[1],
   l[1] * r[0] + l[3] * r[1],
   l[0] * r[2] + l[2] * r[3],
@@ -21,7 +14,7 @@ export const mulAffine2D = (l: Affine2D, r: Affine2D): Affine2D => [
   l[1] * r[4] + l[3] * r[5] + l[5],
 ];
 
-export const parseAngleRad = (raw: string): number => {
+const parseAngleRad = (raw: string): number => {
   const value = Number.parseFloat(raw);
   if (!Number.isFinite(value)) {
     return 0;

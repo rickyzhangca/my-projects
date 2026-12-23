@@ -1,6 +1,7 @@
 import type { RefObject } from "react";
 
 import { showDeskPastPage } from "@/components/lighting/desk-flight";
+import { clamp } from "@/lib/math";
 
 import { type FlightLens, getRowBox } from "./moss-flight-lens";
 import type { MossGlassLens, MossTransitionState } from "./moss-renderer-types";
@@ -13,9 +14,6 @@ interface ForegroundRefs {
   hudCard: RefObject<HTMLElement | null>;
   transition: RefObject<MossTransitionState>;
 }
-
-const clamp = (value: number, min: number, max: number): number =>
-  Math.min(max, Math.max(min, value));
 
 export const resetDeskWindowStyle = (desk: HTMLElement | null | undefined) => {
   if (!desk) {

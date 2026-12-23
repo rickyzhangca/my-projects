@@ -27,7 +27,7 @@ export interface PaperLightingProps {
   radius: number;
 }
 
-export const MAX_CURL_LIFT = 14;
+const MAX_CURL_LIFT = 14;
 /**
  * Room past the paper's edges for the curl's shadow, in its own CSS px: the
  * shader caps its reach at 1.6x the lift, plus its softness (1 + 0.6x).

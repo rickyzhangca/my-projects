@@ -23,7 +23,7 @@ export const PAD_X = 8;
 export const CLOSE_PAD_X = 28;
 export const PAD_TOP = 10;
 /** Matches GlassLayer's bottom shadow room for `restHeight = 96, swell = false`. */
-export const PAD_BOTTOM = 81;
+const PAD_BOTTOM = 81;
 export const CANVAS_HEIGHT = BUTTON_PX + PAD_TOP + PAD_BOTTOM;
 
 /** Room base colour near the bottom edge where the controls sit (`#0d0f13`). */

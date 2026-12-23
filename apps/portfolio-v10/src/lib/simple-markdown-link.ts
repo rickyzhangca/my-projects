@@ -1,4 +1,4 @@
-export interface ParsedLinkMatch {
+interface ParsedLinkMatch {
   href: string;
   label: string;
   nextIndex: number;

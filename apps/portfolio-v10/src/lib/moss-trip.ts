@@ -3,7 +3,7 @@
  * flies it. The two draw in loops of their own and load apart, so each writes
  * its half here every frame and reads the other's.
  */
-export type MossTripPhase =
+type MossTripPhase =
   /** Not in Moss World, or it is still loading. */
   | "idle"
   | "ascent"
@@ -19,7 +19,7 @@ export interface ScreenBox {
   top: number;
 }
 
-export interface MossTrip {
+interface MossTrip {
   /** The camera's depth in the cloud: 0 below its base, 1 at rest above it. */
   cloud: number;
   /** What the iPad covers this frame, in flight too; null while it is away. */
@@ -37,7 +37,7 @@ export interface MossTrip {
 }
 
 /** Where on the screen the plane's drawing in the sky's texture lies. */
-export interface PlaneImage {
+interface PlaneImage {
   /** Texture px per CSS px. */
   density: number;
   /** Its sides, in CSS px. */
@@ -46,7 +46,7 @@ export interface PlaneImage {
   y: number;
 }
 
-export interface SkyPlane {
+interface SkyPlane {
   /** Nose direction on the screen, in radians. */
   heading: number;
   /** Set while the sky draws the plane, from its `target`. */

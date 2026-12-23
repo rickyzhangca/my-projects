@@ -1,10 +1,10 @@
+import { smoothstep } from "@/lib/math";
 import { getWindowRect } from "@/lib/time-machine";
 import { toScreen } from "@/lib/time-machine-camera";
 
 import {
   CLOSE_PILL_HX,
   STEP_BUTTON_PX,
-  smoothstep,
   TIMELINE_CONTROLS_GAP_PX,
 } from "./time-machine-constants";
 import type { FrameEnv, FrameValues } from "./time-machine-frame-types";

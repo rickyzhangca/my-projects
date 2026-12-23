@@ -1,9 +1,10 @@
-import { clamp, getMossCameraScale, safeDim } from "./moss-floor-camera";
+import { clamp } from "./math";
+import { getMossCameraScale, safeDim } from "./moss-floor-camera";
 import { MOSS_FLOOR } from "./moss-floor-manifest";
 import type {
   MossCamera,
   MossFloorIpad,
-  MossFloorV3Manifest,
+  MossFloor,
   MossIpadScreenHit,
 } from "./moss-floor-types";
 
@@ -14,7 +15,7 @@ export const viewportToWorld = (
   camera: MossCamera,
   viewportWidth: number,
   viewportHeight: number,
-  floor: MossFloorV3Manifest = MOSS_FLOOR
+  floor: MossFloor = MOSS_FLOOR
 ): { x: number; y: number } => {
   const vw = safeDim(viewportWidth);
   const vh = safeDim(viewportHeight);
@@ -32,7 +33,7 @@ export const worldToViewport = (
   camera: MossCamera,
   viewportWidth: number,
   viewportHeight: number,
-  floor: MossFloorV3Manifest = MOSS_FLOOR
+  floor: MossFloor = MOSS_FLOOR
 ): { x: number; y: number } => {
   const vw = safeDim(viewportWidth);
   const vh = safeDim(viewportHeight);
@@ -62,7 +63,7 @@ export const toIpadLocal = (
 };
 
 /** Signed distance to a centered rounded rectangle (negative inside, positive outside). */
-export const sdRoundRect = (
+const sdRoundRect = (
   x: number,
   y: number,
   halfW: number,
@@ -84,7 +85,7 @@ export const sdRoundRect = (
 export const hitTestMossIpadScreen = (
   worldX: number,
   worldY: number,
-  floor: MossFloorV3Manifest = MOSS_FLOOR
+  floor: MossFloor = MOSS_FLOOR
 ): MossIpadScreenHit | null => {
   const { ipad } = floor;
   const local = toIpadLocal(ipad, worldX, worldY);

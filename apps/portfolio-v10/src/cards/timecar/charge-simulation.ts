@@ -23,7 +23,7 @@ import type { createMoteEmitter } from "./charge-mote-emitter";
 import type { createChargeShader } from "./charge-shader";
 import type { ChargeState } from "./charge-state";
 import { stepSurge } from "./charge-surge";
-import type { Trip } from "./flux-charge";
+import type { Trip } from "./trip";
 
 interface SimulationDependencies {
   arrivalBolts: ReturnType<typeof createArrivalBolts>;

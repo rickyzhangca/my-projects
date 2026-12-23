@@ -1,3 +1,5 @@
+import { smoothstep01 } from "../../lib/math";
+
 export const MAX_CASTERS = 64;
 
 export const HEADER_FLOATS = 28;
@@ -23,20 +25,13 @@ export const ENTRANCE_LIFT_PX = 120;
  * The plane fills the whole footprint behind each card, so the shadow follows
  * the card's own fade a little late, or it shows through the card.
  */
-export const ENTRANCE_SHADOW_DELAY_MS = 90;
+const ENTRANCE_SHADOW_DELAY_MS = 90;
 
-export const ENTRANCE_SHADOW_FADE_MS = 320;
+const ENTRANCE_SHADOW_FADE_MS = 320;
 
-export const ENTRANCE_REDUCED_DELAY_MS = 140;
+const ENTRANCE_REDUCED_DELAY_MS = 140;
 
-export const ENTRANCE_REDUCED_FADE_MS = 260;
-
-export const easeOutCubic = (t: number) => 1 - (1 - t) ** 3;
-
-export const smoothstep = (t: number) => {
-  const c = Math.min(1, Math.max(0, t));
-  return c * c * (3 - 2 * c);
-};
+const ENTRANCE_REDUCED_FADE_MS = 260;
 
 /** Solves `cubic-bezier(0.22, 0.5, 0.2, 1)`, the curve of `canvas-item-fall`. */
 export const easeFall = (t: number) => {
@@ -80,8 +75,8 @@ export const readEntranceState = ({
   }
   const age = Math.max(0, now - entranceStartedAt);
   const fadeAlpha = reducedMotion
-    ? smoothstep((age - ENTRANCE_REDUCED_DELAY_MS) / ENTRANCE_REDUCED_FADE_MS)
-    : smoothstep((age - ENTRANCE_SHADOW_DELAY_MS) / ENTRANCE_SHADOW_FADE_MS);
+    ? smoothstep01((age - ENTRANCE_REDUCED_DELAY_MS) / ENTRANCE_REDUCED_FADE_MS)
+    : smoothstep01((age - ENTRANCE_SHADOW_DELAY_MS) / ENTRANCE_SHADOW_FADE_MS);
   const isFalling = !reducedMotion && held && age < ENTRANCE_FALL_MS;
   const riseLift = isFalling
     ? (1 - easeFall(age / ENTRANCE_FALL_MS)) * ENTRANCE_LIFT_PX * cameraScale

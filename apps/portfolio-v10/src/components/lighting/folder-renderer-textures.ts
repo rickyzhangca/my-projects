@@ -33,7 +33,7 @@ export const loadStraightRgbaTexture = async (
   return texture;
 };
 
-export const packPrtStrip = (
+const packPrtStrip = (
   source: Uint8ClampedArray,
   stripWidth: number,
   tileHeight: number

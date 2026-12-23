@@ -27,7 +27,6 @@ export {
   DRAFT_OPACITY,
   easeInOut,
   languageTag,
-  type TranslationPhase,
 } from "./translation-animator-constants";
 export { travelKeyframes } from "./translation-animator-motion";
 

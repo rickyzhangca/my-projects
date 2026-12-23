@@ -24,7 +24,7 @@ export const BLOCK_LINK = {
 /** The arrow after the link's label, in layout px. */
 export const BLOCK_LINK_ARROW = { gap: 3, size: 5 } as const;
 
-export interface PrintRect {
+interface PrintRect {
   height: number;
   width: number;
   x: number;

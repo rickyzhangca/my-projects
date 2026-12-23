@@ -7,7 +7,7 @@ import { FALLOFF_STEPS, getRoomFalloff } from "@/lib/room-falloff";
  * tone by there; from there on the journey's layer goes on with that tone
  * (ground.glsl), so that the desk has no edge to be seen from the side.
  */
-export interface DeskCover {
+interface DeskCover {
   /** Where it lies on the flat desk: left, top, right and bottom, px. */
   box: readonly [number, number, number, number];
   /** Its tone at its edges, premultiplied, 0 to 1. */

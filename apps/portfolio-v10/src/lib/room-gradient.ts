@@ -58,12 +58,12 @@ const TINT_WEIGHTS = [1, 0.9, 0.55, 0.3] as const;
 const TINT_STRENGTH = 0.7;
 
 /** A stop as laid over the desk: 0-255 channels and alpha. */
-export interface RoomOverlayColor {
+interface RoomOverlayColor {
   alpha: number;
   rgb: readonly [number, number, number];
 }
 
-export interface RoomGradientStop {
+interface RoomGradientStop {
   color: string;
   offset: number;
 }

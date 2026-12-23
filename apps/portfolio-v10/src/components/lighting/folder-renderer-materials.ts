@@ -1,6 +1,6 @@
 import type { CoverLogoFinish, FolderMaterial } from "@/cards/registry";
 
-export interface MaterialLook {
+interface MaterialLook {
   broad: readonly [number, number];
   rim: { back?: number; height: number; strength: number };
   shade: readonly [number, number];
@@ -76,7 +76,7 @@ export const SURFACE_MAX_SLOPE: Record<FolderMaterial, number> = {
   silicone: 0.15,
 };
 
-export interface LogoFinishParams {
+interface LogoFinishParams {
   glow: number;
   gloss: number;
   lightness: number;

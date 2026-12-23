@@ -19,7 +19,7 @@ export interface DockGap {
   scale: number;
 }
 
-export interface DockGrip {
+interface DockGrip {
   button: HTMLElement;
   /** Where the pointer holds the icon, in icon sizes from its centre. */
   grab: Point;

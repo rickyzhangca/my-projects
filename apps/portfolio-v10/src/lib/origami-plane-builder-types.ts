@@ -1,6 +1,6 @@
 import type { Vec2, Vec3 } from "./origami-plane-types";
 
-export interface RawStepRecord {
+interface RawStepRecord {
   angleRad: number;
   axis: Vec3;
   is3D: boolean;

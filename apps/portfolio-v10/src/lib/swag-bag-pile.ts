@@ -1,3 +1,4 @@
+import { clamp, smoothstep } from "./math";
 import {
   BAG_WIDTH,
   BAG_WINDOW,
@@ -10,7 +11,7 @@ import {
   PILE_PEEK_OUT,
   PEEK_MOUTH,
 } from "./swag-bag-constants";
-import { smoothstep, clamp, createRandom } from "./swag-bag-math";
+import { createRandom } from "./swag-bag-math";
 import type { BagPileSlot } from "./swag-bag-types";
 
 /**
@@ -32,7 +33,7 @@ export const getPileLift = (top: number, height: number, layer: number) => {
  * repeat. The top layer covers the window in a loose grid; the rest lie
  * scattered under it, some reaching under the foil.
  */
-export const createPileSlots = (count: number) => {
+const createPileSlots = (count: number) => {
   const random = createRandom(20_251_206);
   const topCount = Math.min(count, TOP_LAYER_COLUMNS * TOP_LAYER_ROWS);
   const lowerCount = count - topCount;
@@ -73,7 +74,7 @@ export const createPileSlots = (count: number) => {
   return [...lower, ...upper.slice(0, topCount)];
 };
 
-export const pileSlots = new Map<number, BagPileSlot[]>();
+const pileSlots = new Map<number, BagPileSlot[]>();
 
 /** Where each of `count` pile stickers lies when packed, bottom first. */
 export const getBagPileSlots = (count: number): readonly BagPileSlot[] => {

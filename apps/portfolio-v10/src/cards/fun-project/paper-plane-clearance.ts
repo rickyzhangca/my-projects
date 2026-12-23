@@ -27,7 +27,7 @@ const CLEARANCE_SILHOUETTES: Record<PaperPlaneVariant, string> = {
 const MATRIX_PATTERN = /^matrix(3d)?\(([^)]+)\)$/u;
 const LIT_CAMERA = { eyeOffsetY: PLANE_EYE_OFFSET_Y, eyeZ: PLANE_PERSPECTIVE };
 
-export interface PlaneClearanceResult {
+interface PlaneClearanceResult {
   higherBlockerFaces: HTMLElement[];
   offsets: Map<string, Position>;
 }

@@ -5,12 +5,12 @@ import {
   type FoldPose,
   OPEN_POSE,
 } from "./map-fold-params";
+import { clamp01 } from "./math";
 
 // ---------------------------------------------------------------------------
 // Timeline
 // ---------------------------------------------------------------------------
 
-export const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 export const radians = (degrees: number) => (degrees * Math.PI) / 180;
 export const easeIn2 = (p: number) => p * p;
 /** Peaks at about 1.6 times its mean speed, against 3 for the cubic. */

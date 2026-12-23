@@ -1,6 +1,7 @@
+import { clamp, smoothstep } from "./math";
 import type { ScreenBox } from "./moss-trip";
 import { PLANE_WIDTH } from "./origami-plane";
-import { clamp, smoothstep, type Waypoint3D } from "./plane-flight-math";
+import type { Waypoint3D } from "./plane-flight-math";
 import type { ScreenPoint, ViewportSize } from "./plane-flight-types";
 
 /**

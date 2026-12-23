@@ -29,7 +29,6 @@ export {
   BAG_RADIUS,
   BAG_SIDE_SEAL,
   BAG_SLIT_DEPTH,
-  BAG_STICKER_THICKNESS,
   BAG_TITLE_BASELINE,
   BAG_TITLE_SIZE,
   BAG_TOP_SEAL,
@@ -44,15 +43,9 @@ export {
   FILM_ROWS,
 } from "./swag-bag-constants";
 export { confineSticker } from "./swag-bag-confine";
-export { getBagMouthPose, getBagPileSlots, getPileLift } from "./swag-bag-pile";
+export { getBagMouthPose, getBagPileSlots } from "./swag-bag-pile";
 export { createBagSimulation } from "./swag-bag-simulation";
-export type {
-  BagFinger,
-  BagPileSlot,
-  BagSimulation,
-  BagSticker,
-  BagStickerPhase,
-} from "./swag-bag-types";
+export type { BagSimulation, BagSticker } from "./swag-bag-types";
 
 /** Stickers that show in the bag right now, bottom of the pile first. */
 export const getVisibleBagStickers = (stickers: readonly BagSticker[]) =>

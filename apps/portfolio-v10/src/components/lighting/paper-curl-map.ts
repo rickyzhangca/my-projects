@@ -69,7 +69,7 @@ export const packCurlMap = (
 };
 
 /** The baked curls as an rgba16float texture: height, slope x, y, desk AO. */
-export const loadCurlMap = async (device: GPUDevice) => {
+const loadCurlMap = async (device: GPUDevice) => {
   const bitmap = await loadLampBitmap(curlUrl, {
     colorSpaceConversion: "none",
     premultiplyAlpha: "none",

@@ -8,16 +8,10 @@
  * At scale 1 one world px is one CSS px.
  */
 
-export interface MossFloorIpadMask {
-  file: string;
-  rect: readonly [number, number, number, number];
-}
-
 export interface MossFloorIpad {
   bodyHalf: readonly [number, number];
   glassCornerPx: number;
   glassHalf: readonly [number, number];
-  mask: MossFloorIpadMask | null;
   rotationDeg: number;
   screenCornerPx: number;
   screenHalf: readonly [number, number];
@@ -25,34 +19,12 @@ export interface MossFloorIpad {
   y: number;
 }
 
-export interface MossFloorV3Manifest {
-  encoding: {
-    maxShade: number;
-    maxSun: number;
-  };
+export interface MossFloor {
   ipad: MossFloorIpad;
-  metersPerPx: number;
-  sun: {
-    azimuthDeg: number;
-    color: readonly [number, number, number];
-    elevationDeg: number;
-    screenDir: readonly [number, number];
-    solarAngleDeg: number;
-  };
-  texelsPerPx: number;
-  textures: {
-    preview: string;
-    texHeight: number;
-    texWidth: number;
-  };
-  version: 3;
-  world: {
-    height: number;
-    width: number;
-  };
+  /** Which way across the screen the sunlight falls. */
+  sun: { screenDir: readonly [number, number] };
+  world: { height: number; width: number };
 }
-
-export type MossFloorManifest = MossFloorV3Manifest;
 
 export interface MossCamera {
   /** World px at the viewport's centre. */

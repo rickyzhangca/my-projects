@@ -34,7 +34,7 @@ export const SPACE = /^\s/u;
 /** Spaces beside Chinese, which word-for-word Chinese drafts are full of. */
 export const HAN_SPACE =
   /(?<=[\p{Script=Han}，。、；：？！）》」])\s+|\s+(?=[\p{Script=Han}，。、；：？！（《「])/gu;
-export const LANGUAGE_TAGS = { cn: "zh-CN", en: "en" } as const;
+const LANGUAGE_TAGS = { cn: "zh-CN", en: "en" } as const;
 
 /** The `lang` a locale's text is marked with. */
 export function languageTag(locale: ArticleLocale) {

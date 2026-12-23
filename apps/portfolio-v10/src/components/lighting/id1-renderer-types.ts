@@ -1,7 +1,7 @@
 import type { LocalShadowProxy } from "./desk-proxies";
 import type { LocalStudioRig } from "./lighting-rig";
 
-export interface Id1Frame {
+interface Id1Frame {
   /** How far the top proud TX-6 copy button has depressed in 3D Z, in local px. */
   copyDip: number;
   /** Whether the shader draws the unit's own z = 0 desk shadow. */

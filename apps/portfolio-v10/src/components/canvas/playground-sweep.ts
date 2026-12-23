@@ -4,9 +4,10 @@ import {
 } from "@my-projects/liquid-glass/glass-wave-model";
 import { flushSync } from "react-dom";
 
+import { clamp } from "@/lib/math";
+
 import { glideHeight } from "./playground-sweep-height";
 import { createSweepLayout } from "./playground-sweep-layout";
-import { clamp } from "./playground-sweep-palette";
 import {
   collectDots,
   renderLook,

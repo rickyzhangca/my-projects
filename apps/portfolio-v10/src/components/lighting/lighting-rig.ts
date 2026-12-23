@@ -5,6 +5,7 @@ import {
   NEUTRAL_NOCTURNE_KELVIN,
   NOCTURNE_STRIP_HALF_LENGTH_SCALE,
 } from "@/lib/lamp-config";
+import { clamp } from "@/lib/math";
 
 import type {
   ComputeScreenStudioRigInput,
@@ -38,9 +39,6 @@ export const NOCTURNE_AMBIENT_LINEAR = 0.032;
 
 /** Cool nocturnal slate tint applied to the overhead ambient fill. */
 export const NOCTURNE_AMBIENT_TINT = [0.78, 0.86, 1.0] as const;
-
-const clamp = (value: number, min: number, max: number) =>
-  Math.min(Math.max(value, min), max);
 
 const normalize3 = (x: number, y: number, z: number): Vec3 => {
   const len = Math.hypot(x, y, z);
@@ -188,12 +186,4 @@ export const packStudioRig = (
   out[offset + 14] = rig.stripTint.z;
   out[offset + 15] = rig.renderPass;
 };
-export type {
-  ComputeScreenStudioRigInput,
-  LocalStudioRig,
-  ProjectStudioRigInput,
-  ScreenHorizonStrip,
-  ScreenStudioRig,
-  Vec2,
-  Vec3,
-} from "./lighting-rig-types";
+export type { LocalStudioRig, ScreenStudioRig } from "./lighting-rig-types";

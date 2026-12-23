@@ -19,7 +19,8 @@ import {
   PANEL_WIDTH,
   SHEET_WIDTH,
 } from "./map-fold-params";
-import { clamp01, radians } from "./map-fold-timeline";
+import { radians } from "./map-fold-timeline";
+import { clamp01 } from "./math";
 
 // ---------------------------------------------------------------------------
 // Geometry

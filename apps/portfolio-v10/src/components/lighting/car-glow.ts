@@ -3,7 +3,7 @@
  * it lands in, the fire it drove through. In the car's local px (z above
  * the desk), with a linear rgb colour and an intensity, 0 for none.
  */
-export interface CarGlowLight {
+interface CarGlowLight {
   color: readonly [number, number, number];
   intensity: number;
   x: number;

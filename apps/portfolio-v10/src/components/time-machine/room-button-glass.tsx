@@ -189,9 +189,3 @@ export const RoomButtonGlass = ({ id, scene }: RoomButtonGlassProps) => {
 };
 
 export { createRoomGlassScene } from "./room-button-glass-scene";
-export type {
-  RoomButtonFrame,
-  RoomGlassButtonId,
-  RoomGlassScene,
-  RoomWindowFrame,
-} from "./room-button-glass-types";

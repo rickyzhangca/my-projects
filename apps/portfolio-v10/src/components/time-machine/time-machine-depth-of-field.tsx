@@ -4,7 +4,7 @@ import type { TimelineGeometry } from "@/lib/time-machine";
 
 import { DEPTH_LAYERS } from "./time-machine-constants";
 
-export interface DepthOfFieldProps {
+interface DepthOfFieldProps {
   geometry: TimelineGeometry;
   leftRef: RefObject<HTMLDivElement | null>;
   rightRef: RefObject<HTMLDivElement | null>;

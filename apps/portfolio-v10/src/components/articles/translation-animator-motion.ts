@@ -22,7 +22,7 @@ export function tokenize(element: HTMLElement) {
   return tokens;
 }
 
-export interface Place {
+interface Place {
   height: number;
   left: number;
   top: number;

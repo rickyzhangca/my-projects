@@ -1,5 +1,6 @@
 import type { RefObject } from "react";
 
+import { smoothstep01 } from "@/lib/math";
 import type { PaperPlaneVariant } from "@/lib/origami-plane";
 import { type LocalPlanePose, REST_ROLL_RAD } from "@/lib/plane-flight";
 
@@ -54,12 +55,6 @@ export const FLAT_HOLD_S = 0.08;
 export const REFOLD_DURATION_S: Record<PaperPlaneVariant, number> = {
   arrowhead: 1.7,
   "basic-dart": 1.15,
-};
-
-export const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
-export const smoothstep01 = (t: number): number => {
-  const x = clamp01(t);
-  return x * x * (3 - 2 * x);
 };
 
 /** How the sheet lies while it is folded or unfolded, 0 flat to 1 finished. */

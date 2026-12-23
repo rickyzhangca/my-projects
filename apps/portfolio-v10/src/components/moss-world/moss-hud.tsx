@@ -18,7 +18,7 @@ import { tw } from "@/lib/utils";
 import { MossDock } from "./moss-dock";
 import { MossScreenInfo } from "./moss-screen-info";
 
-export interface MossHudProps {
+interface MossHudProps {
   activeIndex: number;
   backButtonRef?: Ref<HTMLButtonElement>;
   dockRef?: RefObject<HTMLElement | null>;

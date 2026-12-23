@@ -1,6 +1,6 @@
 import { getChargeBounds } from "./charge-bounds";
 import { MAX_SHADER_PX, SHADER_DENSITY } from "./charge-config";
-import type { Trip } from "./flux-charge";
+import type { Trip } from "./trip";
 import type {
   BackingSize,
   TripBounds,

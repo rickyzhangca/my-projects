@@ -12,7 +12,7 @@ const ROOM = 0.12;
 /** Its grain may be coarser than the screen's, but never blurred away. */
 const MAX_PIXELS = 4_000_000;
 
-export interface ShadeFrame {
+interface ShadeFrame {
   /** How dark it is far from the car, 0 to 1. */
   dark: number;
   /** The charge's light on the desk, and where, from the car's middle, px. */

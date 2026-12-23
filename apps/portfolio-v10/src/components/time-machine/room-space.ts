@@ -43,7 +43,7 @@ const UNIFORMS = [
   ...ROOM_UNIFORMS,
 ] as const;
 
-export interface RoomSpace {
+interface RoomSpace {
   canvas: HTMLCanvasElement;
   draw: (frame: RoomSpaceFrame) => void;
   setDeskColor: (color: string) => void;

@@ -4,7 +4,7 @@ import keysImage from "@/assets/id1/id1-keys.webp";
 import { ID1_BAKE_FRAME, ID1_SCREEN, type Id1Paddle } from "@/lib/id1";
 
 /** The 2.5D curved obsidian cover glass inside the 1.4px diamond-cut chamfer. */
-export const GLASS_INSET = ID1_SCREEN.chamfer + ID1_SCREEN.ledge;
+const GLASS_INSET = ID1_SCREEN.chamfer + ID1_SCREEN.ledge;
 export const GLASS = {
   height: ID1_SCREEN.height - GLASS_INSET * 2,
   radius: Math.max(ID1_SCREEN.radius - GLASS_INSET, 1),
@@ -13,7 +13,7 @@ export const GLASS = {
   y: ID1_SCREEN.y + GLASS_INSET,
 };
 /** Active OLED silicon die inset inside the outer dead-black glass mask. */
-export const OLED_DIE_INSET = 3.5;
+const OLED_DIE_INSET = 3.5;
 export const OLED_GRID_STYLE = {
   backgroundImage:
     "linear-gradient(to right, rgba(190,225,255,0.03) 0.5px, transparent 0.5px), linear-gradient(to bottom, rgba(190,225,255,0.03) 0.5px, transparent 0.5px)",

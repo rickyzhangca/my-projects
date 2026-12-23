@@ -6,7 +6,7 @@ const GLARES = 7;
  * Where the lamps are on the car (its mesh has them there), metres: ahead of
  * its middle, off it to either side, and up. Its headlamps are in pairs.
  */
-export const LAMPS = {
+const LAMPS = {
   head: { across: [0.425, 0.59], ahead: 1.97, up: 0.52 },
   tail: { across: [0.443], ahead: -1.93, up: 0.708 },
 } as const;

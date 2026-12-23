@@ -1,3 +1,5 @@
+import { mix } from "@/lib/math";
+
 import type { BagTile } from "./bag-preview";
 import type { BagPrint } from "./swag-bag-renderer";
 
@@ -29,7 +31,7 @@ export const NO_STRIP = {
   scale: 1,
 } as const;
 export const NO_LOOK = [1, 1, 1, 0] as const;
-export const MAX_PIXEL_SCALE = 3;
+const MAX_PIXEL_SCALE = 3;
 /** As baked by `tools/blender/swag-bag-wrinkles.py`. */
 export const FOLD_CELL = 1.5;
 export const FOLD_LEVELS = 40;
@@ -37,7 +39,7 @@ export const FOLD_LEVELS = 40;
 export const PROCESS_CELL = 0.5;
 export const PROCESS_LEVELS = 110;
 /** Resolution changes smaller than this keep the current backing store. */
-export const PIXEL_SCALE_HYSTERESIS = 0.12;
+const PIXEL_SCALE_HYSTERESIS = 0.12;
 /** Keep reading the bag's motion this long after release: it springs into place. */
 export const DRAG_TAIL_MS = 500;
 export const ACCELERATION_SMOOTHING = 0.35;
@@ -74,8 +76,6 @@ export const loadImage = async (src: string) => {
   await image.decode();
   return image;
 };
-
-export const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
 export const mix3 = (
   a: readonly [number, number, number],

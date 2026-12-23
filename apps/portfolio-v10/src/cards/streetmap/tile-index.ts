@@ -5,9 +5,9 @@
  * their own, fetched as the map first needs them.
  */
 
-export type Bounds = readonly [x0: number, y0: number, x1: number, y1: number];
+type Bounds = readonly [x0: number, y0: number, x1: number, y1: number];
 
-export interface IndexMeta {
+interface IndexMeta {
   bounds: Bounds;
   build: string;
   /** Level files, by level: tiles/i/<hash>.bin. */

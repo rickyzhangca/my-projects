@@ -5,11 +5,11 @@ export const ZIP_PEEK_PULL = 0.5;
 export const ZIP_OPEN_PULL = 1;
 
 /** Width of the fingers' pull along the zip, as a share of its length. */
-export const PULL_WIDTH = 0.3;
+const PULL_WIDTH = 0.3;
 /** A segment pops once the pull on it beats this share of its grip. */
-export const GRIP = 0.16;
+const GRIP = 0.16;
 /** Grips vary by this much, segment to segment. */
-export const GRIP_SPREAD = 0.15;
+const GRIP_SPREAD = 0.15;
 /**
  * An open neighbour passes on this share of the pull, once it has parted
  * `CRACK_GAP`: enough to beat any grip at a peek's pull.
@@ -18,7 +18,7 @@ export const NEIGHBOUR_LOAD = 0.5;
 export const CRACK_GAP = 0.05;
 export const POP_KICK = 3.2;
 /** Unlatched film springs back to a slight gape of its own. */
-export const REST_GAPE = 0.16;
+const REST_GAPE = 0.16;
 export const STIFFNESS = 420;
 export const BEAM = 2600;
 export const DAMPING = 24;
@@ -48,7 +48,7 @@ export interface Zip {
 }
 
 /** A small deterministic PRNG, so each visit's zip has the same grips. */
-export const createRandom = (seed: number) => {
+const createRandom = (seed: number) => {
   let state = seed;
   return () => {
     state = (state * 16_807) % 2_147_483_647;

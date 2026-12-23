@@ -20,7 +20,7 @@ export interface PortfolioVersion {
  * Static copies of portfolios that are no longer online, each under its own
  * path (`/<id>/`). They live in the separate `portfolio-archive` repository.
  */
-export const ARCHIVE_ORIGIN = "https://archive.rickyzhang.me";
+const ARCHIVE_ORIGIN = "https://archive.rickyzhang.me";
 
 /**
  * Earlier portfolios, oldest first; each is its own deployed site. Capture a

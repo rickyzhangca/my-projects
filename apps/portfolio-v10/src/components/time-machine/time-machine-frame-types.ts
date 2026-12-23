@@ -28,7 +28,7 @@ export type FrameEnv = Pick<
   | "windowsRef"
 > & { canvas: HTMLElement | null };
 
-export interface WindowLift {
+interface WindowLift {
   grow: number;
   light: number;
   place: (point: Point) => Point;

@@ -10,7 +10,7 @@ const STEP = { add: 1, show: 2, shrink: 0 } as const;
 const SPREAD = 0.8;
 
 /** Its light in the air, and what the floor shows of it. */
-export type Glow = "air" | "floor";
+type Glow = "air" | "floor";
 
 interface Level {
   height: number;

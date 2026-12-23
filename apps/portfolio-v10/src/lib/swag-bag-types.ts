@@ -1,4 +1,4 @@
-export type BagStickerPhase = "entering" | "in" | "leaving" | "out";
+type BagStickerPhase = "entering" | "in" | "leaving" | "out";
 
 export interface BagSticker {
   angle: number;

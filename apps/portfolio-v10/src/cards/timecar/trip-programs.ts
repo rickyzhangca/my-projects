@@ -7,7 +7,7 @@ import {
   type TripUniforms,
 } from "./trip-uniforms";
 
-export interface TripProgram {
+interface TripProgram {
   locations: TripUniforms;
   program: WebGLProgram;
 }
