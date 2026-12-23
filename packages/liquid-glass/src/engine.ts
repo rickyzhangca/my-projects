@@ -2813,7 +2813,9 @@ function createEngine(): GlassEngine | null {
       } else if (a.due && a.w && busy && !f.live && now - a.at < AROUND_WAIT) {
         // It waits for all to be still (see AROUND_WAIT): the picture it has is kept meanwhile.
         a.busy = true
-      } else if (a.due && a.w && now - a.at < AROUND_EVERY) {
+      // FORK: `live` reflection skips the 400ms
+      // AROUND_EVERY throttle too, so clear glass beside moving windows updates every frame.
+      } else if (a.due && a.w && !f.live && now - a.at < AROUND_EVERY) {
         if (!a.timer)
           a.timer = window.setTimeout(
             () => {

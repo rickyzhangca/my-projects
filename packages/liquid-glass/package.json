@@ -16,7 +16,17 @@
     "./glass-lens": "./src/glass-lens.tsx",
     "./glass-popup": "./src/glass-popup.tsx",
     "./glass-tabs": "./src/glass-tabs.tsx",
-    "./styles.css": "./src/styles.css"
+    "./styles.css": "./src/styles.css",
+    "./glass-badge": "./src/glass-badge.tsx",
+    "./glass-button": "./src/glass-button.tsx",
+    "./glass-button-group": "./src/glass-button-group.tsx",
+    "./glass-counter": "./src/glass-counter.tsx",
+    "./glass-popover": "./src/glass-popover.tsx",
+    "./glass-wave-model": "./src/glass-wave-model.ts",
+    "./glass-wave-renderer": "./src/glass-wave-renderer.ts",
+    "./controls/Checkbox": "./src/controls/Checkbox.tsx",
+    "./controls/RangeSlider": "./src/controls/RangeSlider.tsx",
+    "./controls/Switch": "./src/controls/Switch.tsx"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

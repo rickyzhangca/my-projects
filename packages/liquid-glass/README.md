@@ -2,7 +2,7 @@
 
 The repository's own fork of [Liquid Glass UI](https://liquidglass.onemorethink.dev/) (`bilalgursen/liquid-glass`, MIT, see `LICENSE`): the glass the apps draw their controls, menus and cards with. It holds only the files an app uses; copy another over from upstream when one is needed, at the commit in `package.json`.
 
-`macos-icons-history` uses it. `portfolio-v10` still has its own vendored copy, with changes of its own.
+`macos-icons-history` and `portfolio-v10` use it.
 
 ## Using it
 
@@ -30,6 +30,7 @@ What the fork adds so far:
 - `GlassLens`, and `GlassTabs` through `lens`: `even`, `light` and `stretch` (it gives as it moves, `glass-flex.ts`). Pictures show in the lens, it is measured rightly inside a popover that opens scaled, and it lands once.
 - `GlassLayer`, and `GlassCard`, through `optics.shadowAdapt`, and popups through `morph.shadowAdapt`: the shadow follows what is under the glass (`glass-adapt.ts`).
 - Corners: glass takes the curve of its host's corners, not only their radius (`corner-shape: superellipse(k)`, `glass-corner.ts`), and pictures of the page show it. Without `corner-shape`, corners are circles as upstream's.
+- From `portfolio-v10`: pictures of the page walk into `data-glass-overflow` boxes, `reflection.live` updates every frame, the lens lands on a translucent highlight's shown colour and follows a day/night change, `GlassTabs` takes `labelClassNames`, a `GlassBadge` at `speed={0}` holds still, `RangeSlider` takes `trackColor`, the controls' tracks are translucent and the wave keeps its screens' alpha.
 - `useGlassPopup({ morph })`: `GlassMorphTune`, one popup's own motion, corners, frost and optics. An element marked `data-glass-hero` grows out of the control into its place.
 
 ## Following upstream

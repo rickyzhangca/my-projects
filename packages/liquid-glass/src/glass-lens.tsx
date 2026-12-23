@@ -241,6 +241,9 @@ export function GlassLens({ value, orientation, disabled = false, even = false, 
     let color: Rgb = [0, 0, 0]
     let surface: Rgb = [1, 1, 1]
     let selectedColor = 'white'
+    // FORK: the page's dark class when selectedColor was read.
+    const isDark = () => document.documentElement.classList.contains('dark')
+    let selectedDark = isDark()
     /** The track the options sit on, as the clear lens shows it. */
     let track: Rgb = [1, 1, 1]
     const luminance = (c: readonly number[]) => {
@@ -334,7 +337,10 @@ export function GlassLens({ value, orientation, disabled = false, even = false, 
       view.dirty = true
       setTimeout(() => {
         const el = root.querySelector('[data-glass-highlight]')?.parentElement
-        if (!active && el) selectedColor = getComputedStyle(el).color
+        if (!active && el) {
+          selectedColor = getComputedStyle(el).color
+          selectedDark = isDark()
+        }
       }, 400)
     }
     let wasTraveling = false
@@ -518,13 +524,18 @@ export function GlassLens({ value, orientation, disabled = false, even = false, 
       const b = el.getBoundingClientRect()
       if (b.width < 2 || b.height < 2) return null
       const c = engine.resolveColor(getComputedStyle(hl).backgroundColor)
-      color = [c[0], c[1], c[2]]
       const s = engine.resolveColor(surfaceColorOf(root.parentElement))
       surface = [s[0], s[1], s[2]]
       const t = engine.resolveColor(getComputedStyle(root).backgroundColor)
       track = [lerp(s[0], t[0], t[3]), lerp(s[1], t[1], t[3]), lerp(s[2], t[2], t[3])]
+      // FORK: a translucent highlight is the colour it shows
+      // over the track, so the lens lands on what the flat highlight looks like (was: its rgb alone).
+      color = [lerp(track[0], c[0], c[3]), lerp(track[1], c[1], c[3]), lerp(track[2], c[2], c[3])]
       const st = getComputedStyle(el)
-      if (!active) selectedColor = st.color
+      if (!active) {
+        selectedColor = st.color
+        selectedDark = isDark()
+      }
       // The corners the highlight shows: its own, or its option's when the option clips it.
       // FORK: in the root's own px, while a popover that opens scaled (its entry) shrinks it too:
       // measured then, the lens was kept that small until something else measured it again.
@@ -538,6 +549,7 @@ export function GlassLens({ value, orientation, disabled = false, even = false, 
     }
     const sync = (slide: boolean) => {
       const keepColor = selectedColor
+      const keptDark = selectedDark
       const old = target
       const next = measure()
       const same =
@@ -561,7 +573,13 @@ export function GlassLens({ value, orientation, disabled = false, even = false, 
         if (active && !pressed) stop()
         return
       }
-      selectedColor = keepColor
+      // FORK: a change that also turned the page dark or light
+      // travels in the new label colour (read above, at rest), not the one kept from before: the
+      // kit kept it, so the lens crossed in the old theme's label colour and swapped at the end.
+      if (keptDark === selectedDark || active) {
+        selectedColor = keepColor
+        selectedDark = keptDark
+      }
       start()
       target = next
       engine.wake()
@@ -658,6 +676,11 @@ export function GlassLens({ value, orientation, disabled = false, even = false, 
       // FORK: measured afresh, in case the options moved since (a popover settling into place).
       if (!active) sync(false)
       syncOrientation()
+      // FORK: the resting selection is read again before the
+      // press, as it is measured in screen space and only a resize reads it otherwise. Tabs that
+      // mount inside a morphing popover (scaled down while it grows) kept that small box, and the
+      // first click sent the lens flying in from it.
+      if (!active) target = measure() ?? target
       pressed = true
       finger = e.pointerId
       moved = false
