@@ -2,7 +2,8 @@
 # Build the skeleton of a release reached by a software update (a combo updater for 10.2–10.4),
 # by laying the update's files over the skeleton of the release it updates, then export.
 #
-# usage: apply-update.sh <update.dmg> <base-key> <new-key>
+# usage: apply-update.sh <update.dmg|folder> <base-key> <new-key>
+#   a folder holds an update's packages as Software Update downloads them, with no disk image
 #   e.g. apply-update.sh MacOSXUpdateCombo10.3.9.dmg 10.3-7 10.3-9
 #
 # An updater carries only the files it changes, so an app it touches may come with a new
@@ -19,7 +20,7 @@ PROJECT=${HERE:h}
 WORK=$PROJECT/skeletons/$KEY
 TMP=$PROJECT/work/update-$KEY
 MNT=""
-cleanup() { [[ -n $MNT ]] && hdiutil detach "$MNT" >/dev/null 2>&1 || true; }
+cleanup() { [[ -n $MNT && $MNT != $INPUT ]] && hdiutil detach "$MNT" >/dev/null 2>&1 || true; }
 trap cleanup EXIT
 
 [[ -d $PROJECT/skeletons/$BASE/root ]] || { echo "no skeleton for $BASE" >&2; exit 1; }
@@ -28,8 +29,10 @@ rm -rf "$TMP" "$WORK" && mkdir -p "$TMP" "$WORK"
 ditto "$PROJECT/skeletons/$BASE/root" "$WORK/root"
 [[ -f $PROJECT/skeletons/$BASE/extra-apps.tsv ]] && cp "$PROJECT/skeletons/$BASE/extra-apps.tsv" "$WORK/"
 
-MNT=$(mktemp -d /tmp/update-mnt.XXXX)
-hdiutil attach -nobrowse -readonly -noverify -noautofsck -mountpoint "$MNT" "$INPUT" >/dev/null
+if [[ -d $INPUT ]]; then MNT=$INPUT; else
+  MNT=$(mktemp -d /tmp/update-mnt.XXXX)
+  hdiutil attach -nobrowse -readonly -noverify -noautofsck -mountpoint "$MNT" "$INPUT" >/dev/null
+fi
 
 # Bundle packages anywhere on the image (the updater, and packages nested in it such as
 # SIUExtras.pkg). An archive that is a small file naming another ("../Archive.pax.gz") is a link
@@ -41,7 +44,8 @@ ARCHIVES=("${(@f)$(find "$MNT" -name .Trashes -prune -o -name '*.pax.gz' -type f
 # Flat packages (10.5 and later updaters): signed by Apple, each sub-package's Payload (a gzip'd
 # cpio archive) taken out to $TMP. Their certificates have since expired; accept those only when
 # the chain is Apple's own, as extract-legacy does.
-for pkg in "${(@f)$(find "$MNT" -maxdepth 2 -name .Trashes -prune -o -name '*.pkg' -type f -print)}"; do
+n=0
+for pkg in "${(@f)$(find "$MNT" -maxdepth 2 -name .Trashes -prune -o -name '*.pkg' -type f -print | sort)}"; do
   [[ -n $pkg ]] || continue
   sig=$(pkgutil --check-signature "$pkg" || true)
   if ! grep -q 'Status: signed Apple Software' <<< "$sig" &&
@@ -50,8 +54,14 @@ for pkg in "${(@f)$(find "$MNT" -maxdepth 2 -name .Trashes -prune -o -name '*.pk
          grep -q 'Apple Root CA' <<< "$sig"; }; then
     echo "update package is not signed by Apple: $pkg" >&2; exit 1
   fi
+  # Mavericks's updates came twice: whole files, and the same files as binary patches to the build
+  # before. Only the whole ones are of use here.
+  mkdir -p "$TMP/info/${pkg:t}"
+  (cd "$TMP/info/${pkg:t}" && xar -xf "$pkg" PackageInfo 2>/dev/null) || true
+  if grep -qsE ' identifier="[^"]*\.patch"' "$TMP/info/${pkg:t}/PackageInfo"; then
+    echo "  left out, patches only: ${pkg:t}"; continue
+  fi
   echo "  signed by Apple: ${pkg:t}"
-  n=0
   for member in "${(@f)$(xar -tf "$pkg" | grep -E '(^|/)Payload$')}"; do
     n=$((n + 1)); mkdir -p "$TMP/flat/$n"
     (cd "$TMP/flat/$n" && xar -xf "$pkg" "$member")
@@ -59,6 +69,10 @@ for pkg in "${(@f)$(find "$MNT" -maxdepth 2 -name .Trashes -prune -o -name '*.pk
     # Yosemite's updates are pbzx-compressed, which bsdtar can't read.
     if [[ $(head -c 4 "$TMP/flat/$n/Payload.pax.gz") == pbzx ]]; then
       python3 -I "$HERE/pbzx.py" < "$TMP/flat/$n/Payload.pax.gz" > "$TMP/flat/$n/Payload.cpio"
+      mv "$TMP/flat/$n/Payload.cpio" "$TMP/flat/$n/Payload.pax.gz"
+    # Mavericks's are bzip2, too slow to unpack again for every pass below.
+    elif [[ $(head -c 3 "$TMP/flat/$n/Payload.pax.gz") == BZh ]]; then
+      bzcat "$TMP/flat/$n/Payload.pax.gz" > "$TMP/flat/$n/Payload.cpio"
       mv "$TMP/flat/$n/Payload.cpio" "$TMP/flat/$n/Payload.pax.gz"
     fi
     ARCHIVES+=("$TMP/flat/$n/Payload.pax.gz")
@@ -95,6 +109,10 @@ for a in $ARCHIVES; do
     echo "failed extracting $a:" >&2; grep -vE "$benign" "$TMP/x.err" | head >&2; exit 1
   fi
 done
+# A patch laid down as if it were the file would pass for a broken icon, or go unnoticed.
+SV=$WORK/root/System/Library/CoreServices/SystemVersion.plist
+PATCHED=("${(@f)$(find "$WORK/root" -type f ! -path "$SV" -exec grep -lE '^BSDIFF4' {} + 2>/dev/null || true)}")
+[[ -z ${PATCHED[1]:-} ]] || { echo "binary patches where files should be:" >&2; print -l ${PATCHED[1,10]} >&2; exit 1; }
 CLEAN=("${(@f)$(find "$TMP" -path "$TMP/scripts/*" -name 'cleanList*' -type f)}")
 [[ -z ${CLEAN[1]:-} ]] || python3 -I "$HERE/clean-list.py" "$WORK/root" "$TMP/paths.txt" $CLEAN
 sort -u "$TMP/paths.txt" | gzip -9c > "$WORK/all-paths.txt.gz"
@@ -117,10 +135,13 @@ python3 -I "$HERE/icon-refs.py" "$WORK/root" "$WORK/all-paths.txt.gz" "$TMP/icon
 
 python3 -I "$HERE/rsrc-icons.py" "$WORK/root"
 
-SV=$WORK/root/System/Library/CoreServices/SystemVersion.plist
 [[ -f $SV ]] || { echo "the update has no SystemVersion.plist" >&2; exit 1; }
-echo "  system: $(plutil -extract ProductVersion raw "$SV") ($(plutil -extract ProductBuildVersion raw "$SV"))" |
-  tee "$WORK/system-version.txt"
+# 10.9 DP2 patches this one file in both its packages; the packages' own names say which build it is.
+if grep -q '^BSDIFF4' "$SV"; then
+  cat "$TMP"/info/*/PackageInfo | grep -oE 'com\.apple\.update\.[^"]*' | head -1 | sed 's/^/  system: /'
+else
+  echo "  system: $(plutil -extract ProductVersion raw "$SV") ($(plutil -extract ProductBuildVersion raw "$SV"))"
+fi | tee "$WORK/system-version.txt"
 
 cleanup; MNT=""
 chmod -R u+w "$TMP" && rm -rf "$TMP"
