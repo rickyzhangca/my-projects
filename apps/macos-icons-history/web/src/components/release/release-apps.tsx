@@ -1,13 +1,10 @@
 import { memo, useRef } from "react";
 
-import { Detail } from "@/components/release/detail";
-import { IconImage } from "@/components/release/icon-image";
-import { ReleasePopover } from "@/components/release/release-popover";
+import { IconCell } from "@/components/release/icon-cell";
 import { StillBadge } from "@/components/release/still-badge";
 import type { App, Version } from "@/lib/catalog";
-import { releaseTitle } from "@/lib/names";
 import { changeIn, releaseBefore } from "@/lib/releases";
-import { cornersOf, ROUND } from "@/lib/runs";
+import { edgesOf } from "@/lib/runs";
 import type { Section } from "@/lib/tree";
 import { useCols } from "@/lib/use-cols";
 
@@ -80,22 +77,14 @@ function KindGrid({
     >
       {apps.map((a, i) => {
         const change = changeIn(a, versions, at);
-        const corners = cornersOf(i, apps.length, cols)
-          .map((c) => ROUND[c])
-          .join(" ");
         return (
-          <li
+          <IconCell
             key={a.id}
-            className={`relative border-r border-b border-black/10 px-3 pt-8 pb-5 hover:bg-white max-md:px-2 max-md:pb-3 ${i < cols ? "border-t" : ""} ${i % cols === 0 ? "border-l" : ""} ${corners}`}
+            app={a}
+            version={v}
+            edges={edgesOf(i, apps.length, cols)}
+            before={change === "updated" ? before : undefined}
           >
-            <div className="pointer-events-none flex flex-col items-center gap-3 text-center max-md:gap-2">
-              <IconImage
-                icon={a.icons[v.key]}
-                name={`${a.name} icon in ${releaseTitle(v)}`}
-                className="size-24 max-md:size-20"
-              />
-              <span className="line-clamp-2 text-xs font-medium">{a.name}</span>
-            </div>
             {change && (
               // In the corner, above the icon, so the names of a row stay on one line.
               <StillBadge
@@ -104,20 +93,7 @@ function KindGrid({
                 {CHANGE[change].label}
               </StillBadge>
             )}
-            <ReleasePopover
-              key={`${change === "updated" && !!before}`} // the card keeps the width it began with
-              app={a}
-              run={[v]}
-              wide={change === "updated" && !!before}
-            >
-              <Detail
-                app={a}
-                run={[v]}
-                before={change === "updated" ? before : undefined}
-                here
-              />
-            </ReleasePopover>
-          </li>
+          </IconCell>
         );
       })}
     </ul>

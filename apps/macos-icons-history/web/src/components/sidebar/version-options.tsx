@@ -14,8 +14,10 @@ import { type CSSProperties, useState } from "react";
 import type { Version } from "@/lib/catalog";
 import { GLASS } from "@/lib/glass";
 import { releaseTitle } from "@/lib/names";
+import { BETA_ONLY, betasTitle } from "@/lib/releases";
 
-// The release filter's rows, the newest release first, each a row of its own. A release's betas are
+// The release filter's rows: every app, the icons only betas had, then the releases, the newest
+// first, each a row of its own. A release's betas are
 // under it, in one row ("macOS 27 betas") that opens a submenu of them beside the menu; where there
 // is no room beside it (`inline`, on a phone) they unfold in the list, under the row, rather than
 // cover it.
@@ -32,25 +34,28 @@ export const versionLabel = (v: Version) =>
 
 const place = (i: number) => ({ "--glass-i": i }) as CSSProperties;
 
+const EVERY = { slug: ALL, title: "All" };
 function Option({
   version,
+  other = EVERY,
   i,
   className = "",
 }: {
-  version?: Version; // none: every release
+  version?: Version; // none: every release, or `other`
+  other?: { slug: string; title: string }; // a page of its own (BETA_ONLY)
   i: number; // its place in the queue the rows arrive in
   className?: string;
 }) {
   return (
     <MenuRadioItem
       data-glass-item=""
-      value={version?.key ?? ALL}
+      value={version?.key ?? other.slug}
       closeOnSelect
       style={place(i)}
       className={`${ROW} ${className}`}
     >
       <span className="truncate">
-        {version ? versionLabel(version) : "All"}
+        {version ? versionLabel(version) : other.title}
       </span>
       {version && (
         <span className="shrink-0 text-neutral-600 tabular-nums">
@@ -87,8 +92,9 @@ export function VersionOptions({
   return (
     <MenuRadioGroup value={value} onValueChange={onPick} className={className}>
       <Option i={0} />
+      <Option other={BETA_ONLY} i={1} />
       {rows.map(({ v, betas }: { v: Version; betas?: Version[] }, n) => {
-        const i = n + 1;
+        const i = n + 2;
         if (!betas) return <Option key={v.key} version={v} i={i} />;
         const key = `${v.key} betas`;
         const holds = chosen?.of === v.key;
@@ -99,7 +105,7 @@ export function VersionOptions({
           style: place(i),
           className: ROW,
         };
-        const name = <span className="truncate">{releaseTitle(v)} betas</span>;
+        const name = <span className="truncate">{betasTitle(v)}</span>;
         const options = (indent = "") =>
           betas.map((b) => (
             <Option key={b.key} version={b} i={i} className={indent} />

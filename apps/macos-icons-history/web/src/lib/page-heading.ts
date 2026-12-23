@@ -2,8 +2,23 @@ import type { App, Data, Version } from "@/lib/catalog";
 import { KIND_NOTE } from "@/lib/catalog";
 import { releaseNote, releaseTitle } from "@/lib/names";
 import { appFor } from "@/lib/navigation";
-import { changeIn, releaseSummary } from "@/lib/releases";
+import {
+  BETA_ONLY,
+  betaOnlyIcons,
+  changeIn,
+  releaseSummary,
+} from "@/lib/releases";
 import { latestIcon, type Section } from "@/lib/tree";
+
+/** The heading of the page of icons only betas had. */
+export const betaOnlyHeading = ({ apps, versions }: Data) => {
+  const icons = betaOnlyIcons(apps, versions).flatMap((g) => g.icons);
+  return {
+    icon: undefined,
+    title: BETA_ONLY.title,
+    label: `${icons.length} icons that no release ever had`,
+  };
+};
 
 /**
  * What the page's heading shows: for an app, its newest icon, name and bundle IDs; for a release's

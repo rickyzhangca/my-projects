@@ -9,12 +9,14 @@ import { Menu, MenuContent, MenuTrigger } from "@ui-sdk/react/menu";
 import { useRef } from "react";
 
 import {
+  ALL,
   versionLabel,
   VersionOptions,
 } from "@/components/sidebar/version-options";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import type { Version } from "@/lib/catalog";
 import { GLASS } from "@/lib/glass";
+import { BETA_ONLY } from "@/lib/releases";
 
 // The sidebar's release filter: GlassSelect's list, swelling out of a round filter button beside
 // the search field on a neck that thins and snaps (GlassSelect itself only comes with a labelled,
@@ -82,7 +84,11 @@ export function VersionFilter({
 }) {
   const popup = useGlassPopup({ tempo: "quick", morph: TUNE });
   const changed = useRef(false); // since the list opened
-  const chosen = versions.find((v) => v.key === value);
+  const version = versions.find((v) => v.key === value);
+  const chosen = value !== ALL;
+  let label = "Filter by release";
+  if (version) label = `Release: ${versionLabel(version)}, ${version.year}`;
+  else if (chosen) label = `Release: ${BETA_ONLY.title}`;
   return (
     <Menu
       onOpenChange={(open, { reason }) => {
@@ -94,11 +100,7 @@ export function VersionFilter({
       <MenuTrigger
         data-glass-host=""
         data-glass-fill={chosen ? "" : undefined}
-        aria-label={
-          chosen
-            ? `Release: ${versionLabel(chosen)}, ${chosen.year}`
-            : "Filter by release"
-        }
+        aria-label={label}
         className={`relative grid size-10 shrink-0 cursor-pointer place-items-center rounded-full outline-none select-none focus-visible:ring-2 focus-visible:ring-blue-500 ${chosen ? "bg-blue-500 text-white" : "border border-black/10 bg-white/70 text-neutral-600"}`}
       >
         <GlassPopupAnchor popup={popup} />

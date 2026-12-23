@@ -33,13 +33,15 @@ export const sizes = (narrow: boolean) => {
 
 // Where each part ends up when compact, as a transform (from its top left corner) from where it
 // lies when full, both measured from the column's top.
-const targets = (narrow: boolean) => {
+const targets = (narrow: boolean, hasIcon: boolean) => {
   const { full, lift, pad, padCompact } = sizes(narrow);
   const mid = lift + full / 2;
   const textTop = mid - (TITLE * LEADING + SPACE + LABEL) / 2;
   const textTopCompact =
     (COMPACT - (TITLE_COMPACT * LEADING + SPACE_COMPACT + LABEL)) / 2;
-  const x = padCompact + ICON_COMPACT + GAP_COMPACT - (pad + ICON + GAP);
+  // The text moves left as the icon beside it shrinks.
+  const beside = hasIcon ? ICON_COMPACT + GAP_COMPACT - (ICON + GAP) : 0;
+  const x = padCompact - pad + beside;
   return {
     img: `translate(${padCompact - pad}px, ${(COMPACT - ICON_COMPACT) / 2 - (mid - ICON / 2)}px) scale(${ICON_COMPACT / ICON})`,
     h2: `translate(${x}px, ${textTopCompact - textTop}px) scale(${TITLE_COMPACT / TITLE})`,
@@ -67,7 +69,7 @@ export function useShrink(
     box.style.setProperty("--fade-from", `${COMPACT}px`);
     box.style.setProperty("--fade-after", `${shrink}px`);
 
-    const to = targets(narrow);
+    const to = targets(narrow, hasIcon);
     const parts = (["img", "h2", "p"] as const).flatMap((tag) => {
       const el = heading.current?.querySelector(tag);
       return el ? [[el, to[tag]] as const] : [];

@@ -54,6 +54,52 @@ export const showsIn = (a: Shipped, versions: Release[], i: number) => {
   const same = (k: string) => a.icons[k]?.design === icon.design;
   return !same(v.of) && !versions.slice(0, i).some((b) => same(b.key));
 };
+/**
+ * Whether the release at `i` is a beta whose icon no release ever had: neither the one it led to,
+ * nor one before or since. What the page of such icons (BETA_ONLY) collects.
+ */
+export const isBetaOnly = (a: Shipped, versions: Release[], i: number) =>
+  versions[i].of !== undefined &&
+  showsIn(a, versions, i) &&
+  !versions.some(
+    (v) =>
+      v.of === undefined &&
+      a.icons[v.key]?.design === a.icons[versions[i].key].design
+  );
+/** That page: its address (and its value in the release filter) and its name. */
+export const BETA_ONLY = {
+  slug: "only-in-betas",
+  title: "Only in betas",
+  pageTitle: "Mac app icons only seen in betas",
+};
+type InBeta<A, V> = { app: A; version: V };
+/** Its icons, by the release their betas led to, the newest first; in one, by app, then by beta. */
+export const betaOnlyIcons = <
+  A extends Shipped & { name: string },
+  V extends Release,
+>(
+  apps: A[],
+  versions: V[]
+) =>
+  versions
+    .filter((v) => v.of === undefined)
+    .toReversed()
+    .map((release) => ({
+      release,
+      icons: [...apps]
+        .sort((a, b) => a.name.localeCompare(b.name))
+        .flatMap((app): InBeta<A, V>[] =>
+          versions
+            .filter(
+              (v, i) => v.of === release.key && isBetaOnly(app, versions, i)
+            )
+            .map((version) => ({ app, version }))
+        ),
+    }))
+    .filter((g) => g.icons.length);
+/** "macOS 27 betas": a release's betas together. */
+export const betasTitle = (v: Release) => `${releaseTitle(v)} betas`;
+
 /** The releases an app's history shows, oldest first. */
 export const columnsOf = <V extends Release>(a: Shipped, versions: V[]) =>
   versions.filter((_, i) => showsIn(a, versions, i));

@@ -82,7 +82,7 @@ export const piecesOf = (runs: Run[], cols: number): Piece[] => {
 };
 
 /** The outer corners of a plain grid that cell `i` of `n`, `cols` a row, holds (as a piece does). */
-export const cornersOf = (i: number, n: number, cols: number): Corner[] => {
+const cornersOf = (i: number, n: number, cols: number): Corner[] => {
   const row = Math.floor(i / cols),
     col = i % cols,
     lastRow = Math.floor((n - 1) / cols);
@@ -95,6 +95,16 @@ export const cornersOf = (i: number, n: number, cols: number): Corner[] => {
     out.push("br");
   return out;
 };
+
+/** The lines and rounded corners that cell draws, as classes: its right and bottom ones it always has. */
+export const edgesOf = (i: number, n: number, cols: number) =>
+  [
+    i < cols && "border-t",
+    i % cols === 0 && "border-l",
+    ...cornersOf(i, n, cols).map((c) => ROUND[c]),
+  ]
+    .filter(Boolean)
+    .join(" ");
 
 export const rangeLabel = (vs: Version[]) => {
   const a = vs[0],

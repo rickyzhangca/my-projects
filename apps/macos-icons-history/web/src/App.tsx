@@ -2,6 +2,7 @@ import { IconLayoutSidebar } from "@tabler/icons-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { Heading } from "@/components/heading";
+import { BetaOnly } from "@/components/release/beta-only";
 import { ReleaseApps } from "@/components/release/release-apps";
 import { History } from "@/components/release/release-grid";
 import { RoundButton } from "@/components/round-button";
@@ -10,9 +11,9 @@ import { ALL } from "@/components/sidebar/version-options";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import type { App } from "@/lib/catalog";
 import { appFor, go, scrollToOption } from "@/lib/navigation";
-import { headingFor } from "@/lib/page-heading";
-import { releaseFor, releaseSlug } from "@/lib/releases";
-import { buildTree, filterTree, releaseTree } from "@/lib/tree";
+import { betaOnlyHeading, headingFor } from "@/lib/page-heading";
+import { BETA_ONLY, releaseFor, releaseSlug } from "@/lib/releases";
+import { buildTree, filterTree, releaseTree, treeUnder } from "@/lib/tree";
 import { useArchive } from "@/lib/use-archive";
 import { useCollapsed } from "@/lib/use-collapsed";
 import { drawerFills, useNarrow } from "@/lib/use-narrow";
@@ -28,13 +29,14 @@ export default function App() {
   // A release's page (/macos-26/), opened from an app's history or a link; the sidebar is left as
   // it was, to go to any app from there.
   const page = data ? releaseFor(data.versions, appId) : undefined;
+  const betaOnly = appId === BETA_ONLY.slug; // the page of icons only betas had
 
   // The sidebar's tree: sections, apps, and under an app the ones named after it (iCloud Drive,
   // iCloud+ under iCloud), always shown. Built once; a search only filters it.
   const tree = useMemo(() => (data ? buildTree(data) : []), [data]);
   // A release filter lists that release's apps, by kind (as its page does); a search filters either.
   const groups = useMemo(() => {
-    const base = data && release !== ALL ? releaseTree(data, release) : tree;
+    const base = data ? treeUnder(data, tree, release) : tree;
     return filterTree(base, query);
   }, [data, tree, query, release]);
   const sections = useMemo(
@@ -50,17 +52,22 @@ export default function App() {
   const choose = useCallback(
     (a: App) => {
       // From a release's page, a step of its own in the history, as the page was one.
-      history[page ? "pushState" : "replaceState"](null, "", `/${a.slug}/`);
+      history[page || betaOnly ? "pushState" : "replaceState"](
+        null,
+        "",
+        `/${a.slug}/`
+      );
       setAppId(a.slug);
       setDrawer(false);
     },
-    [setAppId, page]
+    [setAppId, page, betaOnly]
   );
   // Filtering by a release opens its page too, and "All" the home page.
   const filterBy = (key: string) => {
     setRelease(key);
     const v = data?.versions.find((r) => r.key === key);
-    const path = v ? `/${releaseSlug(v)}/` : "/";
+    const slug = v ? releaseSlug(v) : key; // (BETA_ONLY's is its address)
+    const path = key === ALL ? "/" : `/${slug}/`;
     if (location.pathname !== path) go(path);
     if (!drawerFills()) setDrawer(false); // else its list, now filtered, is what one sees
   };
@@ -75,7 +82,7 @@ export default function App() {
     mainRef.current
       ?.querySelector("[data-slot=scroll-area-viewport]")
       ?.scrollTo({ top: 0 });
-  }, [page?.key]);
+  }, [page?.key, betaOnly]);
   // A search or a release filter opens every section, so nothing it finds is hidden in a fold.
   const searching = query.trim() !== "" || release !== ALL;
   const isOpen = (name: string) => searching || !collapsed.has(name);
@@ -91,7 +98,7 @@ export default function App() {
   );
 
   useReveal({
-    app: data && !page ? appFor(data, appId).app.id : "",
+    app: data && !page && !betaOnly ? appFor(data, appId).app.id : "",
     listRef,
     ready: Boolean(data),
     release,
@@ -114,7 +121,9 @@ export default function App() {
   const versions = data.versions;
   const { app } = appFor(data, appId);
   const at = page ? versions.indexOf(page) : -1;
-  const heading = headingFor(data, app, page, sections);
+  const heading = betaOnly
+    ? betaOnlyHeading(data)
+    : headingFor(data, app, page, sections);
   const move = (step: number) => {
     const i = apps.findIndex((a) => a.id === app.id);
     const next =
@@ -129,7 +138,7 @@ export default function App() {
     <div className="flex h-dvh flex-col text-neutral-900">
       <div className="flex min-h-0 flex-1">
         <Sidebar
-          activeId={page ? "" : app.id}
+          activeId={page || betaOnly ? "" : app.id}
           drawer={drawer}
           groups={groups}
           isOpen={isOpen}
@@ -161,11 +170,11 @@ export default function App() {
           >
             <div className="px-4 pb-8 md:px-8">
               <div aria-hidden className="h-[160px] max-md:h-[180px]" />
-              {page ? (
+              {betaOnly && <BetaOnly data={data} />}
+              {page && (
                 <ReleaseApps sections={sections} versions={versions} at={at} />
-              ) : (
-                <History app={app} versions={versions} />
               )}
+              {!page && !betaOnly && <History app={app} versions={versions} />}
               <footer className="w-full pt-8 text-center text-xs text-neutral-500">
                 Unofficial fan archive. Icons solely remain © Apple Inc.
               </footer>

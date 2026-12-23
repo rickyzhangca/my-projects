@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import type { Data, Version } from "@/lib/catalog";
 import { appTitle, homeTitle } from "@/lib/names";
 import { appFor } from "@/lib/navigation";
-import { releasePageTitle, releaseSlug } from "@/lib/releases";
+import { BETA_ONLY, releasePageTitle, releaseSlug } from "@/lib/releases";
 
 // The tab's title follows the page (an app's, or a release's: `release`), and an old hash link or
 // an unknown address is rewritten to the page it shows (the home page stays at /).
@@ -15,7 +15,10 @@ export function usePageTitle(
   useEffect(() => {
     if (!data) return;
     let want = "/";
-    if (release) {
+    if (route === BETA_ONLY.slug) {
+      document.title = BETA_ONLY.pageTitle;
+      want = `/${BETA_ONLY.slug}/`;
+    } else if (release) {
       document.title = releasePageTitle(release);
       want = `/${releaseSlug(release)}/`;
     } else {

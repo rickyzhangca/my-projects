@@ -14,8 +14,9 @@
 import path from "node:path";
 
 import { homeTitle, releaseTitle, yearSpan } from "../src/lib/names.ts";
-import { releaseSlug } from "../src/lib/releases.ts";
+import { BETA_ONLY, releaseSlug } from "../src/lib/releases.ts";
 import { writeAppPage } from "./prerender/app-page.mjs";
+import { writeBetaOnlyPage } from "./prerender/beta-only-page.mjs";
 import { apps, historyOf, span, versions } from "./prerender/history.mjs";
 import { head, page } from "./prerender/html.mjs";
 import { ogImage } from "./prerender/og-image.mjs";
@@ -48,6 +49,7 @@ const sorted = [...apps].sort((a, b) => a.name.localeCompare(b.name));
 for (const [i, a] of sorted.entries())
   sitemap.push(await writeAppPage(a, sorted[i - 1], sorted[i + 1]));
 for (const i of versions.keys()) sitemap.push(await writeReleasePage(i));
+sitemap.push(await writeBetaOnlyPage());
 
 // The home page: the whole archive, linked.
 {
@@ -75,7 +77,7 @@ for (const i of versions.keys()) sitemap.push(await writeReleasePage(i));
       const h = historyOf(a);
       return `<li><a href="/${a.slug}/">${esc(a.name)}</a> (${span(h)})</li>`;
     }),
-    `</ul><h2>Releases</h2><ul>`,
+    `</ul><h2>Releases</h2><ul><li><a href="/${BETA_ONLY.slug}/">${BETA_ONLY.title}</a></li>`,
     ...versions.map(
       (v) =>
         `<li><a href="/${releaseSlug(v)}/">${esc(releaseTitle(v))}</a> (${v.year})</li>`

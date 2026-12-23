@@ -1,7 +1,7 @@
 import type { Version, App, Data } from "@/lib/catalog";
 import { short } from "@/lib/names";
 import { PARENT } from "@/lib/parents";
-import { latestRelease } from "@/lib/releases";
+import { BETA_ONLY, isBetaOnly, latestRelease } from "@/lib/releases";
 import { GROUPS, type Group, KINDS, PLACE } from "@/lib/sections";
 
 // The app at the top of a kid's chain, when it is in the archive.
@@ -158,18 +158,9 @@ export const releaseTree = (data: Data, key: string): Section[] => {
   })).filter((g) => g.nodes.length);
 };
 
-/** The tree with only the apps a search matches (none filtered when empty). */
-export const filterTree = (tree: Section[], query: string) => {
-  const q = query.trim().toLowerCase();
-  if (!q) return tree;
-  const match = (a: App) =>
-    a.name.toLowerCase().includes(q) ||
-    (a.raw ?? "").toLowerCase().includes(q) ||
-    a.bundleId.toLowerCase().includes(q) ||
-    (a.aliases ?? []).some((b) => b.toLowerCase().includes(q)) ||
-    a.path.toLowerCase().includes(q);
-  // A match under an app keeps that app in sight, so it is seen where it belongs.
-  return tree
+// A match under an app keeps that app in sight, so it is seen where it belongs.
+const keep = (tree: Section[], match: (a: App) => boolean) =>
+  tree
     .map((g) => ({
       name: g.name,
       nodes: g.nodes
@@ -181,4 +172,28 @@ export const filterTree = (tree: Section[], query: string) => {
         .filter((n) => n.hit || n.kids.length),
     }))
     .filter((g) => g.nodes.length);
+
+/** The tree with only the apps a search matches (none filtered when empty). */
+export const filterTree = (tree: Section[], query: string) => {
+  const q = query.trim().toLowerCase();
+  if (!q) return tree;
+  const match = (a: App) =>
+    a.name.toLowerCase().includes(q) ||
+    (a.raw ?? "").toLowerCase().includes(q) ||
+    a.bundleId.toLowerCase().includes(q) ||
+    (a.aliases ?? []).some((b) => b.toLowerCase().includes(q)) ||
+    a.path.toLowerCase().includes(q);
+  return keep(tree, match);
+};
+
+/** What the sidebar lists under a release filter: that release's apps, those with an icon only betas had, or all. */
+export const treeUnder = (data: Data, tree: Section[], filter: string) => {
+  const { versions } = data;
+  if (filter === BETA_ONLY.slug)
+    return keep(tree, (a) =>
+      versions.some((_, k) => isBetaOnly(a, versions, k))
+    );
+  return versions.some((v) => v.key === filter)
+    ? releaseTree(data, filter)
+    : tree;
 };
