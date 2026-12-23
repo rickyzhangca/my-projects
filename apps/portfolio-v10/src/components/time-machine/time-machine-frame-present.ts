@@ -1,3 +1,4 @@
+import { showDeskPastPage } from "@/components/lighting/desk-flight";
 import {
   getSquirclePath,
   getWindowRect,
@@ -45,6 +46,7 @@ export const writeFramePresent = (env: FrameEnv, fv: FrameValues) => {
     // Seen from the side the desk goes on past the page (time-machine.css).
     if (canvas.hasAttribute("data-desk-open") !== fv.isOverDesk) {
       canvas.toggleAttribute("data-desk-open", fv.isOverDesk);
+      showDeskPastPage(canvas, fv.isOverDesk);
     }
     canvas.style.transform = place(
       { x: presentShift, y: 0 },

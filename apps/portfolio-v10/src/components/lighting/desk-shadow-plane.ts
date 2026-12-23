@@ -3,6 +3,7 @@ import type { createStore } from "jotai";
 import { deskBackgroundAtom } from "@/context/atoms";
 import { RENDER_PASS_INDEX } from "@/lib/render-pass";
 
+import { offerDeskFlight } from "./desk-flight-layer";
 import { createLaminateMap } from "./desk-laminate-map";
 import { subscribeLamp, wakeLamp } from "./desk-lamp";
 import { setOakDesk } from "./desk-lamp-rig";
@@ -66,13 +67,14 @@ export const runDeskShadowPlane = (
       minFilter: "linear",
       mipmapFilter: "linear",
     });
+    const entries = [
+      { binding: 0, resource: { buffer } },
+      { binding: 1, resource: laminate.createView() },
+      { binding: 3, resource: laminate.createView() },
+      { binding: 2, resource: sampler },
+    ];
     const bindGroup = gpu.device.createBindGroup({
-      entries: [
-        { binding: 0, resource: { buffer } },
-        { binding: 1, resource: laminate.createView() },
-        { binding: 3, resource: laminate.createView() },
-        { binding: 2, resource: sampler },
-      ],
+      entries,
       layout: pipeline.getBindGroupLayout(0),
     });
     const baseline = { prepare: () => ({ bindGroup, pipeline }), oak: false };
@@ -86,15 +88,7 @@ export const runDeskShadowPlane = (
       if (requested && !oak) {
         if (!loading) {
           loading = true;
-          createOakSurface(
-            gpu,
-            module,
-            buffer,
-            sampler,
-            abort.signal,
-            canvas,
-            laminate
-          )
+          createOakSurface(gpu, module, buffer, sampler, abort.signal, laminate)
             .then((texture) => {
               if (abort.signal.aborted) {
                 texture.destroy();
@@ -120,6 +114,13 @@ export const runDeskShadowPlane = (
     };
     const stopWatching = store.sub(deskBackgroundAtom, select);
     select();
+    const stopFlight = offerDeskFlight(
+      gpu,
+      canvas,
+      module,
+      entries,
+      () => oak?.backdrop
+    );
     const context = configureCanvas(canvas, gpu);
     const metaCache = new WeakMap<Element, EntranceMeta>();
     const reducedMotion =
@@ -128,6 +129,7 @@ export const runDeskShadowPlane = (
 
     cleanupGpu = () => {
       stopWatching();
+      stopFlight();
       setOakDesk(false);
       oak?.destroy();
       setDeskShadowPlaneReady(false);

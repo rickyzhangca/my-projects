@@ -144,6 +144,7 @@ fn lampFalloff(worldP: vec3f) -> f32 {
 
 // Variant-independent smooth lamp clamp so shadows never jump during unfold/refold
 // and never clip against the card canvas overhang when the mouse is far away.
+const NIGHT_LAMP_LIFT = 8.0;
 fn shadowLampAt() -> vec3f {
   let lamp = u.light.xyz;
   let margin = u.light.w;
@@ -158,13 +159,20 @@ fn shadowLampAt() -> vec3f {
   let halfExtent = 200.0 * scale;
   let top = max(u.planePos.z, 0.0) + mix(4.0, 74.0, foldProg) * scale;
   let maxReach = max(margin - 52.0, 24.0);
-  let reach = min(top * mix(MAX_REACH_PER_LIFT, 2.8, nocturne), maxReach);
+  let reach = min(top * mix(MAX_REACH_PER_LIFT, 2.0, nocturne), maxReach);
   let maxDist = reach * max(lamp.z - top, 1.0) / max(top, 1.0) - halfExtent;
   let dist = length(rel);
-  if (dist <= maxDist || dist < 1e-4) {
-    return lamp;
+  var day = lamp;
+  if (dist > maxDist && dist >= 1e-4) {
+    day = vec3f(center + rel * (max(maxDist, 0.0) / dist), lamp.z);
   }
-  return vec3f(center + rel * (max(maxDist, 0.0) / dist), lamp.z);
+  // The night's tube is lower than the folded plane: rays through it meet no
+  // desk, and the shadow burst out all round. A light as far as `reach` asks,
+  // and well above, throws it away from the tube instead.
+  let above = max(top, 1.0) * NIGHT_LAMP_LIFT;
+  let away = reach * (NIGHT_LAMP_LIFT - 1.0);
+  let night = vec3f(center + rel / max(dist, 1e-4) * away, above);
+  return mix(day, night, nocturne);
 }
 
 fn roomStopAt(t: f32) -> vec4f {
@@ -224,7 +232,7 @@ fn vsShadowAtlas(
   let theta = idx * 2.39996323;
   let disk = vec2f(cos(theta), sin(theta)) * r;
 
-  let lightRadius = mix(64.0, 96.0, nocturne) * scale;
+  let lightRadius = mix(64.0, 150.0, nocturne) * scale;
   let lampSampleXY = sLamp.xy + disk * lightRadius;
   let h = max(worldPos.z, 0.0);
   let dz = max(sLamp.z - h, 28.0);
@@ -280,8 +288,8 @@ fn filterShadowTile(pixel: vec2f, axis: vec2f) -> f32 {
   let scale = max(u.camera.w, 0.1);
   let height = max(u.rotX.w, 0.0);
   let nocturne = clamp(u.rig.stripA.w, 0.0, 1.0);
-  let radius = mix(64.0, 96.0, nocturne) * scale;
-  let spread = radius * height / max(u.light.z - height, 28.0) + 1.8 * scale;
+  let radius = mix(64.0, 150.0, nocturne) * scale;
+  let spread = radius * height / max(shadowLampAt().z - height, 28.0) + 1.8 * scale;
   // Sample spacing grows with projected source size, not output resolution.
   let sigma = max(vec2f(0.65), spread * 0.25 * tileDim / u.viewport.zw);
   var coverage = 0.0;
@@ -330,7 +338,7 @@ fn fsShadow(in: ShadowVertexOut) -> @location(0) vec4f {
   let falloff = lampFalloff(deskWorld);
   let altitudeFade = 1.0 / (1.0 + lift * 0.0085);
   let dayStrength = (0.115 + 0.185 * falloff) * 0.96;
-  let nightStrength = clamp(0.32 + 0.44 * falloff, 0.0, 0.82);
+  let nightStrength = clamp(0.5 + 0.4 * falloff, 0.0, 0.82);
   let strength = mix(dayStrength, nightStrength, nocturne) * altitudeFade;
 
   var borderFade = 1.0;
@@ -613,9 +621,16 @@ fn fsMesh(in: MeshVertexOut) -> @location(0) vec4f {
     let ndv = max(dot(n, v), 0.0);
     let fresnelEdge = pow(1.0 - ndv, 3.0) * 0.13 * glowGain * rShadow.direct * prtVis;
 
+    // A tube this low lights each flap by which way it leans, and what the
+    // near ones let past fades across the sheet. Without this the folded
+    // plane was one even grey, as if cut from card.
+    let lean = dot(n.xy, stripDir2D) * foldWeight;
+    let along = dot(in.worldPos.xy - u.planePos.xy, stripDir2D) / (190.0 * max(u.camera.w, 0.1));
+    let rake = clamp(1.75 + lean * 2.8, 0.4, 2.4) * (0.95 + 0.55 * clamp(along, -1.0, 1.0));
+
     let hdr = albedoLin * ao * (
-      studio.ambient * (0.64 * mix(1.0, prtSky, foldWeight * 0.7)) * (1.0 - rShadow.alpha)
-      + studio.directDiffuse * (1.06 * glowGain)
+      studio.ambient * (0.64 * mix(1.0, prtSky, foldWeight * 0.7)) * (1.0 - rShadow.alpha) * mix(1.0, rake, 0.65 * foldWeight)
+      + studio.directDiffuse * (1.06 * glowGain) * mix(1.0, rake, foldWeight)
     )
       + studio.specular * 0.42
       + rigStripTint(u.rig) * fresnelEdge * albedoLin;

@@ -12,8 +12,8 @@ import { oakAlbedo, oakCoordinates } from "./oak-coordinates.wgsl";
 // Unified z = 0 bare-desk shadow plane rendered behind all cards.
 // In Desk Lamp mode, draws analytic Gaussian soft shadows + contact shadows
 // with multiplicative light transmission. In Nocturne Backlit Mode, renders
-// the matte laminate desk (baked relief and roughness, shared with the day), grazing horizon strip sheen falling off
-// into #06070a void, crisp dark contact AO, smooth long low-angle shadows
+// the matte laminate desk (baked relief and roughness, shared with the day), grazing horizon strip light falling off
+// toward #06070a void, crisp dark contact AO, long low-angle shadows
 // (zero outer colour smudges on the desk), AgX tonemapping, and IGN dither.
 // All coordinates are in viewport CSS px ("screen px").
 
@@ -90,6 +90,9 @@ const GLASS_TRANSMISSION_SCALE = 0.80;
 const GLASS_SHADOW_TINT = vec3f(0.04, 0.25, 0.19);
 // Deep nocturnal void linear radiance (maps cleanly to #06070a through AgX).
 const NOCTURNE_VOID_LINEAR = vec3f(0.0022, 0.0026, 0.0036);
+// How brightly the night's low tube rakes the laminate: enough that the desk is
+// there to lie on, and to be shadowed; the far corner still sinks into the void.
+const LAMINATE_GRAZE = 5.0;
 const CONTACT_OPACITY = 0.20;
 const CONTACT_BLUR = 3.0;
 const CONTACT_FADE = 0.15;
@@ -154,7 +157,7 @@ fn shadowCoverageAt(
   let reach = min(rawReach, h * maxReachMult);
   let q = p + dir * reach;
   let sigma = max(
-    1.5 + h * (0.45 + nocturne * 0.16) + reach * (0.15 + nocturne * 0.06),
+    1.5 + h * (0.45 + nocturne * 0.16) + reach * (0.15 - nocturne * 0.03),
     1.0,
   );
   return casterCoverage(q, caster, sigma);
@@ -177,7 +180,7 @@ fn deskStripTap(
   if (ndl <= 0.0) {
     return vec3f(0.0);
   }
-  let atten = 1.0 / (1.0 + rigSafePow(lDist / (vpSpan * 0.44), 2.05));
+  let atten = 1.0 / (1.0 + rigSafePow(lDist / (vpSpan * 0.85), 2.05));
   let halfVec = normalize(lDir + vec3f(0.0, 0.0, 1.0));
   let ndh = max(dot(nDesk, halfVec), 0.0);
   // Broad matte laminate GGX lobe (the baked roughness, ~0.62, a ~0.38)
@@ -289,12 +292,9 @@ fn fsOak(in: VertexOut) -> @location(0) vec4f {
 }
 
 // One frozen continuation behind the feathered viewport, not a second lamp loop.
-@fragment
-fn fsOakFlight(in: VertexOut) -> @location(0) vec4f {
+fn deskFlight(in: VertexOut, room: vec3f) -> vec4f {
   let offset = in.screen / g.viewport.xy - 0.5;
-  let p = (offset * 5.0 + 0.5) * g.viewport.xy;
-  let roomUV = (p - g.viewport.xy * 0.5) / max(g.viewport.x, g.viewport.y) + 0.5;
-  let room = textureSampleLevel(oakRoom, laminateSampler, clamp(roomUV, vec2f(0.002), vec2f(0.998)), 0.0).rgb;
+  let p = flightPoint(in);
   // The three horizon samples sit outside the old view. Extend edge
   // illumination rather than flying over those samples as visible bulbs.
   let lightP = mix(p, clamp(p, vec2f(0.0), g.viewport.xy), g.nocturne.x);
@@ -302,6 +302,22 @@ fn fsOakFlight(in: VertexOut) -> @location(0) vec4f {
   let squared = offset * offset;
   let radius = dot(squared, squared);
   return colour * (1.0 - smoothstep(0.011, 0.0625, radius));
+}
+
+fn flightPoint(in: VertexOut) -> vec2f {
+  return ((in.screen / g.viewport.xy - 0.5) * 5.0 + 0.5) * g.viewport.xy;
+}
+
+@fragment
+fn fsOakFlight(in: VertexOut) -> @location(0) vec4f {
+  let roomUV = (flightPoint(in) - g.viewport.xy * 0.5) / max(g.viewport.x, g.viewport.y) + 0.5;
+  let room = textureSampleLevel(oakRoom, laminateSampler, clamp(roomUV, vec2f(0.002), vec2f(0.998)), 0.0).rgb;
+  return deskFlight(in, room);
+}
+
+@fragment
+fn fsFlight(in: VertexOut) -> @location(0) vec4f {
+  return deskFlight(in, vec3f(0.0));
 }
 
 @fragment
@@ -360,7 +376,7 @@ fn deskVisibility(p: vec2f) -> vec4f {
   let scale = max(g.light.w, 0.01);
   let count = min(u32(g.viewport.z + 0.5), MAX_DESK_CASTERS);
   let nocturne = clamp(g.nocturne.x, 0.0, 1.0);
-  let maxReachMult = mix(1.6, 3.8, nocturne);
+  let maxReachMult = mix(1.6, 14.0, nocturne);
   let vpSpan = max(max(g.viewport.x, g.viewport.y), 1.0);
   let falloffSpan = mix(lamp.z * 1.9, vpSpan * 0.95, nocturne);
 
@@ -392,7 +408,7 @@ fn deskVisibility(p: vec2f) -> vec4f {
     let extraLift = max(caster.heights.z, 0.0);
     let local = casterLocal(p, caster);
     let reachMax = hTop * maxReachMult;
-    let sigmaMax = 1.5 + hTop * (0.45 + nocturne * 0.16) + reachMax * (0.15 + nocturne * 0.06);
+    let sigmaMax = 1.5 + hTop * (0.45 + nocturne * 0.16) + reachMax * (0.15 - nocturne * 0.03);
     let contactMax = max(1.0, (CONTACT_BLUR + extraLift * CONTACT_SPREAD) * scale);
     let pad = max(reachMax + 6.0 * sigmaMax, 6.0 * contactMax);
     let edge = abs(local) - caster.box.zw;
@@ -532,7 +548,7 @@ fn finishDesk(in: VertexOut, nDesk: vec3f, wood: vec3f, slope: vec2f, rough: f32
 
   var deskHdr =
     NOCTURNE_VOID_LINEAR * albedoGrain * (0.24 + 0.76 * transmission) +
-    deskGraze * albedoGrain * transmission;
+    deskGraze * LAMINATE_GRAZE * albedoGrain * transmission * transmission;
   if (oak) {
     // Cool skylight balances the warm stock. Only the strip brings its hue back.
     let grain = wood.g / 0.805;

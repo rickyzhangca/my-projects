@@ -44,7 +44,7 @@ test("oak continues past the paused viewport on both legs of a flight", async ({
   const desk = page.locator('[data-desk-background="white-oak"]');
   await expect(desk).toBeAttached();
   await page.getByRole("button", { name: "Close playground" }).click();
-  const flight = page.locator("[data-oak-flight]");
+  const flight = page.locator("[data-desk-flight]");
   const checkExtension = async () => {
     await expect(flight).toHaveCount(1);
     expect(

@@ -1,6 +1,6 @@
 import type { RefObject } from "react";
 
-import { deskFlights } from "@/components/lighting/desk-flight";
+import { showDeskPastPage } from "@/components/lighting/desk-flight";
 
 import { type FlightLens, getRowBox } from "./moss-flight-lens";
 import type { MossGlassLens, MossTransitionState } from "./moss-renderer-types";
@@ -26,9 +26,7 @@ export const resetDeskWindowStyle = (desk: HTMLElement | null | undefined) => {
   desk.style.opacity = "";
   desk.style.willChange = "";
   const shadowHost = desk.querySelector<HTMLElement>("[data-desk-shadow-host]");
-  if (shadowHost) {
-    deskFlights.get(shadowHost)?.(false);
-  }
+  showDeskPastPage(desk, false);
   const wrapper = desk.querySelector<HTMLElement>(".react-transform-wrapper");
   for (const layer of [shadowHost, wrapper]) {
     if (layer) {
@@ -54,8 +52,8 @@ export const applyDeskFlightStyle = (
   desk.style.transform = "";
   desk.style.opacity = "";
   const shadowHost = desk.querySelector<HTMLElement>("[data-desk-shadow-host]");
-  if (shadowHost && transform) {
-    deskFlights.get(shadowHost)?.(true);
+  if (transform) {
+    showDeskPastPage(desk, true);
   }
   const wrapper = desk.querySelector<HTMLElement>(".react-transform-wrapper");
   for (const layer of [shadowHost, wrapper]) {
