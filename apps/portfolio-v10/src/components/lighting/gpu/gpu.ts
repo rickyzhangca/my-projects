@@ -35,7 +35,7 @@ const createGpu = async (): Promise<Gpu> => {
         ? ["timestamp-query"]
         : [],
   });
-  device.lost.then(() => {
+  void device.lost.then(() => {
     shared = null;
   });
   return { device, format: navigator.gpu.getPreferredCanvasFormat() };

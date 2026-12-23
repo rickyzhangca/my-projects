@@ -17,7 +17,7 @@ const renderSwitch = (article: ArticleMetadata) =>
 
 afterEach(cleanup);
 
-describe("ArticleLanguageSwitch", () => {
+describe(ArticleLanguageSwitch, () => {
   it("links each language from one glass button group", () => {
     renderSwitch({
       published: "2026-01-01",

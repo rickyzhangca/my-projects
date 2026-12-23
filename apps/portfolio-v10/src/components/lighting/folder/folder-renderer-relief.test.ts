@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { packReliefStrip, RELIEF_TILES } from "./folder-renderer-relief";
 
-describe("packReliefStrip", () => {
+describe(packReliefStrip, () => {
   it("puts each grey tile of the strip in its own channel", () => {
     const tileWidth = 3;
     const height = 2;
@@ -28,6 +28,8 @@ describe("packReliefStrip", () => {
     expect(packed).toHaveLength(tileWidth * height * 4);
     // Pixel (x=2, y=1): y * 10 + x + 1 = 13 in every tile.
     const offset = (1 * tileWidth + 2) * 4;
-    expect([...packed.slice(offset, offset + 4)]).toEqual([13, 63, 113, 163]);
+    expect([...packed.subarray(offset, offset + 4)]).toEqual([
+      13, 63, 113, 163,
+    ]);
   });
 });

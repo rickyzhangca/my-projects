@@ -45,7 +45,7 @@ import { mossProjects } from "@/scenes/data/moss-projects";
 import { MossWorld } from "./moss-world";
 import { createMockRenderer } from "./moss-world-test-support";
 
-describe("MossWorld", () => {
+describe(MossWorld, () => {
   beforeEach(() => {
     vi.spyOn(window, "fetch").mockImplementation(
       () => new Promise<Response>(() => undefined)
@@ -60,9 +60,9 @@ describe("MossWorld", () => {
   });
 
   it("zooms in place, swipes between projects and never pans the camera", async () => {
-    vi.spyOn(window, "fetch").mockImplementation(
-      async () => new Response(new Blob(["image"]))
-    );
+    // A response's body can be read only once, so each request gets its own.
+    const respond = () => Promise.resolve(new Response(new Blob(["image"])));
+    vi.spyOn(window, "fetch").mockImplementation(respond);
     const renderedStates: MossRenderFrameState[] = [];
     const mockRenderer = createMockRenderer({
       animated: false,
@@ -124,7 +124,9 @@ describe("MossWorld", () => {
       deltaY: -200,
     });
     await waitFor(() => {
-      expect((renderedStates.at(-1)?.camera.zoom ?? 0) > beforeZoom).toBe(true);
+      expect(renderedStates.at(-1)?.camera.zoom ?? 0).toBeGreaterThan(
+        beforeZoom
+      );
     });
     // The wheel grows the iPad about its own centre, not around the cursor.
     const ipadZoomed = ipadAt(renderedStates.at(-1)?.camera);

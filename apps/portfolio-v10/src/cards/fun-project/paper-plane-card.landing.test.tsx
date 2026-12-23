@@ -13,7 +13,7 @@ import { renderWithProviders } from "@/test-utils/test-helpers";
 
 import { PaperPlaneCard } from "./paper-plane-card";
 
-describe("PaperPlaneCard", () => {
+describe(PaperPlaneCard, () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();

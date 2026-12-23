@@ -8,7 +8,7 @@ import { PHOTO } from "../track";
 import { projectTubes, TUBE_COUNT } from "./car-tubes";
 
 const METRE = PHOTO.pxPerMetre;
-const MIDDLE = -0.231_88;
+const MIDDLE = -0.23188;
 const HEIGHT = 1100;
 /** Straight down on the desk, the way the car drives to the left. */
 const LENS: Lens = {

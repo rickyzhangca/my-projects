@@ -40,6 +40,7 @@ export const liquidArrival = (
       const a = Math.abs(dx * cosA + dy * sinA) - halfW + radius;
       const b = Math.abs(dy * cosA - dx * sinA) - halfH + radius;
       return (
+        // oxlint-disable-next-line unicorn/prefer-modern-math-apis -- runs per cell and obstacle, where Math.hypot is slower
         Math.sqrt(Math.max(a, 0) ** 2 + Math.max(b, 0) ** 2) +
         Math.min(Math.max(a, b), 0) -
         radius

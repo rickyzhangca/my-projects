@@ -54,7 +54,7 @@ export const prepareCanvasForInteraction = async (
 };
 
 export const transformStyle = async (page: Page): Promise<string> =>
-  page
+  await page
     .locator(".react-transform-component")
     .first()
     .evaluate((element) => getComputedStyle(element).transform);

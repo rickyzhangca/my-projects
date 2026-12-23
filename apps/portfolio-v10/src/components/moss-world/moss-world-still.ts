@@ -58,7 +58,7 @@ export const loadMossStill = (
     });
   if (src === getFirstStill()) {
     warmStill = { ready, src };
-    ready.then((loaded) => {
+    void ready.then((loaded) => {
       if (!loaded && warmStill?.ready === ready) {
         warmStill = null;
       }
@@ -70,7 +70,7 @@ export const loadMossStill = (
 export const warmFirstMossStill = () => {
   const firstStill = getFirstStill();
   if (firstStill && typeof Image !== "undefined") {
-    loadMossStill(firstStill, "auto");
+    void loadMossStill(firstStill, "auto");
   }
 };
 

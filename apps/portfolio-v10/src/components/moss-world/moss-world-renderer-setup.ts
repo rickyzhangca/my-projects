@@ -43,9 +43,8 @@ export const useMossRendererSetup = ({
   setIsFallback,
   wakeLoop,
 }: SetupOptions) => {
+  // Runs again for each project and slide: both change what the lenses cover.
   useLayoutEffect(() => {
-    void activeIndex;
-    void activeSlide;
     measureGlassLenses();
     wakeLoop();
   }, [activeIndex, activeSlide, measureGlassLenses, wakeLoop]);

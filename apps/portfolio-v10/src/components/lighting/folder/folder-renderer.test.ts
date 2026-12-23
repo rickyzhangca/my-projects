@@ -37,7 +37,7 @@ const evalCardUv = (
   };
 };
 
-describe("computeLightmapColorMatrix", () => {
+describe(computeLightmapColorMatrix, () => {
   it("preserves neutral ivory spine values across all 6 folder tints", () => {
     const tints = [
       "#303030",
@@ -92,7 +92,7 @@ describe("parseCssTransform2D & readLiveCardInverseMatrices", () => {
     const stackRoot = document.createElement("div");
     const coverRep = document.createElement("div");
     coverRep.style.transform = "translateX(-10px) translateY(5px)";
-    stackRoot.appendChild(coverRep);
+    stackRoot.append(coverRep);
 
     const card0Rep = document.createElement("div");
     card0Rep.style.transform = "translateX(6px) translateY(-3px)";
@@ -102,8 +102,8 @@ describe("parseCssTransform2D & readLiveCardInverseMatrices", () => {
     card0.style.transform =
       "translateX(24px) translateY(16px) scale(0.61) rotate(1.6deg)";
     card0.style.opacity = "0.95";
-    card0Rep.appendChild(card0);
-    stackRoot.appendChild(card0Rep);
+    card0Rep.append(card0);
+    stackRoot.append(card0Rep);
 
     // Hidden card (opacity 0) must be skipped cleanly.
     const card1Rep = document.createElement("div");
@@ -112,8 +112,8 @@ describe("parseCssTransform2D & readLiveCardInverseMatrices", () => {
     card1.dataset.folderCardSize = "350,350";
     card1.style.transform = "translateX(22px) translateY(102px) scale(0.6)";
     card1.style.opacity = "0";
-    card1Rep.appendChild(card1);
-    stackRoot.appendChild(card1Rep);
+    card1Rep.append(card1);
+    stackRoot.append(card1Rep);
 
     // Degenerate zero-scale card must be skipped cleanly without NaN.
     const card2Rep = document.createElement("div");
@@ -121,8 +121,8 @@ describe("parseCssTransform2D & readLiveCardInverseMatrices", () => {
     card2.dataset.folderCard = "2";
     card2.dataset.folderCardSize = "350,350";
     card2.style.transform = "scale(0)";
-    card2Rep.appendChild(card2);
-    stackRoot.appendChild(card2Rep);
+    card2Rep.append(card2);
+    stackRoot.append(card2Rep);
 
     const { count, matrices } = readLiveCardInverseMatrices(
       stackRoot,
@@ -166,7 +166,7 @@ describe("parseCssTransform2D & readLiveCardInverseMatrices", () => {
   });
 });
 
-describe("readCoverOpenAngle", () => {
+describe(readCoverOpenAngle, () => {
   it("reads the cover's lift from Motion's rotateY, free edge up only", () => {
     const el = document.createElement("div");
     el.style.transform = "perspective(700px) rotateY(-10deg)";

@@ -19,8 +19,9 @@ import shaderSource, {
   UNIFORM_FLOATS,
 } from "./car-shader.wgsl?receiver";
 
-const getPipeline = cachePerDevice(async (gpu) =>
-  createQuadPipeline(gpu, await compileShader(gpu.device, shaderSource))
+const getPipeline = cachePerDevice(
+  async (gpu) =>
+    await createQuadPipeline(gpu, await compileShader(gpu.device, shaderSource))
 );
 
 /**

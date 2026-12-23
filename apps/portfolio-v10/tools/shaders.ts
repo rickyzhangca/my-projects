@@ -73,7 +73,7 @@ export async function compileEntry(
   // Keep it in the same module: WGSL imports cannot depend on their caller.
   if (source.includes(marker)) {
     watch?.(receiver);
-    const shadows = (await readFile(receiver, "utf8")).replace(
+    const shadows = (await readFile(receiver, "utf-8")).replace(
       "SHADOW_PAIRS",
       String(SHADOW_PAIRS)
     );
@@ -87,7 +87,7 @@ ${shadows}`
   if (source.includes("// @common-math")) {
     // The math helpers read the entry's frame binding.
     watch?.(math);
-    const helpers = await readFile(math, "utf8");
+    const helpers = await readFile(math, "utf-8");
     source = source.replace("// @common-math", () => helpers);
   }
   if (entry.startsWith(moss)) {

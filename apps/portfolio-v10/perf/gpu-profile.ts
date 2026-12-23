@@ -79,7 +79,7 @@ try {
     const viewport = { height: HEIGHT, width: WIDTH };
     const page = await browser.newPage({ deviceScaleFactor: DPR, viewport });
     await page.addInitScript({
-      content: `window.deskProfile = (${installProfile})(${createTimer}, ${trackPipelines});`,
+      content: `window.deskProfile = (${String(installProfile)})(${String(createTimer)}, ${String(trackPipelines)});`,
     });
     await page.goto(`${ORIGIN}/`, { waitUntil: "networkidle" });
     await waitForCanvasEntrance(page);
@@ -87,7 +87,7 @@ try {
       const profile = (window as Window & typeof globalThis & ProfileWindow)
         .deskProfile;
       const frame = () =>
-        new Promise<number>((done) => requestAnimationFrame(done));
+        new Promise<number>((resolve) => requestAnimationFrame(resolve));
       await frame();
       profile.beginSweep();
       for (let i = 0; i < count; i += 1) {
@@ -100,7 +100,7 @@ try {
         );
         await frame();
       }
-      return profile.finish();
+      return await profile.finish();
     }, frames);
     const report = {
       chromium: browser.version(),

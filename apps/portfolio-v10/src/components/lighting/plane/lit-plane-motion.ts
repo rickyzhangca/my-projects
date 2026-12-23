@@ -1,4 +1,4 @@
-import type { MutableRefObject, RefObject } from "react";
+import type { RefObject } from "react";
 
 import { clamp01 } from "@/lib/math";
 import type { PaperPlaneVariant } from "@/lib/origami/origami-plane";
@@ -28,7 +28,7 @@ import {
  */
 export const createPlaneMotion = (
   interactionRef: RefObject<PlaneInteractionState>,
-  targetVariantRef: MutableRefObject<PaperPlaneVariant>,
+  targetVariantRef: RefObject<PaperPlaneVariant>,
   onMorphChange?: (morphing: boolean) => void
 ) => {
   let pose: LocalPlanePose = REST_LOCAL_POSE;

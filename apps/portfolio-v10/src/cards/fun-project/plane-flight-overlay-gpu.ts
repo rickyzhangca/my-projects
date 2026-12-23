@@ -54,7 +54,7 @@ export const getLightKey = ({ height, width }: ViewportSize) => {
     width,
     height,
     window.devicePixelRatio,
-  ].join();
+  ].join(",");
 };
 
 /** Device px per CSS px of a drawing, which has to fit the sky's texture. */

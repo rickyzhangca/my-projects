@@ -53,7 +53,7 @@ const render = async (
   const module = await (typeof shader === "string"
     ? compileShader(device, shader)
     : shader);
-  return device.createRenderPipelineAsync({
+  return await device.createRenderPipelineAsync({
     fragment: { entryPoint, module, targets },
     layout: pipelineLayout,
     primitive: { topology: "triangle-list" },
@@ -69,7 +69,7 @@ const compute = async (
   const module = await (typeof shader === "string"
     ? compileShader(device, shader)
     : shader);
-  return device.createComputePipelineAsync({
+  return await device.createComputePipelineAsync({
     compute: { entryPoint: "cs_main", module },
     layout: pipelineLayout,
   });

@@ -16,7 +16,7 @@ const TURN: Keys = [
 const sample = (keys: Keys) =>
   Array.from({ length: 1001 }, (_, ms) => follow(keys, ms));
 
-describe("follow", () => {
+describe(follow, () => {
   it("passes through every key and holds beyond the ends", () => {
     for (const [ms, value] of RISE) {
       expect(follow(RISE, ms)).toBeCloseTo(value, 9);

@@ -15,7 +15,7 @@ export const createMockMouseEvent = (
   }) as unknown as React.MouseEvent;
 
 export const createMockTouchEvent = (
-  touches: Array<{ clientX: number; clientY: number }>
+  touches: { clientX: number; clientY: number }[]
 ) =>
   ({
     touches,

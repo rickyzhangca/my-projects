@@ -18,14 +18,14 @@ export const buildArrowheadModel = (): OrigamiModel => {
   const { finalize, splitAndFold } = createSheetBuilder(W, L);
 
   // Step 2 (0.00..0.11): Flip over & fold top 1" strip down onto Side B, underneath.
-  const xStep2 = L - 1.0 * INCH_PX;
+  const xStep2 = L - 1 * INCH_PX;
   splitAndFold({
     axisDir: [0, -1, 0],
     name: "s2",
     planeNormal: [1, 0, 0],
     planeOrigin: [xStep2, 0, 0],
     onTop: false,
-    window: [0.0, 0.11],
+    window: [0, 0.11],
   });
 
   // Step 3 (0.11..0.24): Fold top two corners inward at 45° onto Side A, on top.
@@ -118,7 +118,7 @@ export const buildArrowheadModel = (): OrigamiModel => {
     name: "wingL",
     planeNormal: [Math.sin(alpha), -Math.cos(alpha), 0],
     planeOrigin: [xStep4, 0, 0],
-    window: [0.75, 1.0],
+    window: [0.75, 1],
   });
   splitAndFold({
     angleRad: 83.2 * DEG,
@@ -126,7 +126,7 @@ export const buildArrowheadModel = (): OrigamiModel => {
     name: "wingR",
     planeNormal: [Math.sin(alpha), Math.cos(alpha), 0],
     planeOrigin: [xStep4, 0, 0],
-    window: [0.75, 1.0],
+    window: [0.75, 1],
   });
   const keelAng = 89.2 * DEG;
   splitAndFold({

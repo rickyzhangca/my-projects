@@ -22,23 +22,27 @@ function renderInlineNodes(
     offset += 1;
 
     switch (node.type) {
-      case "text":
+      case "text": {
         rendered.push(node.value);
         break;
-      case "strong":
+      }
+      case "strong": {
         rendered.push(
           <strong key={key}>{renderInlineNodes(node.children, key)}</strong>
         );
         break;
-      case "em":
+      }
+      case "em": {
         rendered.push(
           <em key={key}>{renderInlineNodes(node.children, key)}</em>
         );
         break;
-      case "code":
+      }
+      case "code": {
         rendered.push(<code key={key}>{node.value}</code>);
         break;
-      case "link":
+      }
+      case "link": {
         rendered.push(
           <a
             href={node.href}
@@ -50,8 +54,10 @@ function renderInlineNodes(
           </a>
         );
         break;
-      default:
+      }
+      default: {
         break;
+      }
     }
   }
 
@@ -82,11 +88,12 @@ function renderBlocks(blocks: SimpleMarkdownBlock[]): ReactNode[] {
         }
         break;
       }
-      case "paragraph":
+      case "paragraph": {
         rendered.push(
           <p key={key}>{renderInlineNodes(block.children, key)}</p>
         );
         break;
+      }
       case "list": {
         const items: ReactNode[] = [];
         let itemOffset = 0;
@@ -98,8 +105,9 @@ function renderBlocks(blocks: SimpleMarkdownBlock[]): ReactNode[] {
         rendered.push(<ul key={key}>{items}</ul>);
         break;
       }
-      default:
+      default: {
         break;
+      }
     }
   }
 

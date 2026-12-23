@@ -60,5 +60,5 @@ export const rasterizeInnerCardLayers = async (
       })
     );
   }
-  return Promise.all(bitmapPromises);
+  return await Promise.all(bitmapPromises);
 };

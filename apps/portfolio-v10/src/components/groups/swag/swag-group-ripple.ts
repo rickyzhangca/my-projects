@@ -8,6 +8,7 @@ import {
   useState,
 } from "react";
 
+import { detach } from "@/lib/detach";
 import type {
   SwagHoverRippleOptions,
   SwagPhysicsOffset,
@@ -29,7 +30,7 @@ export function useSwagRipple(
   isExpanded: boolean,
   isDesktop: boolean,
   physicsReady: boolean,
-  expandedPositions: Array<{ rotate: number; x: number; y: number }>
+  expandedPositions: { rotate: number; x: number; y: number }[]
 ) {
   const [computeRipple, setComputeRipple] = useState<ComputeHoverRipple | null>(
     null
@@ -39,11 +40,12 @@ export function useSwagRipple(
       return;
     }
     let active = true;
-    loadSwagPhysics().then((fn) => {
+    const start = (compute: ComputeHoverRipple) => {
       if (active) {
-        setComputeRipple(() => fn);
+        setComputeRipple(() => compute);
       }
-    });
+    };
+    detach("Swag ripple", loadSwagPhysics().then(start));
     return () => {
       active = false;
     };

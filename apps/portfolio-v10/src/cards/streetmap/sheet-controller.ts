@@ -69,7 +69,9 @@ export const mountSheet = ({
   let view: MapView =
     getLastView() ??
     (initial.compact ? initial.content.compactView : initial.content.view);
+  // oxlint-disable-next-line prefer-const -- the callbacks below use it before it is built
   let loop: ReturnType<typeof createSheetLoop>;
+  // oxlint-disable-next-line prefer-const -- the callbacks below use it before it is built
   let lighting: ReturnType<typeof createSheetLamp>;
 
   const setView = (next: MapView) => {

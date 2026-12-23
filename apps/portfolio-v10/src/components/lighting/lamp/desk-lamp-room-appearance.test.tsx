@@ -48,13 +48,13 @@ describe("DeskLampRoom appearance", () => {
     });
     cardCaster.getBoundingClientRect = () =>
       DOMRect.fromRect({ height: 240, width: 240, x: cardX, y: 120 });
-    cardSlot.appendChild(cardCaster);
+    cardSlot.append(cardCaster);
     wrapper.append(cover, cardSlot);
-    document.body.appendChild(wrapper);
+    document.body.append(wrapper);
     const backdrop = document.createElement("div");
     backdrop.setAttribute("data-dof-backdrop", "");
     backdrop.style.zIndex = "19";
-    document.body.appendChild(backdrop);
+    document.body.append(backdrop);
     setDeskShadowPlaneReady(true);
     const { unmount } = render(<DeskLampRoom />);
     stepFrame();

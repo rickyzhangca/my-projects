@@ -54,16 +54,20 @@ export const getId1Readout = (
     return "COPY FAILED";
   }
   switch (control) {
-    case "copy":
+    case "copy": {
       return "COPY EMAIL";
-    case "mail":
+    }
+    case "mail": {
       return "SEND MAIL ↗";
+    }
     case "linkedin":
     case "twitter":
-    case "github":
+    case "github": {
       return `${getId1Handle(control, links[control])} ↗`;
-    default:
+    }
+    default: {
       return email;
+    }
   }
 };
 

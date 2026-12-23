@@ -68,7 +68,7 @@ export const useDocumentModals = (
     if (neededNow) {
       warm();
     } else {
-      whenPageIdle().then(() => {
+      void whenPageIdle().then(() => {
         if (!cancelled) {
           warm();
         }

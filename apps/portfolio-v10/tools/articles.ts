@@ -48,7 +48,7 @@ export function discoverArticles(
     if (!SLUG_PATTERN.test(slug)) {
       throw new Error(`${file}: invalid article slug ${slug}`);
     }
-    const meta = record(JSON.parse(readFileSync(file, "utf8")), file);
+    const meta = record(JSON.parse(readFileSync(file, "utf-8")), file);
     const titles = record(meta.title, `${file}: title`);
     for (const locale of Object.keys(titles)) {
       if (!LOCALES.some((supported) => supported === locale)) {
@@ -146,7 +146,7 @@ export function generateArticles(
         ? previewImages.get(value)
         : value,
     2
-  ).replace(/"src": "(articlePreviewImage\d+)"/gu, '"src": $1');
+  ).replaceAll(/"src": "(articlePreviewImage\d+)"/gu, '"src": $1');
   mkdirSync(generatedDirectory, { recursive: true });
   writeChanged(
     path.join(generatedDirectory, "catalogue.ts"),

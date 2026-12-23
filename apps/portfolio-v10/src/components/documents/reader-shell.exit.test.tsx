@@ -53,7 +53,7 @@ describe("reader shell", () => {
     expect(screen.getByRole("dialog", { name: "Closing essay" })).toBeTruthy();
     expect(onExited).not.toHaveBeenCalled();
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    expect(onExited).toHaveBeenCalledTimes(1);
+    expect(onExited).toHaveBeenCalledOnce();
   });
   it("labels the dialog and reports the close button action", async () => {
     const close = vi.fn();

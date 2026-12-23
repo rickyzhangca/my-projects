@@ -59,14 +59,17 @@ export const clampToRange = (value: number, range: PanRange) =>
 
 const getItemBottom = (item: CanvasItem) => {
   switch (item.kind) {
-    case "single":
+    case "single": {
       return item.position.y + (item.card.size.height ?? DEFAULT_CARD_HEIGHT);
-    case "funstack":
+    }
+    case "funstack": {
       return (
         item.position.y + (item.card.size.height ?? DEFAULT_FUN_COVER_HEIGHT)
       );
-    default:
+    }
+    default: {
       return item.position.y + (item.cover.size.height ?? DEFAULT_CARD_HEIGHT);
+    }
   }
 };
 

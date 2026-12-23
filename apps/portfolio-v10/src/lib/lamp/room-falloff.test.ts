@@ -4,7 +4,7 @@ import { DEFAULT_LAMP_CONFIG } from "./lamp-config";
 import { FALLOFF_STEPS, getRoomFalloff } from "./room-falloff";
 import { getRoomGradientTones } from "./room-gradient";
 
-describe("getRoomFalloff", () => {
+describe(getRoomFalloff, () => {
   const falloff = getRoomFalloff(DEFAULT_LAMP_CONFIG);
   const alphas = falloff.map((tone) => tone[3]);
 

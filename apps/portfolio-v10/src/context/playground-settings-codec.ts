@@ -83,18 +83,23 @@ export const decodeSettings = (stored: unknown): PlaygroundSettings => {
   }
   const choices = readFields(stored, DEFAULT_CHOICES, (key, value) => {
     switch (key) {
-      case "cursorMode":
+      case "cursorMode": {
         return value === "more-native" || value === "pointer-allowed";
-      case "deskBackground":
+      }
+      case "deskBackground": {
         return value === "laminate" || value === "white-oak";
-      case "plane":
+      }
+      case "plane": {
         return PAPER_PLANE_VARIANTS.some((option) => option.value === value);
-      case "shading":
+      }
+      case "shading": {
         return (
           typeof value === "string" && Object.hasOwn(RENDER_PASS_INDEX, value)
         );
-      default:
+      }
+      default: {
         return false;
+      }
     }
   });
   return {

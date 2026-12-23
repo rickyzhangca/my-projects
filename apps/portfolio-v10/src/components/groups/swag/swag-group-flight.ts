@@ -57,7 +57,7 @@ const readViewportHeight = () =>
 
 interface SwagFlightOptions {
   coverWidth: number;
-  expandedPositions: Array<{ rotate: number; x: number; y: number }>;
+  expandedPositions: { rotate: number; x: number; y: number }[];
   fanConfig: FanConfig;
   isExpanded: boolean;
   scale: number;

@@ -60,7 +60,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe("useWarmInView", () => {
+describe(useWarmInView, () => {
   it("warms once the car has rested in view", async () => {
     const warm = vi.fn();
     render(<Car warm={warm} />);
@@ -68,7 +68,7 @@ describe("useWarmInView", () => {
     await act(() => vi.advanceTimersByTimeAsync(300));
     expect(warm).not.toHaveBeenCalled();
     await act(() => vi.advanceTimersByTimeAsync(600));
-    expect(warm).toHaveBeenCalledTimes(1);
+    expect(warm).toHaveBeenCalledOnce();
   });
 
   it("does not for a car only passed over", async () => {
@@ -92,10 +92,10 @@ describe("useWarmInView", () => {
     rerender(<Car warm={warm} />);
     see(true);
     await act(() => vi.advanceTimersByTimeAsync(900));
-    expect(warm).toHaveBeenCalledTimes(1);
+    expect(warm).toHaveBeenCalledOnce();
   });
 
-  it("leaves it to the hover on a slow or metered connection", async () => {
+  it("leaves it to the hover on a slow or metered connection", () => {
     for (const connection of [{ saveData: true }, { effectiveType: "3g" }]) {
       setConnection(connection);
       const observe = vi.spyOn(window, "IntersectionObserver");

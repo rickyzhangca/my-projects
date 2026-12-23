@@ -39,7 +39,7 @@ const readUsedNames = () => {
 /** Pairs of a document and what `pattern`'s first group finds in it. */
 const findInDocs = (pattern: RegExp) =>
   DOCS.flatMap((doc) =>
-    [...readFileSync(join(root, doc), "utf8").matchAll(pattern)].map(
+    [...readFileSync(join(root, doc), "utf-8").matchAll(pattern)].map(
       ([, found]) => [doc, found]
     )
   );

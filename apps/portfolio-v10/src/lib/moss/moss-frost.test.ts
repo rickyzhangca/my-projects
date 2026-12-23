@@ -43,7 +43,7 @@ describe("Moss frost scissors", () => {
       h,
       (vertical.y0 + 0.5) / h,
       (vertical.y1 - 0.5) / h,
-      7.395_38
+      7.39538
     );
     expectTaps(
       down2.x0,
@@ -51,7 +51,7 @@ describe("Moss frost scissors", () => {
       w,
       (horizontal.x0 + 0.5) / w,
       (horizontal.x1 - 0.5) / w,
-      7.395_38
+      7.39538
     );
     expectTaps(
       down1.x0,

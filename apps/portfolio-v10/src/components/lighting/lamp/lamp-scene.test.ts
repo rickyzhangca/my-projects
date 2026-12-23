@@ -57,15 +57,15 @@ describe("lamp scene wake-ups", () => {
     const { root, caster } = scene();
     caster.style.transform = "translate(10px, 20px)";
     await deliverChanges();
-    expect(lamp.wake).toHaveBeenCalledTimes(1);
+    expect(lamp.wake).toHaveBeenCalledOnce();
     lamp.wake.mockClear();
     const image = document.createElement("img");
     root.append(image);
     await deliverChanges();
-    expect(lamp.wake).toHaveBeenCalledTimes(1);
+    expect(lamp.wake).toHaveBeenCalledOnce();
     lamp.wake.mockClear();
     image.dispatchEvent(new Event("load"));
-    expect(lamp.wake).toHaveBeenCalledTimes(1);
+    expect(lamp.wake).toHaveBeenCalledOnce();
   });
 
   it("keeps polling compositor animations until they finish", () => {
@@ -77,7 +77,7 @@ describe("lamp scene wake-ups", () => {
     for (const listener of lamp.listeners) {
       listener();
     }
-    expect(lamp.wake).toHaveBeenCalledTimes(1);
+    expect(lamp.wake).toHaveBeenCalledOnce();
     lamp.wake.mockClear();
     animation.playState = "finished";
     for (const listener of lamp.listeners) {

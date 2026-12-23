@@ -13,7 +13,7 @@ import { handleMossPointerMove } from "./moss-world-pointer-move";
 import { endMossSwipe } from "./moss-world-swipe";
 
 const WHEEL_ZOOM_SENSITIVITY = 0.0014;
-const PINCH_WHEEL_MULTIPLIER = 3.0;
+const PINCH_WHEEL_MULTIPLIER = 3;
 const DOUBLE_CLICK_INSPECT_ZOOM = 1.3;
 
 export const useMossInput = ({

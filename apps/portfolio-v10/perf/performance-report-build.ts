@@ -7,7 +7,7 @@ export const getBuildRevision = (): string => {
   try {
     return execFileSync("git", ["rev-parse", "HEAD"], {
       cwd: process.cwd(),
-      encoding: "utf8",
+      encoding: "utf-8",
       stdio: ["ignore", "pipe", "ignore"],
     }).trim();
   } catch {
@@ -67,7 +67,7 @@ export const getPlaywrightVersion = (): string => {
       process.cwd(),
       "node_modules/@playwright/test/package.json"
     );
-    const packageInfo = JSON.parse(readFileSync(packagePath, "utf8")) as {
+    const packageInfo = JSON.parse(readFileSync(packagePath, "utf-8")) as {
       version?: string;
     };
     return packageInfo.version ?? "unknown";

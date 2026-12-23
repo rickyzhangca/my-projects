@@ -52,11 +52,11 @@ const asLocalWebGpu = () => {
   devHost.isLocal = true;
   Object.defineProperty(navigator, "gpu", {
     configurable: true,
-    value: { requestAdapter: async () => null },
+    value: { requestAdapter: () => Promise.resolve(null) },
   });
 };
 
-describe("CanvasControls", () => {
+describe(CanvasControls, () => {
   it("offers auto, light and dark as upright tabs, auto first", () => {
     renderLit("lamp");
     const group = screen.getByRole("radiogroup", { name: "Color scheme" });
@@ -99,7 +99,7 @@ describe("CanvasControls", () => {
     it("is absent on deployed hosts", () => {
       Object.defineProperty(navigator, "gpu", {
         configurable: true,
-        value: { requestAdapter: async () => null },
+        value: { requestAdapter: () => Promise.resolve(null) },
       });
       renderLit("lamp");
       expect(screen.queryByRole("button", { name: toggleName })).toBeNull();

@@ -69,7 +69,7 @@ describe("RenderCard measurement", () => {
     );
 
     expect(observers).toHaveLength(1);
-    expect(observers[0]?.observe).toHaveBeenCalledTimes(1);
+    expect(observers[0]?.observe).toHaveBeenCalledOnce();
 
     const entry = {
       borderBoxSize: [{ blockSize: 140 }],
@@ -79,10 +79,9 @@ describe("RenderCard measurement", () => {
       observers[0]?.callback([entry], {} as ResizeObserver);
     });
 
-    expect(onMeasure).toHaveBeenCalledTimes(1);
-    expect(onMeasure).toHaveBeenCalledWith(140);
+    expect(onMeasure).toHaveBeenCalledExactlyOnceWith(140);
 
     unmount();
-    expect(observers[0]?.disconnect).toHaveBeenCalledTimes(1);
+    expect(observers[0]?.disconnect).toHaveBeenCalledOnce();
   });
 });

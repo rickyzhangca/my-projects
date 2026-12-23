@@ -35,7 +35,7 @@ const pointerEvent = (type: string, pointerType: string, pointerId = 1) => {
   return event;
 };
 
-describe("isSyntheticMouseEvent", () => {
+describe(isSyntheticMouseEvent, () => {
   const idle = { activePointers: 0, lastTouchEndAt: Number.NEGATIVE_INFINITY };
 
   it("trusts the browser's own label when it provides one", () => {
@@ -71,7 +71,7 @@ describe("isSyntheticMouseEvent", () => {
   });
 });
 
-describe("useIgnoreSyntheticMouseEvents", () => {
+describe(useIgnoreSyntheticMouseEvents, () => {
   const reached = vi.fn();
 
   beforeEach(() => {
@@ -96,13 +96,13 @@ describe("useIgnoreSyntheticMouseEvents", () => {
 
     window.dispatchEvent(pointerEvent("pointerdown", "mouse", 2));
     window.dispatchEvent(mouseEvent("mousedown"));
-    expect(reached).toHaveBeenCalledTimes(1);
+    expect(reached).toHaveBeenCalledOnce();
   });
 
   it("leaves mouse events alone when no touch ever happened", () => {
     renderHook(() => useIgnoreSyntheticMouseEvents());
     window.dispatchEvent(mouseEvent("mousedown"));
-    expect(reached).toHaveBeenCalledTimes(1);
+    expect(reached).toHaveBeenCalledOnce();
   });
 
   it("does nothing without touch events, which the mouse echo then serves", () => {
@@ -111,7 +111,7 @@ describe("useIgnoreSyntheticMouseEvents", () => {
     window.dispatchEvent(pointerEvent("pointerdown", "touch"));
     window.dispatchEvent(pointerEvent("pointerup", "touch"));
     window.dispatchEvent(mouseEvent("mousedown"));
-    expect(reached).toHaveBeenCalledTimes(1);
+    expect(reached).toHaveBeenCalledOnce();
   });
 
   it("stops listening once unmounted", () => {
@@ -120,11 +120,11 @@ describe("useIgnoreSyntheticMouseEvents", () => {
     window.dispatchEvent(pointerEvent("pointerdown", "touch"));
     window.dispatchEvent(pointerEvent("pointerup", "touch"));
     window.dispatchEvent(mouseEvent("mousedown"));
-    expect(reached).toHaveBeenCalledTimes(1);
+    expect(reached).toHaveBeenCalledOnce();
   });
 });
 
-describe("useCoarsePointer", () => {
+describe(useCoarsePointer, () => {
   const originalMatchMedia = window.matchMedia;
   afterEach(() => {
     window.matchMedia = originalMatchMedia;

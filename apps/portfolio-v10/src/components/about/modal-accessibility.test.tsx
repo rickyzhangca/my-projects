@@ -100,7 +100,7 @@ describe("modal accessibility", () => {
         name: "Close reader",
       });
       fireEvent.click(closeButton);
-      expect(onClose).toHaveBeenCalledTimes(1);
+      expect(onClose).toHaveBeenCalledOnce();
 
       onClose.mockClear();
       const sheet = dialog.querySelector("article");
@@ -118,7 +118,7 @@ describe("modal accessibility", () => {
       fireEvent.pointerDown(backdrop, { button: 0, clientX: 10 });
       fireEvent.pointerUp(backdrop, { clientX: 10 });
       fireEvent.click(backdrop, { clientX: 10 });
-      expect(onClose).toHaveBeenCalledTimes(1);
+      expect(onClose).toHaveBeenCalledOnce();
     }
   );
 });

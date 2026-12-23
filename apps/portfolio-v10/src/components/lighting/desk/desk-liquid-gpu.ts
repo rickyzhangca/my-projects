@@ -5,7 +5,7 @@ import source from "./desk-liquid.wgsl?shader";
 import { getDeskProxies } from "./desk-proxies";
 
 export const buildLiquidPipeline = async (device: GPUDevice) =>
-  device.createComputePipelineAsync({
+  await device.createComputePipelineAsync({
     compute: {
       entryPoint: "advance",
       module: await compileShader(device, source),

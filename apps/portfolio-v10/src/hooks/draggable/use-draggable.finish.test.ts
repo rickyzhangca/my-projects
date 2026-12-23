@@ -19,7 +19,7 @@ import {
   rafCallbacks,
 } from "./use-draggable-test-support";
 
-describe("useDraggable", () => {
+describe(useDraggable, () => {
   beforeEach(() => {
     installRafMocks();
   });
@@ -52,8 +52,7 @@ describe("useDraggable", () => {
       window.dispatchEvent(new MouseEvent("mouseup"));
     });
 
-    expect(onDragEnd).toHaveBeenCalledTimes(1);
-    expect(onDragEnd).toHaveBeenCalledWith({ x: 23, y: 19 });
+    expect(onDragEnd).toHaveBeenCalledExactlyOnceWith({ x: 23, y: 19 });
     expect(rafCallbacks.size).toBe(0);
   });
 
@@ -128,8 +127,7 @@ describe("useDraggable", () => {
 
     expect(result.current.isDragging).toBe(false);
     expect(result.current.didDragRef.current).toBe(true);
-    expect(onDragEnd).toHaveBeenCalledTimes(1);
-    expect(onDragEnd).toHaveBeenCalledWith({ x: 5, y: 0 });
+    expect(onDragEnd).toHaveBeenCalledExactlyOnceWith({ x: 5, y: 0 });
   });
 
   it("finishes an active drag on window blur", () => {
@@ -154,7 +152,6 @@ describe("useDraggable", () => {
 
     expect(result.current.isDragging).toBe(false);
     expect(result.current.didDragRef.current).toBe(true);
-    expect(onDragEnd).toHaveBeenCalledTimes(1);
-    expect(onDragEnd).toHaveBeenCalledWith({ x: 10, y: 0 });
+    expect(onDragEnd).toHaveBeenCalledExactlyOnceWith({ x: 10, y: 0 });
   });
 });

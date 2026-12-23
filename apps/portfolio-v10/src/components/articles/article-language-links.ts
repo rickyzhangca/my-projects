@@ -33,7 +33,7 @@ export function useArticleLanguageLinks({
         locale !== language
       ) {
         event.preventDefault();
-        navigate(getArticlePath(article.slug, language), {
+        void navigate(getArticlePath(article.slug, language), {
           preventScrollReset: true,
           replace: true,
           state,

@@ -29,7 +29,7 @@ const STAGE_WAIT_MS = 1100;
 
 const loadLayer = async () => {
   const module = await loadTimeMachine();
-  return module.loadJourneyLayer();
+  return await module.loadJourneyLayer();
 };
 
 const nextFrame = () =>

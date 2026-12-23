@@ -54,7 +54,7 @@ describe("resolution cap, pacing and GPU batching", () => {
     await settle();
 
     await frame({ x: 50, y: 50 }, PAUSE_MS);
-    expect(distantCard.draw).toHaveBeenCalledTimes(1);
+    expect(distantCard.draw).toHaveBeenCalledOnce();
 
     // A 12px card repulsion move at 900px from the lamp has lightStaleness < 1,
     // yet cardTravel crosses LIGHT_STEP and redraws on a 15ms 60Hz frame.
@@ -74,8 +74,8 @@ describe("resolution cap, pacing and GPU batching", () => {
     await settle();
 
     await frame({ x: 50, y: 50 }, PAUSE_MS);
-    expect(visible.draw).toHaveBeenCalledTimes(1);
-    expect(covered.draw).toHaveBeenCalledTimes(1);
+    expect(visible.draw).toHaveBeenCalledOnce();
+    expect(covered.draw).toHaveBeenCalledOnce();
     const firstView = visible.draw.mock.calls[0]?.[1] as {
       nocturne: number;
       nocturneGlow: number;
@@ -86,7 +86,7 @@ describe("resolution cap, pacing and GPU batching", () => {
     expect(firstView.nocturne).toBe(0);
     expect(firstView.nocturneGlow).toBe(1.15);
     expect(firstView.viewOrigin).toEqual({ x: 100, y: 80 });
-    expect(typeof firstView.viewCenter.x).toBe("number");
+    expect(firstView.viewCenter.x).toBeTypeOf("number");
     expect(firstView.rig.nocturne).toBe(0);
     expect(firstView.rig.glow).toBe(1.15);
     expect(firstView.rig.scale).toBeCloseTo(1, 4);
@@ -102,7 +102,7 @@ describe("resolution cap, pacing and GPU batching", () => {
     lamp.nocturne = 1;
     await frame({ x: 50, y: 50 }, PAUSE_MS + 32);
     expect(visible.draw).toHaveBeenCalledTimes(2);
-    expect(covered.draw).toHaveBeenCalledTimes(1);
+    expect(covered.draw).toHaveBeenCalledOnce();
 
     // Changing nocturneGlow marks the visible surface stale immediately.
     lamp.nocturneGlow = 1.6;

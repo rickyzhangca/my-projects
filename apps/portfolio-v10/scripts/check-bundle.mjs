@@ -5,12 +5,12 @@ import { gzipSync } from "node:zlib";
 
 const dist = path.resolve("dist/client");
 const manifest = JSON.parse(
-  await readFile(path.join(dist, ".vite/manifest.json"), "utf8")
+  await readFile(path.join(dist, ".vite/manifest.json"), "utf-8")
 );
 const entries = Object.entries(manifest).filter(
   ([, chunk]) => chunk.isEntry && chunk.name === "entry.client"
 );
-assert(entries.length === 1, "Expected one Router client entry");
+assert.ok(entries.length === 1, "Expected one Router client entry");
 const [[clientEntry]] = entries;
 const root = "src/router/root.tsx?__react-router-build-client-route";
 const home = [
@@ -77,7 +77,7 @@ const checkBudget = async (profile) => {
     }
     visited.add(key);
     const chunk = manifest[key];
-    assert(chunk, `Missing static import in manifest: ${key}`);
+    assert.ok(chunk, `Missing static import in manifest: ${key}`);
     initialFiles.add(chunk.file);
     for (const dependency of chunk.imports ?? []) {
       collect(dependency);
@@ -87,7 +87,7 @@ const checkBudget = async (profile) => {
     collect(key);
   }
   for (const name of profile.deferred ?? []) {
-    assert(
+    assert.ok(
       ![...initialFiles].some((file) => file.startsWith(`assets/${name}-`)),
       `${profile.name} eagerly imports ${name}`
     );
@@ -108,12 +108,12 @@ const checkBudget = async (profile) => {
   );
   // The chosen home entry loads on every visit even though the root imports it dynamically.
   const rawBudget = profile.rawBudget ?? 950_000;
-  assert(
+  assert.ok(
     rawBytes <= rawBudget,
     `${profile.name} JS exceeds ${rawBudget / 1000} KB: ${rawBytes}`
   );
   const gzipBudget = profile.gzipBudget ?? 300_000;
-  assert(
+  assert.ok(
     gzipBytes <= gzipBudget,
     `${profile.name} JS exceeds ${gzipBudget / 1000} KB gzip: ${gzipBytes}`
   );

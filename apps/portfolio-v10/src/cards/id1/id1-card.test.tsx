@@ -32,7 +32,7 @@ const mockClipboard = (writeText: (text: string) => Promise<void>) => {
   });
 };
 
-describe("Id1Card", () => {
+describe(Id1Card, () => {
   let writeText: ReturnType<typeof vi.fn<(text: string) => Promise<void>>>;
 
   beforeEach(() => {

@@ -31,7 +31,7 @@ interface JourneyLayer {
 
 const loadSheet = async (url: string) => {
   const response = await fetch(url);
-  return createImageBitmap(await response.blob());
+  return await createImageBitmap(await response.blob());
 };
 
 const buildLayer = async (): Promise<JourneyLayer> => {

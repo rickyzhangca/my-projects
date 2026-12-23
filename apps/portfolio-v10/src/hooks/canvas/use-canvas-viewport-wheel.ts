@@ -40,7 +40,7 @@ export const createWheelHandler =
       unit = height;
     }
     // Zoom remains disabled: scaled Motion layout animations are unreliable.
-    transform.setTransform(
+    void transform.setTransform(
       lockAxisX
         ? current.positionX
         : current.positionX -

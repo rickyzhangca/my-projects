@@ -1,4 +1,4 @@
-import type { MutableRefObject } from "react";
+import type { RefObject } from "react";
 
 import type { BoardGlow, FolderMaterial, FolderOptics } from "@/cards/registry";
 import { FOLDER_CANVAS_MARGIN, FOLDER_SHAPE_SIZE } from "@/lib/folder-shape";
@@ -26,7 +26,7 @@ import { easeToward, LATE_FADE_MS, POSE_SETTLE_MS } from "./lit-folder-support";
 export type FolderReadiness = "fading" | "pending" | "ready";
 
 interface FolderRunInput {
-  activeUntilRef: MutableRefObject<number>;
+  activeUntilRef: RefObject<number>;
   boardBase: string | undefined;
   canvas: HTMLCanvasElement;
   element: HTMLElement;
@@ -37,12 +37,12 @@ interface FolderRunInput {
   logoRelief: string | undefined;
   logoSrc: string | undefined;
   material: FolderMaterial;
-  onReadyChangeRef: MutableRefObject<((ready: boolean) => void) | undefined>;
-  opticsRef: MutableRefObject<FolderOptics | undefined>;
+  onReadyChangeRef: RefObject<((ready: boolean) => void) | undefined>;
+  opticsRef: RefObject<FolderOptics | undefined>;
   pattern: "grid" | undefined;
-  previewsRef: MutableRefObject<readonly FolderCardPreview[]>;
+  previewsRef: RefObject<readonly FolderCardPreview[]>;
   setReady: (readiness: FolderReadiness) => void;
-  targetBulgeRef: MutableRefObject<number>;
+  targetBulgeRef: RefObject<number>;
   tint: string | undefined;
 }
 

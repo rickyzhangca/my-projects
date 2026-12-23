@@ -6,7 +6,7 @@ import { discoverArticles, PROJECT_ROOT } from "./articles.ts";
 import { getCanvasPreloads } from "./canvas-preloads.ts";
 
 const output = path.join(PROJECT_ROOT, "dist/client");
-const sitemap = readFileSync(path.join(output, "sitemap.xml"), "utf8");
+const sitemap = readFileSync(path.join(output, "sitemap.xml"), "utf-8");
 assert.ok(
   !existsSync(path.join(output, "writing.html")),
   "Writing index must not be published"
@@ -23,7 +23,7 @@ for (const article of articles) {
       continue;
     }
     const route = `/writing/${locale}/${article.slug}`;
-    const html = readFileSync(path.join(output, `${route}.html`), "utf8");
+    const html = readFileSync(path.join(output, `${route}.html`), "utf-8");
     assert.equal(
       (html.match(/<h1(?:\s|>)/gu) ?? []).length,
       1,
@@ -85,7 +85,7 @@ for (const article of articles) {
   }
 }
 const manifest = JSON.parse(
-  readFileSync(path.join(output, ".vite/manifest.json"), "utf8")
+  readFileSync(path.join(output, ".vite/manifest.json"), "utf-8")
 );
 const retiredFunProjectAsset =
   /(?:^|\/)(?:fun-project-card|fun-project-keycaps|lit-keycaps|markdown-renderer|code-highlighter|react-shiki|engine-oniguruma)(?:[./-]|$)/u;
@@ -98,7 +98,7 @@ for (const name of [
     `Retired fun-project asset must not be published: ${name}`
   );
 }
-const homeHtml = readFileSync(path.join(output, "index.html"), "utf8");
+const homeHtml = readFileSync(path.join(output, "index.html"), "utf-8");
 const canvasPreloads = getCanvasPreloads(manifest);
 assert.ok(canvasPreloads.shared.length > 0, "Expected shared canvas chunks");
 for (const file of canvasPreloads.shared) {
@@ -139,7 +139,7 @@ assert.ok(
   "Static 404 page is missing"
 );
 assert.ok(
-  readFileSync(path.join(output, "404.html"), "utf8").includes(
+  readFileSync(path.join(output, "404.html"), "utf-8").includes(
     '<meta content="noindex" name="robots"/>'
   ),
   "404 page must not be indexed"

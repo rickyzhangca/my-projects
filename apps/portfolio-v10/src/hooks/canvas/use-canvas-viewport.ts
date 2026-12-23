@@ -20,6 +20,11 @@ export interface PanMotion {
   easing: Parameters<ReactZoomPanPinchRef["setTransform"]>[4];
 }
 
+const AUTO_PAN_MOTION: PanMotion = {
+  duration: AUTO_PAN_DURATION_MS,
+  easing: AUTO_PAN_EASING,
+};
+
 export const useCanvasViewport = (
   initialViewport: ViewportState,
   onCommit: (viewport: ViewportState) => void,
@@ -76,7 +81,7 @@ export const useCanvasViewport = (
         const x = bounds.x ? clampToRange(positionX, bounds.x) : positionX;
         const y = bounds.y ? clampToRange(positionY, bounds.y) : positionY;
         if (x !== positionX || y !== positionY) {
-          transform.setTransform(x, y, currentScale, 0);
+          void transform.setTransform(x, y, currentScale, 0);
           return;
         }
       }
@@ -101,17 +106,11 @@ export const useCanvasViewport = (
   }, []);
 
   const panTo = useCallback(
-    (
-      target: ViewportState,
-      motion: PanMotion = {
-        duration: AUTO_PAN_DURATION_MS,
-        easing: AUTO_PAN_EASING,
-      }
-    ) => {
+    (target: ViewportState, motion = AUTO_PAN_MOTION) => {
       cancelPendingPan();
       frameRef.current = requestAnimationFrame(() => {
         frameRef.current = null;
-        transformRef.current?.setTransform(
+        void transformRef.current?.setTransform(
           target.positionX,
           target.positionY,
           target.scale,

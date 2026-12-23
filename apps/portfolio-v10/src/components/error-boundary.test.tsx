@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vite-plus/test";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { ErrorBoundary } from "./error-boundary";
 
@@ -10,7 +10,11 @@ const ThrowError = ({ shouldThrow = true }: { shouldThrow?: boolean }) => {
   return <div>Safe Content</div>;
 };
 
-describe("ErrorBoundary", () => {
+describe(ErrorBoundary, () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it("renders children when no error occurs", () => {
     render(
       <ErrorBoundary>
@@ -21,8 +25,7 @@ describe("ErrorBoundary", () => {
   });
 
   it("catches errors and renders default fallback UI", () => {
-    const originalError = console.error;
-    console.error = vi.fn();
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
 
     render(
       <ErrorBoundary>
@@ -32,13 +35,10 @@ describe("ErrorBoundary", () => {
 
     expect(screen.getByText("Something went wrong")).toBeDefined();
     expect(screen.getByText("Please ping Ricky")).toBeDefined();
-
-    console.error = originalError;
   });
 
   it("renders custom fallback when provided", () => {
-    const originalError = console.error;
-    console.error = vi.fn();
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
 
     render(
       <ErrorBoundary fallback={<div>Custom Error</div>}>
@@ -48,13 +48,10 @@ describe("ErrorBoundary", () => {
 
     expect(screen.getByText("Custom Error")).toBeDefined();
     expect(screen.queryByText("Something went wrong")).toBeNull();
-
-    console.error = originalError;
   });
 
   it("updates state via getDerivedStateFromError", () => {
-    const originalError = console.error;
-    console.error = vi.fn();
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
 
     const { rerender } = render(
       <ErrorBoundary>
@@ -71,7 +68,5 @@ describe("ErrorBoundary", () => {
     );
 
     expect(screen.getByText("Something went wrong")).toBeDefined();
-
-    console.error = originalError;
   });
 });

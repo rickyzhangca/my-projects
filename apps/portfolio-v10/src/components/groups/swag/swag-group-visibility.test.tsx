@@ -117,7 +117,7 @@ describe("SwagGroup below-fold sprites", () => {
           <SwagGroup {...actions} isExpanded={false} />
         </Provider>
       );
-      expect(disconnect).toHaveBeenCalledTimes(1);
+      expect(disconnect).toHaveBeenCalledOnce();
       expect(
         document.querySelectorAll("[data-swag-index] canvas")
       ).toHaveLength(42);

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { CanvasExperienceNotice } from "./canvas-experience-notice";
 
-describe("CanvasExperienceNotice", () => {
+describe(CanvasExperienceNotice, () => {
   it("waits for the entrance, then keeps its first answer", () => {
     const { rerender } = render(
       <CanvasExperienceNotice

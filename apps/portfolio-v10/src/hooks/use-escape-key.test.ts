@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vite-plus/test";
 
 import { useEscapeKey } from "./use-escape-key";
 
-describe("useEscapeKey", () => {
+describe(useEscapeKey, () => {
   it("calls onEscape when Escape key is pressed", () => {
     const onEscape = vi.fn();
     renderHook(() => useEscapeKey({ isActive: true, onEscape }));
@@ -12,7 +12,7 @@ describe("useEscapeKey", () => {
       window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
     });
 
-    expect(onEscape).toHaveBeenCalledTimes(1);
+    expect(onEscape).toHaveBeenCalledOnce();
   });
 
   it("does not call onEscape when isActive is false", () => {

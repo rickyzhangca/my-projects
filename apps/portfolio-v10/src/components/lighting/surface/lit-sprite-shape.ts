@@ -143,6 +143,7 @@ const pathShape = (
   return {
     fill: (context) => {
       context.scale(width / size.width, height / size.height);
+      // oxlint-disable-next-line unicorn/no-array-fill-with-reference-type -- a canvas path, not an array
       context.fill(new Path2D(path));
     },
     height,

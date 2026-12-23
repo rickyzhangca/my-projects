@@ -9,7 +9,7 @@ export const identity = (): number[] => [
 ];
 
 export const multiply = (a: Matrix, b: Matrix): number[] => {
-  const out = new Array<number>(16);
+  const out: number[] = [];
   for (let column = 0; column < 4; column += 1) {
     for (let row = 0; row < 4; row += 1) {
       out[column * 4 + row] =

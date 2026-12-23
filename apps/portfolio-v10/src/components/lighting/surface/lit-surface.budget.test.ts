@@ -47,7 +47,7 @@ describe("runLitSurface", () => {
 
     await frame({ x: 50, y: 50 }, PAUSE_MS);
 
-    expect(huge.draw).toHaveBeenCalledTimes(1);
+    expect(huge.draw).toHaveBeenCalledOnce();
   });
 
   it("grows slowly back toward the budget a frame ran late at", async () => {

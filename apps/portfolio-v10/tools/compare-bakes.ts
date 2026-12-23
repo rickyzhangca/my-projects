@@ -20,7 +20,7 @@ import { compareFields } from "./compare-bakes-metrics.ts";
 const root = fileURLToPath(new URL("..", import.meta.url));
 const argument = (flag: string, fallback: string) => {
   const index = process.argv.indexOf(flag);
-  return index >= 0 ? (process.argv[index + 1] ?? fallback) : fallback;
+  return index === -1 ? fallback : (process.argv[index + 1] ?? fallback);
 };
 const light = argument("--light", "-600,256,200").split(",").map(Number);
 const minCorrelation = Number(argument("--min-correlation", "0.98"));
@@ -45,7 +45,7 @@ const blender = spawnSync(
     path,
     ...(oak ? ["--oak"] : []),
   ],
-  { encoding: "utf8" }
+  { encoding: "utf-8" }
 );
 if (blender.status !== 0) {
   console.error(blender.stdout, blender.stderr);

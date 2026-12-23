@@ -110,7 +110,6 @@ const ProjectCardComponent = ({
               <img
                 alt={content.title}
                 className={tw(
-                  // FIXME: should support maintaining aspect ratio
                   "aspect-square w-full rounded-xs object-cover outline-1 -outline-offset-1 outline-black/5 transition-[opacity,filter] duration-300",
                   isExpanded
                     ? "brightness-[calc(1_-_0.14*var(--night))] contrast-[calc(1_+_0.03*var(--night))]"

@@ -120,7 +120,7 @@ export const runLitSurface = <Surface extends { destroy: () => void }>({
         shadowKey,
         view,
       } = measured;
-      const motionKey = own.map((value) => value.toFixed(4)).join();
+      const motionKey = own.map((value) => value.toFixed(4)).join(",");
       if (
         entrancePending ||
         motionKey !== previousOwn ||
@@ -130,7 +130,7 @@ export const runLitSurface = <Surface extends { destroy: () => void }>({
         wakeLamp();
       }
       previousOwn = motionKey;
-      const ownKey = own.map((value) => value.toFixed(2)).join();
+      const ownKey = own.map((value) => value.toFixed(2)).join(",");
       const ownAnimating = ownKey !== last.own;
       const shadowChanged = shadowKey !== last.shadows;
       const nocturneChanged = hasNocturneChanged(last, view, rigSignature);

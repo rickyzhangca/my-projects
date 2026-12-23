@@ -6,7 +6,7 @@ import { planeShadowCaster } from "./plane-shadow-outline";
 
 type Motion = Parameters<typeof planeShadowCaster>[0];
 
-describe("planeShadowCaster", () => {
+describe(planeShadowCaster, () => {
   it("casts the folded outline, not the rectangle around it", () => {
     const motion = {
       activeVariant: "arrowhead",

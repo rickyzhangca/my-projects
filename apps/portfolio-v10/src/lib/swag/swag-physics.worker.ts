@@ -19,5 +19,6 @@ const workerScope = globalThis as unknown as WorkerGlobal;
 
 workerScope.onmessage = (event: MessageEvent<SwagPhysicsWorkerRequest>) => {
   const offsets = relaxSwagLayout(event.data);
+  // oxlint-disable-next-line unicorn/require-post-message-target-origin -- a worker has no origin to name
   workerScope.postMessage({ offsets });
 };

@@ -71,13 +71,13 @@ const fetchRetrying = async (
 ): Promise<Response> => {
   const [next, ...rest] = waits;
   if (next === undefined) {
-    return fetchChecked(url);
+    return await fetchChecked(url);
   }
   try {
     return await fetchChecked(url);
   } catch {
     await wait(next);
-    return fetchRetrying(url, rest);
+    return await fetchRetrying(url, rest);
   }
 };
 

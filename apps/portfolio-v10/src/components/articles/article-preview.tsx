@@ -22,17 +22,22 @@ function PreviewInline({ node }: { node: ArticlePreviewInline }) {
   }
   const children = <PreviewInlines nodes={node.children} />;
   switch (node.kind) {
-    case "strong":
+    case "strong": {
       return <strong>{children}</strong>;
-    case "emphasis":
+    }
+    case "emphasis": {
       return <em>{children}</em>;
-    case "delete":
+    }
+    case "delete": {
       return <del>{children}</del>;
-    case "link":
+    }
+    case "link": {
       // The entire card is already a link; retain styling without nested links.
       return <span className="article-preview-link">{children}</span>;
-    default:
+    }
+    default: {
       return null;
+    }
   }
 }
 
@@ -62,9 +67,10 @@ function PreviewBlock({
         </Heading>
       );
     }
-    case "divider":
+    case "divider": {
       return <hr />;
-    case "image":
+    }
+    case "image": {
       return (
         <ArticleImage
           alt={block.alt}
@@ -80,18 +86,21 @@ function PreviewBlock({
           width={block.width}
         />
       );
-    case "code":
+    }
+    case "code": {
       return (
         <pre>
           <code>{block.text}</code>
         </pre>
       );
-    case "quote":
+    }
+    case "quote": {
       return (
         <blockquote>
           <PreviewBlocks blocks={block.children} loadedImages={loadedImages} />
         </blockquote>
       );
+    }
     case "list": {
       const List = block.ordered ? "ol" : "ul";
       return (
@@ -108,8 +117,9 @@ function PreviewBlock({
         </List>
       );
     }
-    default:
+    default: {
       return null;
+    }
   }
 }
 

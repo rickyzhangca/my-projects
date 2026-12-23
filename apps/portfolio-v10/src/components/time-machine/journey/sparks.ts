@@ -29,7 +29,7 @@ export const MAX_SPARKS =
   Math.ceil(FLAMES / WISP_EVERY) * 2 + MAX_GLARES + MAX_BURST_CARDS;
 
 /** An even scatter from 0 to 1. */
-const scatter = (index: number) => (index * 0.618_034) % 1;
+const scatter = (index: number) => (index * 0.618034) % 1;
 
 /**
  * Fills `out` with the frame's cards (see spark-vertex.glsl) and `burn` with

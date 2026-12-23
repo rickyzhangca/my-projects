@@ -34,7 +34,7 @@ afterEach(() => {
   Reflect.deleteProperty(navigator, "gpu");
 });
 
-describe("CanvasControls", () => {
+describe(CanvasControls, () => {
   it("renders the playground at the head of the controls, with no reset", () => {
     renderLit("lamp");
 
@@ -54,7 +54,7 @@ describe("CanvasControls", () => {
     });
     fireEvent.click(playgroundButton);
 
-    expect(await screen.findByText("Studio")).toBeDefined();
+    await expect(screen.findByText("Studio")).resolves.toBeDefined();
   });
 
   it("closes panel when playground button is clicked again", async () => {
@@ -65,7 +65,7 @@ describe("CanvasControls", () => {
     });
     fireEvent.click(playgroundButton);
 
-    expect(await screen.findByText("Studio")).toBeDefined();
+    await expect(screen.findByText("Studio")).resolves.toBeDefined();
     expect(playgroundButton.getAttribute("aria-expanded")).toBe("true");
 
     fireEvent.click(playgroundButton);

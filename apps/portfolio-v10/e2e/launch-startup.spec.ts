@@ -51,9 +51,7 @@ test("the desk defers readers until the entrance ends", async ({
       page.evaluate((url) => {
         const [request] = performance.getEntriesByName(url, "resource");
         const [entrance] = performance.getEntriesByName("canvas-entrance-done");
-        return Boolean(
-          request && entrance && request.startTime >= entrance.startTime
-        );
+        return request && entrance && request.startTime >= entrance.startTime;
       }, readerUrl)
     )
     .toBe(true);

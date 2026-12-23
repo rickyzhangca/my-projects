@@ -13,7 +13,7 @@ test("Moss World loads project media only for the open screen and navigation int
   test.skip(testInfo.project.name !== "desktop");
 
   const manifest: Record<string, { file: string }> = JSON.parse(
-    await readFile("dist/client/.vite/manifest.json", "utf8")
+    await readFile("dist/client/.vite/manifest.json", "utf-8")
   );
   const mediaPaths = new Map(
     Object.entries(manifest)

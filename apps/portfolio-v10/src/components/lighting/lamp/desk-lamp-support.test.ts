@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { isDeskLampSupported } from "./desk-lamp-support";
 
-describe("isDeskLampSupported", () => {
+describe(isDeskLampSupported, () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
@@ -17,7 +17,7 @@ describe("isDeskLampSupported", () => {
 
   it("allows the probe without browser hints, including on touch devices", () => {
     vi.stubGlobal("navigator", {
-      gpu: { requestAdapter: async () => null },
+      gpu: { requestAdapter: () => Promise.resolve(null) },
       maxTouchPoints: 5,
     });
     expect(isDeskLampSupported()).toBe(true);

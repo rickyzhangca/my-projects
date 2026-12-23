@@ -82,7 +82,7 @@ describe("Basic Dart rigid-origami engine", () => {
                 p1[2] - p2[2]
               );
               // Shared flat-sheet vertices may only separate by sub-2px paper thickness, never tear!
-              expect(dist).toBeLessThan(2.0);
+              expect(dist).toBeLessThan(2);
             }
           }
         }

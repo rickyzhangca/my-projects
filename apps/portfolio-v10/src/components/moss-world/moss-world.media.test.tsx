@@ -42,18 +42,19 @@ it("warms one still, idles one more, and holds the GPU screen until the selected
       new Promise<Response>((resolve) => requests.set(src, resolve))
   );
   vi.stubGlobal("fetch", fetchStill);
-  const decode = vi.fn(async (_blob: Blob): Promise<ImageBitmap> => ({
-    close: vi.fn(),
-    height: 1800,
-    width: 2664,
-  }));
+  const decode = vi.fn((_blob: Blob): Promise<ImageBitmap> =>
+    Promise.resolve({ close: vi.fn(), height: 1800, width: 2664 })
+  );
   vi.stubGlobal("createImageBitmap", decode);
   const resolveStill = async (src: string) => {
     const resolve = requests.get(src);
     if (!resolve) {
       throw new Error(`Missing still request: ${src}`);
     }
-    await act(async () => resolve(new Response(new Blob(["image"]))));
+    await act(async () => {
+      resolve(new Response(new Blob(["image"])));
+      await Promise.resolve();
+    });
     expect(decode).toHaveBeenLastCalledWith(expect.any(Blob));
     return await decode.mock.results.at(-1)?.value;
   };

@@ -65,7 +65,7 @@ describe("Card Renderer Contract", () => {
   it("RenderCard is exported as a memoized component", () => {
     // RenderCard should be the memoized component
     expect(RenderCard).toBeDefined();
-    expect(typeof RenderCard).toBe("object");
+    expect(RenderCard).toBeTypeOf("object");
   });
 
   it("replaces the email and socials cards with ID-1", () => {

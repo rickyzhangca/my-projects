@@ -30,7 +30,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("TimecarCard", () => {
+describe(TimecarCard, () => {
   it("drops data-time-travel and room dim immediately when obscured", async () => {
     const frames = mockFluxFrames();
     const renderScene = (obscured: boolean) => (

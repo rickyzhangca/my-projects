@@ -90,8 +90,8 @@ export const createCaster = ({
   });
   caster.getBoundingClientRect = () =>
     DOMRect.fromRect({ height: 80, width: 120, x, y });
-  wrapper.appendChild(caster);
-  document.body.appendChild(wrapper);
+  wrapper.append(caster);
+  document.body.append(wrapper);
   return { caster, wrapper };
 };
 
@@ -100,7 +100,7 @@ export const createCamera = () => {
   camera.className = "react-transform-component";
   camera.getBoundingClientRect = () =>
     DOMRect.fromRect({ height: 900, width: 1440, x: 0, y: 0 });
-  document.body.appendChild(camera);
+  document.body.append(camera);
   return camera;
 };
 

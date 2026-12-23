@@ -3,8 +3,6 @@ import { describe, expect, it } from "vite-plus/test";
 import { getPlaneSilhouette } from "./paper-plane-outline";
 import { getPaperPlaneProjection } from "./paper-plane-projection";
 
-const MATRIX_PATTERN = /^matrix\(/u;
-
 describe("paper plane fallback projection", () => {
   it("projects both folded models into visible, textured facets", () => {
     for (const variant of ["arrowhead", "basic-dart"] as const) {
@@ -15,7 +13,7 @@ describe("paper plane fallback projection", () => {
       expect(panels.length).toBeGreaterThan(1);
       expect(faces.length).toBeGreaterThan(10);
       expect(silhouette.split(" ").length).toBeGreaterThan(4);
-      expect(faces.every((face) => MATRIX_PATTERN.test(face.transform))).toBe(
+      expect(faces.every((face) => face.transform.startsWith("matrix("))).toBe(
         true
       );
       expect(

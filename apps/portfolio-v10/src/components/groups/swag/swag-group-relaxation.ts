@@ -35,7 +35,7 @@ export function useSwagRelaxation({
       return;
     }
     let active = true;
-    whenPageIdle().then(() => {
+    void whenPageIdle().then(() => {
       if (active) {
         setPhysicsReady(true);
       }
@@ -93,12 +93,14 @@ export function useSwagRelaxation({
     worker.onerror = () => {
       terminateWorker();
     };
-    worker.postMessage({
+    const request = {
       count: swagCount,
       coverWidth,
       fanConfig,
       swagLayout,
-    });
+    };
+    // oxlint-disable-next-line unicorn/require-post-message-target-origin -- a worker has no origin to name
+    worker.postMessage(request);
     return () => {
       active = false;
       terminateWorker();
@@ -143,7 +145,7 @@ export function useSwagRelaxation({
   })();
 
   const expandedPositions = useMemo(() => {
-    const positions: Array<{ rotate: number; x: number; y: number }> = [];
+    const positions: { rotate: number; x: number; y: number }[] = [];
     for (let index = 0; index < swagCount; index += 1) {
       const base = getSwagPosition(index, coverWidth, fanConfig, swagLayout);
       const relaxed = activeRelaxedOffsets?.[index];

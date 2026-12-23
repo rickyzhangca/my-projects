@@ -69,6 +69,7 @@ describe("near-desk lighting", () => {
   });
 
   afterEach(() => {
+    // oxlint-disable-next-line vitest/no-standalone-expect -- every case must leave no listener behind
     expect(mocks.listeners.size).toBe(0);
   });
 

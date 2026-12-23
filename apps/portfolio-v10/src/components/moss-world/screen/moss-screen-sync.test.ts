@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { getMossStrip } from "./moss-screen-sync";
 
-describe("getMossStrip", () => {
+describe(getMossStrip, () => {
   it("rests on the shown project when nothing is paging", () => {
     expect(getMossStrip([3, 3], 0.4, -1)).toEqual({
       index: 3,

@@ -5,7 +5,7 @@ import {
   parseSimpleMarkdownInline,
 } from "@/lib/markdown/simple-markdown";
 
-describe("isSafeHref", () => {
+describe(isSafeHref, () => {
   it("allows http, https, mailto, and root-relative paths", () => {
     expect(isSafeHref("https://example.com/path?a=1#top")).toBe(true);
     expect(isSafeHref("http://example.com")).toBe(true);
@@ -15,7 +15,9 @@ describe("isSafeHref", () => {
   });
 
   it("rejects unsafe schemes, protocol-relative URLs, and invalid paths", () => {
+    // oxlint-disable-next-line no-script-url -- the unsafe link it must refuse
     expect(isSafeHref("javascript:alert(1)")).toBe(false);
+    // oxlint-disable-next-line no-script-url -- the unsafe link it must refuse
     expect(isSafeHref("JAVASCRIPT:alert(1)")).toBe(false);
     expect(isSafeHref("data:text/html,<script>alert(1)</script>")).toBe(false);
     expect(isSafeHref("vbscript:msgbox(1)")).toBe(false);
@@ -27,7 +29,7 @@ describe("isSafeHref", () => {
   });
 });
 
-describe("parseSimpleMarkdownInline", () => {
+describe(parseSimpleMarkdownInline, () => {
   it("parses bold, italic, code, and links", () => {
     expect(
       parseSimpleMarkdownInline(

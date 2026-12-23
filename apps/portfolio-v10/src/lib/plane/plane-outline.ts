@@ -38,7 +38,7 @@ const halfHull = (points: OutlinePoint[]): OutlinePoint[] => {
 /** Convex hull (Andrew's monotone chain), counter-clockwise in y-down px. */
 export const convexHull = (input: readonly OutlinePoint[]): OutlinePoint[] => {
   const points = [...input].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  return [...halfHull(points), ...halfHull(points.reverse())];
+  return [...halfHull(points), ...halfHull(points.toReversed())];
 };
 
 /** Pushes every point `pad` px away from the points' centroid. */

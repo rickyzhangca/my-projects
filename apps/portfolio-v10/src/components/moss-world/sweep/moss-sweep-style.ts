@@ -16,7 +16,7 @@ export const applyMossSweepStyle = (
   style.easeX1 = 0.34;
   style.easeY1 = 0.86;
   style.easeX2 = 0.28;
-  style.easeY2 = 1.0;
+  style.easeY2 = 1;
   style.amplitude = 28;
   style.aberration = 0.62;
   if (dark) {

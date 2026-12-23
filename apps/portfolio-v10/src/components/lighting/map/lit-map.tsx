@@ -42,7 +42,7 @@ const LitMap = () => {
     return runLitSurface({
       attach: async (signal) => {
         const { attachMap } = await import("./map-renderer");
-        return attachMap(canvas, signal);
+        return await attachMap(canvas, signal);
       },
       draw: (
         surface,

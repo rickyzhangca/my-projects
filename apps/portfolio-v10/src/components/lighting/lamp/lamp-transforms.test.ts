@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { createTransformCache, getFallScale } from "./lamp-transforms";
 
-describe("getFallScale", () => {
+describe(getFallScale, () => {
   it("reads only the entrance's own scale, and 1 at rest", () => {
     const camera = document.createElement("div");
     const wrapper = document.createElement("div");

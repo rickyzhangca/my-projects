@@ -68,12 +68,12 @@ describe("runLitSurface", () => {
     // The lamp rests for a frame, and the next one comes late: the page was
     // busy with something else, not with relighting.
     time += 16;
-    expect(await drawsDuring(x, time)).toBe(0);
+    await expect(drawsDuring(x, time)).resolves.toBe(0);
     time += 48;
-    expect(await drawsDuring(x, time)).toBe(0);
+    await expect(drawsDuring(x, time)).resolves.toBe(0);
     time += 16;
     x = swing();
-    expect(await drawsDuring(x, time)).toBe(12);
+    await expect(drawsDuring(x, time)).resolves.toBe(12);
   });
 
   it("keeps the budget while the lamp rests, so a sweep does not redraw everything at once", async () => {

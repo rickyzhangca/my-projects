@@ -129,7 +129,7 @@ describe("motion resolution", () => {
     const { moving, resting, settled } = await sweep([tucked]);
 
     // Drawn once, at full resolution, and left alone through the sweep.
-    expect(tucked.draw).toHaveBeenCalledTimes(1);
+    expect(tucked.draw).toHaveBeenCalledOnce();
     expect([resting, moving, settled]).toEqual([[2], [2], [2]]);
 
     shown = 1;

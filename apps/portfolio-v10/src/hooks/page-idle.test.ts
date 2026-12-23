@@ -26,7 +26,7 @@ describe("whenPageIdle", () => {
     const idle = stubIdleCallback();
     const { whenPageIdle } = await loadModule();
     const resolved = vi.fn();
-    whenPageIdle().then(resolved);
+    void whenPageIdle().then(resolved);
 
     await Promise.resolve();
     expect(idle).not.toHaveBeenCalled();
@@ -34,8 +34,8 @@ describe("whenPageIdle", () => {
 
     window.dispatchEvent(new Event("load"));
     await whenPageIdle();
-    expect(idle).toHaveBeenCalledTimes(1);
-    expect(resolved).toHaveBeenCalledTimes(1);
+    expect(idle).toHaveBeenCalledOnce();
+    expect(resolved).toHaveBeenCalledOnce();
   });
 
   it("shares one wait between callers once the page has loaded", async () => {
@@ -45,6 +45,6 @@ describe("whenPageIdle", () => {
 
     await Promise.all([whenPageIdle(), whenPageIdle()]);
     expect(whenPageIdle()).toBe(whenPageIdle());
-    expect(idle).toHaveBeenCalledTimes(1);
+    expect(idle).toHaveBeenCalledOnce();
   });
 });

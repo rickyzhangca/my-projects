@@ -54,9 +54,9 @@ describe("runLitSurface", () => {
 
     expect(culled.draw).not.toHaveBeenCalled();
     expect(culled.onReady).not.toHaveBeenCalled();
-    expect(warmed.draw).toHaveBeenCalledTimes(1);
+    expect(warmed.draw).toHaveBeenCalledOnce();
     expect(warmed.draw.mock.calls[0]?.[1].intensity).toBe(1);
-    expect(warmed.onReady).toHaveBeenCalledTimes(1);
+    expect(warmed.onReady).toHaveBeenCalledOnce();
   });
 
   it("keeps a warmed surface fully lit when it scrolls in during the fade", async () => {
@@ -64,7 +64,7 @@ describe("runLitSurface", () => {
     const warmed = startSurface({ element, warmOffscreen: true });
     await settle();
     await frame({ x: 50, y: 50 }, 100);
-    expect(warmed.draw).toHaveBeenCalledTimes(1);
+    expect(warmed.draw).toHaveBeenCalledOnce();
 
     element.getBoundingClientRect = () =>
       DOMRect.fromRect({ height: 100, width: 100, x: 0, y: 0 });
@@ -114,7 +114,7 @@ describe("runLitSurface", () => {
     lamp.hidden = false;
     setDeskProxies([]);
     await frame({ x: 20, y: 10 }, PAUSE_MS);
-    expect(warmed.draw).toHaveBeenCalledTimes(1);
+    expect(warmed.draw).toHaveBeenCalledOnce();
     paper.getBoundingClientRect = () =>
       DOMRect.fromRect({
         height: 100,

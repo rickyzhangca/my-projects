@@ -66,16 +66,14 @@ export const readImageSize = (bytes: Uint8Array) => {
 };
 
 const escapeRegExp = (text: string) =>
-  text.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
+  text.replaceAll(/[.*+?^${}()|[\]\\]/gu, "\\$&");
 
 /** A numeric constant's value in source: `NAME = 1.5` or `NAME: 1.5`. */
 export const readConstant = (source: string, name: string) => {
-  const match = source.match(
-    new RegExp(
-      `\\b${escapeRegExp(name)}\\s*[=:]\\s*(-?[\\d_.]+(?:e-?\\d+)?)`,
-      "u"
-    )
-  );
+  const match = new RegExp(
+    `\\b${escapeRegExp(name)}\\s*[=:]\\s*(-?[\\d_.]+(?:e-?\\d+)?)`,
+    "u"
+  ).exec(source);
   return match?.[1] ? Number(match[1].replaceAll("_", "")) : undefined;
 };
 
@@ -94,7 +92,7 @@ const TOLERANCE = 1e-9;
 export const checkManifest = (root: string, path: string) => {
   const problems: string[] = [];
   const at = relative(root, path);
-  const manifest = JSON.parse(readFileSync(path, "utf8")) as BakeManifest;
+  const manifest = JSON.parse(readFileSync(path, "utf-8")) as BakeManifest;
   const asset = join(dirname(path), manifest.asset);
   if (!existsSync(asset)) {
     return [`${at}: ${manifest.asset} is missing`];
@@ -118,7 +116,7 @@ export const checkManifest = (root: string, path: string) => {
   for (const [key, shared] of Object.entries(manifest.shared)) {
     const file = join(root, shared.file);
     const value = existsSync(file)
-      ? readConstant(readFileSync(file, "utf8"), shared.name)
+      ? readConstant(readFileSync(file, "utf-8"), shared.name)
       : undefined;
     if (value === undefined) {
       problems.push(`${at}: ${shared.name} not found in ${shared.file}`);

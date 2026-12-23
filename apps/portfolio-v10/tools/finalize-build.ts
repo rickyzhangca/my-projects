@@ -31,11 +31,11 @@ flattenHtml(directory);
 // preloading a desktop-only import would still download it on a phone.
 function preloadCanvasApp() {
   const manifest = JSON.parse(
-    readFileSync(path.join(directory, ".vite/manifest.json"), "utf8")
+    readFileSync(path.join(directory, ".vite/manifest.json"), "utf-8")
   );
   const { shared } = getCanvasPreloads(manifest);
   const homePath = path.join(directory, "index.html");
-  const html = readFileSync(homePath, "utf8");
+  const html = readFileSync(homePath, "utf-8");
   const links = shared
     .filter((file) => !html.includes(`href="/${file}"`))
     .map((file) => `<link rel="modulepreload" href="/${file}"/>`)

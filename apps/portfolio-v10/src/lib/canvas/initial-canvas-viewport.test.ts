@@ -9,7 +9,7 @@ import {
   getSceneBounds,
 } from "./initial-canvas-viewport";
 
-describe("getInitialCanvasViewport", () => {
+describe(getInitialCanvasViewport, () => {
   it("centers the full desktop scene with equal horizontal and vertical padding when it fits", () => {
     const bounds = getSceneBounds(initialItems);
     expect(bounds).not.toBeNull();

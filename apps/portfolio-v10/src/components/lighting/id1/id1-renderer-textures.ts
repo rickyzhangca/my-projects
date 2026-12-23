@@ -29,7 +29,7 @@ export const loadMaps = async (device: GPUDevice) => {
     )
   );
   sheet.close();
-  return createMipmappedTextureArray(device, layers);
+  return await createMipmappedTextureArray(device, layers);
 };
 
 /** Cycles studio renders of both layers for path-traced bevel & cavity bounce. */
@@ -38,7 +38,7 @@ export const loadStudio = async (device: GPUDevice) => {
     loadBitmap(chassisUrl),
     loadBitmap(keysUrl),
   ]);
-  return createMipmappedTextureArray(device, layers);
+  return await createMipmappedTextureArray(device, layers);
 };
 
 /** Each row of grey tiles becomes one RGBA layer. */

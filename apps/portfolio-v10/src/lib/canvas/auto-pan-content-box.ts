@@ -27,7 +27,7 @@ export const getExpandedContentBox = (
     minY: item.position.y + box.minY,
   });
   switch (item.kind) {
-    case "stack":
+    case "stack": {
       return offset(
         getExpandedStackLayout(
           item.cover,
@@ -36,12 +36,15 @@ export const getExpandedContentBox = (
           layout.stackColumns
         ).contentBounds
       );
-    case "swagstack":
+    }
+    case "swagstack": {
       return offset(
         getSwagStackExpandedBoundingBox(item, fanConfig, layout.swag)
           .contentBounds
       );
-    default:
+    }
+    default: {
       return null;
+    }
   }
 };

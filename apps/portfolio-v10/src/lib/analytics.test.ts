@@ -9,7 +9,7 @@ import {
 
 import { AnalyticsEvents, track, trackProjectLink } from "./analytics";
 
-describe("track", () => {
+describe(track, () => {
   let umamiTrackMock: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
@@ -34,17 +34,18 @@ describe("track", () => {
   it("calls umami.track when window.umami exists", () => {
     track(AnalyticsEvents.EMAIL_COPY, { success: true });
 
-    expect(umamiTrackMock).toHaveBeenCalledTimes(1);
-    expect(umamiTrackMock).toHaveBeenCalledWith(AnalyticsEvents.EMAIL_COPY, {
-      success: true,
-    });
+    expect(umamiTrackMock).toHaveBeenCalledExactlyOnceWith(
+      AnalyticsEvents.EMAIL_COPY,
+      {
+        success: true,
+      }
+    );
   });
 
   it("calls umami.track without properties when none provided", () => {
     track(AnalyticsEvents.RESUME_VIEW);
 
-    expect(umamiTrackMock).toHaveBeenCalledTimes(1);
-    expect(umamiTrackMock).toHaveBeenCalledWith(
+    expect(umamiTrackMock).toHaveBeenCalledExactlyOnceWith(
       AnalyticsEvents.RESUME_VIEW,
       undefined
     );
@@ -101,7 +102,7 @@ describe("track", () => {
   });
 });
 
-describe("AnalyticsEvents", () => {
+describe("analytics event names", () => {
   it("contains all expected event names", () => {
     expect(AnalyticsEvents.EMAIL_COPY).toBe("email_copy");
     expect(AnalyticsEvents.EMAIL_OPEN).toBe("email_open");

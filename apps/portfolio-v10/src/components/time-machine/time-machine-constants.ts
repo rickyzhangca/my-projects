@@ -132,7 +132,7 @@ export const STEP_BUTTON_STYLE = {
 } as const;
 
 /** Newest first: the timeline runs from the present into the past. */
-export const TIMELINE = [...EARLIER_VERSIONS].reverse();
+export const TIMELINE = EARLIER_VERSIONS.toReversed();
 export const WINDOW_COUNT = TIMELINE.length + 1;
 /** The way in ends at the present; the past is a step to the right. */
 export const INITIAL_INDEX = 0;

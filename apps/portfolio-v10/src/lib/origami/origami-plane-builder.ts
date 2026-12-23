@@ -20,7 +20,7 @@ export const createSheetBuilder = (width: number, length: number) => {
   const L = length;
   // Subtle 2.0px hand-cut / softened sheet corners so 90° corners never look razor-CG,
   // while remaining one single connected, watertight 8-gon at foldProgress = 0!
-  const c = 2.0;
+  const c = 2;
   const initialUv: Vec2[] = [
     [-h + c, 0],
     [h - c, 0],

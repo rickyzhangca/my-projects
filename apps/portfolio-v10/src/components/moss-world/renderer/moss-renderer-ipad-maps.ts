@@ -23,7 +23,7 @@ const decodeMap = async (url: string) => {
     throw new Error(`iPad map request failed (${response.status})`);
   }
   // Data maps: keep every channel exactly as baked.
-  return createImageBitmap(await response.blob(), {
+  return await createImageBitmap(await response.blob(), {
     colorSpaceConversion: "none",
     premultiplyAlpha: "none",
   });

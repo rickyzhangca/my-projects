@@ -128,11 +128,10 @@ export const makeCreaseEdge = (valleyDepth: number): CreaseEdgeShading => {
  * `CROSS_FLAT` of open).
  */
 export const getPanelCreaseShading = (pose: FoldPose): PanelCreaseShading[] => {
-  const creaseClosures = new Array<number>(CREASES);
-  const frontVertical = new Array<CreaseEdgeShading>(CREASES);
-  const backVertical = new Array<CreaseEdgeShading>(CREASES);
-  const columnAngles = new Array<number>(FOLD_COLUMNS);
-  columnAngles[0] = 0;
+  const creaseClosures: number[] = [];
+  const frontVertical: CreaseEdgeShading[] = [];
+  const backVertical: CreaseEdgeShading[] = [];
+  const columnAngles = [0];
 
   for (let i = 0; i < CREASES; i += 1) {
     const closure = getCreaseClosure(pose.creases[i] ?? 1);
@@ -148,8 +147,8 @@ export const getPanelCreaseShading = (pose: FoldPose): PanelCreaseShading[] => {
 
   const crossClosure = getCreaseClosure(pose.cross);
   const baseCrossDepth = Math.sin((Math.PI * crossClosure) / 2) ** 2;
-  const frontCross = new Array<CreaseEdgeShading>(FOLD_COLUMNS);
-  const backCross = new Array<CreaseEdgeShading>(FOLD_COLUMNS);
+  const frontCross: CreaseEdgeShading[] = [];
+  const backCross: CreaseEdgeShading[] = [];
 
   for (let column = 0; column < FOLD_COLUMNS; column += 1) {
     const rawCos = Math.cos(radians(columnAngles[column]));

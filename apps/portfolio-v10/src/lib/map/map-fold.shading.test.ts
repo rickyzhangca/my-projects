@@ -37,7 +37,7 @@ describe("map fold V-groove crease shading", () => {
   it("alternates mountain and valley parity across accordion creases", () => {
     const panels = getPanelCreaseShading({
       ...OPEN_POSE,
-      creases: new Array<number>(FOLD_COLUMNS - 1).fill(0.5),
+      creases: Array.from({ length: FOLD_COLUMNS - 1 }, () => 0.5),
     });
     const at = (row: number, column: number) =>
       panels[row * FOLD_COLUMNS + column];
@@ -77,7 +77,7 @@ describe("map fold V-groove crease shading", () => {
       (open) =>
         getPanelCreaseShading({
           ...OPEN_POSE,
-          creases: new Array<number>(FOLD_COLUMNS - 1).fill(open),
+          creases: Array.from({ length: FOLD_COLUMNS - 1 }, () => open),
         })[0].front.right
     );
     const cross = openings.map(

@@ -11,10 +11,10 @@ import {
 
 const css = readFileSync(
   new URL("../src/styles/glass-tokens.css", import.meta.url),
-  "utf8"
+  "utf-8"
 );
 const token = (name: string) => {
-  const match = css.match(new RegExp(`--${name}:\\s*([\\d.]+);`, "u"));
+  const match = new RegExp(`--${name}:\\s*([\\d.]+);`, "u").exec(css);
   return match ? Number(match[1]) : Number.NaN;
 };
 

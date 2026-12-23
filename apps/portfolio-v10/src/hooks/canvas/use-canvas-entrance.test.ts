@@ -33,7 +33,7 @@ const flush = async (ms = 0) => {
   }
 };
 
-describe("useCanvasEntrance", () => {
+describe(useCanvasEntrance, () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.stubGlobal("requestIdleCallback", (callback: () => void) =>

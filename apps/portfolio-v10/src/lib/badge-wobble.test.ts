@@ -47,7 +47,7 @@ const expectOrthonormal = (m: BadgeRotationMatrix) => {
   expect(determinant(m)).toBeCloseTo(1, 10);
 };
 
-describe("sampleBadgeWobble", () => {
+describe(sampleBadgeWobble, () => {
   it("decays tilt smoothly from initial impact and clamps cleanly to rest", () => {
     const radius = 50;
     const start = sampleBadgeWobble(0, radius, 0.5);
@@ -105,7 +105,7 @@ describe("sampleBadgeWobble", () => {
   });
 });
 
-describe("buildBadgeRotation", () => {
+describe(buildBadgeRotation, () => {
   it("is orthonormal with determinant +1 across arbitrary flip and wobble angles", () => {
     const cases: [number, number, number][] = [
       [0, 0, 0],

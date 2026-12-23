@@ -47,7 +47,7 @@ export const drawPlaneShadow = (
       },
     ],
     depthStencilAttachment: {
-      depthClearValue: 1.0,
+      depthClearValue: 1,
       depthLoadOp: "clear",
       depthStoreOp: "discard",
       view: shadowDepthView,
@@ -103,7 +103,7 @@ export const drawPlaneMesh = (
       },
     ],
     depthStencilAttachment: {
-      depthClearValue: 1.0,
+      depthClearValue: 1,
       depthLoadOp: "clear",
       depthStoreOp: "discard",
       view: depthView,

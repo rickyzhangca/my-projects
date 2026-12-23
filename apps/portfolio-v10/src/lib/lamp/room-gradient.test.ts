@@ -8,7 +8,7 @@ import {
 import { DEFAULT_LAMP_CONFIG } from "./lamp-config";
 import { getRoomGradient, getRoomGradientStops } from "./room-gradient";
 
-describe("getRoomGradient", () => {
+describe(getRoomGradient, () => {
   it("keeps the designed room at the default settings", () => {
     expect(getRoomGradient(DEFAULT_LAMP_CONFIG, "10px 20px")).toBe(
       "radial-gradient(circle 1000px at 10px 20px, rgba(128, 32, 0, 0.010) 0%, rgba(51, 26, 0, 0.020) 35%, rgba(0, 0, 16, 0.085) 75%, rgba(0, 0, 10, 0.132) 100%)"
@@ -52,7 +52,7 @@ describe("getRoomGradient", () => {
   });
 });
 
-describe("getRoomGradientStops", () => {
+describe(getRoomGradientStops, () => {
   it("returns normalized stops matching the CSS gradient", () => {
     expect(getRoomGradientStops(DEFAULT_LAMP_CONFIG)).toEqual([
       { color: "rgba(128, 32, 0, 0.010)", offset: 0 },
@@ -103,7 +103,7 @@ describe("colour temperature", () => {
 
 const DIGITS = /\d+/gu;
 
-describe("getKelvinScaleStops", () => {
+describe(getKelvinScaleStops, () => {
   it("runs amber to cream at the neutral temperature to blue", () => {
     const stops = getKelvinScaleStops(2700, 10_000, 6500);
     expect(stops[0]).toEqual({ color: "rgb(255, 172, 56)", offset: 0 });

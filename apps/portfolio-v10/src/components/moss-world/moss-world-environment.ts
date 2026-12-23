@@ -1,6 +1,6 @@
 import { clamp } from "@/lib/math";
 
-const DESK_ALT_EXP = 3.0;
+const DESK_ALT_EXP = 3;
 const DESK_MAX_TILT_DEG = 12;
 const DESK_MAX_SHIFT_V = 0.045;
 

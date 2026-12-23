@@ -105,7 +105,7 @@ export const useTimeMachineState = (props: TimeMachineProps) => {
   const pointerRef = useRef<Point | null>(null);
   const pressedRef = useRef<boolean>(false);
   /** Each window's lift target, so the springs restart only on a change. */
-  const liftTargetsRef = useRef<number[]>(new Array(WINDOW_COUNT).fill(0));
+  const liftTargetsRef = useRef(lifts.map(() => 0));
   /** When the user last scrolled the row natively. */
   const scrolledAtRef = useRef(Number.NEGATIVE_INFINITY);
   const liftTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(

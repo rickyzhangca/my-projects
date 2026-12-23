@@ -15,7 +15,7 @@ const content: StreetmapCardContent = {
   view: { scale: 0.065, x: 252_200, y: 283_600 },
 };
 
-describe("StreetmapCard", () => {
+describe(StreetmapCard, () => {
   it("rests on the desk as its cover", () => {
     render(<StreetmapCard content={content} />);
     const cover = screen.getByAltText("Tiny Toronto street map");
@@ -26,9 +26,9 @@ describe("StreetmapCard", () => {
   it("mounts the sheet once focused, keeping the cover until it is ready", async () => {
     const { rerender } = render(<StreetmapCard content={content} />);
     rerender(<StreetmapCard content={content} isFocused />);
-    expect(
-      await screen.findByRole("application", { hidden: true })
-    ).toBeTruthy();
+    await expect(
+      screen.findByRole("application", { hidden: true })
+    ).resolves.toBeTruthy();
     // No canvas here to bake the sheet with: the cover stays on the desk.
     expect(screen.getByAltText("Tiny Toronto street map")).toBeTruthy();
   });

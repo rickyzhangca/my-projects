@@ -44,6 +44,7 @@ function ArticleLink({ href, ...props }: ComponentProps<"a">) {
     );
   }
   return (
+    // oxlint-disable-next-line jsx-a11y/anchor-has-content -- the link text arrives in props
     <a
       href={href}
       {...(href?.startsWith("https://")

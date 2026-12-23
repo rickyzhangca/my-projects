@@ -30,13 +30,13 @@ function leafTexts(nodes: readonly RootContent[]): string[] {
 
 function articleTexts(slug: string, locale: "en" | "cn", directory: string) {
   const file = path.join(directory, slug, `${locale}.mdx`);
-  return leafTexts(processor.parse(readFileSync(file, "utf8")).children);
+  return leafTexts(processor.parse(readFileSync(file, "utf-8")).children);
 }
 
 /** The English and Chinese text of every block, paired by position. */
 export function textPairs(slug: string, directory = ARTICLE_DIRECTORY) {
   const meta = JSON.parse(
-    readFileSync(path.join(directory, slug, "meta.json"), "utf8")
+    readFileSync(path.join(directory, slug, "meta.json"), "utf-8")
   ) as { title: Record<string, string> };
   const en = articleTexts(slug, "en", directory);
   const cn = articleTexts(slug, "cn", directory);

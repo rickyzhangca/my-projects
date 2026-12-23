@@ -28,6 +28,7 @@ import sticker23 from "./74.webp";
 import sticker25 from "./86.webp";
 import sticker26 from "./89.webp";
 import sticker28 from "./95.webp";
+
 export const ATLAS_WIDTH = 361;
 export const ATLAS_HEIGHT = 320;
 export const TILE_HEIGHT = 60;
@@ -50,7 +51,7 @@ export const bagTiles = new Map([
   [sticker15, { aspect: 0.995, x: 134, y: 194 }],
   [sticker16, { aspect: 1.13, x: 2, y: 130 }],
   [sticker17, { aspect: 0.82, x: 265, y: 130 }],
-  [sticker18, { aspect: 1.511_335_012_594_458_5, x: 2, y: 2 }],
+  [sticker18, { aspect: 1.5113350125944585, x: 2, y: 2 }],
   [sticker19, { aspect: 0.8825, x: 261, y: 258 }],
   [sticker20, { aspect: 1.0075, x: 75, y: 66 }],
   [sticker21, { aspect: 0.9675, x: 198, y: 258 }],

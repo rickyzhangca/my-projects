@@ -28,7 +28,7 @@ const sweep = {
   scramble: 50,
 };
 
-describe("scrambleGlyph", () => {
+describe(scrambleGlyph, () => {
   it("draws noise from the script of the character it turns into", () => {
     expect(scrambleGlyph("w", fixed)).toMatch(LATIN);
     expect(scrambleGlyph("设", fixed)).toMatch(HAN);
@@ -40,7 +40,7 @@ describe("scrambleGlyph", () => {
   });
 });
 
-describe("placeGraphemes", () => {
+describe(placeGraphemes, () => {
   it("spaces characters by visual width, Chinese twice as wide", () => {
     const [latin, han] = placeGraphemes(["a", "设"]);
     expect(latin).toBeCloseTo(0.55 / 1.55 / 2);
@@ -48,7 +48,7 @@ describe("placeGraphemes", () => {
   });
 });
 
-describe("scrambleRuns", () => {
+describe(scrambleRuns, () => {
   const plan = planScramble("Figma got heavy", "Figma 变重了", sweep);
 
   it("starts on the old text and ends on the new one", () => {

@@ -48,7 +48,7 @@ describe("reader shell", () => {
     });
     fireEvent.pointerUp(background, { clientX: 101, clientY: 100 });
     fireEvent.click(background, { clientX: 101, clientY: 100 });
-    expect(close).toHaveBeenCalledTimes(1);
+    expect(close).toHaveBeenCalledOnce();
 
     fireEvent.pointerDown(viewport, { button: 0, clientX: 5, clientY: 5 });
     fireEvent.click(viewport, { clientX: 5, clientY: 5 });

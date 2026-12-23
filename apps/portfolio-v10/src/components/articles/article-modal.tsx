@@ -44,7 +44,7 @@ export function ArticleModal() {
         session.suppressArticleFocusRing?.();
       }
       openRef.current = false;
-      navigate(-1);
+      void navigate(-1);
     },
     [navigate, session.suppressArticleFocusRing]
   );

@@ -8,7 +8,7 @@ import { createPlaneTexture, writeSkyPlane } from "./moss-sky-plane";
 const write = () => {
   const f = new Float32Array(FRAME_FLOATS);
   writeSkyPlane(f, { centerX: 0, centerY: 0, zoom: 1 }, 1, 800, 600, 1);
-  return [...f.slice(FRAME.planeImage, FRAME.planeImage + 4)];
+  return [...f.subarray(FRAME.planeImage, FRAME.planeImage + 4)];
 };
 
 describe("the plane in the sky", () => {

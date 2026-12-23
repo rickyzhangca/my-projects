@@ -19,6 +19,7 @@ import { isDeskLampSupported } from "@/components/lighting/lamp/desk-lamp-suppor
 import { colorSchemeAtom, lightingModeAtom } from "@/context/atoms";
 import { useCanvasSession } from "@/context/canvas-session";
 import { resolveLightingMode } from "@/hooks/use-color-scheme";
+import { detach } from "@/lib/detach";
 import { isLocalDevHost } from "@/lib/dev-host";
 import { tw } from "@/lib/utils";
 
@@ -107,7 +108,10 @@ export const CanvasControls = () => {
   // which suspends once even for a loaded chunk.
   const [ControlPanel, setControlPanel] = useState<ComponentType | null>(null);
   const preloadPanel = useCallback(() => {
-    loadControlPanel().then((panel) => setControlPanel(() => panel));
+    detach(
+      "Lamp playground",
+      loadControlPanel().then((panel) => setControlPanel(() => panel))
+    );
     prepareTabularFigures();
   }, []);
   // The playground stays open while the column's other controls are used:

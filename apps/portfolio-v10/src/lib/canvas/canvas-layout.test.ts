@@ -7,7 +7,7 @@ import {
   isCompactViewport,
 } from "./canvas-layout";
 
-describe("getCanvasLayout", () => {
+describe(getCanvasLayout, () => {
   it("keeps the wide layout from the compact breakpoint upwards", () => {
     expect(getCanvasLayout(COMPACT_VIEWPORT_MAX_WIDTH_PX)).toBe(
       DESKTOP_CANVAS_LAYOUT

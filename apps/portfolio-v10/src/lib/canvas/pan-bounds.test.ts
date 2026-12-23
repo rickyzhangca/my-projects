@@ -15,7 +15,7 @@ import { getExpandedContentBox } from "./auto-pan";
 import { getCanvasLayout } from "./canvas-layout";
 import { clampToRange, getCompactPanBounds, getPanRange } from "./pan-bounds";
 
-describe("getPanRange", () => {
+describe(getPanRange, () => {
   it("lets tall content scroll from its start margin to its end margin", () => {
     // Content 100..2100 on an 800px screen at scale 1.
     expect(
@@ -69,7 +69,7 @@ describe("getPanRange", () => {
   });
 });
 
-describe("getCompactPanBounds", () => {
+describe(getCompactPanBounds, () => {
   const layout = getCanvasLayout(390);
   const viewport = { height: 664, scale: 1, width: 390 };
   const base = {

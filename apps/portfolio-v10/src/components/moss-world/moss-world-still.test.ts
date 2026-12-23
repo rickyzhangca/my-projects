@@ -20,7 +20,7 @@ it("keeps decoding off the image-element path and waits for the bitmap", async (
   const blob = new Blob(["image"]);
   const result = decodeMossStill(blob);
   const ready = vi.fn();
-  result.then(ready);
+  void result.then(ready);
   await Promise.resolve();
   expect(ready).not.toHaveBeenCalled();
   expect(decode).toHaveBeenCalledExactlyOnceWith(blob);

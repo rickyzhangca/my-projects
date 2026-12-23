@@ -20,7 +20,7 @@ const cardImages = [...companyStacks, writingStack].flatMap((stack) => [
   ),
 ]);
 
-describe("getResponsiveImageSources", () => {
+describe(getResponsiveImageSources, () => {
   it("serves every cover and project screenshot from its 2x copy below 3x", () => {
     // 33 project screenshots and the Thoughts cover; company covers are
     // drawn from vector logos and have no bitmap.

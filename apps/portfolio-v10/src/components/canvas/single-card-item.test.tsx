@@ -30,7 +30,7 @@ const props = () => ({
   onActivate: vi.fn(),
 });
 
-describe("SingleCardItem", () => {
+describe(SingleCardItem, () => {
   it.each(["resume", "about"] as const)(
     "supports keyboard and click activation of %s",
     (kind) => {
@@ -61,7 +61,7 @@ describe("SingleCardItem", () => {
     fireEvent.mouseMove(window, { clientX: 102, clientY: 101 });
     expect(actions.onBringToFront).not.toHaveBeenCalled();
     fireEvent.mouseMove(window, { clientX: 150, clientY: 160 });
-    expect(actions.onBringToFront).toHaveBeenCalledTimes(1);
+    expect(actions.onBringToFront).toHaveBeenCalledOnce();
     fireEvent.mouseUp(window);
     fireEvent.click(trigger);
     expect(actions.onActivate).not.toHaveBeenCalled();
@@ -69,7 +69,7 @@ describe("SingleCardItem", () => {
       x: item.position.x + 50,
       y: item.position.y + 60,
     });
-    expect(actions.onDragEnd).toHaveBeenCalledTimes(1);
+    expect(actions.onDragEnd).toHaveBeenCalledOnce();
   });
 
   it("keeps the click that ends a drag from the card's own controls", () => {
@@ -88,7 +88,7 @@ describe("SingleCardItem", () => {
     fireEvent.mouseDown(photo, { button: 0, clientX: 100, clientY: 100 });
     fireEvent.mouseUp(window);
     fireEvent.click(photo);
-    expect(onPhotoClick).toHaveBeenCalledTimes(1);
+    expect(onPhotoClick).toHaveBeenCalledOnce();
   });
 
   it("does not expose a synthetic activation button on a passive card", () => {
@@ -107,6 +107,6 @@ describe("SingleCardItem", () => {
     rerender(<SingleCardItem {...actions} dragDisabled item={item} />);
     fireEvent.click(trigger);
     expect(actions.onActivate).not.toHaveBeenCalled();
-    expect(actions.onDragEnd).toHaveBeenCalledTimes(1);
+    expect(actions.onDragEnd).toHaveBeenCalledOnce();
   });
 });

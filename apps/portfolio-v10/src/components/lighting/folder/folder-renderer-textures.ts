@@ -106,7 +106,7 @@ export const rasterizeLogo = async (logo: FolderLogoInput) => {
     throw new Error("No 2D context for the folder logo");
   }
   context.drawImage(image, 0, 0, canvas.width, canvas.height);
-  return createImageBitmap(canvas, {
+  return await createImageBitmap(canvas, {
     colorSpaceConversion: "none",
     premultiplyAlpha: "premultiply",
   });

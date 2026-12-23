@@ -46,9 +46,7 @@ export function useRootArticles(
       if (current.get(slug) === locale) {
         return current;
       }
-      const next = new Map(current);
-      next.set(slug, locale);
-      return next;
+      return new Map([...current, [slug, locale]]);
     });
   }, [articleOpen, location.pathname]);
 
@@ -79,7 +77,7 @@ export function useRootArticles(
     (slug: string, articleSource: ArticleSource, trigger: HTMLElement) => {
       triggerRef.current = trigger;
       escapeFocusTriggerRef.current = null;
-      navigate(getArticlePath(slug, articleLocales.get(slug)), {
+      void navigate(getArticlePath(slug, articleLocales.get(slug)), {
         state: { articleSource },
       });
     },
@@ -87,7 +85,7 @@ export function useRootArticles(
   );
 
   const handleItemOpened = useCallback(() => {
-    navigate("/", { replace: true, state: null });
+    void navigate("/", { replace: true, state: null });
   }, [navigate]);
 
   return {

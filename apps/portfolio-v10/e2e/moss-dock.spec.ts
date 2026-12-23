@@ -69,7 +69,7 @@ test("an icon dragged along the dock stays where it is put", async ({
     .poll(async () => {
       const shown = await getShownNames(page);
       await page.waitForTimeout(150);
-      return shown.join() === (await getShownNames(page)).join();
+      return shown.join(",") === (await getShownNames(page)).join(",");
     })
     .toBe(true);
   const shown = await getShownNames(page);

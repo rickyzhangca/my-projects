@@ -3,6 +3,7 @@
 import { lazy, useEffect, useState } from "react";
 
 import { whenPageIdle } from "@/hooks/page-idle";
+import { detach } from "@/lib/detach";
 
 const loadSwagLabel = () =>
   import("./swag-label").then((module) => ({ default: module.SwagLabel }));
@@ -15,11 +16,12 @@ export function useSwagLabelReady(isExpanded: boolean) {
       return;
     }
     let active = true;
-    loadSwagLabel().then(() => {
+    const show = () => {
       if (active) {
         setLabelsReady(true);
       }
-    });
+    };
+    detach("Swag labels", loadSwagLabel().then(show));
     return () => {
       active = false;
     };
@@ -29,13 +31,12 @@ export function useSwagLabelReady(isExpanded: boolean) {
       return;
     }
     let active = true;
-    whenPageIdle()
-      .then(loadSwagLabel)
-      .then(() => {
-        if (active) {
-          setLabelsReady(true);
-        }
-      });
+    const show = () => {
+      if (active) {
+        setLabelsReady(true);
+      }
+    };
+    detach("Swag labels", whenPageIdle().then(loadSwagLabel).then(show));
     return () => {
       active = false;
     };

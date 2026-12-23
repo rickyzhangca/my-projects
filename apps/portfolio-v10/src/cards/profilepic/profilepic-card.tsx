@@ -81,7 +81,7 @@ const ProfilePicCardComponent = ({ content }: ProfilePicCardProps) => {
     });
   }, [nextIndex, prepareNextPhoto]);
 
-  const handleTap = async () => {
+  const flip = async () => {
     if (isFlippingRef.current) {
       return;
     }
@@ -103,7 +103,9 @@ const ProfilePicCardComponent = ({ content }: ProfilePicCardProps) => {
     <div className="relative flex h-full w-full items-center justify-center rounded-lg">
       <motion.div
         className="relative h-full w-full cursor-pointer"
-        onClick={handleTap}
+        onClick={() => {
+          void flip();
+        }}
         onPointerEnter={hoverOnly(warmPhoto)}
         style={{ perspective: "1000px" }}
         whileHover={{ scale: 1.1 }}

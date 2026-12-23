@@ -15,7 +15,8 @@ export const follow = (keys: Keys, ms: number) => {
   while (i < last - 1 && ms > (keys[i + 1]?.[0] ?? 0)) {
     i += 1;
   }
-  const [from = [0, 0], to = from] = [keys[i], keys[i + 1]];
+  const from = keys.at(i) ?? [0, 0];
+  const to = keys.at(i + 1) ?? from;
   const span = to[0] - from[0] || 1;
   const pitch = (at: number) => {
     const [a, b] = [keys[at], keys[at + 1]];

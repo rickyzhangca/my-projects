@@ -24,7 +24,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe("CardStack", () => {
+describe(CardStack, () => {
   beforeEach(() => vi.useFakeTimers());
   it("flings the cover wide on opening, rests ajar, and lifts it on hover", async () => {
     vi.useRealTimers();

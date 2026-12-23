@@ -10,7 +10,7 @@ import { SwagCoverCard } from "./swag-cover-card";
 
 afterEach(() => vi.restoreAllMocks());
 
-describe("SwagCoverCard", () => {
+describe(SwagCoverCard, () => {
   it("keeps the atlas in step with the whitelist and the shuffled order", () => {
     const allowed = swags.filter((swag) => swag.isTextFree);
     expect(new Set(bagTiles.keys())).toEqual(

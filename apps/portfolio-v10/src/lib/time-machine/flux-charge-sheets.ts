@@ -142,7 +142,7 @@ export const getCutBlend = (
         ];
   }
   const index = stops.findIndex((candidate) => candidate >= cut);
-  if (index < 0) {
+  if (index === -1) {
     return [];
   }
   const mark = stops[index] ?? 1;

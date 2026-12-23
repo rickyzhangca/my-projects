@@ -77,6 +77,7 @@ export const rasterizeOutline = (size: { height: number; width: number }) => {
   ] as const) {
     context.fillStyle = color;
     drawBlurred(context, blur * SHAPE_DENSITY, color, () =>
+      // oxlint-disable-next-line unicorn/no-array-fill-with-reference-type -- a canvas path, not an array
       context.fill(outline)
     );
   }
@@ -98,7 +99,7 @@ export const rasterizeGlows = (
   if (!context) {
     throw new Error("No 2D context for the folder glows");
   }
-  for (const { at, color, size: radius } of [...glows].reverse()) {
+  for (const { at, color, size: radius } of glows.toReversed()) {
     context.setTransform(
       radius.x * canvas.width,
       0,

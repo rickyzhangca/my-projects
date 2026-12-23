@@ -22,28 +22,28 @@ describe("article content validation", () => {
     article("secret-draft", { draft: true });
     const output = path.join(directory, ".generated");
     generateArticles(directory, output);
-    expect(readFileSync(path.join(output, "loaders.ts"), "utf8")).not.toContain(
-      "secret-draft"
-    );
     expect(
-      readFileSync(path.join(output, "catalogue.ts"), "utf8")
+      readFileSync(path.join(output, "loaders.ts"), "utf-8")
     ).not.toContain("secret-draft");
-    expect(readFileSync(path.join(output, "loaders.ts"), "utf8")).toContain(
+    expect(
+      readFileSync(path.join(output, "catalogue.ts"), "utf-8")
+    ).not.toContain("secret-draft");
+    expect(readFileSync(path.join(output, "loaders.ts"), "utf-8")).toContain(
       "published-essay/en.mdx"
     );
     expect(
-      readFileSync(path.join(output, "catalogue.ts"), "utf8")
+      readFileSync(path.join(output, "catalogue.ts"), "utf-8")
     ).not.toContain("headings");
     expect(
-      readFileSync(path.join(output, "previews.ts"), "utf8")
+      readFileSync(path.join(output, "previews.ts"), "utf-8")
     ).not.toContain("secret-draft");
   });
   it("keeps previews and their images out of the catalogue every route loads", () => {
     imageArticle("published-essay", `Before.\n\n${IMAGE}`);
     const output = path.join(directory, ".generated");
     generateArticles(directory, output);
-    const catalogue = readFileSync(path.join(output, "catalogue.ts"), "utf8");
-    const previews = readFileSync(path.join(output, "previews.ts"), "utf8");
+    const catalogue = readFileSync(path.join(output, "catalogue.ts"), "utf-8");
+    const previews = readFileSync(path.join(output, "previews.ts"), "utf-8");
     expect(catalogue).toContain('"title"');
     expect(catalogue).not.toContain('"preview"');
     expect(catalogue).not.toContain("articlePreviewImage");

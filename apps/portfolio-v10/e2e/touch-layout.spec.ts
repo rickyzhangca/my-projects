@@ -26,11 +26,9 @@ test("an opened folder keeps its first card on screen", async ({ page }) => {
     name: "Toggle Wealthsimple",
     exact: true,
   });
-  if (point && point.y < viewport.height) {
-    await page.touchscreen.tap(point.x, point.y);
-  } else {
-    await cover.press("Enter");
-  }
+  await (point && point.y < viewport.height
+    ? page.touchscreen.tap(point.x, point.y)
+    : cover.press("Enter"));
   await expect(cover).toHaveAttribute("aria-expanded", "true");
   // The first card after the cover: the compact reveal may slide the cover
   // itself off to the side, and its logo is the first image in the stack.

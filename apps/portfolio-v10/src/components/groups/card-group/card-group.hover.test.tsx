@@ -24,7 +24,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe("CardStack", () => {
+describe(CardStack, () => {
   beforeEach(() => vi.useFakeTimers());
   it("holds a closed company folder hover peek steadily past 200ms and releases on hover end", async () => {
     vi.useRealTimers();

@@ -96,43 +96,41 @@ export const canvasItemMock = {
     isFocused: boolean;
     dragDisabled: boolean;
     onPositionUpdate: (id: string, position: { x: number; y: number }) => void;
-  }) => {
-    return (
-      <div
-        data-drag-disabled={dragDisabled}
-        data-expanded={isExpanded}
-        data-focused={isFocused}
-        data-obscured={Boolean(obscured)}
-        data-position={`${item.position.x},${item.position.y}`}
-        data-testid={item.id}
-        ref={(el) => setRootRef(item.id, el)}
+  }) => (
+    <div
+      data-drag-disabled={dragDisabled}
+      data-expanded={isExpanded}
+      data-focused={isFocused}
+      data-obscured={Boolean(obscured)}
+      data-position={`${item.position.x},${item.position.y}`}
+      data-testid={item.id}
+      ref={(el) => setRootRef(item.id, el)}
+    >
+      <button
+        onClick={() =>
+          item.kind === "stack" || item.kind === "swagstack"
+            ? onToggleExpanded(item.id)
+            : onActivate(item.id)
+        }
+        type="button"
       >
-        <button
-          onClick={() =>
-            item.kind === "stack" || item.kind === "swagstack"
-              ? onToggleExpanded(item.id)
-              : onActivate(item.id)
-          }
-          type="button"
-        >
-          {item.id}
-        </button>
-        <button
-          onMouseDown={() => onDragStart(item.id)}
-          onMouseUp={() => onDragEnd()}
-          type="button"
-        >
-          Drag {item.id}
-        </button>
-        <button
-          onClick={() => onPositionUpdate(item.id, { x: 123, y: 456 })}
-          type="button"
-        >
-          Move {item.id}
-        </button>
-      </div>
-    );
-  },
+        {item.id}
+      </button>
+      <button
+        onMouseDown={() => onDragStart(item.id)}
+        onMouseUp={() => onDragEnd()}
+        type="button"
+      >
+        Drag {item.id}
+      </button>
+      <button
+        onClick={() => onPositionUpdate(item.id, { x: 123, y: 456 })}
+        type="button"
+      >
+        Move {item.id}
+      </button>
+    </div>
+  ),
 };
 
 export const modalMocks = {

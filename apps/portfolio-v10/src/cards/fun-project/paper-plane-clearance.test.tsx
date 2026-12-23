@@ -187,8 +187,10 @@ describe("paper plane hover and variant clearance", () => {
     expect(store.get(planeClearanceAtom)).toBeNull();
     act(() => store.set(paperPlaneVariantAtom, "basic-dart"));
     expect(store.get(planeClearanceAtom)?.kind).toBe("morph");
-    expect(onBringToFront).toHaveBeenCalledTimes(1);
-    act(() => vi.advanceTimersByTime(500));
+    expect(onBringToFront).toHaveBeenCalledOnce();
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
     expect(store.get(planeClearanceAtom)).toBeNull();
   });
 });

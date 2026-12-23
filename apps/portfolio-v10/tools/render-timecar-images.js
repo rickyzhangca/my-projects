@@ -54,8 +54,7 @@ export const encodeTimecarPasses = ({
     return canvas.toDataURL("image/png");
   };
 
-  const out = {};
-  out.beauty = toPng((data, index, source) => {
+  const beauty = toPng((data, index, source) => {
     const alpha = plain[source + 3];
     const scale = photo[source + 3] < 255 && alpha > 0 ? 255 / alpha : 1;
     for (let channel = 0; channel < 3; channel += 1) {
@@ -67,7 +66,7 @@ export const encodeTimecarPasses = ({
   // the screen's bottom (world +Z), z up (world +Y).
   const deskFromView = new Matrix3().setFromMatrix4(camera.matrixWorld);
   const normal = new Vector3();
-  out.normal = toPng((data, index, source) => {
+  const normalImage = toPng((data, index, source) => {
     const unblend = coverageOf(normals, source);
     normal
       .set(
@@ -82,7 +81,7 @@ export const encodeTimecarPasses = ({
     data[index + 2] = Math.round((normal.y * 0.5 + 0.5) * 255);
     data[index + 3] = plain[source + 3];
   });
-  out.material = toPng((data, index, source) => {
+  const material = toPng((data, index, source) => {
     const unblend = coverageOf(surface, source);
     for (let channel = 0; channel < 3; channel += 1) {
       data[index + channel] = Math.min(
@@ -92,5 +91,5 @@ export const encodeTimecarPasses = ({
     }
     data[index + 3] = plain[source + 3];
   });
-  return out;
+  return { beauty, material, normal: normalImage };
 };

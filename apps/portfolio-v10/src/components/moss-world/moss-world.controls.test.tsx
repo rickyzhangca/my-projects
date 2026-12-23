@@ -30,7 +30,7 @@ vi.mock("./sweep/moss-sweep", () => ({
 
 import { MossWorld } from "./moss-world";
 
-describe("MossWorld", () => {
+describe(MossWorld, () => {
   beforeEach(() => {
     vi.spyOn(window, "fetch").mockImplementation(
       () => new Promise<Response>(() => undefined)
@@ -49,7 +49,7 @@ describe("MossWorld", () => {
     render(<MossWorld initialIndex={0} onRequestClose={onRequestClose} />);
 
     fireEvent.keyDown(window, { key: "Escape" });
-    expect(onRequestClose).toHaveBeenCalledTimes(1);
+    expect(onRequestClose).toHaveBeenCalledOnce();
     expect(onRequestClose.mock.calls[0]?.[0]).toBeInstanceOf(HTMLCanvasElement);
 
     const onRequestCloseBack = vi.fn();
@@ -58,8 +58,8 @@ describe("MossWorld", () => {
       name: "Back to desk",
     });
     const lastBackButton = backButtons.at(-1);
-    expect(lastBackButton).not.toBeUndefined();
+    expect(lastBackButton).toBeDefined();
     fireEvent.click(lastBackButton as HTMLElement);
-    expect(onRequestCloseBack).toHaveBeenCalledTimes(1);
+    expect(onRequestCloseBack).toHaveBeenCalledOnce();
   });
 });

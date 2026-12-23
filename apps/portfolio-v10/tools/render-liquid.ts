@@ -20,7 +20,7 @@ const { values } = parseArgs({
 });
 const frame = Number(values.frame);
 const steps = Math.ceil(POUR_MS * 0.06);
-assert(
+assert.ok(
   Number.isInteger(frame) && frame >= 0 && frame <= steps && values.frame,
   `Expected --frame 0..${steps}`
 );
@@ -72,7 +72,7 @@ async function simulate(device: GPUDevice, code: string) {
 function half(bits: number) {
   const sign = bits >= 32_768 ? -1 : 1;
   const exponent = Math.floor(bits / 1024) % 32;
-  assert(exponent !== 31, "Non-finite liquid state");
+  assert.ok(exponent !== 31, "Non-finite liquid state");
   const fraction = (bits % 1024) / 1024;
   return (
     sign *
@@ -92,8 +92,8 @@ function check(field: Uint16Array) {
     if (!(frame && route.pixels[i * 4 + 3])) {
       const expected =
         (route.pixels[i * 4] * 256 + route.pixels[i * 4 + 1]) / 65_535;
-      assert(Math.abs(arrival - expected) < 0.001, `Wrong arrival at ${i}`);
-      assert(
+      assert.ok(Math.abs(arrival - expected) < 0.001, `Wrong arrival at ${i}`);
+      assert.ok(
         h === 0 && velocity === 0 && vz === 0,
         `Motion in blocked cell ${i}`
       );
@@ -101,7 +101,7 @@ function check(field: Uint16Array) {
     peak = Math.max(peak, Math.abs(h));
     pixels[i] = Math.min(255, Math.max(0, Math.round(128 + 60 * h)));
   }
-  assert(!frame || peak > 0, "No ripple in the active field");
+  assert.ok(!frame || peak > 0, "No ripple in the active field");
   mkdirSync(values.out, { recursive: true });
   const output = `${values.out}/height-${frame}.pgm`;
   writeFileSync(

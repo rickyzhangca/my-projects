@@ -125,11 +125,11 @@ describe("writing route and canvas session", () => {
       name: "robots",
     });
     setup("/");
-    expect(
-      await screen.findByRole("heading", {
+    await expect(
+      screen.findByRole("heading", {
         level: 1,
         name: "Ricky Zhang - Design Engineer",
       })
-    ).toBeTruthy();
+    ).resolves.toBeTruthy();
   });
 });

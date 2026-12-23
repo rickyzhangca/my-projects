@@ -34,7 +34,7 @@ import {
   mockFrameClock,
 } from "./moss-world-test-support";
 
-describe("MossWorld", () => {
+describe(MossWorld, () => {
   beforeEach(() => {
     vi.spyOn(window, "fetch").mockImplementation(
       () => new Promise<Response>(() => undefined)
@@ -108,7 +108,8 @@ describe("MossWorld", () => {
     const frame = mockFrameClock();
     const { draw, renderer } = mockAnimatedRenderer(createMossRendererMock);
     const desk = document.createElement("div");
-    const wrapper = desk.appendChild(document.createElement("div"));
+    const wrapper = document.createElement("div");
+    desk.append(wrapper);
     wrapper.className = "react-transform-wrapper";
     const onAscentComplete = vi.fn();
     const onRequestClose = vi.fn();

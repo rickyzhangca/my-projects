@@ -30,7 +30,7 @@ const SOURCE = {
   },
 };
 
-describe("getId1Readout", () => {
+describe(getId1Readout, () => {
   it.each([
     [null, "ricky.zhang@queensu.ca"],
     ["screen", "ricky.zhang@queensu.ca"],
@@ -130,7 +130,7 @@ describe("ID-9 geometry", () => {
   });
 });
 
-describe("easeToward", () => {
+describe(easeToward, () => {
   it("lands exactly on its target so the lamp can sleep", () => {
     let value = 3;
     for (let frame = 0; frame < 60; frame += 1) {

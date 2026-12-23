@@ -7,15 +7,14 @@
 export const kelvinToRgb = (kelvin: number): [number, number, number] => {
   const t = kelvin / 100;
   const clamp = (value: number) => Math.min(255, Math.max(0, value));
-  const red = t <= 66 ? 255 : 329.698_727_446 * (t - 60) ** -0.133_204_759_2;
+  const red = t <= 66 ? 255 : 329.698727446 * (t - 60) ** -0.1332047592;
   const green =
     t <= 66
-      ? 99.470_802_586_1 * Math.log(t) - 161.119_568_166_1
-      : 288.122_169_528_3 * (t - 60) ** -0.075_514_849_2;
+      ? 99.4708025861 * Math.log(t) - 161.1195681661
+      : 288.1221695283 * (t - 60) ** -0.0755148492;
   let blue = 255;
   if (t < 66) {
-    blue =
-      t <= 19 ? 0 : 138.517_731_223_1 * Math.log(t - 10) - 305.044_792_730_7;
+    blue = t <= 19 ? 0 : 138.5177312231 * Math.log(t - 10) - 305.0447927307;
   }
   return [clamp(red), clamp(green), clamp(blue)];
 };

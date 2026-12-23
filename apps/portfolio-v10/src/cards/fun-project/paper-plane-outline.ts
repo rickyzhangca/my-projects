@@ -38,7 +38,7 @@ export const getPlaneSilhouette = (variant: PaperPlaneVariant): string => {
     panel.faces.flatMap((face) => face.points)
   );
   const sorted = points.sort((a, b) => a.x - b.x || a.y - b.y);
-  const hull = [...halfHull(sorted), ...halfHull([...sorted].reverse())];
+  const hull = [...halfHull(sorted), ...halfHull(sorted.toReversed())];
   const silhouette = hull
     .map(({ x, y }) => `${x.toFixed(2)},${y.toFixed(2)}`)
     .join(" ");

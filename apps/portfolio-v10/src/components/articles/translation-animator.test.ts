@@ -48,7 +48,7 @@ function play(animator: TranslationAnimator, until: number) {
   }
 }
 
-describe("TranslationAnimator", () => {
+describe(TranslationAnimator, () => {
   it("starts from the source, in the source's order and language", () => {
     const visual = document.createElement("span");
     const animator = new TranslationAnimator(visual, block, "en", "cn", 1);

@@ -31,7 +31,7 @@ const startRecording = (page: Page, durationMs: number) =>
     if (!stack) {
       throw new Error("Writing folder is missing");
     }
-    const frames: Array<{ cardX: number; paperOffset: number }> = [];
+    const frames: { cardX: number; paperOffset: number }[] = [];
     Object.assign(window, { __folderFrames: frames });
     const start = performance.now();
     const record = () => {
@@ -64,7 +64,7 @@ const readRecording = (page: Page) =>
     () =>
       (
         window as unknown as {
-          __folderFrames: Array<{ cardX: number; paperOffset: number }>;
+          __folderFrames: { cardX: number; paperOffset: number }[];
         }
       ).__folderFrames
   );

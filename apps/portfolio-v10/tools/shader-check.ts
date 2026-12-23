@@ -52,7 +52,7 @@ function checkLayout(file: string, reflection: Reflection) {
       ]
     );
     const output = bindings[3].bindingLayout;
-    assert(output?.kind === "storageTexture");
+    assert.ok(output?.kind === "storageTexture");
     assert.equal(output.storageTexture.format, FIELD_FORMAT);
   }
   if (file === "desk-shadow-shader.wgsl") {
@@ -106,7 +106,7 @@ async function check(entry: string) {
     );
   }
   const { bindings, entryPoints } = prod.reflection;
-  assert(entryPoints.length, `No entry point in ${file}`);
+  assert.ok(entryPoints.length, `No entry point in ${file}`);
   const size = Buffer.byteLength(prod.wgsl);
   deps.delete(file);
   return {
@@ -116,14 +116,15 @@ async function check(entry: string) {
   };
 }
 const modules = [lighting, moss].flatMap((directory) =>
-  readdirSync(directory, { encoding: "utf8", recursive: true })
+  readdirSync(directory, { encoding: "utf-8", recursive: true })
     .sort()
     .map((file) => join(directory, file))
     .filter(
-      (file) => file.endsWith(".wgsl") && stage.test(readFileSync(file, "utf8"))
+      (file) =>
+        file.endsWith(".wgsl") && stage.test(readFileSync(file, "utf-8"))
     )
 );
-assert(modules.length > 0, "No WGSL modules found");
+assert.ok(modules.length > 0, "No WGSL modules found");
 let bytes = 0;
 let entries = 0;
 for (const result of await Promise.all(modules.map(check))) {

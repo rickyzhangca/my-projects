@@ -35,7 +35,7 @@ export const traceRibbon = (
       context.lineTo(point.x, point.y);
     }
   }
-  for (const point of right.reverse()) {
+  for (const point of right.toReversed()) {
     context.lineTo(point.x, point.y);
   }
   context.closePath();

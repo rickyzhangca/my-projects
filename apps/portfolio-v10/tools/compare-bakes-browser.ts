@@ -39,7 +39,7 @@ export const prepareRelief = async (oak: boolean, lights: number[][]) => {
     ? join(root, "src/assets/desk/white-oak.webp")
     : writeLaminate();
   const shader = await loadShader("desk/desk-shadow-shader");
-  const albedo = Number(shader.match(ALBEDO)?.[1]);
+  const albedo = Number(ALBEDO.exec(shader)?.[1]);
   if (!(albedo > 0)) {
     throw new Error("Could not read desk albedo");
   }

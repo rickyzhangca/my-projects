@@ -92,7 +92,7 @@ export const mountRoomSpace = (
   if (getRoomSpace()) {
     mount();
   } else {
-    loadRoomSpace().then(() => {
+    void loadRoomSpace().then(() => {
       mount();
       redraw();
     });

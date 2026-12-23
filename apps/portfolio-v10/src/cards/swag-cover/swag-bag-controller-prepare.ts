@@ -30,8 +30,8 @@ export const prepareBag = async (
   const [foldImage, processImage, atlas] = await Promise.all([
     loadImage(foldsUrl),
     loadImage(processUrl),
-    loadImage(url).catch((cause: unknown) => {
-      throw new BagAtlasError(`Could not decode ${url}`, { cause });
+    loadImage(url).catch((error: unknown) => {
+      throw new BagAtlasError(`Could not decode ${url}`, { cause: error });
     }),
   ]);
   const aspects = tiles.map((tile) => tile.aspect);

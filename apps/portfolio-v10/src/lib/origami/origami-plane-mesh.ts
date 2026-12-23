@@ -26,7 +26,7 @@ export const evaluateOrigamiMesh = (
 
   // Smooth C^1 interpolation from flat-sheet center (at p = 0) to folded center
   // (at p = 1) so the paper never jumps or wobbles as flaps swing through 90°.
-  const centerBlend = smoothstep(0.0, 1.0, p);
+  const centerBlend = smoothstep(0, 1, p);
   const shiftX =
     model.flatOffset[0] +
     (model.foldedOffset[0] - model.flatOffset[0]) * centerBlend;
@@ -102,8 +102,8 @@ export const evaluateOrigamiMesh = (
 
       for (const k of idx) {
         vertices.push({
-          ao: 1.0,
-          edge: 1.0,
+          ao: 1,
+          edge: 1,
           faceSide: 0,
           normal: raw.normal,
           position: grounded[k],

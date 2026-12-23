@@ -30,13 +30,15 @@ export function ReaderShell({
   );
 }
 
+const BACKDROP_TRANSITION = { duration: 0.32 };
+
 function ReaderDialog({
   onClose,
   title,
   children,
   actions,
   backdropExitDelay = 0.12,
-  backdropTransition = { duration: 0.32 },
+  backdropTransition = BACKDROP_TRANSITION,
   layoutId,
   className,
   clipDuringLayout = false,

@@ -56,7 +56,7 @@ const browser = await chromium.launch({
 try {
   const tab = await browser.newPage({ viewport: { height: 800, width: 800 } });
   // The page and the model are served from disk; three.js comes from its CDN.
-  await tab.route(`${ORIGIN}/**`, (route) => {
+  await tab.route(`${ORIGIN}/**`, async (route) => {
     const { pathname } = new URL(route.request().url());
     const file =
       pathname === "/"
@@ -66,7 +66,7 @@ try {
             modelFolder,
             decodeURIComponent(pathname.slice(1)).replace(MODEL_PREFIX, "")
           ));
-    route.fulfill({
+    await route.fulfill({
       body: readFileSync(file),
       contentType:
         CONTENT_TYPES[path.extname(file)] ?? "application/octet-stream",

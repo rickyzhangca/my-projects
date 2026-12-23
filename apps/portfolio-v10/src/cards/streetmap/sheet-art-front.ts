@@ -67,10 +67,8 @@ export const drawFrontPrint = (
   context.font = `600 7px ${FONT}`;
   context.textAlign = "center";
   context.textBaseline = "middle";
-  for (const [i, letter] of [
-    ..."ABCDEFGH".slice(0, layout.columns),
-  ].entries()) {
-    context.fillText(letter, x + columnWidth * (i + 0.5), y / 2 + 1);
+  for (let i = 0; i < layout.columns; i += 1) {
+    context.fillText("ABCDEFGH"[i], x + columnWidth * (i + 0.5), y / 2 + 1);
   }
   for (let i = 0; i < layout.rows; i += 1) {
     context.fillText(String(i + 1), x / 2, y + rowHeight * (i + 0.5));

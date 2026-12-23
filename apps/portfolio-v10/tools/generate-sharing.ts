@@ -35,7 +35,7 @@ const TOUCH_ICON_SIZE = 180;
 const ROUNDED_RECT = /(<rect[^>]*?)\s+rx="[^"]*"\s+ry="[^"]*"/u;
 
 function xml(value: string) {
-  return value.replace(
+  return value.replaceAll(
     /[<>&"']/gu,
     (character) =>
       ({
@@ -54,11 +54,10 @@ function lines(value: string, maxWidth: number, size: number): string[] {
   let width = 0;
   for (const match of value.matchAll(WRAP_TOKEN)) {
     const [word] = match;
-    const wordWidth = [...word].reduce(
-      (total, character) =>
-        total + (CJK_CHARACTER.test(character) ? size : size * 0.55),
-      0
-    );
+    let wordWidth = 0;
+    for (const character of word) {
+      wordWidth += CJK_CHARACTER.test(character) ? size : size * 0.55;
+    }
     if (width + wordWidth > maxWidth && current) {
       result.push(current);
       current = "";
@@ -100,7 +99,7 @@ export function generateSharing(articles: ArticleMetadata[]) {
   mkdirSync(cacheDirectory, { recursive: true });
   const hashesFile = path.join(cacheDirectory, "sharing-hashes.json");
   const previous = existsSync(hashesFile)
-    ? (JSON.parse(readFileSync(hashesFile, "utf8")) as Record<string, string>)
+    ? (JSON.parse(readFileSync(hashesFile, "utf-8")) as Record<string, string>)
     : {};
   const hashes: Record<string, string> = {};
   const fontHash = createHash("sha256");
@@ -145,7 +144,7 @@ export function generateSharing(articles: ArticleMetadata[]) {
       file: "apple-touch-icon.png",
       key: "site:touch-icon",
       // iOS rounds the icon itself and fills transparent corners with black.
-      svg: readFileSync(path.join(publicDirectory, "fav.svg"), "utf8").replace(
+      svg: readFileSync(path.join(publicDirectory, "fav.svg"), "utf-8").replace(
         ROUNDED_RECT,
         "$1"
       ),
@@ -163,7 +162,7 @@ export function generateSharing(articles: ArticleMetadata[]) {
       writeChanged(file, renderPng(image.svg, image.width));
     }
   }
-  const favicon = readFileSync(path.join(publicDirectory, "fav.svg"), "utf8");
+  const favicon = readFileSync(path.join(publicDirectory, "fav.svg"), "utf-8");
   hashes["site:favicon"] = createHash("sha256").update(favicon).digest("hex");
   if (
     previous["site:favicon"] !== hashes["site:favicon"] ||

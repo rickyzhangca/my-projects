@@ -67,7 +67,7 @@ const baseProps = {
   setRootRef: vi.fn(),
 };
 
-describe("CanvasItemRenderer", () => {
+describe(CanvasItemRenderer, () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -85,7 +85,7 @@ describe("CanvasItemRenderer", () => {
     child?.onCardHeightMeasured?.("card", 240);
     const element = document.createElement("div");
     child?.setRootRef?.(element);
-    expect(baseProps.onActivate).toHaveBeenCalledWith(
+    expect(baseProps.onActivate).toHaveBeenCalledExactlyOnceWith(
       "single",
       undefined,
       undefined
@@ -107,7 +107,7 @@ describe("CanvasItemRenderer", () => {
     );
     singleCardItemMock.mock.lastCall?.[0].onActivate?.();
     expect(updated).toHaveBeenCalledWith("single", undefined, undefined);
-    expect(baseProps.onActivate).toHaveBeenCalledTimes(1);
+    expect(baseProps.onActivate).toHaveBeenCalledOnce();
   });
 
   it("renders a single item with activation props", () => {

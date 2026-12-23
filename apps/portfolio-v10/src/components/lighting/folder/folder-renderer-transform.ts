@@ -47,15 +47,18 @@ export const parseCssTransform2D = (transform: string): Affine2D => {
     };
     switch (fn) {
       case "translate":
-      case "translate3d":
+      case "translate3d": {
         m = mulAffine2D(m, [1, 0, 0, 1, num(0), num(1)]);
         break;
-      case "translatex":
+      }
+      case "translatex": {
         m = mulAffine2D(m, [1, 0, 0, 1, num(0), 0]);
         break;
-      case "translatey":
+      }
+      case "translatey": {
         m = mulAffine2D(m, [1, 0, 0, 1, 0, num(0)]);
         break;
+      }
       case "scale":
       case "scale3d": {
         const sx = num(0, 1);
@@ -63,12 +66,14 @@ export const parseCssTransform2D = (transform: string): Affine2D => {
         m = mulAffine2D(m, [sx, 0, 0, sy, 0, 0]);
         break;
       }
-      case "scalex":
+      case "scalex": {
         m = mulAffine2D(m, [num(0, 1), 0, 0, 1, 0, 0]);
         break;
-      case "scaley":
+      }
+      case "scaley": {
         m = mulAffine2D(m, [1, 0, 0, num(0, 1), 0, 0]);
         break;
+      }
       case "rotate":
       case "rotatez": {
         const rad = parseAngleRad(args[0] ?? "0");
@@ -77,7 +82,7 @@ export const parseCssTransform2D = (transform: string): Affine2D => {
         m = mulAffine2D(m, [c, s, -s, c, 0, 0]);
         break;
       }
-      case "rotatey":
+      case "rotatey": {
         // Seen straight on, a turn about the vertical axis foreshortens x.
         m = mulAffine2D(m, [
           Math.cos(parseAngleRad(args[0] ?? "0")),
@@ -88,7 +93,8 @@ export const parseCssTransform2D = (transform: string): Affine2D => {
           0,
         ]);
         break;
-      case "matrix":
+      }
+      case "matrix": {
         if (args.length >= 6) {
           m = mulAffine2D(m, [
             num(0, 1),
@@ -100,7 +106,8 @@ export const parseCssTransform2D = (transform: string): Affine2D => {
           ]);
         }
         break;
-      case "matrix3d":
+      }
+      case "matrix3d": {
         if (args.length >= 16) {
           m = mulAffine2D(m, [
             num(0, 1),
@@ -112,9 +119,11 @@ export const parseCssTransform2D = (transform: string): Affine2D => {
           ]);
         }
         break;
-      default:
+      }
+      default: {
         // Ignore pure-Z transforms (`translateZ`, `scaleZ`, `perspective`).
         break;
+      }
     }
     match = TRANSFORM_FN_RE.exec(trimmed);
   }

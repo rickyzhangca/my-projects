@@ -9,8 +9,7 @@ describe("useCanvasState - Reducer Action Coverage", () => {
   describe("LOAD_STATE", () => {
     it("merges payload into state", () => {
       const state = createMockState([]);
-      const itemsMap = new Map();
-      itemsMap.set("s1", createMockStack("s1", 0, 0, 5));
+      const itemsMap = new Map([["s1", createMockStack("s1", 0, 0, 5)]]);
       const newState = canvasReducer(state, {
         type: "LOAD_STATE",
         payload: { items: itemsMap, maxZIndex: 5 },

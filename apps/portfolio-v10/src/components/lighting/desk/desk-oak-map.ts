@@ -53,7 +53,7 @@ export const loadOakMaps = async (device: GPUDevice, signal: AbortSignal) => {
       signal
     );
     // Only the stock is minified. Fibre and studio probes always sample LOD 0.
-    return createMipmappedTexture(
+    return await createMipmappedTexture(
       device,
       bitmap,
       url === oakUrl ? undefined : 1

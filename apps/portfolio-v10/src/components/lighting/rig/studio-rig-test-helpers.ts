@@ -7,21 +7,21 @@ import { clamp } from "@/lib/math";
 
 /** AgX inset matrix (row-major) compressing primaries for smooth highlight desaturation. */
 const AGX_INSET_ROWS = [
-  [0.842_479_06, 0.078_433_6, 0.079_223_75],
-  [0.042_328_24, 0.878_468_64, 0.079_166_13],
-  [0.042_375_65, 0.078_433_6, 0.879_142_97],
+  [0.84247906, 0.0784336, 0.07922375],
+  [0.04232824, 0.87846864, 0.07916613],
+  [0.04237565, 0.0784336, 0.87914297],
 ] as const;
 
 /** Exact inverse AgX outset matrix (row-major) restoring vivid midtone chroma. */
 const AGX_OUTSET_ROWS = [
-  [1.196_879_01, -0.098_020_88, -0.099_029_74],
-  [-0.052_896_85, 1.151_903_13, -0.098_961_18],
-  [-0.052_971_64, -0.098_043_45, 1.151_073_67],
+  [1.19687901, -0.09802088, -0.09902974],
+  [-0.05289685, 1.15190313, -0.09896118],
+  [-0.05297164, -0.09804345, 1.15107367],
 ] as const;
 
 const AGX_EXPOSURE = 1.35;
-const AGX_MIN_EV = -12.473_93;
-const AGX_MAX_EV = 4.026_069;
+const AGX_MIN_EV = -12.47393;
+const AGX_MAX_EV = 4.026069;
 const AGX_EV_SPAN = AGX_MAX_EV - AGX_MIN_EV;
 const AGX_PUNCHY_SATURATION = 1.14;
 const AGX_PUNCHY_POWER = 1.08;
@@ -29,13 +29,13 @@ const AGX_PUNCHY_POWER = 1.08;
 /** Exact piecewise IEC 61966-2-1 sRGB-to-linear transfer for one channel. */
 const srgbToLinearChannel = (c: number): number => {
   const x = Math.max(c, 0);
-  return x <= 0.040_45 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+  return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
 };
 
 /** Exact piecewise IEC 61966-2-1 linear-to-sRGB transfer for one channel. */
 const linearToSrgbChannel = (c: number): number => {
   const x = clamp(c, 0, 1);
-  return x <= 0.003_130_8 ? x * 12.92 : 1.055 * x ** (1 / 2.4) - 0.055;
+  return x <= 0.0031308 ? x * 12.92 : 1.055 * x ** (1 / 2.4) - 0.055;
 };
 
 export const srgbToLinear = (
@@ -64,7 +64,7 @@ const agxContrastChannel = (x: number): number => {
     6.868 * x2 * x +
     0.4298 * x2 +
     0.1191 * x -
-    0.002_32
+    0.00232
   );
 };
 

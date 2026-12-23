@@ -11,7 +11,7 @@ import type { PerformanceLab, PerformanceSample } from "./performance-support";
 export const countVisibleDecodedProjectImages = async (
   stack: Locator
 ): Promise<number> =>
-  stack.evaluate((root) => {
+  await stack.evaluate((root) => {
     const intersectsViewport = (image: HTMLImageElement): boolean => {
       const bounds = image.getBoundingClientRect();
       const style = getComputedStyle(image);

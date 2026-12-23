@@ -30,7 +30,7 @@ export interface DraftReport {
   total: number;
 }
 
-const compact = (value: string) => value.replace(/\s+/gu, "");
+const compact = (value: string) => value.replaceAll(/\s+/gu, "");
 
 /**
  * Throws on malformed drafts; reports stale and missing ones, which only
@@ -42,7 +42,7 @@ export function checkDrafts(
   directory = ARTICLE_DIRECTORY
 ): DraftReport {
   if (!Array.isArray(drafts.blocks)) {
-    throw new Error(`${slug}/drafts.json: expected { "blocks": [...] }`);
+    throw new TypeError(`${slug}/drafts.json: expected { "blocks": [...] }`);
   }
   const errors = drafts.blocks.flatMap((block, index) =>
     validateDraftBlock(block).map((error) => `block ${index}: ${error}`)
@@ -76,7 +76,7 @@ export function draftsFile(slug: string, directory = ARTICLE_DIRECTORY) {
 }
 
 export function readDrafts(file: string): TranslationDrafts {
-  return JSON.parse(readFileSync(file, "utf8")) as TranslationDrafts;
+  return JSON.parse(readFileSync(file, "utf-8")) as TranslationDrafts;
 }
 
 function explainStale(drafts: TranslationDrafts, slug: string, index: number) {

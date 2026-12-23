@@ -50,7 +50,7 @@ import {
   mockFrameClock,
 } from "./moss-world-test-support";
 
-describe("MossWorld", () => {
+describe(MossWorld, () => {
   beforeEach(() => {
     vi.spyOn(window, "fetch").mockImplementation(
       () => new Promise<Response>(() => undefined)
@@ -80,7 +80,7 @@ describe("MossWorld", () => {
     act(() => store.set(lightingModeAtom, "lamp"));
     frame(16);
     expect(draw.mock.lastCall?.[0].night).toBe(false);
-    expect(createMossRendererMock).toHaveBeenCalledTimes(1);
+    expect(createMossRendererMock).toHaveBeenCalledOnce();
   });
 
   it("links the project title to its destination, shows its year and keeps fallback glass", async () => {
@@ -140,7 +140,7 @@ describe("MossWorld", () => {
     const dockButtons = document.querySelectorAll<HTMLButtonElement>(
       "[data-moss-dock-item]"
     );
-    expect(dockButtons.length).toBe(10);
+    expect(dockButtons).toHaveLength(10);
     expect(dockButtons[0]?.getAttribute("aria-current")).toBe("true");
     expect(dockButtons[4]?.getAttribute("aria-current")).toBeNull();
 

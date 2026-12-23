@@ -25,7 +25,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe("CardStack", () => {
+describe(CardStack, () => {
   beforeEach(() => vi.useFakeTimers());
   it("mounts its papers tucked in the folder, so they rise with it", () => {
     const actions = callbacks();
@@ -80,7 +80,7 @@ describe("CardStack", () => {
     const cover = screen.getByRole("button", { name: "Toggle Test Company" });
     expect(cover.getAttribute("aria-expanded")).toBe("false");
     fireEvent.keyDown(cover, { key: "Enter" });
-    expect(actions.onToggleExpanded).toHaveBeenCalledTimes(1);
+    expect(actions.onToggleExpanded).toHaveBeenCalledOnce();
     rerender(
       <Provider>
         <CardStack {...base} {...actions} isExpanded={true} />
@@ -116,7 +116,7 @@ describe("CardStack", () => {
     expect(actions.onToggleExpanded).not.toHaveBeenCalled();
     fireEvent.pointerDown(cover, { button: 0, clientX: 10, clientY: 10 });
     fireEvent.pointerUp(cover, { clientX: 10, clientY: 10 });
-    expect(actions.onToggleExpanded).toHaveBeenCalledTimes(1);
+    expect(actions.onToggleExpanded).toHaveBeenCalledOnce();
   });
 
   it("commits dragged coordinates and releases the parent panning lock", () => {
@@ -130,9 +130,9 @@ describe("CardStack", () => {
     fireEvent.mouseDown(cover, { button: 0, clientX: 10, clientY: 10 });
     fireEvent.mouseMove(window, { clientX: 40, clientY: 50 });
     fireEvent.mouseUp(window);
-    expect(actions.onBringToFront).toHaveBeenCalledTimes(1);
+    expect(actions.onBringToFront).toHaveBeenCalledOnce();
     expect(actions.onPositionUpdate).toHaveBeenCalledWith({ x: 50, y: 70 });
-    expect(actions.onDragEnd).toHaveBeenCalledTimes(1);
+    expect(actions.onDragEnd).toHaveBeenCalledOnce();
     act(() => {
       vi.advanceTimersByTime(600);
     });
@@ -156,7 +156,7 @@ describe("CardStack", () => {
     );
     fireEvent.mouseMove(window, { clientX: 40, clientY: 50 });
     unmount();
-    expect(actions.onDragEnd).toHaveBeenCalledTimes(1);
+    expect(actions.onDragEnd).toHaveBeenCalledOnce();
     expect(vi.getTimerCount()).toBe(0);
   });
 });

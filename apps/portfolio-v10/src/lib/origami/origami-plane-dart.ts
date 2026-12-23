@@ -18,7 +18,7 @@ export const buildBasicDartModel = (): OrigamiModel => {
     planeNormal: [1, -1, 0],
     planeOrigin: [L, 0, 0],
     onTop: true,
-    window: [0.0, 0.24],
+    window: [0, 0.24],
   });
   splitAndFold({
     axisDir: [-1, 1, 0],
@@ -26,7 +26,7 @@ export const buildBasicDartModel = (): OrigamiModel => {
     planeNormal: [1, 1, 0],
     planeOrigin: [L, 0, 0],
     onTop: true,
-    window: [0.0, 0.24],
+    window: [0, 0.24],
   });
 
   // Step 3 (0.24..0.52): Fold slanted top edges inward again at 22.5° onto Side A, on top.
@@ -59,7 +59,7 @@ export const buildBasicDartModel = (): OrigamiModel => {
     name: "wingL",
     planeNormal: [Math.sin(alpha), -Math.cos(alpha), 0],
     planeOrigin: [L, 0, 0],
-    window: [0.58, 1.0],
+    window: [0.58, 1],
   });
   splitAndFold({
     angleRad: 82.8 * DEG,
@@ -67,7 +67,7 @@ export const buildBasicDartModel = (): OrigamiModel => {
     name: "wingR",
     planeNormal: [Math.sin(alpha), Math.cos(alpha), 0],
     planeOrigin: [L, 0, 0],
-    window: [0.58, 1.0],
+    window: [0.58, 1],
   });
   const keelAng = 88.8 * DEG;
   splitAndFold({

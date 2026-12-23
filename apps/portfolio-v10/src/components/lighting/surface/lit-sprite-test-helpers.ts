@@ -14,10 +14,10 @@ export const SHADOW = {
 export const cleanups: (() => void)[] = [];
 export const clock = { time: 0 };
 
-export const sprite = (
-  x = 0,
-  outline: Parameters<typeof runLampSprite>[0]["outline"] = { radius: 4 }
-) => {
+type Outline = Parameters<typeof runLampSprite>[0]["outline"];
+const ROUND: Outline = { radius: 4 };
+
+export const sprite = (x = 0, outline: Outline = ROUND) => {
   const caster = document.createElement("div");
   Object.defineProperties(caster, {
     offsetHeight: { configurable: true, value: 80 },

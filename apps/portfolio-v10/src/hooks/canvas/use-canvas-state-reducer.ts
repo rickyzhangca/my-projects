@@ -2,6 +2,9 @@ import type { CanvasAction, CanvasItem, CanvasState } from "@/types/canvas";
 
 import { updateCardHeight } from "./use-canvas-state-card-height";
 
+const withItem = (items: CanvasState["items"], item: CanvasItem) =>
+  new Map(items).set(item.id, item);
+
 export const canvasReducer = (
   state: CanvasState,
   action: CanvasAction
@@ -20,24 +23,24 @@ export const canvasReducer = (
         return state;
       }
 
-      const newItems = new Map(state.items);
-      newItems.set(action.payload.id, {
-        ...item,
-        position: action.payload.position,
-      });
-      return { ...state, items: newItems };
+      return {
+        ...state,
+        items: withItem(state.items, {
+          ...item,
+          position: action.payload.position,
+        }),
+      };
     }
 
     case "BRING_ITEM_TO_FRONT": {
       const item = state.items.get(action.payload.id);
       if (item) {
         const newZIndex = state.maxZIndex + 1;
-        const newItems = new Map(state.items);
-        newItems.set(action.payload.id, {
-          ...item,
-          zIndex: newZIndex,
-        });
-        return { ...state, items: newItems, maxZIndex: newZIndex };
+        return {
+          ...state,
+          items: withItem(state.items, { ...item, zIndex: newZIndex }),
+          maxZIndex: newZIndex,
+        };
       }
       return state;
     }
@@ -138,7 +141,8 @@ export const canvasReducer = (
       return { ...state, focusedItemId: action.payload.id };
     }
 
-    default:
+    default: {
       return state;
+    }
   }
 };

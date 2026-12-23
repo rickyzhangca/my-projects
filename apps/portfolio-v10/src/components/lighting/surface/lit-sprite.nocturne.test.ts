@@ -26,18 +26,18 @@ afterEach(() => {
 describe("paper shadow sprites", () => {
   it("defers bitmap redraw while the caster is actively scaling, then redraws at rest", () => {
     const { caster, fill } = sprite();
-    document.body.appendChild(caster);
+    document.body.append(caster);
     try {
       caster.style.scale = "0.67";
       frame([caster]);
-      expect(fill).toHaveBeenCalledTimes(1);
+      expect(fill).toHaveBeenCalledOnce();
 
       // Mid-flight scale changes cross ZOOM_DRIFT but should not redraw while still scaling.
       caster.style.scale = "0.85";
       frame([caster]);
       caster.style.scale = "1";
       frame([caster]);
-      expect(fill).toHaveBeenCalledTimes(1);
+      expect(fill).toHaveBeenCalledOnce();
       expect(lamp.wake).toHaveBeenCalled();
 
       // Once scale holds steady on the next frame, redraw once at the settled scale.
@@ -77,7 +77,7 @@ describe("paper shadow sprites", () => {
       write?.();
     }
     expect(boundsSpy).toHaveBeenCalled();
-    expect(fill).toHaveBeenCalledTimes(1);
+    expect(fill).toHaveBeenCalledOnce();
     expect(getLampShadowClaim(caster)?.ready).toBe(true);
 
     // Next frame displays the drawn sprite cleanly.
@@ -88,7 +88,7 @@ describe("paper shadow sprites", () => {
   it("redraws the sprite bitmap in deep obsidian tint and Nocturne depth when entering Nocturne mode", () => {
     const { canvas, caster, context, fill } = sprite();
     frame([caster], SHADOW);
-    expect(fill).toHaveBeenCalledTimes(1);
+    expect(fill).toHaveBeenCalledOnce();
     expect(context.shadowColor).toBe("rgb(28 36 59)");
 
     frame([caster], SHADOW);

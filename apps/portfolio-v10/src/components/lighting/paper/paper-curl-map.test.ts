@@ -12,7 +12,7 @@ const fromHalf = (bits: number) => {
     : sign * (1 + mantissa / 1024) * 2 ** (exponent - 15);
 };
 
-describe("toHalf", () => {
+describe(toHalf, () => {
   it("encodes exact half floats", () => {
     expect(toHalf(0)).toBe(0);
     expect(toHalf(1)).toBe(0x3c_00);
@@ -30,7 +30,7 @@ describe("toHalf", () => {
   });
 });
 
-describe("packCurlMap", () => {
+describe(packCurlMap, () => {
   // Two 4 x 2 tiles: a height ramp along x in the first, flat in the second.
   const width = 8;
   const height = 2;

@@ -14,7 +14,7 @@ export const bakeSheetBack = (
 ) => {
   const cover = new Image();
   cover.src = source;
-  cover
+  void cover
     .decode()
     .catch(() => {
       // A cover that fails leaves its panel plain paper.

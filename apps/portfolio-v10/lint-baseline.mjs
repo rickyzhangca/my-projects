@@ -1,142 +1,78 @@
 // Rules from the shared ultracite setup that portfolio-v10 does not meet yet,
-// recorded on 2026-12-20 when every app moved to the same rules. Turn one
-// back on by deleting its line and fixing what `vp lint` then reports; the
-// count is how many errors it had. Rules in Oxlint's correctness category
-// still show as warnings while listed here. Never add a rule to pass a change.
+// counted on 2026-12-23. Turn one back on by deleting its line and fixing what
+// `vp lint` then reports; the count is how many errors it had. Rules in
+// Oxlint's correctness category still show as warnings while listed here.
+// Never add a rule to pass a change.
 
 export const portfolioBaseline = [
-  "vitest/max-expects", // 406
-  "import/consistent-type-specifier-style", // 378
-  "typescript/strict-boolean-expressions", // 329
-  "typescript/no-confusing-void-expression", // 278
-  "func-style", // 250
-  "vitest/require-mock-type-parameters", // 239
-  "vitest/prefer-strict-equal", // 218
-  "typescript/promise-function-async", // 199
+  "import/consistent-type-specifier-style", // 470
+  "vitest/max-expects", // 416
+  "typescript/strict-boolean-expressions", // 337
+  "typescript/no-confusing-void-expression", // 333
+  "typescript/promise-function-async", // 254
+  "func-style", // 252
+  "vitest/prefer-strict-equal", // 250
+  "vitest/require-mock-type-parameters", // 242
+  "typescript/no-unsafe-type-assertion", // 161
   "typescript/no-unsafe-member-access", // 160
-  "typescript/strict-void-return", // 147
-  "typescript/no-unsafe-type-assertion", // 136
-  "vitest/prefer-to-be-truthy", // 134
-  "vitest/padding-around-test-blocks", // 126
-  "vitest/prefer-to-be-falsy", // 116
-  "vitest/prefer-import-in-mock", // 96
-  "typescript/consistent-return", // 93
-  "no-await-in-loop", // 90
-  "vitest/prefer-called-once", // 90
+  "vitest/prefer-to-be-truthy", // 150
+  "typescript/strict-void-return", // 148
+  "vitest/padding-around-test-blocks", // 132
+  "vitest/prefer-to-be-falsy", // 124
+  "vitest/require-top-level-describe", // 119
+  "vitest/prefer-import-in-mock", // 100
+  "typescript/consistent-return", // 98
+  "no-await-in-loop", // 87
   "typescript/no-unsafe-assignment", // 87
   "typescript/no-unsafe-call", // 84
-  "vitest/require-top-level-describe", // 83
-  "vitest/prefer-describe-function-title", // 82
-  "unicorn/prefer-dom-node-dataset", // 70
-  "unicorn/no-useless-undefined", // 62
+  "unicorn/prefer-dom-node-dataset", // 74
+  "unicorn/no-useless-undefined", // 69
   "react/refs", // 61
-  "unicorn/switch-case-braces", // 60
-  "unicorn/no-await-expression-member", // 53
-  "promise/avoid-new", // 51
-  "vitest/consistent-test-filename", // 46
-  "unicorn/consistent-function-scoping", // 43
-  "react/hook-use-state", // 41
-  "promise/always-return", // 39
-  "promise/prefer-await-to-callbacks", // 37
-  "unicorn/text-encoding-identifier-case", // 37
-  "unicorn/numeric-separators-style", // 36
+  "promise/avoid-new", // 58
+  "unicorn/no-await-expression-member", // 55
+  "unicorn/consistent-function-scoping", // 54
+  "vitest/consistent-test-filename", // 53
+  "react/hook-use-state", // 46
+  "vitest/consistent-test-it", // 43
+  "promise/always-return", // 41
+  "promise/prefer-await-to-callbacks", // 41
+  "vitest/no-conditional-expect", // 36
   "typescript/unbound-method", // 33
-  "typescript/no-floating-promises", // 32
-  "react/immutability", // 30
-  "unicorn/prefer-dom-node-append", // 30
-  "vitest/no-conditional-expect", // 30
-  "typescript/prefer-nullish-coalescing", // 29
+  "no-inline-comments", // 31
+  "typescript/prefer-nullish-coalescing", // 28
   "unicorn/no-array-sort", // 28
-  "react/exhaustive-deps", // 27
-  "unicorn/prefer-number-coercion", // 27
-  "no-inline-comments", // 26
-  "prefer-destructuring", // 26
-  "unicorn/no-zero-fractions", // 26
-  "vitest/consistent-test-it", // 25
-  "vitest/prefer-mock-return-shorthand", // 25
+  "unicorn/prefer-number-coercion", // 28
+  "react/immutability", // 27
+  "react/exhaustive-deps", // 26
+  "vitest/prefer-mock-return-shorthand", // 26
+  "prefer-destructuring", // 25
   "no-promise-executor-return", // 24
-  "promise/catch-or-return", // 24
-  "typescript/return-await", // 24
-  "unicorn/no-array-for-each", // 23
+  "unicorn/no-array-for-each", // 24
   "unicorn/prefer-spread", // 23
-  "react/jsx-handler-names", // 22
   "func-names", // 21
-  "react/memo-dependencies", // 20
+  "react/jsx-handler-names", // 20
+  "react/memo-dependencies", // 19
   "react/set-state-in-effect", // 18
   "typescript/non-nullable-type-assertion-style", // 18
-  "typescript/no-unsafe-argument", // 15
   "typescript/no-unsafe-return", // 15
   "vitest/prefer-called-with", // 15
+  "no-bitwise", // 14
   "no-use-before-define", // 14
   "typescript/no-unnecessary-type-assertion", // 14
-  "vitest/prefer-expect-resolves", // 14
-  "unicorn/consistent-assert", // 13
-  "unicorn/no-new-array", // 13
+  "typescript/no-unsafe-argument", // 14
+  "unicorn/import-style", // 14
   "typescript/consistent-type-imports", // 12
-  "unicorn/import-style", // 12
-  "typescript/array-type", // 11
-  "node/callback-return", // 10
-  "typescript/no-deprecated", // 10
-  "import/no-mutable-exports", // 9
+  "unicorn/no-unreadable-array-destructuring", // 10
   "jsx-a11y/prefer-tag-over-role", // 9
-  "react/exhaustive-effect-dependencies", // 9
-  "require-await", // 9
-  "unicorn/prefer-string-replace-all", // 9
-  "react/todo", // 8
-  "promise/prefer-catch", // 7
-  "typescript/prefer-regexp-exec", // 7
+  "promise/prefer-catch", // 9
+  "node/callback-return", // 8
+  "promise/catch-or-return", // 8
+  "react/exhaustive-effect-dependencies", // 8
   "unicorn/prefer-code-point", // 7
+  "react/todo", // 6
+  "import/no-mutable-exports", // 5
   "react/jsx-no-constructed-context-values", // 5
-  "unicorn/consistent-existence-index-check", // 5
-  "unicorn/no-array-reverse", // 5
-  "unicorn/no-immediate-mutation", // 5
-  "unicorn/no-unreadable-array-destructuring", // 5
-  "unicorn/no-useless-spread", // 5
-  "vitest/prefer-to-have-length", // 5
-  "typescript/no-useless-default-assignment", // 4
-  "typescript/switch-exhaustiveness-check", // 4
-  "unicorn/no-array-reduce", // 4
-  "unicorn/no-object-as-default-parameter", // 4
+  "unicorn/no-array-reduce", // 5
   "unicorn/prefer-add-event-listener", // 4
-  "unicorn/prefer-type-error", // 4
-  "typescript/no-misused-promises", // 3
-  "typescript/no-misused-spread", // 3
-  "typescript/restrict-template-expressions", // 3
-  "unicorn/no-empty-file", // 3
-  "unicorn/require-array-join-separator", // 3
-  "vitest/expect-expect", // 3
-  "vitest/prefer-spy-on", // 3
-  "func-name-matching", // 2
-  "no-script-url", // 2
-  "prefer-const", // 2
-  "react/no-object-type-as-default-prop", // 2
-  "typescript/await-thenable", // 2
-  "typescript/no-meaningless-void-operator", // 2
-  "typescript/no-unnecessary-type-conversion", // 2
-  "typescript/prefer-string-starts-ends-with", // 2
-  "unicorn/no-array-fill-with-reference-type", // 2
-  "unicorn/require-post-message-target-origin", // 2
-  "vitest/prefer-expect-type-of", // 2
-  "arrow-body-style", // 1
-  "import/newline-after-import", // 1
-  "jsx-a11y/anchor-has-content", // 1
-  "no-bitwise", // 1
-  "no-new-func", // 1
-  "no-warning-comments", // 1
-  "oxc/branches-sharing-code", // 1
-  "promise/param-names", // 1
-  "react/iframe-missing-sandbox", // 1
-  "react/prefer-function-component", // 1
-  "react/state-in-constructor", // 1
-  "typescript/no-implied-eval", // 1
-  "typescript/only-throw-error", // 1
-  "unicorn/catch-error-name", // 1
-  "unicorn/custom-error-definition", // 1
-  "unicorn/prefer-modern-dom-apis", // 1
-  "unicorn/prefer-modern-math-apis", // 1
-  "unicorn/prefer-query-selector", // 1
-  "unicorn/prefer-ternary", // 1
-  "vitest/no-standalone-expect", // 1
-  "vitest/prefer-comparison-matcher", // 1
-  "vitest/prefer-to-be", // 1
+  "vitest/expect-expect", // 4
 ];

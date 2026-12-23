@@ -38,7 +38,7 @@ export const STUDIO_SOFTBOX_DIR: Readonly<Vec3> = {
 export const NOCTURNE_AMBIENT_LINEAR = 0.032;
 
 /** Cool nocturnal slate tint applied to the overhead ambient fill. */
-export const NOCTURNE_AMBIENT_TINT = [0.78, 0.86, 1.0] as const;
+export const NOCTURNE_AMBIENT_TINT = [0.78, 0.86, 1] as const;
 
 const normalize3 = (x: number, y: number, z: number): Vec3 => {
   const len = Math.hypot(x, y, z);

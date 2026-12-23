@@ -84,7 +84,7 @@ export const createLab = async (
   const firstContentfulPaint = async (
     token: CaptureToken
   ): Promise<DurationSignal | null> =>
-    page.evaluate((startedAt) => {
+    await page.evaluate((startedAt) => {
       const entry = performance
         .getEntriesByType("paint")
         .find((candidate) => candidate.name === "first-contentful-paint");

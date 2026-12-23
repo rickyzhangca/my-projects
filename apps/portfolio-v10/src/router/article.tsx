@@ -30,6 +30,7 @@ function resolveArticle(params: Record<string, string | undefined>) {
     isArticleLocale(params.locale) &&
     article.translations[params.locale]
   )) {
+    // oxlint-disable-next-line typescript/only-throw-error -- React Router turns it into the 404 page
     throw new Response("Article not found", { status: 404 });
   }
   return { article, locale: params.locale };
@@ -150,7 +151,7 @@ export default function ArticleRoute({
         /* Keep malformed fragments safe. */
       }
       const frame = requestAnimationFrame(() =>
-        document.getElementById(id)?.scrollIntoView()
+        document.querySelector(`#${id}`)?.scrollIntoView()
       );
       return () => cancelAnimationFrame(frame);
     }

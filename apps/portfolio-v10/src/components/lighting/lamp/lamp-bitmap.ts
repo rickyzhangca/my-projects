@@ -19,7 +19,7 @@ export async function loadLampBitmap(
   image.src = src;
   await image.decode();
   signal?.throwIfAborted();
-  return createImageBitmap(image, options);
+  return await createImageBitmap(image, options);
 }
 
 export const loadPremultipliedBitmap = (src: string) =>

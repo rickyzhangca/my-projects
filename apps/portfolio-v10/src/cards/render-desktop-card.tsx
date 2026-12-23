@@ -25,7 +25,7 @@ export function renderDesktopCard({
   onWarmProjects,
 }: DesktopCardProps) {
   switch (card.kind) {
-    case "funproject":
+    case "funproject": {
       return (
         <PaperPlaneCard
           canvasScale={canvasScale}
@@ -37,12 +37,16 @@ export function renderDesktopCard({
           size={card.size}
         />
       );
-    case "swagcover":
+    }
+    case "swagcover": {
       return <SwagCoverCard content={card.content} />;
-    case "streetmap":
+    }
+    case "streetmap": {
       return <StreetmapCard content={card.content} isFocused={isFocused} />;
-    case "timecar":
+    }
+    case "timecar": {
       return <TimecarCard content={card.content} obscured={obscured} />;
+    }
     default: {
       const exhaustive: never = card;
       return exhaustive;

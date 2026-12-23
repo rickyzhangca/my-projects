@@ -38,24 +38,25 @@ const install = () => {
   }
   if (typeof WebGL2RenderingContext !== "undefined") {
     const proto = WebGL2RenderingContext.prototype;
-    const { drawArrays, drawElements } = proto;
-    proto.drawArrays = function wrappedDrawArrays(
+    const originalArrays = proto.drawArrays;
+    const originalElements = proto.drawElements;
+    proto.drawArrays = function drawArrays(
       this: WebGL2RenderingContext,
       ...args: Parameters<WebGL2RenderingContext["drawArrays"]>
     ) {
       notify(this.canvas);
-      drawArrays.apply(this, args);
+      originalArrays.apply(this, args);
     };
-    proto.drawElements = function wrappedDrawElements(
+    proto.drawElements = function drawElements(
       this: WebGL2RenderingContext,
       ...args: Parameters<WebGL2RenderingContext["drawElements"]>
     ) {
       notify(this.canvas);
-      drawElements.apply(this, args);
+      originalElements.apply(this, args);
     };
     undo.push(() => {
-      proto.drawArrays = drawArrays;
-      proto.drawElements = drawElements;
+      proto.drawArrays = originalArrays;
+      proto.drawElements = originalElements;
     });
   }
   return () => {

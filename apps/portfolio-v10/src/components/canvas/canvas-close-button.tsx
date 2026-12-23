@@ -87,7 +87,7 @@ export function CanvasCloseButton({
       return;
     }
     let cancelled = false;
-    whenPageIdle().then(() => {
+    void whenPageIdle().then(() => {
       if (!cancelled) {
         setIdle(true);
       }

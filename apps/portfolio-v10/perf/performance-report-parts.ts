@@ -24,7 +24,7 @@ export const readPerformanceAttachments = (result: TestResult) => {
       if (attachment.body) {
         body = attachment.body.toString();
       } else if (attachment.path) {
-        body = readFileSync(attachment.path, "utf8");
+        body = readFileSync(attachment.path, "utf-8");
       }
       if (body) {
         testSamples.push(JSON.parse(body) as PerformanceSample);

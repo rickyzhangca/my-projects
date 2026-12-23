@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { getBoardGlowGradients } from "./cover-layout";
 
-describe("getBoardGlowGradients", () => {
+describe(getBoardGlowGradients, () => {
   it("draws each glow as an elliptical radial gradient, topmost first", () => {
     expect(
       getBoardGlowGradients([

@@ -16,7 +16,7 @@ import {
   installRafMocks,
 } from "./use-draggable-test-support";
 
-describe("useDraggable", () => {
+describe(useDraggable, () => {
   beforeEach(() => {
     installRafMocks();
   });

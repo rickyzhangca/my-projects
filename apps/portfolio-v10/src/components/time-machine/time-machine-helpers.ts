@@ -29,8 +29,8 @@ export const warmTimeMachine = () => {
   }
   warmed = true;
   getGlassEngine();
-  loadRoomSpace();
-  loadJourneyLayer();
+  void loadRoomSpace();
+  void loadJourneyLayer();
   for (const version of EARLIER_VERSIONS) {
     const image = new Image();
     image.src = getScreenshotNow(version);

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { sweepPlayground } from "./playground-sweep";
 
-describe("sweepPlayground", () => {
+describe(sweepPlayground, () => {
   afterEach(() => {
     document.body.innerHTML = "";
   });

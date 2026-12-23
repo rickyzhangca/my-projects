@@ -58,7 +58,7 @@ describe("lamp rig and entrance", () => {
       new PointerEvent("pointermove", { clientX: 1100, clientY: 120 })
     );
     expect(frames.size).toBe(0);
-    expect(observed.length).toBe(countBeforeMove);
+    expect(observed).toHaveLength(countBeforeMove);
 
     lamp.setLampConfig({
       ...lamp.getLampConfig(),
@@ -183,7 +183,7 @@ describe("lamp rig and entrance", () => {
     );
     const countBeforeSync = seen.length;
     lamp.syncPausedLampNow(true);
-    expect(seen.length).toBe(countBeforeSync + 1);
+    expect(seen).toHaveLength(countBeforeSync + 1);
     expect(seen.at(-1)).toEqual({ x: 720, y: 840 });
     window.dispatchEvent(
       new PointerEvent("pointermove", { clientX: 900, clientY: 840 })

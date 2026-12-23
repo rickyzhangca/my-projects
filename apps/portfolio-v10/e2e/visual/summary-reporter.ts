@@ -17,8 +17,6 @@ import {
   snapshotTimes,
 } from "./summary-format";
 
-const VISUAL_PROJECT = /^visual-/u;
-
 /**
  * Summarises a visual run as one line per state, for people and agents
  * checking whether a change moved anything. Written to
@@ -55,7 +53,7 @@ export default class VisualSummaryReporter implements Reporter {
 
   onTestEnd(test: TestCase, result: TestResult) {
     const project = test.parent.project()?.name ?? "";
-    if (!VISUAL_PROJECT.test(project)) {
+    if (!project.startsWith("visual-")) {
       return;
     }
     // Keyed by test, so a retry replaces the earlier attempt.

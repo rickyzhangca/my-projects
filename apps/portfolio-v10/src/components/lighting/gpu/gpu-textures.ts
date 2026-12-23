@@ -23,7 +23,7 @@ export async function uploadMipmappedTextureLayer(
   const mips = await Promise.allSettled(
     sizes.map(([resizeWidth, resizeHeight], level) =>
       level === 0
-        ? bitmap
+        ? Promise.resolve(bitmap)
         : createImageBitmap(bitmap, {
             colorSpaceConversion: "none",
             premultiplyAlpha: "premultiply",

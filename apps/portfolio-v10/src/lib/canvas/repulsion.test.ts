@@ -5,7 +5,7 @@ import type { CanvasItem } from "@/types/canvas";
 import { computeRepulsionOffsets } from "./repulsion";
 import { createMockGroup } from "./repulsion-test-helpers";
 
-describe("computeRepulsionOffsets", () => {
+describe(computeRepulsionOffsets, () => {
   it("returns empty map when no expanded group provided", () => {
     const groups = new Map([
       ["g1", createMockGroup("g1", 0, 0)],

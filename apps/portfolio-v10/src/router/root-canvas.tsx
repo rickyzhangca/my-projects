@@ -91,7 +91,7 @@ function CanvasApp() {
   >(null);
   useEffect(() => {
     let cancelled = false;
-    loadCanvas(width)
+    void loadCanvas(width)
       .catch((error: unknown) => ({ error }))
       .then((value) => {
         if (!cancelled) {

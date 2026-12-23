@@ -165,11 +165,10 @@ export const renderLaminateRelief = async ({
     const frames = lights.map((_, index) => {
       const rgba = new Float32Array(bytes, index * frameBytes, TILE * TILE * 4);
       // The comparison isolates relief before the oak's colour and finish.
-      const relief = new Array<number>(TILE * TILE);
-      for (let i = 0; i < relief.length; i += 1) {
-        relief[i] = (rgba[i * 4] ?? 0) / albedo - (rgba[i * 4 + 3] ?? 0);
-      }
-      return relief;
+      return Array.from(
+        { length: TILE * TILE },
+        (_pixel, i) => (rgba[i * 4] ?? 0) / albedo - (rgba[i * 4 + 3] ?? 0)
+      );
     });
     readback.unmap();
     return frames;

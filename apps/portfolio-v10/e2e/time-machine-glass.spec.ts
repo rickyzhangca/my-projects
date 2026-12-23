@@ -35,7 +35,7 @@ test("clear room glass reflects moving windows in real time", async ({
         .locator("img")
         .evaluate(async (element, fill) => {
           if (!(element instanceof HTMLImageElement)) {
-            throw new Error("window screenshot is not an img");
+            throw new TypeError("window screenshot is not an img");
           }
           const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8" fill="${fill}"/></svg>`;
           element.src = `data:image/svg+xml,${encodeURIComponent(svg)}`;
@@ -47,7 +47,7 @@ test("clear room glass reflects moving windows in real time", async ({
   const sampleTopRim = (button: ReturnType<typeof page.getByRole>) =>
     button.locator("canvas").evaluate((element) => {
       if (!(element instanceof HTMLCanvasElement)) {
-        throw new Error("the glass surface is not a canvas");
+        throw new TypeError("the glass surface is not a canvas");
       }
       const ctx = element.getContext("2d");
       if (!(ctx && element.parentElement) || element.width < 2) {

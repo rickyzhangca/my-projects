@@ -3,7 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 import aboutContent from "@/content/about.md?raw";
 import { parseSimpleMarkdown } from "@/lib/markdown/simple-markdown";
 
-describe("parseSimpleMarkdown", () => {
+describe(parseSimpleMarkdown, () => {
   it("returns an empty list for empty or whitespace-only input", () => {
     expect(parseSimpleMarkdown("")).toEqual([]);
     expect(parseSimpleMarkdown("   \n\r\n\t  ")).toEqual([]);

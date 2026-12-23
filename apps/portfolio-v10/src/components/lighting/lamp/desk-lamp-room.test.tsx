@@ -34,7 +34,7 @@ describe("DeskLampRoom shadow loop", () => {
 
     // First frame populates caches and reports first cast.
     stepFrame();
-    expect(onShadowsCast).toHaveBeenCalledTimes(1);
+    expect(onShadowsCast).toHaveBeenCalledOnce();
     expect(casterQueries()).toBe(1);
     const initialQueryCount = querySpy.mock.calls.length;
     const initialClosests = closestSpy.mock.calls.length;
@@ -47,7 +47,7 @@ describe("DeskLampRoom shadow loop", () => {
     expect(querySpy).toHaveBeenCalledTimes(initialQueryCount);
     expect(closestSpy).toHaveBeenCalledTimes(initialClosests);
     expect(matchesSpy).not.toHaveBeenCalled();
-    expect(onShadowsCast).toHaveBeenCalledTimes(1);
+    expect(onShadowsCast).toHaveBeenCalledOnce();
 
     // Mutating an observed attribute invalidates the cache on the next frame.
     wrapper.setAttribute("data-lamp-dragging", "");
@@ -84,7 +84,7 @@ describe("DeskLampRoom shadow loop", () => {
     settled = true;
     stepFrame();
     stepFrame();
-    expect(onCast).toHaveBeenCalledTimes(1);
+    expect(onCast).toHaveBeenCalledOnce();
     stop();
     expect(caster.style.filter).toBe("blur(2px)");
     expect(caster.style.transition).toBe("opacity 1s");
@@ -132,7 +132,7 @@ describe("DeskLampRoom shadow loop", () => {
     const backdrop = document.createElement("div");
     backdrop.setAttribute("data-dof-backdrop", "");
     backdrop.style.zIndex = "15";
-    document.body.appendChild(backdrop);
+    document.body.append(backdrop);
 
     stepFrame();
     expect(isClaimedPlaneOwned(caster)).toBe(false);

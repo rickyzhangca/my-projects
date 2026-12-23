@@ -5,7 +5,7 @@ import {
   SWAG_MAX_VISIBLE_ROW,
 } from "./swag-group-flight";
 
-describe("getSwagMaxVisibleRow", () => {
+describe(getSwagMaxVisibleRow, () => {
   it("keeps the minimum on short screens", () => {
     expect(getSwagMaxVisibleRow(800, 1, 176)).toBe(SWAG_MAX_VISIBLE_ROW);
   });

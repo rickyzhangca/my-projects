@@ -20,8 +20,8 @@ describe("desk-proxies", () => {
     const receiverWrapper = document.createElement("div");
     receiverWrapper.style.zIndex = "5";
     const receiver = document.createElement("div");
-    receiverWrapper.appendChild(receiver);
-    receiverItem.appendChild(receiverWrapper);
+    receiverWrapper.append(receiver);
+    receiverItem.append(receiverWrapper);
 
     // Receiver at (100, 100), 200x100 local px, scaled 2x -> screen rect (100..500, 100..300), center (300, 200).
     const receiverRect = makeRect(100, 100, 400, 200);
@@ -150,9 +150,9 @@ describe("desk-proxies", () => {
     const data = new Float32Array(RECEIVER_PROXIES_FLOATS);
     const offset = MAX_RECEIVER_PROXIES * PROXY_FLOATS;
     packReceiverProxies(tinted.proxies, data, 0);
-    expect([...data.slice(offset, offset + 3)]).toEqual([0.5, 0.25, 0.75]);
+    expect([...data.subarray(offset, offset + 3)]).toEqual([0.5, 0.25, 0.75]);
     packReceiverProxies(query().proxies, data, 0);
-    expect([...data.slice(offset, offset + 3)]).toEqual([0, 0, 0]);
+    expect([...data.subarray(offset, offset + 3)]).toEqual([0, 0, 0]);
   });
 
   it("parses hex strings and RGB tuples for backlit caustic tints", () => {

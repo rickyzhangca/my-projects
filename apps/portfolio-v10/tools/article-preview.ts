@@ -80,15 +80,18 @@ function previewInlines(
   return result;
 }
 
+/** Spent as the preview is written, so each article needs its own. */
+const createBudget = (): PreviewBudget => ({
+  blocks: PREVIEW_BLOCK_LIMIT,
+  characters: PREVIEW_CHARACTER_LIMIT,
+  nodes: PREVIEW_NODE_LIMIT,
+  stopped: false,
+});
+
 export function previewBlocks(
   nodes: RootContent[],
   images: PreviewImageScope,
-  budget: PreviewBudget = {
-    blocks: PREVIEW_BLOCK_LIMIT,
-    characters: PREVIEW_CHARACTER_LIMIT,
-    nodes: PREVIEW_NODE_LIMIT,
-    stopped: false,
-  },
+  budget = createBudget(),
   depth = 0
 ): ArticlePreviewBlock[] {
   const blocks: ArticlePreviewBlock[] = [];

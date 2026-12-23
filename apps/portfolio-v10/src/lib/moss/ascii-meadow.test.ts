@@ -13,7 +13,7 @@ describe("ascii glyph atlas", () => {
     expect(atlas.glyphCount).toBe(ASCII_GLYPH_COUNT);
     expect(atlas.width).toBe(ASCII_GLYPH_COUNT * ASCII_CELL_W);
     expect(atlas.height).toBe(ASCII_CELL_H);
-    expect(atlas.rgba.length).toBe(atlas.width * atlas.height * 4);
+    expect(atlas.rgba).toHaveLength(atlas.width * atlas.height * 4);
     // Space glyph has 0 coverage; heavier stroke weights cover progressively more pixels.
     expect(atlas.covers[0]).toBe(0);
     expect(atlas.covers[atlas.rampCount + 24]).toBeGreaterThan(

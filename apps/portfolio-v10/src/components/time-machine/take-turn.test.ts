@@ -46,7 +46,7 @@ it("goes on after one that fails, and tells who asked for it", async () => {
   const work = vi.fn<() => void>();
   const next = takeTurn(work);
   await passFrame();
-  expect(await failed).toContain("no picture");
+  await expect(failed).resolves.toContain("no picture");
   await passFrame();
   await next;
   expect(work).toHaveBeenCalledOnce();

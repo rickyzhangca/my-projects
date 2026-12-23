@@ -83,7 +83,7 @@ export async function recordProjection(
               '[role="dialog"] button[aria-label="Close reader"]'
             );
       if (!(control instanceof HTMLElement)) {
-        throw new Error(`Missing projection ${direction} control`);
+        throw new TypeError(`Missing projection ${direction} control`);
       }
       const frames: ProjectionFrame[] = [];
       const start = performance.now();

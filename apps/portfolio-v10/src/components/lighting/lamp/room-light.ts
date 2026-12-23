@@ -14,8 +14,9 @@ import shaderSource from "./room-light.wgsl?shader";
 
 type RoomConfig = Pick<LampConfig, "kelvin" | "poolRadiusPx" | "roomDim">;
 
-const getPipeline = cachePerDevice(async (gpu) =>
-  createQuadPipeline(gpu, await compileShader(gpu.device, shaderSource))
+const getPipeline = cachePerDevice(
+  async (gpu) =>
+    await createQuadPipeline(gpu, await compileShader(gpu.device, shaderSource))
 );
 
 /**

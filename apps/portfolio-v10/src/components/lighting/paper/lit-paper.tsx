@@ -72,7 +72,7 @@ const LitPaper = ({
     return runSurface({
       attach: async (signal) => {
         const { attachPaper } = await import("./paper-renderer");
-        return attachPaper(canvas, gloss, signal);
+        return await attachPaper(canvas, gloss, signal);
       },
       canvases: (stock.shade ? 1 : 0) + (stock.gloss > 0 ? 1 : 0),
       draw: (

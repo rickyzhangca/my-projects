@@ -56,7 +56,7 @@ describe("runLitSurface", () => {
 
     // Two first draws a frame (their canvases are allocated, so each counts
     // double): the lifting surface is among them, though it queued last.
-    expect(lifting.draw).toHaveBeenCalledTimes(1);
+    expect(lifting.draw).toHaveBeenCalledOnce();
     const drawn = relit.filter(({ draw }) => draw.mock.calls.length > 0);
     expect(drawn).toHaveLength(1);
   });
@@ -72,7 +72,7 @@ describe("runLitSurface", () => {
       await frame({ x: 50, y: 50 }, index * PAUSE_MS);
     }
     for (const surface of [...across, under]) {
-      expect(surface.draw).toHaveBeenCalledTimes(1);
+      expect(surface.draw).toHaveBeenCalledOnce();
     }
 
     await frame({ x: 70, y: 50 }, 6 * PAUSE_MS);
@@ -94,7 +94,7 @@ describe("runLitSurface", () => {
     await frame({ x: 60, y: 50 }, 2 * PAUSE_MS);
 
     expect(under.draw).toHaveBeenCalledTimes(2);
-    expect(far.draw).toHaveBeenCalledTimes(1);
+    expect(far.draw).toHaveBeenCalledOnce();
   });
 
   it("draws more per frame while frames arrive on time, fewer after a late one", async () => {
@@ -114,7 +114,7 @@ describe("runLitSurface", () => {
 
     let time = PAUSE_MS;
     let x = 50;
-    expect(await drawsDuring(x, time)).toBe(2);
+    await expect(drawsDuring(x, time)).resolves.toBe(2);
     // The lamp swings between two points over the surfaces.
     const swing = () => (x === 50 ? 70 : 50);
     for (let index = 0; index < 80; index += 1) {
@@ -124,15 +124,15 @@ describe("runLitSurface", () => {
     }
     time += 16;
     x = swing();
-    expect(await drawsDuring(x, time)).toBe(12);
+    await expect(drawsDuring(x, time)).resolves.toBe(12);
 
     // One dropped frame is not the GPU's limit; a second right after is,
     // and halves the budget.
     time += 48;
     x = swing();
-    expect(await drawsDuring(x, time)).toBe(12);
+    await expect(drawsDuring(x, time)).resolves.toBe(12);
     time += 48;
     x = swing();
-    expect(await drawsDuring(x, time)).toBeLessThan(12);
+    await expect(drawsDuring(x, time)).resolves.toBeLessThan(12);
   });
 });

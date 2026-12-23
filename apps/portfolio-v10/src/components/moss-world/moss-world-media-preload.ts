@@ -85,7 +85,7 @@ export const useMossMediaPreload = ({
         return;
       }
       pending.add(src);
-      loadMossStill(src, priority).then(async (blob) => {
+      void loadMossStill(src, priority).then(async (blob) => {
         if (lifetime.aborted) {
           return;
         }

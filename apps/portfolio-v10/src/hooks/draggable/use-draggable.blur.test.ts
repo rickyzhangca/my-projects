@@ -21,7 +21,7 @@ import {
   rafCallbacks,
 } from "./use-draggable-test-support";
 
-describe("useDraggable", () => {
+describe(useDraggable, () => {
   beforeEach(() => {
     installRafMocks();
   });
@@ -55,8 +55,7 @@ describe("useDraggable", () => {
     });
 
     expect(result.current.isDragging).toBe(false);
-    expect(onDragEnd).toHaveBeenCalledTimes(1);
-    expect(onDragEnd).toHaveBeenCalledWith({ x: 10, y: 0 });
+    expect(onDragEnd).toHaveBeenCalledExactlyOnceWith({ x: 10, y: 0 });
   });
 
   it("keeps global listeners stable while RAF updates drag position", () => {
@@ -112,13 +111,12 @@ describe("useDraggable", () => {
 
     expect(result.current.isDragging).toBe(false);
     expect(result.current.didDragRef.current).toBe(true);
-    expect(onDragEnd).toHaveBeenCalledTimes(1);
-    expect(onDragEnd).toHaveBeenCalledWith({ x: 17, y: 3 });
+    expect(onDragEnd).toHaveBeenCalledExactlyOnceWith({ x: 17, y: 3 });
 
     act(() => {
       window.dispatchEvent(new MouseEvent("mouseup"));
     });
-    expect(onDragEnd).toHaveBeenCalledTimes(1);
+    expect(onDragEnd).toHaveBeenCalledOnce();
   });
 
   it("cancels pending RAF and finishes once when unmounted", () => {
@@ -144,13 +142,12 @@ describe("useDraggable", () => {
     unmount();
 
     expect(rafCallbacks.size).toBe(0);
-    expect(onDragEnd).toHaveBeenCalledTimes(1);
-    expect(onDragEnd).toHaveBeenCalledWith({ x: 29, y: 24 });
+    expect(onDragEnd).toHaveBeenCalledExactlyOnceWith({ x: 29, y: 24 });
     act(() => {
       window.dispatchEvent(new MouseEvent("mouseup"));
       flushRaf();
     });
-    expect(onDragEnd).toHaveBeenCalledTimes(1);
+    expect(onDragEnd).toHaveBeenCalledOnce();
   });
 
   it("does not finish twice after normal end and StrictMode unmount", () => {
@@ -173,9 +170,9 @@ describe("useDraggable", () => {
     act(() => {
       window.dispatchEvent(new MouseEvent("mouseup"));
     });
-    expect(onDragEnd).toHaveBeenCalledTimes(1);
+    expect(onDragEnd).toHaveBeenCalledOnce();
 
     unmount();
-    expect(onDragEnd).toHaveBeenCalledTimes(1);
+    expect(onDragEnd).toHaveBeenCalledOnce();
   });
 });

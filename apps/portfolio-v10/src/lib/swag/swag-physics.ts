@@ -107,12 +107,12 @@ export const computeHoverRipple = (
   }
 
   const maxDistSq = influenceRadiusPx * influenceRadiusPx;
-  const candidates: Array<{
+  const candidates: {
     dist: number;
     dx: number;
     dy: number;
     index: number;
-  }> = [];
+  }[] = [];
 
   for (let index = 0; index < positions.length; index += 1) {
     if (index === hoveredIndex) {

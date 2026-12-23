@@ -45,7 +45,7 @@ export const meta: MetaFunction = () => {
 export default function TorontoRoute() {
   const navigate = useNavigate();
   useEffect(() => {
-    navigate("/", { replace: true, state: { openItem: TORONTO_ITEM_ID } });
+    void navigate("/", { replace: true, state: { openItem: TORONTO_ITEM_ID } });
   }, [navigate]);
   return null;
 }

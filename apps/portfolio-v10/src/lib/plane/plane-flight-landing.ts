@@ -75,12 +75,12 @@ export const sampleLandingFlight = (
   // flare (+7°) right before kissing the desk at glideT = 1.
   const descentPitch = getDescentPitch(vel.z, speed2D);
   const flare = Math.sin(clamp((glideT - 0.66) / 0.34, 0, 1) * Math.PI) * 0.12;
-  const levelOut = smoothstep(0.72, 1.0, glideT);
+  const levelOut = smoothstep(0.72, 1, glideT);
   const pitch =
     rawT >= TOUCHDOWN_T
       ? 0
       : descentPitch * (1 - levelOut) +
-        flare * (1 - smoothstep(0.92, 1.0, glideT));
+        flare * (1 - smoothstep(0.92, 1, glideT));
 
   // Bank naturally into the sweeping approach turn, level wings for keel
   // touchdown, then tip naturally over onto the lower wing with micro-bounce.
@@ -98,7 +98,7 @@ export const sampleLandingFlight = (
     roll = REST_ROLL_RAD * (tipProgress + bounce);
   }
 
-  const opacity = smoothstep(0.0, 0.22, glideT);
+  const opacity = smoothstep(0, 0.22, glideT);
   const shadowOpacity = smoothstep(0.42, 0.9, glideT);
 
   if (rawT >= 1) {

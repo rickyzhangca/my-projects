@@ -26,7 +26,7 @@ import { PaperPlaneCard } from "./paper-plane-card";
 const CLIP_URL_PATTERN = /^url\(/u;
 const MATRIX_PATTERN = /^matrix\(/u;
 
-describe("PaperPlaneCard", () => {
+describe(PaperPlaneCard, () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
@@ -56,7 +56,7 @@ describe("PaperPlaneCard", () => {
     const root = container.querySelector<HTMLElement>("[data-paper-plane]");
     expect(root).not.toBeNull();
     fireEvent.pointerEnter(root as HTMLElement);
-    expect(onWarmProjects).toHaveBeenCalledTimes(1);
+    expect(onWarmProjects).toHaveBeenCalledOnce();
     expect(onMeasure).toHaveBeenCalled();
   });
 

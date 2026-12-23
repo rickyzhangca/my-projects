@@ -56,7 +56,7 @@ const resolveSource = (root: string, from: string, specifier: string) => {
 };
 
 const readSource = (root: string, path: string): SourceFile => {
-  const text = readFileSync(join(root, path), "utf8").replace(COMMENT, "");
+  const text = readFileSync(join(root, path), "utf-8").replaceAll(COMMENT, "");
   const imports: SourceImport[] = [];
   const add = (specifier: string, names: string[], takesAll: boolean) => {
     const target = resolveSource(root, path, specifier);

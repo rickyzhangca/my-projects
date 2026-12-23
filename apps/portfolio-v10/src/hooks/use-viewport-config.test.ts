@@ -3,7 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { useViewportConfig } from "./use-viewport-config";
 
-describe("useViewportConfig", () => {
+describe(useViewportConfig, () => {
   it("returns effective repulsion config based on base config", () => {
     const { result } = renderHook(() =>
       useViewportConfig({

@@ -39,7 +39,7 @@ const sourceBounds = (
 // pull can reach full strength, plus the frost's share of RGB dispersion.
 const RIM = 1.2;
 const PULL = 1 + 0.14 * 0.35;
-const GAUSSIAN_TAP = 7.395_38;
+const GAUSSIAN_TAP = 7.39538;
 
 export const createMossFrostScissors =
   (scene: Size, half: Size, quarter: Size) =>

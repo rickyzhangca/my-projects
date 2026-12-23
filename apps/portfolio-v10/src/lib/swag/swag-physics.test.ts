@@ -14,7 +14,7 @@ import {
 
 const COVER_WIDTH = 240;
 
-describe("relaxSwagLayout", () => {
+describe(relaxSwagLayout, () => {
   it("handles empty and single-item collections cleanly", () => {
     expect(
       relaxSwagLayout({
@@ -93,7 +93,7 @@ describe("relaxSwagLayout", () => {
   });
 });
 
-describe("computeHoverRipple", () => {
+describe(computeHoverRipple, () => {
   const desktopPositions = Array.from({ length: 30 }, (_, index) => {
     const pos = getSwagPosition(
       index,

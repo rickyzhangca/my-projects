@@ -58,7 +58,7 @@ export const getFolderOutline = async (size: {
       });
     cache.set(key, texture);
   }
-  return texture;
+  return await texture;
 };
 
 const getModule = cachePerDevice(({ device }) =>

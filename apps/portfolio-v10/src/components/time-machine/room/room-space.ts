@@ -111,18 +111,21 @@ const buildRoomSpace = async (): Promise<RoomSpace> => {
       // It stays plain.
     }
   };
-  loadSurface();
+  void loadSurface();
   const { window: size } = getTimelineGeometry(
     { height: window.innerHeight, width: window.innerWidth },
     WINDOW_COUNT
   );
-  TIMELINE.forEach(async (version, position) => {
+  const lightFrom = async (
+    version: (typeof TIMELINE)[number],
+    page: number
+  ) => {
     const image = new Image();
     image.src = getScreenshotNow(version);
     try {
       await image.decode();
       await takeTurn(() => {
-        pages.setImage(position + 1, image, size);
+        pages.setImage(page, image, size);
         if (last) {
           draw(last);
         }
@@ -130,7 +133,10 @@ const buildRoomSpace = async (): Promise<RoomSpace> => {
     } catch {
       // Its window lights no floor.
     }
-  });
+  };
+  for (const [position, version] of TIMELINE.entries()) {
+    void lightFrom(version, position + 1);
+  }
   return {
     canvas,
     draw,

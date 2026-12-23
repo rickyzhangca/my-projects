@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { isLocalDevHost } from "./dev-host";
 
-describe("isLocalDevHost", () => {
+describe(isLocalDevHost, () => {
   it("accepts local development hosts", () => {
     for (const host of ["localhost", "127.0.0.1", "[::1]", "app.localhost"]) {
       expect(isLocalDevHost(host)).toBe(true);

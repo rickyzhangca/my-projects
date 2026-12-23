@@ -58,7 +58,7 @@ export const streetmapItem: CanvasSingleItem = {
       tileBase: "https://tiles.rickyzhang.me/",
       // Downtown over a strip of harbour: the shore sits low in the frame.
       // World px of the true-north map (index frame "north", 0.073 m/px).
-      view: { scale: 0.021_25, x: 1_042_269, y: 1_130_367 },
+      view: { scale: 0.02125, x: 1_042_269, y: 1_130_367 },
     },
   },
 };

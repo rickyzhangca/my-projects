@@ -79,7 +79,7 @@ export const installRecorderParts = async (page: Page): Promise<void> => {
         const longFrame = entry as PerformanceEntry & {
           blockingDuration?: number;
           renderStart?: number;
-          scripts?: Array<{
+          scripts?: {
             duration: number;
             executionStart: number;
             forcedStyleAndLayoutDuration: number;
@@ -87,7 +87,7 @@ export const installRecorderParts = async (page: Page): Promise<void> => {
             invokerType: string;
             sourceFunctionName: string;
             sourceURL: string;
-          }>;
+          }[];
           styleAndLayoutStart?: number;
         };
 

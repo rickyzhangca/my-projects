@@ -62,7 +62,7 @@ describe("desk laminate tile", () => {
       roughness += tile.data[i + 2] / 255;
     }
     expect(slopes / texels).toBeCloseTo(0, 5);
-    expect(Math.sqrt(squares / texels)).toBeCloseTo(0.001_65, 4);
+    expect(Math.sqrt(squares / texels)).toBeCloseTo(0.00165, 4);
     expect(peak).toBeLessThan(LAMINATE_MAX_SLOPE);
     expect(roughness / texels).toBeCloseTo(0.62, 2);
   });

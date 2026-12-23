@@ -77,14 +77,14 @@ export function useId1Controls(content: Id1CardContent) {
         ID1_COPIED_MS
       );
     };
-    const write = navigator.clipboard?.writeText(content.email);
-    if (!write) {
+    const { clipboard } = navigator as Partial<Navigator>;
+    if (!clipboard) {
       show("failed");
       track(AnalyticsEvents.EMAIL_COPY, { success: false });
       return;
     }
     show("copied");
-    write.then(
+    clipboard.writeText(content.email).then(
       () => track(AnalyticsEvents.EMAIL_COPY, { success: true }),
       () => {
         show("failed");

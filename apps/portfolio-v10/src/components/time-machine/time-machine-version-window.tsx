@@ -141,6 +141,7 @@ export const VersionWindow = ({
           ref={frameRef}
           referrerPolicy="strict-origin-when-cross-origin"
           // No top navigation: an old page cannot replace this one.
+          // oxlint-disable-next-line react/iframe-missing-sandbox -- our own earlier sites, on origins of their own
           sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads"
           src={version.url}
           style={{

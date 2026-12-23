@@ -77,10 +77,10 @@ interface BurstKinds {
 
 const writeDrops = (push: Push, ms: number, metre: number, kind: number) => {
   for (let i = 0; i < DROPS; i += 1) {
-    const lifeMs = mix(...DROP_MS, scatter(i, 0.754_877));
-    const around = scatter(i, 0.618_034) * 2 * Math.PI;
-    const out = 4 + 8 * scatter(i, 0.569_84);
-    const up = 1.5 + 5.5 * scatter(i, 0.381_966);
+    const lifeMs = mix(...DROP_MS, scatter(i, 0.754877));
+    const around = scatter(i, 0.618034) * 2 * Math.PI;
+    const out = 4 + 8 * scatter(i, 0.56984);
+    const up = 1.5 + 5.5 * scatter(i, 0.381966);
     for (let dot = 0; dot < DOTS.count; dot += 1) {
       const age = ms - dot * DOTS.ms;
       const seconds = age / 1000;

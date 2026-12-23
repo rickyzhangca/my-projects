@@ -21,9 +21,9 @@ const scatter = (index: number, step: number, offset = 0) =>
 
 /** One jet's way out, metres along the road, across it and up. */
 const getWay = (index: number) => {
-  const around = scatter(index, 0.618_034) * 2 * Math.PI;
+  const around = scatter(index, 0.618034) * 2 * Math.PI;
   // Most of them low and out to the sides, a few straight up.
-  const up = mix(-0.06, 1.45, scatter(index, 0.754_877, 0.31) ** 1.25);
+  const up = mix(-0.06, 1.45, scatter(index, 0.754877, 0.31) ** 1.25);
   const flat = Math.cos(up);
   return [
     Math.cos(around) * flat * 1.12,
@@ -34,11 +34,11 @@ const getWay = (index: number) => {
 
 /** From where to where a jet reaches, metres, and how much of it is left. */
 export const getJet = (index: number, ms: number) => {
-  const long = scatter(index, 0.569_84, 0.17);
+  const long = scatter(index, 0.56984, 0.17);
   // Few are long: they are what the eye takes the size of it from.
   const reach = mix(...REACH, long ** 2.2);
   const thin = ease(
-    mix(...THIN_FROM_MS, scatter(index, 0.381_966)),
+    mix(...THIN_FROM_MS, scatter(index, 0.381966)),
     mix(...THIN_BY_MS, scatter(index, 0.286)),
     ms
   );

@@ -26,7 +26,7 @@ const inside = (
   return hit;
 };
 
-describe("getPlaneHitClipPath", () => {
+describe(getPlaneHitClipPath, () => {
   it("follows each variant's paper and leaves the box corners empty", () => {
     for (const variant of ["arrowhead", "basic-dart"] as const) {
       const polygon = parse(getPlaneHitClipPath(variant, false));

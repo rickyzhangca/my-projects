@@ -115,11 +115,10 @@ export const writeFrameWindows = (
             "d",
             getSquirclePath({ ...geometry.window, x: 0, y: 0 }, crop * radius)
           );
-          path.setAttribute("stroke-width", String(2 / (scale * grow)));
         } else {
           path.setAttribute("d", windowPath);
-          path.setAttribute("stroke-width", String(2 / (scale * grow)));
         }
+        path.setAttribute("stroke-width", String(2 / (scale * grow)));
       }
     }
     const shadow = shadowsRef.current[index];

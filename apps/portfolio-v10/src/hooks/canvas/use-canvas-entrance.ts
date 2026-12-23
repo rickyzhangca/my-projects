@@ -73,7 +73,7 @@ export const useCanvasEntrance = (
     const root = rootRef.current;
     let cancelled = false;
     const deadline = setTimeout(() => setOverdue(true), MAX_WAIT_MS);
-    (root ? whenFirstViewReady(root) : Promise.resolve())
+    void (root ? whenFirstViewReady(root) : Promise.resolve())
       // Whatever happens while waiting, the scene must not stay hidden.
       .catch(() => undefined)
       .then(() => {
@@ -94,7 +94,7 @@ export const useCanvasEntrance = (
       return;
     }
     let cancelled = false;
-    whenIdle()
+    void whenIdle()
       .then(nextFrame)
       .then(() => {
         if (!cancelled) {
@@ -115,7 +115,7 @@ export const useCanvasEntrance = (
       setPhase("done");
       // For the two frames it takes to draw what fell again, at rest.
       root?.toggleAttribute("data-entrance-landed", true);
-      nextFrame()
+      void nextFrame()
         .then(nextFrame)
         .then(() => root?.removeAttribute("data-entrance-landed"));
     }, durationMs);

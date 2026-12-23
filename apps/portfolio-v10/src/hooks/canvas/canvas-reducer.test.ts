@@ -43,7 +43,7 @@ const createMockStack = (
   stack: [],
 });
 
-describe("canvasReducer", () => {
+describe(canvasReducer, () => {
   it("UPDATE_ITEM_POSITION updates position correctly", () => {
     const i1 = createMockStack("i1", 0, 0);
     const state = createMockState([i1]);

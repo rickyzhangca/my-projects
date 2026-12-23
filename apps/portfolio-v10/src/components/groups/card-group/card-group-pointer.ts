@@ -3,7 +3,7 @@
 import {
   type Dispatch,
   type KeyboardEvent,
-  type MutableRefObject,
+  type RefObject,
   type PointerEvent,
   type SetStateAction,
   useCallback,
@@ -18,12 +18,12 @@ import { COVER_OPEN_BURST_MS } from "./card-group-constants";
 interface CoverPointerHandlersOptions {
   isExpanded: boolean;
   onToggleExpanded: () => void;
-  releaseFlingTimerRef: MutableRefObject<number>;
+  releaseFlingTimerRef: RefObject<number>;
   setCoverPressed: Dispatch<SetStateAction<boolean>>;
   setIsCoverFlung: Dispatch<SetStateAction<boolean>>;
   setIsPeeking: Dispatch<SetStateAction<boolean>>;
   stack: CanvasStackItem;
-  wasOpenedByPressRef: MutableRefObject<boolean>;
+  wasOpenedByPressRef: RefObject<boolean>;
 }
 
 export function useCoverPointerHandlers({

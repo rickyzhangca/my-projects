@@ -78,7 +78,7 @@ export const offerDeskFlight = (
       height: Math.min(2048, window.innerHeight * 2),
       width: Math.min(3072, window.innerWidth * 2),
     });
-    host.insertBefore(layer, canvas);
+    canvas.before(layer);
     extension = { context, layer };
   };
   if (host) {

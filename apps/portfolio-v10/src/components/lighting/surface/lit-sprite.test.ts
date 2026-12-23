@@ -36,7 +36,7 @@ describe("paper shadow sprites", () => {
     // Both boxes in one path, under the union's bounds, filled once.
     expect(context.roundRect).toHaveBeenCalledTimes(2);
     expect(context.roundRect).toHaveBeenCalledWith(0, 55, 40, 20, [0, 0, 4, 4]);
-    expect(context.fill).toHaveBeenCalledTimes(1);
+    expect(context.fill).toHaveBeenCalledOnce();
     expect(Number.parseFloat(canvas.style.height)).toBeGreaterThan(75);
   });
 
@@ -52,7 +52,7 @@ describe("paper shadow sprites", () => {
     const first = canvas.style.transform;
     frame([caster], { ...SHADOW, blur: 4.5, x: 12 });
     expect(canvas.style.transform).not.toBe(first);
-    expect(fill).toHaveBeenCalledTimes(1);
+    expect(fill).toHaveBeenCalledOnce();
     frame([caster], { ...SHADOW, blur: 9 });
     expect(fill).toHaveBeenCalledTimes(2);
   });

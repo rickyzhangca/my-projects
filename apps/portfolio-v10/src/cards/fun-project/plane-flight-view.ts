@@ -85,7 +85,7 @@ export const createFlightView = (canvas: HTMLCanvasElement) => {
       box?.y,
       box?.width,
       skyLight.toFixed(2),
-    ].join();
+    ].join(",");
     if (drawn && drawn.at === at && deskBlend === 0) {
       const last = drawn.pose;
       const arm = PLANE_WIDTH * 0.5 * (pose.size ?? 1);

@@ -74,7 +74,10 @@ it("keeps the active lit model until the requested bake is ready and ignores sta
   );
 
   rerender(<LitPaperPlane {...props} variant="arrowhead" />);
-  await act(() => resolveBake?.());
+  await act(async () => {
+    resolveBake?.();
+    await Promise.resolve();
+  });
   await frame({ x: 50, y: 50 }, 3 * PAUSE_MS);
   expect(surface.render).toHaveBeenLastCalledWith(
     expect.objectContaining({ variant: "arrowhead" })

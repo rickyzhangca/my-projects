@@ -37,7 +37,7 @@ export const getRift = (state: RiftState, now: number) => {
   }
   if (trip === "returning") {
     const since = now - returnedAt;
-    const [, , lastFlash = 0] = ARRIVAL.flashesMs;
+    const lastFlash = ARRIVAL.flashesMs[2];
     const open =
       since >= lastFlash
         ? Math.min(1, (since - lastFlash) / SLICE_OPEN_MS) *

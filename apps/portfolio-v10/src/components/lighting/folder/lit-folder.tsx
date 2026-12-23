@@ -20,9 +20,11 @@ import {
  */
 export const FolderSurfaceReadyContext = createContext(false);
 
+const NO_PREVIEWS: NonNullable<FolderLightingProps["cardPreviews"]> = [];
+
 const LitFolder = ({
   boardBase,
-  cardPreviews = [],
+  cardPreviews = NO_PREVIEWS,
   glows,
   isExpanded = false,
   isPeeking = false,

@@ -79,7 +79,7 @@ export const planeShadowCaster = (motion: Motion) => {
       pose.roll.toFixed(3),
       pose.pitch.toFixed(3),
       pose.glide.toFixed(1),
-    ].join();
+    ].join(",");
     if (cached?.outline?.key !== key) {
       cached = {
         bottomZ: 0,

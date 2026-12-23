@@ -27,7 +27,7 @@ const renderInPopover = (
   return onOpenChange;
 };
 
-describe("CanvasControlActions", () => {
+describe(CanvasControlActions, () => {
   it("resets the tab's settings", () => {
     const onReset = vi.fn();
     renderInPopover({ onReset });
@@ -36,7 +36,7 @@ describe("CanvasControlActions", () => {
     expect(reset.getAttribute("type")).toBe("button");
     fireEvent.click(reset);
 
-    expect(onReset).toHaveBeenCalledTimes(1);
+    expect(onReset).toHaveBeenCalledOnce();
   });
 
   it("disables reset while nothing has changed", () => {

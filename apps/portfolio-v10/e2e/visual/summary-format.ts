@@ -26,7 +26,7 @@ const ARIA_DIFF_LINE = /^[+-] (?!Expected|Received)/u;
 // "- <role and name>: /<pattern>/" in the expected tree.
 const ARIA_PATTERN_LINE = /^- (.*?: )\/(.*)\/$/u;
 
-const clean = (text: string) => text.replace(ANSI, "");
+const clean = (text: string) => text.replaceAll(ANSI, "");
 
 const matchesPattern = (source: string, text: string) => {
   try {
@@ -50,7 +50,7 @@ const changedTreeLines = (message: string) => {
   for (let index = 0; index < lines.length; index += 1) {
     const line = lines[index] ?? "";
     const next = lines[index + 1] ?? "";
-    const pattern = line.match(ARIA_PATTERN_LINE);
+    const pattern = ARIA_PATTERN_LINE.exec(line);
     if (pattern && next.startsWith("+ ")) {
       const [, prefix, source] = pattern;
       const text = next.slice(2).trim();
@@ -91,8 +91,8 @@ export const describeResult = (
     clean(error.message ?? error.value ?? "")
   );
   for (const message of messages) {
-    const pixels = message.match(PIXEL_DIFF);
-    const size = message.match(SIZE_DIFF);
+    const pixels = PIXEL_DIFF.exec(message);
+    const size = SIZE_DIFF.exec(message);
     if (MISSING.test(message)) {
       summary.outcome = "missing";
     } else if (pixels) {

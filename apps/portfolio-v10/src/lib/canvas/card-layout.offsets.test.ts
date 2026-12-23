@@ -10,7 +10,7 @@ import {
 import { createMockCard } from "./card-layout-test-helpers";
 import { DEFAULT_FAN_CONFIG } from "./fan";
 
-describe("getOffsets", () => {
+describe(getOffsets, () => {
   it("returns stacked offsets when not expanded", () => {
     const projects = [
       createMockCard("p1"),
@@ -115,7 +115,7 @@ describe("getOffsets", () => {
   });
 });
 
-describe("getRotatedBoundingBox", () => {
+describe(getRotatedBoundingBox, () => {
   it("returns same dimensions for 0 degree rotation", () => {
     const result = getRotatedBoundingBox(100, 200, 0);
     expect(result.width).toBe(100);

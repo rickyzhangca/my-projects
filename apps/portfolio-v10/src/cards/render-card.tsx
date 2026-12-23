@@ -73,13 +73,16 @@ const RenderCardComponent = (props: RenderCardProps) => {
   // Render the appropriate card component based on kind
   const renderContent = () => {
     switch (card.kind) {
-      case "article":
+      case "article": {
         return <ArticleCard content={card.content} />;
-      case "folder-cover":
+      }
+      case "folder-cover": {
         return <FolderCoverCard content={card.content} />;
-      case "cover":
+      }
+      case "cover": {
         return <CoverCard content={card.content} />;
-      case "project":
+      }
+      case "project": {
         return (
           <ProjectCard
             captionDelay={captionDelay}
@@ -89,16 +92,22 @@ const RenderCardComponent = (props: RenderCardProps) => {
             priority={priority}
           />
         );
-      case "resume":
+      }
+      case "resume": {
         return <ResumeCard content={card.content} />;
-      case "about":
+      }
+      case "about": {
         return <AboutCard content={card.content} />;
-      case "id1":
+      }
+      case "id1": {
         return <Id1Card content={card.content} size={card.size} />;
-      case "stickynote":
+      }
+      case "stickynote": {
         return <StickyNoteCard content={card.content} />;
-      case "profilepic":
+      }
+      case "profilepic": {
         return <ProfilePicCard content={card.content} />;
+      }
       default: {
         if (!desktop) {
           throw new Error(`Missing desktop renderer for ${card.kind}`);

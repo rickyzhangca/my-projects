@@ -10,7 +10,7 @@ import {
 
 import { useOutsideClick } from "./use-outside-click";
 
-describe("useOutsideClick", () => {
+describe(useOutsideClick, () => {
   let onClickOutsideMock: () => void;
   let container: HTMLDivElement;
   let excludedElement: HTMLDivElement;
@@ -24,9 +24,9 @@ describe("useOutsideClick", () => {
     excludedElement.setAttribute("data-no-collapse", "");
     outsideElement = document.createElement("div");
     outsideElement.setAttribute("data-testid", "outside");
-    document.body.appendChild(container);
-    document.body.appendChild(excludedElement);
-    document.body.appendChild(outsideElement);
+    document.body.append(container);
+    document.body.append(excludedElement);
+    document.body.append(outsideElement);
   });
 
   afterEach(() => {
@@ -90,7 +90,7 @@ describe("useOutsideClick", () => {
     });
     document.dispatchEvent(upEvent);
 
-    expect(onClickOutsideMock).toHaveBeenCalledTimes(1);
+    expect(onClickOutsideMock).toHaveBeenCalledOnce();
   });
 
   it("uses default excluded selectors when not specified", () => {

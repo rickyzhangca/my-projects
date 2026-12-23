@@ -17,7 +17,7 @@ const LAMP_FILTER =
 const LAMP_BOX = /^4\.0px -3\.0px 12\.0px rgb\(/u;
 const CONTACT_BOX = /^0 0 [\d.]+px rgb\([\d ]+ \/ [\d.]+\)$/u;
 
-describe("projectLampShadow", () => {
+describe(projectLampShadow, () => {
   it("throws the shadow away from the lamp", () => {
     const shadow = projectLampShadow({
       center: { x: 300, y: 200 },

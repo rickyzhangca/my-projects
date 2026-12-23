@@ -83,6 +83,6 @@ export const setTripGeometry = (
     DEPARTURE.smokeFadeMs / 1000
   );
   gl.uniform1f(locations.scorchFade, DEPARTURE.scorchFadeMs / 1000);
-  const [first = 0, second = 0, third = 0] = ARRIVAL.flashesMs;
+  const [first, second, third] = ARRIVAL.flashesMs;
   gl.uniform3f(locations.flashes, first / 1000, second / 1000, third / 1000);
 };

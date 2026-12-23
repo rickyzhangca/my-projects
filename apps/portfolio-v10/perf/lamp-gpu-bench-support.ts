@@ -11,7 +11,7 @@ export const ORIGIN = `http://127.0.0.1:${PORT}`;
 export const args = process.argv.slice(2);
 export const flagValue = (name: string) => {
   const index = args.indexOf(name);
-  return index >= 0 ? args[index + 1] : undefined;
+  return index === -1 ? undefined : args[index + 1];
 };
 export const saveBaselineDir = flagValue("--save-baseline");
 export const compareDir = flagValue("--compare");
@@ -75,7 +75,7 @@ export const waitForServer = async (
       throw new Error(`Preview server did not start at ${url}`);
     }
     await new Promise((resolve) => setTimeout(resolve, 150));
-    return poll();
+    return await poll();
   };
   await poll();
 };
@@ -108,6 +108,7 @@ export const measureUncappedFrames = (
       new Promise<FrameSample[]>((resolve) => {
         const win = window as BenchWindow;
         const stats = win.__gpuStats ?? { passes: 0, submits: 0 };
+        // oxlint-disable-next-line no-new-func, typescript/no-implied-eval -- runs this script's own source in the page
         const stepFn = new Function("i", "n", drive) as (
           i: number,
           n: number

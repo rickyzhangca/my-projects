@@ -44,7 +44,7 @@ export const LitPaperPlane = ({
   const onSettledOnDeskRef = useRef(onSettledOnDesk);
   const selectedVariantRef = useRef(variant);
   const prepareVariantRef = useRef<
-    ((variant: PaperPlaneVariant) => void) | null
+    ((variant: PaperPlaneVariant) => Promise<void>) | null
   >(null);
 
   useEffect(() => {
@@ -61,7 +61,7 @@ export const LitPaperPlane = ({
 
   useEffect(() => {
     selectedVariantRef.current = variant;
-    prepareVariantRef.current?.(variant);
+    void prepareVariantRef.current?.(variant);
   }, [variant]);
 
   useEffect(() => {
@@ -114,7 +114,7 @@ export const LitPaperPlane = ({
           };
           prepareVariantRef.current = prepareVariant;
           if (selectedVariantRef.current !== targetVariant.current) {
-            prepareVariant(selectedVariantRef.current);
+            void prepareVariant(selectedVariantRef.current);
           }
         }
         return surface;

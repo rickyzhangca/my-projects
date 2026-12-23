@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { DEFAULT_FAN_CONFIG } from "./fan";
 
-describe("DEFAULT_FAN_CONFIG", () => {
+describe("the default fan", () => {
   it("has correct rotate step", () => {
     expect(DEFAULT_FAN_CONFIG.rotateStepDeg).toBe(0.5);
   });

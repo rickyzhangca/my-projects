@@ -23,7 +23,7 @@ afterEach(() => {
   cleanup();
   vi.useRealTimers();
 });
-describe("SwagGroup", () => {
+describe(SwagGroup, () => {
   it("keeps packed stickers in the bag and exposes all items on expansion", () => {
     const actions = props();
     const { rerender } = render(<SwagGroup {...actions} isExpanded={false} />, {
@@ -35,7 +35,7 @@ describe("SwagGroup", () => {
       name: "Toggle swag collection",
     });
     fireEvent.keyDown(cover, { key: "Enter" });
-    expect(actions.onToggleExpanded).toHaveBeenCalledTimes(1);
+    expect(actions.onToggleExpanded).toHaveBeenCalledOnce();
     rerender(<SwagGroup {...actions} isExpanded={true} />);
     act(() => {
       vi.advanceTimersByTime(1000);
@@ -119,16 +119,16 @@ describe("SwagGroup", () => {
     expect(actions.onToggleExpanded).not.toHaveBeenCalled();
     fireEvent.pointerDown(cover, { button: 0, clientX: 10, clientY: 10 });
     fireEvent.pointerUp(cover, { clientX: 10, clientY: 10 });
-    expect(actions.onToggleExpanded).toHaveBeenCalledTimes(1);
+    expect(actions.onToggleExpanded).toHaveBeenCalledOnce();
     fireEvent.mouseDown(cover, { button: 0, clientX: 10, clientY: 10 });
     fireEvent.mouseMove(window, { clientX: 50, clientY: 70 });
     fireEvent.mouseUp(window);
     expect(actions.onPositionUpdate).toHaveBeenCalledWith({ x: 50, y: 80 });
-    expect(actions.onDragEnd).toHaveBeenCalledTimes(1);
+    expect(actions.onDragEnd).toHaveBeenCalledOnce();
   });
 
   it("ignores late worker relaxation offsets while already expanded", () => {
-    const handlers: Array<(event: MessageEvent) => void> = [];
+    const handlers: ((event: MessageEvent) => void)[] = [];
     class FakeWorker {
       onmessage: ((event: MessageEvent) => void) | null = null;
       onerror: (() => void) | null = null;
@@ -185,11 +185,15 @@ describe("SwagGroup", () => {
     });
     const coverZ = Number(cover.style.zIndex);
     expect(Number(sticker?.style.zIndex)).toBeLessThan(coverZ);
-    act(() => vi.advanceTimersByTime(1000));
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
     expect(Number(sticker?.style.zIndex)).toBeGreaterThan(coverZ);
     rerender(<SwagGroup {...actions} isExpanded={false} />);
     expect(Number(sticker?.style.zIndex)).toBeGreaterThan(coverZ);
-    act(() => vi.advanceTimersByTime(1000));
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
     expect(Number(sticker?.style.zIndex)).toBeLessThan(coverZ);
   });
 });

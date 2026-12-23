@@ -128,14 +128,14 @@ export const useTimeMachineStage = (env: Env) => {
         move.stop();
         move = springTo(camera, pose, keepsScroll);
       };
-      move.finished.then(() => {
+      void move.finished.then(() => {
         endShotRef.current = null;
       });
     }
     let stopCloseProgress: (() => void) | undefined;
     let cancelled = false;
     if (travel && phase === "closing") {
-      travel.finished.then(() => {
+      void travel.finished.then(() => {
         if (!cancelled) {
           onClosedRef.current();
         }
@@ -143,7 +143,7 @@ export const useTimeMachineStage = (env: Env) => {
     } else if (phase === "closing") {
       advanceClose(camera.scale.get());
       stopCloseProgress = camera.scale.on("change", advanceClose);
-      move.finished.then(() => {
+      void move.finished.then(() => {
         if (!cancelled) {
           advanceClose(pose.scale);
           onClosedRef.current();

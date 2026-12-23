@@ -6,7 +6,7 @@ import {
   getStackFlightTransition,
 } from "./animation";
 
-describe("getStackFlightTransition", () => {
+describe(getStackFlightTransition, () => {
   it("sends the top card out first and brings it back last", () => {
     const out = [0, 1, 2].map((index) =>
       getStackFlightTransition(index, 3, "out")

@@ -62,7 +62,7 @@ test("a neighbouring glass folder shades About regardless of drag order", async 
         y: origin.y + 55,
       },
     });
-    return page.evaluate(async (png) => {
+    return await page.evaluate(async (png) => {
       const image = new Image();
       image.src = `data:image/png;base64,${png}`;
       await image.decode();

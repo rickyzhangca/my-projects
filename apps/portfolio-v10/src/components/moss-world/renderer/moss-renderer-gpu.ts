@@ -88,7 +88,7 @@ export const getSharedMossGpu = (): Promise<SharedMossGpu | null> => {
       ]);
       let blur: ReturnType<typeof createMossBlurPipelines> | undefined;
       let volume: ReturnType<typeof pipelines.volume> | undefined;
-      device.lost.then(() => {
+      void device.lost.then(() => {
         sharedMossGpuPromise = null;
       });
       return {

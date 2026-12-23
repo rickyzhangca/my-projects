@@ -13,13 +13,13 @@ describe("desk proxy entrance shadows", () => {
     coverFrame.dataset.repulsionCardId = "writing-cover";
     coverFrame.style.zIndex = "5";
     const coverEl = document.createElement("div");
-    coverFrame.appendChild(coverEl);
+    coverFrame.append(coverEl);
 
     const cardFrame = document.createElement("div");
     cardFrame.dataset.repulsionCardId = "article-1";
     cardFrame.style.zIndex = "3";
     const cardEl = document.createElement("div");
-    cardFrame.appendChild(cardEl);
+    cardFrame.append(cardEl);
 
     stackItem.append(coverFrame, cardFrame);
 
@@ -98,7 +98,7 @@ describe("desk proxy entrance shadows", () => {
     receiverItem.className = "canvas-entrance-item";
     receiverItem.style.zIndex = "5";
     const receiver = document.createElement("div");
-    receiverItem.appendChild(receiver);
+    receiverItem.append(receiver);
 
     const casterItem = document.createElement("div");
     casterItem.className = "canvas-entrance-item";

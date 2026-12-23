@@ -56,7 +56,7 @@ const rasterizePhoto = async (src: string, signal: AbortSignal) => {
     PHOTO_SIZE
   );
   image.close();
-  return createImageBitmap(canvas, {
+  return await createImageBitmap(canvas, {
     colorSpaceConversion: "none",
     premultiplyAlpha: "premultiply",
   });

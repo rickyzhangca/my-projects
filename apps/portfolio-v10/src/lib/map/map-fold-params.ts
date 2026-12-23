@@ -77,14 +77,14 @@ export interface FoldPose {
 export type Matrix = readonly number[];
 
 export const CLOSED_POSE: FoldPose = Object.freeze({
-  creases: Object.freeze(new Array<number>(CREASES).fill(0)),
+  creases: Object.freeze(Array.from({ length: CREASES }, () => 0)),
   cross: 0,
   grow: 0,
   lift: 0,
 });
 
 export const OPEN_POSE: FoldPose = Object.freeze({
-  creases: Object.freeze(new Array<number>(CREASES).fill(1)),
+  creases: Object.freeze(Array.from({ length: CREASES }, () => 1)),
   cross: 1,
   grow: 1,
   lift: 1,

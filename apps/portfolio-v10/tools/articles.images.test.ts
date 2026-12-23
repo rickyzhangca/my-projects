@@ -35,7 +35,7 @@ describe("article content validation", () => {
     );
     const output = path.join(directory, ".generated");
     generateArticles(directory, output);
-    const source = readFileSync(path.join(output, "previews.ts"), "utf8");
+    const source = readFileSync(path.join(output, "previews.ts"), "utf-8");
     expect(source.match(/import articlePreviewImage/gu)).toHaveLength(1);
     expect(source).toContain('assets/diagram.svg?no-inline"');
     expect(source).toContain('"src": articlePreviewImage0');
@@ -48,7 +48,7 @@ describe("article content validation", () => {
     imageArticle("published", `Before.\n\n${IMAGE}`);
     const draft = imageArticle("secret-draft", `Before.\n\n${IMAGE}`);
     const meta = JSON.parse(
-      readFileSync(path.join(draft, "meta.json"), "utf8")
+      readFileSync(path.join(draft, "meta.json"), "utf-8")
     );
     writeFileSync(
       path.join(draft, "meta.json"),
@@ -57,7 +57,7 @@ describe("article content validation", () => {
     const output = path.join(directory, ".generated");
     generateArticles(directory, output);
     expect(
-      readFileSync(path.join(output, "previews.ts"), "utf8")
+      readFileSync(path.join(output, "previews.ts"), "utf-8")
     ).not.toContain("secret-draft");
   });
   it("retains separators, lists, quotes and hard breaks without evaluating MDX", () => {

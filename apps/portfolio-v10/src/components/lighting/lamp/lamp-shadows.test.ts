@@ -18,9 +18,9 @@ describe("lamp frame measurements", () => {
     const cache = createTransformCache();
     expect(screenLinear(element, cache)).toEqual({ a: 1, b: 0, c: 0, d: 1 });
     expect(hasOwnTransform(element, cache)).toBe(true);
-    expect(read).toHaveBeenCalledTimes(1);
+    expect(read).toHaveBeenCalledOnce();
     screenLinear(element, cache);
-    expect(read).toHaveBeenCalledTimes(1);
+    expect(read).toHaveBeenCalledOnce();
     screenLinear(element, createTransformCache());
     expect(read).toHaveBeenCalledTimes(2);
   });
@@ -31,7 +31,7 @@ describe("lamp frame measurements", () => {
     const cache = createTransformCache();
     screenBounds(element, cache);
     screenBounds(element, cache);
-    expect(read).toHaveBeenCalledTimes(1);
+    expect(read).toHaveBeenCalledOnce();
     screenBounds(element, createTransformCache());
     expect(read).toHaveBeenCalledTimes(2);
   });

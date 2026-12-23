@@ -46,7 +46,7 @@ describe("article module boundary", () => {
       );
       await loadArticle("render", "en");
     });
-    expect(await screen.findByText("Rendered MDX")).toBeTruthy();
+    await expect(screen.findByText("Rendered MDX")).resolves.toBeTruthy();
   });
   it("renders a route-preloaded body immediately without a loading flash", async () => {
     loaders.preloaded.mockResolvedValue({

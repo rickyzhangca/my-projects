@@ -14,7 +14,7 @@ export const percentile = (
     : null;
 
 export const summarize = (
-  values: Array<number | null | undefined>
+  values: (number | null | undefined)[]
 ): NumericSummary => {
   const sorted = values
     .filter(

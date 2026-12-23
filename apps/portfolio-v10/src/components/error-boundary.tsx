@@ -11,6 +11,7 @@ interface State {
 }
 
 export class ErrorBoundary extends Component<Props, State> {
+  // oxlint-disable-next-line react/state-in-constructor -- a class field sets it as well
   state: State = {
     hasError: false,
   };

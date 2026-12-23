@@ -31,6 +31,7 @@ export { setLanguageMorphOrigin } from "./language-morph-origin";
  * visible block held in place so nothing jumps. Heights glide, and a switch
  * midway scrambles back from the frame on screen.
  */
+// oxlint-disable-next-line react/prefer-function-component -- needs getSnapshotBeforeUpdate
 export class LanguageMorph extends Component<LanguageMorphProps> {
   private readonly root = createRef<HTMLDivElement>();
   private running: RunningBlock[] = [];

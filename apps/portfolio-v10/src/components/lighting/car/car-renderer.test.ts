@@ -3,7 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { packPrtStrip } from "./car-renderer";
 import { PRT_LAYERS, PRT_TILES } from "./car-renderer-textures";
 
-describe("packPrtStrip", () => {
+describe(packPrtStrip, () => {
   it("packs the grayscale tiles across multiple rows into RGBA layers, four tiles each", () => {
     const tileWidth = 2;
     const tileHeight = 2;
@@ -39,7 +39,7 @@ describe("packPrtStrip", () => {
     const pixelOffset = (1 * tileWidth + 1) * 4;
     const layer = (index: number) => {
       const start = index * layerBytes + pixelOffset;
-      return [...packed.slice(start, start + 4)];
+      return [...packed.subarray(start, start + 4)];
     };
     expect(layer(0)).toEqual([6, 16 + 6, 32 + 6, 48 + 6]);
     expect(layer(1)).toEqual([64 + 6, 80 + 6, 96 + 6, 112 + 6]);

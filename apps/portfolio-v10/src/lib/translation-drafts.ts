@@ -38,7 +38,7 @@ const HAN = /\p{Script=Han}/u;
 
 /** Text as a reader sees it: whitespace runs collapse, ends trimmed. */
 export function normalizeDraftText(text: string) {
-  return text.replace(WHITESPACE, " ").trim();
+  return text.replaceAll(WHITESPACE, " ").trim();
 }
 
 /** Joins chunk texts the way each language spaces its words. */
@@ -126,7 +126,7 @@ export function validateDraftBlock(block: TranslationDraftBlock): string[] {
 }
 
 /** Spacing between Chinese and Latin words varies; matching ignores it. */
-const compact = (text: string) => text.replace(WHITESPACE, "");
+const compact = (text: string) => text.replaceAll(WHITESPACE, "");
 const key = (en: string, cn: string) => `${compact(en)}\u0000${compact(cn)}`;
 
 /** Drafts by the exact text pair they translate; stale drafts never match. */

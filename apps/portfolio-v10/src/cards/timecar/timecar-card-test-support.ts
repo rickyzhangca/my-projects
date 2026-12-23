@@ -31,14 +31,12 @@ export const mockFluxFrames = () => {
   );
   vi.spyOn(window, "matchMedia").mockReturnValue({
     addEventListener: vi.fn(),
-    addListener: vi.fn(),
     dispatchEvent: vi.fn(),
     matches: false,
     media: "",
     onchange: null,
     removeEventListener: vi.fn(),
-    removeListener: vi.fn(),
-  });
+  } as Partial<MediaQueryList> as MediaQueryList);
   vi.spyOn(HTMLImageElement.prototype, "src", "set").mockImplementation(
     () => undefined
   );

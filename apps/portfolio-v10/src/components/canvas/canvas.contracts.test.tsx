@@ -95,17 +95,21 @@ describe("Canvas interaction contracts", () => {
       fireEvent.click(cover);
       expect(screen.getByTestId("stack").dataset.expanded).toBe("true");
       switch (intent) {
-        case "wheel":
+        case "wheel": {
           fireEvent.wheel(cover, { deltaY: 120 });
           break;
-        case "pointer":
+        }
+        case "pointer": {
           fireEvent.pointerDown(cover);
           break;
-        case "resize":
+        }
+        case "resize": {
           fireEvent(window, new Event("resize"));
           break;
-        default:
+        }
+        default: {
           throw new Error("Unexpected intent");
+        }
       }
       settle();
       expect(transform.setTransform.mock.calls).toEqual(

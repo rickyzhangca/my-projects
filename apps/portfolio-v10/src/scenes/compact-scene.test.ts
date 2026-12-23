@@ -18,7 +18,7 @@ const footprint = (item: CanvasItem) => {
   return { height: size.height ?? 0, width: size.width ?? 0 };
 };
 
-describe("createCompactScene", () => {
+describe(createCompactScene, () => {
   it("keeps every card of the desktop scene except the phone-hidden ones", () => {
     const hidden = new Set([
       "timecar-item",

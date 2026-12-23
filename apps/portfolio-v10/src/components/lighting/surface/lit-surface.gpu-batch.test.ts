@@ -66,8 +66,8 @@ describe("resolution cap, pacing and GPU batching", () => {
     // Outside a batch, each draw creates and submits its own encoder.
     expect(gpuModule.getFrameEncoder(mock.device)).toBeNull();
     drawIntoMock();
-    expect(mock.device.createCommandEncoder).toHaveBeenCalledTimes(1);
-    expect(mock.device.queue.submit).toHaveBeenCalledTimes(1);
+    expect(mock.device.createCommandEncoder).toHaveBeenCalledOnce();
+    expect(mock.device.queue.submit).toHaveBeenCalledOnce();
 
     // Inside runLitSurface's flushDraws, surfaces share one encoder + submit.
     vi.mocked(mock.device.createCommandEncoder).mockClear();
@@ -93,8 +93,8 @@ describe("resolution cap, pacing and GPU batching", () => {
     await frame({ x: 50, y: 50 }, PAUSE_MS);
 
     expect(mock.encoder.beginRenderPass).toHaveBeenCalledTimes(2);
-    expect(mock.device.createCommandEncoder).toHaveBeenCalledTimes(1);
-    expect(mock.device.queue.submit).toHaveBeenCalledTimes(1);
+    expect(mock.device.createCommandEncoder).toHaveBeenCalledOnce();
+    expect(mock.device.queue.submit).toHaveBeenCalledOnce();
     expect(gpuModule.getFrameEncoder(mock.device)).toBeNull();
     first();
     second();
@@ -127,7 +127,7 @@ describe("resolution cap, pacing and GPU batching", () => {
     }
     time += 16;
     x = swing();
-    expect(await drawsDuring(x, time)).toBe(12);
+    await expect(drawsDuring(x, time)).resolves.toBe(12);
 
     // Simulate an idle sleep (88ms) followed by a 4.1ms sub-vsync wake step,
     // then steady 60Hz frames (~15-17ms): budget must remain intact at 12.
@@ -140,7 +140,7 @@ describe("resolution cap, pacing and GPU batching", () => {
     for (const dt of [17.4, 15.8, 16.9, 15.2, 16.7]) {
       time += dt;
       x += 20;
-      expect(await drawsDuring(x, time)).toBe(12);
+      await expect(drawsDuring(x, time)).resolves.toBe(12);
     }
   });
 });

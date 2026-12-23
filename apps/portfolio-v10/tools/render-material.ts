@@ -23,7 +23,7 @@ const SWEEP = [
 ];
 const argument = (flag: string, fallback: string) => {
   const index = process.argv.indexOf(flag);
-  return index >= 0 ? (process.argv[index + 1] ?? fallback) : fallback;
+  return index === -1 ? fallback : (process.argv[index + 1] ?? fallback);
 };
 
 // PAM keeps the packed roughness channel.
@@ -34,11 +34,11 @@ const decode = (path: string) => {
   const marker = "ENDHDR\n";
   const end = pam.indexOf(marker);
   const header = pam.toString("ascii", 0, end);
-  const size = header.match(PAM_SIZE);
+  const size = PAM_SIZE.exec(header);
   const width = Number(size?.[1]);
   const height = Number(size?.[2]);
   const pixels = pam.subarray(end + marker.length);
-  if (end < 0 || pixels.length !== width * height * 4) {
+  if (end === -1 || pixels.length !== width * height * 4) {
     throw new Error(`Expected RGBA PAM for ${path}`);
   }
   // Match copyExternalImageToTexture's premultipliedAlpha: true. oakMap

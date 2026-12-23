@@ -31,7 +31,7 @@ test("a cold GPU lights the desk before the wave", async ({ page }) => {
     const request = gpu.requestAdapter.bind(gpu);
     gpu.requestAdapter = async (options) => {
       await new Promise((resolve) => setTimeout(resolve, 1800));
-      return request(options);
+      return await request(options);
     };
     new MutationObserver((records, observer) => {
       if (records.some(({ oldValue }) => oldValue === "waiting")) {
@@ -187,7 +187,7 @@ test("a car below the fold warms after the first wave starts", async ({
       page.evaluate((src) => {
         const [wave] = performance.getEntriesByName("wave-start");
         const [request] = performance.getEntriesByName(src, "resource");
-        return Boolean(wave && request && request.startTime >= wave.startTime);
+        return wave && request && request.startTime >= wave.startTime;
       }, url)
     )
     .toBe(true);

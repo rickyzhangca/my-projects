@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { fitSpan } from "@/lib/canvas/fit-span";
 
-describe("fitSpan", () => {
+describe(fitSpan, () => {
   it("leaves a span that already fits", () => {
     expect(fitSpan(40, 200, 390, 16)).toBe(40);
   });

@@ -10,7 +10,9 @@ export interface BagTile {
   y: number;
 }
 
-export class BagAtlasError extends Error {}
+export class BagAtlasError extends Error {
+  name = "BagAtlasError";
+}
 
 export const getBagAtlas = (scale = window.devicePixelRatio) =>
   scale > 1 ? { density: 2, url: retinaUrl } : { density: 1, url: atlasUrl };

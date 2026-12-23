@@ -13,7 +13,6 @@ const wrapper = ({ children }: { children: ReactNode }) => (
 const renderLamp = async (adapter: Promise<unknown>) => {
   vi.resetModules();
   vi.stubGlobal("navigator", {
-    ...navigator,
     gpu: { requestAdapter: () => adapter },
     userAgent: "Mozilla/5.0 Gecko/20100101 Firefox/145.0",
   });

@@ -65,7 +65,7 @@ export function describeParagraphs(
   const limit = DESCRIPTION_LIMIT[locale];
   const characters = Array.from(
     paragraphs
-      .map((paragraph) => paragraph.replace(/\s+/gu, " ").trim())
+      .map((paragraph) => paragraph.replaceAll(/\s+/gu, " ").trim())
       .filter(Boolean)
       .join(" ")
   );
@@ -104,7 +104,7 @@ export function translation(
   meta: Record<string, unknown>,
   locale: ArticleLocale
 ): ValidatedTranslation {
-  const source = readFileSync(file, "utf8");
+  const source = readFileSync(file, "utf-8");
   const tree = processor.parse(source);
   const paragraphs = tree.children.filter((node) => node.type === "paragraph");
   const prose = tree.children
@@ -113,7 +113,7 @@ export function translation(
     .join(" ");
   const chineseCharacters = (prose.match(/\p{Script=Han}/gu) ?? []).length;
   const words = (
-    prose.replace(/\p{Script=Han}/gu, " ").match(/[\p{L}\p{N}]+/gu) ?? []
+    prose.replaceAll(/\p{Script=Han}/gu, " ").match(/[\p{L}\p{N}]+/gu) ?? []
   ).length;
   const slugger = new GithubSlugger();
   const headings = tree.children
