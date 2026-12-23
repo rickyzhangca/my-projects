@@ -5,6 +5,7 @@ import { getTimelineGeometry } from "@/lib/time-machine";
 import { FLOOR, loadBakedSheet, WHEEL } from "../baked-sheet";
 import { readColor } from "../read-color";
 import { createPages } from "../room-space-pages";
+import { takeTurn } from "../take-turn";
 import { TIMELINE, WINDOW_COUNT } from "../time-machine-constants";
 import { getScreenshotNow } from "../version-screenshot";
 import { loadCarAtlas } from "./car-atlas";
@@ -66,14 +67,16 @@ const buildLayer = async (): Promise<JourneyLayer> => {
     passes,
     sheets: { burst, fire },
   });
-  burst.close();
-  fire.close();
   const { window: size } = getTimelineGeometry(
     { height: window.innerHeight, width: window.innerWidth },
     WINDOW_COUNT
   );
   await Promise.all([
-    drawing.warm(),
+    (async () => {
+      await drawing.warm();
+      burst.close();
+      fire.close();
+    })(),
     // Without them the floor and the wheels are plain.
     loadBakedSheet(gl, UNITS.floor, FLOOR).catch(() => null),
     loadBakedSheet(gl, UNITS.wheel, WHEEL).catch(() => null),
@@ -82,7 +85,7 @@ const buildLayer = async (): Promise<JourneyLayer> => {
       image.src = getScreenshotNow(version);
       try {
         await image.decode();
-        pages.setImage(position + 1, image, size);
+        await takeTurn(() => pages.setImage(position + 1, image, size));
       } catch {
         // Its window is dark in the slice.
       }

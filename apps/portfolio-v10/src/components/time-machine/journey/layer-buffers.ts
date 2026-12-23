@@ -1,3 +1,4 @@
+import { takeTurn } from "../take-turn";
 import { type CarMesh, SURFACE } from "./car-mesh";
 import { createBurnMap, FLAMES } from "./fire";
 import { MAX_SPARKS, SPARK_FLOATS } from "./sparks";
@@ -87,8 +88,6 @@ export const createLayerBuffers = (
 ) => {
   const empty = gl.createVertexArray();
   const car = createCar(gl, mesh);
-  createSheet(gl, UNITS.fire, sheets.fire);
-  createSheet(gl, UNITS.burst, sheets.burst);
   const burn = createBurn(gl);
   const sparks = new Float32Array(MAX_SPARKS * SPARK_FLOATS);
   const spark = gl.createVertexArray();
@@ -102,5 +101,10 @@ export const createLayerBuffers = (
     gl.vertexAttribDivisor(slot, 1);
   }
   gl.bindVertexArray(null);
-  return { burn, car, empty, spark, sparkBuffer, sparks };
+  /** Each takes a frame of its own (take-turn.ts). */
+  const fillSheets = async () => {
+    await takeTurn(() => createSheet(gl, UNITS.fire, sheets.fire));
+    await takeTurn(() => createSheet(gl, UNITS.burst, sheets.burst));
+  };
+  return { burn, car, empty, fillSheets, spark, sparkBuffer, sparks };
 };

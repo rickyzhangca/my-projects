@@ -173,11 +173,12 @@ export const createLayerDraw = ({
     }
     gl.depthMask(true);
   };
-  const warm = () => {
+  const warm = async () => {
+    await buffers.fillSheets();
     const ahead = getWindowSize();
     const size = fitCanvas(canvas, ahead, getDensity(ahead));
     const arrays = { ...buffers, items: items.array, shade: shade.array };
-    return warmPasses(gl, passes, arrays, glow, size);
+    await warmPasses(gl, passes, arrays, glow, size);
   };
   return {
     clear,

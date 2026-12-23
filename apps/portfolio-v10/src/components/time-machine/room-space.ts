@@ -12,6 +12,7 @@ import {
   type RoomSpaceFrame,
   setRoomUniforms,
 } from "./room-uniforms";
+import { takeTurn } from "./take-turn";
 import { TIMELINE, WINDOW_COUNT } from "./time-machine-constants";
 import { getScreenshotNow } from "./version-screenshot";
 
@@ -120,10 +121,12 @@ const buildRoomSpace = async (): Promise<RoomSpace> => {
     image.src = getScreenshotNow(version);
     try {
       await image.decode();
-      pages.setImage(position + 1, image, size);
-      if (last) {
-        draw(last);
-      }
+      await takeTurn(() => {
+        pages.setImage(position + 1, image, size);
+        if (last) {
+          draw(last);
+        }
+      });
     } catch {
       // Its window lights no floor.
     }
