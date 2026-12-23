@@ -26,15 +26,21 @@ test("captures the whole resting desk", async ({ page }) => {
   await expectVisualSnapshot(page, "overview-desk.png");
 });
 
-test("captures the time machine timeline", async ({ page }) => {
-  const car = page.getByRole("button", {
-    name: "Time travel to earlier portfolios",
+// The car is in view here, so the whole journey would play, a few frames a
+// second without a GPU, and leave its live fire in the shot: arrive at once.
+test.describe("arrived", () => {
+  test.use({ contextOptions: { reducedMotion: "reduce" } });
+
+  test("captures the time machine timeline", async ({ page }) => {
+    const car = page.getByRole("button", {
+      name: "Time travel to earlier portfolios",
+    });
+    await car.focus();
+    await page.keyboard.press("Enter");
+    await expect(
+      page.getByRole("button", { name: "Older version" })
+    ).toBeVisible();
+    await waitForVisualStability(page);
+    await expectVisualSnapshot(page, "overview-time-machine.png");
   });
-  await car.focus();
-  await page.keyboard.press("Enter");
-  await expect(
-    page.getByRole("button", { name: "Older version" })
-  ).toBeVisible();
-  await waitForVisualStability(page);
-  await expectVisualSnapshot(page, "overview-time-machine.png");
 });

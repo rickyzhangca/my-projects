@@ -1,14 +1,15 @@
 - dialog "Moss World":
-  - img "Fprints — Factorio blueprint directory"
+  - img "FPSR — Blueprint layout renderer"
   - complementary "Project details":
-    - text: /\d+/
-    - heading "Fprints" [level=2]:
-      - link "Fprints":
-        - /url: https://fprints.xyz
-    - paragraph: A community site for sharing Factorio blueprints.
+    - text: 2 0 2 6
+    - heading "FPSR" [level=2]:
+      - link "FPSR":
+        - /url: https://fpsr.fprints.xyz/
+    - paragraph: Renders Factorio blueprints into images in the browser.
   - button "Back to desk":
     - img
   - navigation "Fun projects dock":
+    - button "macOS Icon History"
     - button "FPSR"
     - button "Fprints"
     - button "Apple summary slides"

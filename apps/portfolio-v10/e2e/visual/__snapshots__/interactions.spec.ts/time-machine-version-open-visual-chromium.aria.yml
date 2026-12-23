@@ -1,6 +1,7 @@
 - dialog "Time machine":
   - button "Back to the current portfolio"
   - iframe
+  - button /Open the portfolio from Jan \d+/
   - button /Open the portfolio from Dec \d+/
   - button /Open the portfolio from May \d+/
   - button /Open the portfolio from Aug \d+/

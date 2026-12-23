@@ -28,9 +28,9 @@
     - paragraph: /\+1 \d+-\d+-\d+/
     - heading "Experience" [level=2]
     - img "GitHub"
-    - heading "Senior Design Engineer, Design System GitHub" [level=3]
-    - paragraph: /\d+\/\d+ – Current/
-    - paragraph: Exploring AI x design system
+    - heading "Senior Design Engineer GitHub" [level=3]
+    - paragraph: /\d+\/\d+ – Current · FinOps and ROI \d+\/\d+ – \d+\/\d+ · Design system/
+    - paragraph: Exploring AI in design system and enterprise
     - img "Wealthsimple"
     - heading "Design Engineer, Design System Wealthsimple" [level=3]
     - paragraph: /\d+\/\d+ – \d+\/\d+/

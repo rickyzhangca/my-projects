@@ -1,6 +1,6 @@
 - dialog "Moss World":
   - complementary "Project details":
-    - text: /\d+/
+    - text: 2 0 2 1
     - heading "Slides" [level=2]:
       - link "Slides":
         - /url: https://www.figma.com/community/plugin/1050766825375940133/slides
@@ -8,6 +8,7 @@
   - button "Back to desk":
     - img
   - navigation "Fun projects dock":
+    - button "macOS Icon History"
     - button "FPSR"
     - button "Fprints"
     - button "Apple summary slides"
