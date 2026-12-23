@@ -2,7 +2,7 @@
 
 This directory (`src/cards/`) is the **single source of truth** for all card-related types, policies, and rendering logic.
 
-Canvas measurement and auto-pan rules (untransformed border boxes, settled-layout refinement) live in `AGENTS.md`; follow them when changing card layout.
+Canvas measurement and auto-pan rules (untransformed border boxes, settled-layout refinement) live in `docs/canvas.md`; follow them when changing card layout.
 
 ## Structure
 
