@@ -100,11 +100,6 @@ export const MossDock = ({
               width={MOSS_DOCK_ICON}
             />
           </span>
-          <span
-            // macOS's mark under an open app: here, the project on screen.
-            className="absolute -bottom-[7.5px] left-1/2 size-[5px] -translate-x-1/2 scale-0 rounded-full bg-neutral-950/65 opacity-0 transition-[scale,opacity] duration-250 ease-out group-aria-[current=true]:scale-100 group-aria-[current=true]:opacity-100 dark:bg-white/80"
-            data-moss-dock-mark=""
-          />
         </button>
       ))}
     </nav>

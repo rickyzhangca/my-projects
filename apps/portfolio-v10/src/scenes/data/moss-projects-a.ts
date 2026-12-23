@@ -47,22 +47,6 @@ export const mossProjectsA: readonly MossProject[] = [
     year: 2026,
   },
   {
-    glowColor: [0.35, 0.78, 0.62],
-    icon: svgoIcon,
-    id: "svgoui",
-    slides: [
-      {
-        kind: "image",
-        label: "SVG optimizer workspace",
-        src: svgouiContent,
-      },
-    ],
-    summary: "A modern SVGO web interface with cleaner controls.",
-    title: "SVGOUI",
-    url: "https://svgoui.rickyzhang.me/",
-    year: 2025,
-  },
-  {
     glowColor: [0.92, 0.58, 0.22],
     icon: fprintsIcon,
     id: "fprints",
@@ -79,22 +63,6 @@ export const mossProjectsA: readonly MossProject[] = [
     year: 2024,
   },
   {
-    glowColor: [0.52, 0.85, 0.38],
-    icon: kiwiIcon,
-    id: "fig-kiwi-toolbox",
-    slides: [
-      {
-        kind: "image",
-        label: "Decoded Figma clipboard JSON",
-        src: figKiwiContent,
-      },
-    ],
-    summary: "Decodes Figma's Kiwi clipboard data into JSON.",
-    title: "fig-kiwi-toolbox",
-    url: "https://fig-kiwi.rickyzhang.me/",
-    year: 2023,
-  },
-  {
     glowColor: [0.48, 0.62, 0.95],
     icon: appleIcon,
     id: "apple-summary-slides",
@@ -109,5 +77,37 @@ export const mossProjectsA: readonly MossProject[] = [
     title: "Apple summary slides",
     url: "https://apple-summary-slides.rickyzhang.me/",
     year: 2022,
+  },
+  {
+    glowColor: [0.35, 0.78, 0.62],
+    icon: svgoIcon,
+    id: "svgoui",
+    slides: [
+      {
+        kind: "image",
+        label: "SVG optimizer workspace",
+        src: svgouiContent,
+      },
+    ],
+    summary: "A modern SVGO web interface with cleaner controls.",
+    title: "SVGOUI",
+    url: "https://svgoui.rickyzhang.me/",
+    year: 2025,
+  },
+  {
+    glowColor: [0.52, 0.85, 0.38],
+    icon: kiwiIcon,
+    id: "fig-kiwi-toolbox",
+    slides: [
+      {
+        kind: "image",
+        label: "Decoded Figma clipboard JSON",
+        src: figKiwiContent,
+      },
+    ],
+    summary: "Decodes Figma's Kiwi clipboard data into JSON.",
+    title: "fig-kiwi-toolbox",
+    url: "https://fig-kiwi.rickyzhang.me/",
+    year: 2023,
   },
 ];

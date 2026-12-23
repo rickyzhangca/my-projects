@@ -86,10 +86,10 @@ describe("MossWorld", () => {
   it("links the project title to its destination, shows its year and keeps fallback glass", async () => {
     const onRequestClose = vi.fn();
     const { unmount } = render(
-      <MossWorld initialIndex={5} onRequestClose={onRequestClose} />
+      <MossWorld initialIndex={3} onRequestClose={onRequestClose} />
     );
 
-    const project = mossProjects[5];
+    const [, , , project] = mossProjects;
     expect(screen.getByText(project.title)).not.toBeNull();
     expect(screen.getByText(project.summary)).not.toBeNull();
     expect(screen.getByText(String(project.year))).not.toBeNull();
@@ -171,7 +171,7 @@ describe("MossWorld", () => {
   });
 
   it("shows one picture per project on the fallback screen", async () => {
-    render(<MossWorld initialIndex={9} onRequestClose={vi.fn()} />);
+    render(<MossWorld initialIndex={8} onRequestClose={vi.fn()} />);
 
     await waitFor(() => {
       expect(
