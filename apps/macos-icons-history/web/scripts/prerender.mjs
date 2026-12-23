@@ -35,9 +35,12 @@ import { writeReleasePage } from "./prerender/release-page.mjs";
 import { writeSiteFiles } from "./prerender/site-files.mjs";
 
 // The icons are Apple's and not in git, so a build from a fresh clone (a host's Git build) has none.
-if (!(await exists(path.join(pub, "thumbs")))) {
+if (
+  !(await exists(path.join(pub, "thumbs"))) ||
+  !(await exists(path.join(pub, "layers")))
+) {
   console.error(
-    "public/thumbs is missing: the icons are not in git. Run `pnpm data` first, and build and deploy from a machine that has them."
+    "public/thumbs or public/layers is missing: the icons are not in git. Run `pnpm data` first, and build and deploy from a machine that has them."
   );
   process.exit(1);
 }

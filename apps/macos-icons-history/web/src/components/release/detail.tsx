@@ -3,7 +3,8 @@ import { useState } from "react";
 
 import { Compare } from "@/components/release/compare";
 import { Facts } from "@/components/release/facts";
-import { IconFigure, PLATE } from "@/components/release/icon-figure";
+import { PLATE } from "@/components/release/icon-figure";
+import { LayeredIcon } from "@/components/release/layered-icon";
 import { StyleTabs } from "@/components/release/style-tabs";
 import { type App, styleOf, type Version } from "@/lib/catalog";
 import { followLink } from "@/lib/navigation";
@@ -14,7 +15,7 @@ const BUTTON =
   "relative inline-flex h-10 flex-1 cursor-pointer items-center justify-center rounded-full bg-black/5 px-5 text-sm font-semibold transition-[scale] duration-150 outline-none select-none hover:bg-black/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 active:scale-[0.97] after:absolute after:-inset-x-1 after:inset-y-0";
 
 /**
- * A popover's contents: a run's icon and what is known of it. On a release's page (`here`) it also
+ * A popover's contents: a run's icon, which comes apart into its layers if it has any, and what is known of it. On a release's page (`here`) it also
  * leads to the app's history, leaves out the icon's other styles, and sets an updated icon beside the one it replaced (`before`).
  */
 export function Detail({
@@ -40,7 +41,7 @@ export function Detail({
             data-hero-box=""
             className={`p-5 ${PLATE} ${styleOf(shown).dark ? "before:bg-neutral-800" : "before:bg-black/[0.03]"}`}
           >
-            <IconFigure app={app} icon={icon} shown={shown} hero />
+            <LayeredIcon app={app} icon={icon} shown={shown} />
           </div>
           {!here && <StyleTabs icon={icon} shown={shown} onShow={setShown} />}
         </>

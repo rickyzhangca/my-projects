@@ -23,6 +23,7 @@ import {
   settleFirstBuilds,
   withFirstBuilds,
 } from "./build-data/first-builds.mjs";
+import { layerSources, publishLayers } from "./build-data/layers.mjs";
 import { mergeRenamedRows } from "./build-data/merge.mjs";
 import { NOT_FROM_BETAS } from "./build-data/not-from-betas.mjs";
 import { iconsDir, imagesDir, pub } from "./build-data/paths.mjs";
@@ -166,8 +167,10 @@ for (const a of apps.values()) {
 const sorted = [...apps.values()].sort((a, b) => a.name.localeCompare(b.name));
 const slugs = slugsFor(sorted);
 for (const a of sorted) a.slug = slugs.get(a.id);
+const layered = layerSources(sorted, shown); // read before the pictures get their addresses
 await publishImages(sorted);
 await mkdir(path.join(pub, "data"), { recursive: true });
+await publishLayers(layered);
 await writeFile(
   path.join(pub, "data", "icons.json"),
   JSON.stringify({ versions: shown, apps: sorted })

@@ -2,7 +2,7 @@
 // (pixel-identical, including alpha), deletes the PNGs and rewrites manifest.jsonl to match.
 //
 // usage: node scripts/to-webp.mjs ../icons/<key> [...more dirs]
-import { readFile, writeFile, unlink, access } from "node:fs/promises";
+import { readdir, readFile, writeFile, unlink, access } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
@@ -24,14 +24,14 @@ for (const dir of process.argv.slice(2)) {
     .map((l) => JSON.parse(l));
   let converted = 0;
   // Convert one file; returns its new name.
-  const convert = async (name) => {
+  const convert = async (name, effort = 6) => {
     if (!name || !name.endsWith(".png")) return name;
     const png = path.join(dir, name);
     const webpName = name.replace(/\.png$/, ".webp");
     const webp = path.join(dir, webpName);
     if (await exists(png)) {
       await sharp(png)
-        .webp({ lossless: true, exact: true, effort: 6 })
+        .webp({ lossless: true, exact: true, effort })
         .toFile(webp);
       // Verify the round trip before deleting the source.
       const [a, b] = await Promise.all([
@@ -51,6 +51,11 @@ for (const dir of process.argv.slice(2)) {
     for (const k of Object.keys(r.variants ?? {}))
       jobs.push(async () => (r.variants[k] = await convert(r.variants[k])));
   }
+  // The layers extract-layers wrote, which the manifest does not list.
+  for (const f of await readdir(path.join(dir, "layers"), {
+    recursive: true,
+  }).catch(() => []))
+    jobs.push(() => convert(path.join("layers", f), 1)); // many, and drawn again at will
   const workers = Array.from(
     { length: Math.max(1, os.availableParallelism() - 2) },
     async () => {

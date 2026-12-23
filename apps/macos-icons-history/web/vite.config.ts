@@ -68,6 +68,7 @@ export default defineConfig({
         "**/public/full/**",
         "**/public/thumbs/**",
         "**/public/mini/**",
+        "**/public/layers/**",
         "**/public/data/**",
       ],
     },

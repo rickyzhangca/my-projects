@@ -143,6 +143,11 @@ fi
 
 rm -rf "$OUT" && mv "$EXPORT/icons" "$OUT" && mv "$EXPORT/manifest.jsonl" "$OUT/manifest.jsonl"
 cp "$EXPORT/audit.txt" "$OUT/audit.txt"
+# The layers of the Icon Composer icons, which macOS has had since 26.
+if (( ${KEY%%[.-]*} >= 26 )); then
+  "$HERE/extract-layers" "$WORK/root" "$OUT" --macos "${KEY%%[.-]*}" ||
+    echo "macOS $KEY: some icons have no layers in $OUT/layers" >&2
+fi
 # Full native size, lossless (pixel-identical, verified) WebP.
 python3 -I "$HERE/special-icons.py" "$WORK/root" "$OUT"   # the Trash and other non-app icons
 node "$PROJECT/web/scripts/to-webp.mjs" "$OUT"

@@ -7,16 +7,18 @@ The icons of Apple's macOS apps across every release, from Rhapsody DR1 (1997) t
 ```sh
 pnpm install
 pnpm dev            # the app at http://localhost:5173
-pnpm data           # rebuild public/data/icons.json, public/thumbs and public/mini from ../icons
+pnpm data           # rebuild public/data, public/thumbs, public/mini and public/layers from ../icons
 pnpm build          # typecheck, build, then prerender the static pages into dist/
 pnpm preview        # serve dist/ to check the built site
 ```
 
 `pnpm data` reads the extracted archive in `../icons` (see `../tools`). It keeps every release's thumbnails in `../work/images` and reuses them: after extracting a release again, delete its folders there. The site gets each different picture once, named after its contents, so an icon kept for ten releases is one file.
 
+An Icon Composer icon's layers, which its card spreads out, come from `../tools/extract-layers` (macOS 26 and later), which `extract-version.sh` runs.
+
 After adding a release, `../tools/share-copies.py` lets the archive's identical files share their disk space.
 
-The icons are Apple's and are not in git: `public/thumbs` and `public/mini` exist only where `pnpm data` has run, so build and deploy from that machine.
+The icons are Apple's and are not in git: `public/thumbs`, `public/mini` and `public/layers` exist only where `pnpm data` has run, so build and deploy from that machine.
 
 ## Deploying
 
