@@ -3,6 +3,7 @@ import { type RefObject, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { lampConfigAtom, renderOverlaysAtom } from "@/context/atoms";
+import { loadPaperGrain } from "@/lib/paper-grain";
 import { hasRenderOverlay } from "@/lib/render-pass";
 
 import { setLampConfig, wakeLamp } from "./desk-lamp";
@@ -47,6 +48,8 @@ export const DeskLampRoom = ({
   }, [shadowHostRef]);
 
   useRoomDocument();
+
+  useEffect(loadPaperGrain, []);
 
   useEffect(() => {
     setLampConfig(config);

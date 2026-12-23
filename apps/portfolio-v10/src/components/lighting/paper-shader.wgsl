@@ -124,6 +124,11 @@ const WRINKLE_CELL = 46.0;
 const WRINKLE_TILT = 0.05;
 const CREASE_SOFTNESS = 0.07;
 
+// The sheet's cut edge by day, a px wide: turned to the lamp it takes the
+// light, turned away it falls into shade. It is what gives paper a thickness.
+const CUT_LIT = 0.03;
+const CUT_SHADE = 0.13;
+
 // How far the horizon light carries over a dark sheet (local px), how much of
 // it there is, and how much of the grain it finds.
 const RAKE_REACH = 210.0;
@@ -330,6 +335,24 @@ fn curlField(p: vec2f) -> vec3f {
   );
 }
 
+// How far the cut edge at p faces the lamp, -1 to 1, faded across the edge.
+fn cutFacing(p: vec2f, sd: f32, lamp: vec2f) -> f32 {
+  let band = smoothstep(-1.4, -0.2, sd);
+  if (band <= 0.001) {
+    return 0.0;
+  }
+  let eps = 0.45;
+  let outward = vec2f(
+    roundedBox(p + vec2f(eps, 0.0)) - roundedBox(p - vec2f(eps, 0.0)),
+    roundedBox(p + vec2f(0.0, eps)) - roundedBox(p - vec2f(0.0, eps)),
+  );
+  let toward = lamp - p;
+  return band * dot(
+    outward / max(length(outward), 1e-3),
+    toward / max(length(toward), 1.0),
+  );
+}
+
 // Signed distance to the paper's rounded rectangle.
 fn roundedBox(p: vec2f) -> f32 {
   let half = paper.size * 0.5;
@@ -485,7 +508,12 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
       glossColor = mix(lampGloss, nocturneGloss, nocturne);
     }
     let gloss = glossColor * paper.intensity * coverage;
-    let shadowDarken = clamp(rShadow.alpha * paper.intensity * coverage, 0.0, 1.0);
+    let cutShade = CUT_SHADE * max(-cutFacing(p, sd, lamp.xy), 0.0) * (1.0 - nocturne);
+    let shadowDarken = clamp(
+      (1.0 - (1.0 - rShadow.alpha) * (1.0 - cutShade)) * paper.intensity * coverage,
+      0.0,
+      1.0,
+    );
     let bright = max(gloss.r, max(gloss.g, gloss.b));
     let shadow = min(shadowDarken * SHADOW_DEPTH, 1.0);
     var fall = 0.0;
@@ -536,7 +564,9 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
   let fibreTint = 1.0 - 0.03 * paper.texture.y * fibreCover;
   // White paper cannot get brighter than white, so flat paper sits a touch
   // below it and only faces turned to the lamp reach full white.
-  let shade = clamp((0.975 + delta * 1.4 * falloff) * fibreTint, 0.0, 1.0);
+  let facing = cutFacing(p, sd, lamp.xy);
+  let cut = max(facing, 0.0) * CUT_LIT + min(facing, 0.0) * CUT_SHADE;
+  let shade = clamp((0.975 + delta * 1.4 * falloff) * fibreTint + cut, 0.0, 1.0);
   let tone = mix(1.0, shade, paper.intensity);
   let neighborVal = min(rShadow.alpha * paper.intensity * SHADOW_DEPTH, 1.0);
 
@@ -595,28 +625,32 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
   }
   let paperDarkVal = mix(lampPaperDark, nocturneCreaseDark, nocturne);
 
-  // Shadow of the lifted curl on the desk beside the paper: find the paper
-  // point above this desk point as seen from the lamp, at the curl's height.
-  let edge = clamp(p, vec2f(0.0), paper.size);
-  let lift = curlField(edge).x;
-  let toward = lamp.xy - p;
-  let maxReachMult = mix(MAX_SHADOW_REACH, 3.8, nocturne);
-  let softness = 1.0 + lift * (0.6 + nocturne * 0.2);
-  let rawReach = min(
-    length(toward) * lift / max(lamp.z - lift, 1.0),
-    lift * maxReachMult,
-  );
-  let reach = mix(rawReach, min(rawReach, max(margin - softness - 1.5, 0.0)), nocturne);
-  let shift = toward * reach / max(length(toward), 0.0001);
-  let occluded = smoothstep(softness, -softness, roundedBox(p + shift));
-  let marginFade = mix(1.0, 1.0 - smoothstep(max(margin - 4.0, 0.0), margin, max(sd, 0.0)), nocturne);
-  var shadow = occluded * marginFade * smoothstep(0.0, 2.0, lift)
-    * mix(0.06 + 0.16 * falloff, 0.20 + 0.22 * falloff, nocturne) * paper.intensity;
-  // Where the sheet meets the desk the room's light cannot reach under it:
-  // the baked AO beside its resting edges (and fading where it lifts).
-  if (hasCurlMap() && coverage < 1.0) {
-    let contact = (1.0 - bakedCurl(p).contact) * mix(CONTACT_DAY, CONTACT_NIGHT, nocturne);
-    shadow = 1.0 - (1.0 - shadow) * (1.0 - contact * marginFade * paper.intensity);
+  var shadow = 0.0;
+  // Only the desk around the sheet shows it, not the paper over it.
+  if (coverage < 1.0) {
+    // Shadow of the lifted curl on the desk beside the paper: find the paper
+    // point above this desk point as seen from the lamp, at the curl's height.
+    let edge = clamp(p, vec2f(0.0), paper.size);
+    let lift = curlField(edge).x;
+    let toward = lamp.xy - p;
+    let maxReachMult = mix(MAX_SHADOW_REACH, 3.8, nocturne);
+    let softness = 1.0 + lift * (0.6 + nocturne * 0.2);
+    let rawReach = min(
+      length(toward) * lift / max(lamp.z - lift, 1.0),
+      lift * maxReachMult,
+    );
+    let reach = mix(rawReach, min(rawReach, max(margin - softness - 1.5, 0.0)), nocturne);
+    let shift = toward * reach / max(length(toward), 0.0001);
+    let occluded = smoothstep(softness, -softness, roundedBox(p + shift));
+    let marginFade = mix(1.0, 1.0 - smoothstep(max(margin - 4.0, 0.0), margin, max(sd, 0.0)), nocturne);
+    shadow = occluded * marginFade * smoothstep(0.0, 2.0, lift)
+      * mix(0.06 + 0.16 * falloff, 0.20 + 0.22 * falloff, nocturne) * paper.intensity;
+    // Where the sheet meets the desk the room's light cannot reach under it:
+    // the baked AO beside its resting edges (and fading where it lifts).
+    if (hasCurlMap()) {
+      let contact = (1.0 - bakedCurl(p).contact) * mix(CONTACT_DAY, CONTACT_NIGHT, nocturne);
+      shadow = 1.0 - (1.0 - shadow) * (1.0 - contact * marginFade * paper.intensity);
+    }
   }
 
   // Premultiplied normal blend: Lamp mode darkens white paper; Nocturne mode

@@ -97,7 +97,7 @@ export function PaperCardProjection({
       />
       <motion.div
         className={tw(
-          "pointer-events-none absolute inset-0 bg-[color-mix(in_oklab,#fff,#161616_var(--night-amount))] transition-[filter,background-color] duration-300",
+          "pointer-events-none absolute inset-0 bg-[color-mix(in_oklab,#fff,#161616_var(--night-amount))] bg-(image:--paper-grain) bg-size-[256px] transition-[filter,background-color] duration-300",
           "outline-1 -outline-offset-1",
           // White on a white desk, a tucked sheet needs its cut edge.
           covered

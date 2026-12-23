@@ -1,6 +1,7 @@
 import sideProjectsInkUrl from "@/assets/paper-plane/side-projects-ink.webp";
 import { DART_SHEET_LENGTH, DART_SHEET_WIDTH } from "@/lib/origami-plane";
 import { ARROWHEAD_INK_ANCHOR, PAPER_SIDES } from "@/lib/origami-plane-ink";
+import { drawPaperFibres } from "@/lib/paper-grain";
 
 import { getArrowheadUpperWingAffine } from "./plane-renderer-affine";
 import { loadPlaneBitmap } from "./plane-renderer-bakes";
@@ -41,20 +42,17 @@ const drawGraphPaperBase = (
   ctx.lineTo(34, DART_SHEET_LENGTH);
   ctx.stroke();
 
-  // Neutral subtle paper fibre specks (never yellow/brown).
-  let seed = 1_337_421;
-  const next = () => {
-    seed = (seed * 1_664_525 + 1_013_904_223) % 4_294_967_296;
-    return seed / 4_294_967_296;
-  };
-  for (let i = 0; i < 800; i += 1) {
-    const x = next() * DART_SHEET_WIDTH;
-    const y = next() * DART_SHEET_LENGTH;
-    const size = 0.3 + next() * 0.55;
-    ctx.fillStyle =
-      next() > 0.5 ? "rgba(148, 154, 164, 0.05)" : "rgba(255, 255, 255, 0.20)";
-    ctx.fillRect(x, y, size * 1.4, size);
-  }
+  drawPaperFibres(ctx, {
+    height: DART_SHEET_LENGTH,
+    // A little more than a card: the grid's lines hide some of it.
+    strength: 1.2,
+    width: DART_SHEET_WIDTH,
+  });
+
+  // The cut edge, half of it on the sheet: what shows of the paper's thickness.
+  ctx.strokeStyle = "rgba(74, 80, 94, 0.2)";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(0, 0, DART_SHEET_WIDTH, DART_SHEET_LENGTH);
 };
 
 /**
