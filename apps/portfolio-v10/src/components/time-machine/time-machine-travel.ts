@@ -17,7 +17,7 @@ import { createJourney, type Journey } from "./journey/journey";
 import { getJourneyLayer } from "./journey/layer";
 import { dropJourney, type JourneyMove, playJourney } from "./journey/play";
 import { BOARD_MS } from "./journey/script-opening";
-import { getRoomSpace } from "./room-space";
+import { loadRoomSpace } from "./room-space";
 import { syncDeskLight } from "./sync-desk-light";
 import { getShot } from "./time-machine-camera-shot";
 import { CAMERA_KEYS } from "./time-machine-constants";
@@ -76,6 +76,20 @@ const resume = (options: TravelOptions): JourneyMove | null => {
   }
   dropJourney(journeyRef, camera);
   return null;
+};
+
+/** Gives the slice and the floor the desk to show. */
+const showDeskPicture = (desk: HTMLElement, geometry: TimelineGeometry) => {
+  const picture = takeDeskPicture(desk, geometry);
+  if (picture) {
+    // Not in the click's own frame, busy enough: the camera sees neither
+    // before the car is through.
+    window.setTimeout(() => getJourneyLayer()?.setDeskPicture(picture), 60);
+    window.setTimeout(async () => {
+      const room = await loadRoomSpace();
+      room?.setDeskPicture(picture);
+    }, 120);
+  }
 };
 
 /**
@@ -143,20 +157,16 @@ export const startTravel = (options: TravelOptions): JourneyMove | null => {
     roomPose: isOpening ? pose : from,
   });
   dropDeskLean();
+  if (isOpening && canvasWindow.current) {
+    // With no car to drive as well: the floor mirrors the desk either way.
+    showDeskPicture(canvasWindow.current, geometry);
+  }
   if (!journey) {
     return null;
   }
   if (isOpening) {
     holdTimecarPicture();
     holdDeskStage();
-    const picture =
-      canvasWindow.current && takeDeskPicture(canvasWindow.current, geometry);
-    if (picture) {
-      // Not in the click's own frame, busy enough: the camera sees neither
-      // before the car is through.
-      window.setTimeout(() => getJourneyLayer()?.setDeskPicture(picture), 60);
-      window.setTimeout(() => getRoomSpace()?.setDeskPicture(picture), 120);
-    }
   } else {
     keepPicture();
   }

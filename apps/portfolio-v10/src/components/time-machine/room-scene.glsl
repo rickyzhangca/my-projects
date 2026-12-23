@@ -28,6 +28,8 @@ const float SURFACE = 1330.0;
 const float GRAIN = 397.0;
 const float STEEP = 0.25;
 const float FADE = 2300.0;
+// Places up a window that its reflection is drawn out from.
+const float RISES = 9.0;
 
 float hash(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
@@ -60,10 +62,13 @@ float sdRect(vec2 p, vec4 rect, float radius) {
   return sqrt(length(corner)) + min(max(q.x, q.y), 0.0) - radius;
 }
 
-// The windows' light at a point of their plane, seen through a floor rough
-// enough to blur it by `blur` world px.
-vec3 getPages(vec2 p, float blur) {
+// The windows' light at a point of their plane, seen through a surface rough
+// enough to blur it by `blur` world px across, and to draw it from as far as
+// `rise` above it.
+vec3 getPages(vec2 p, float blur, float rise) {
   float middle = floor((p.x - uRow.x) / uLayout.x + 1.0);
+  float apart = rise / RISES;
+  float soft = max(blur, apart);
   vec3 light = vec3(0.0);
   for (float side = -1.0; side < 1.5; side += 1.0) {
     float index = middle + side;
@@ -71,12 +76,29 @@ vec3 getPages(vec2 p, float blur) {
       continue;
     }
     vec4 rect = getRect(index);
-    vec2 inside = min(p - rect.xy, rect.xy + rect.zw - p);
-    vec2 cover = smoothstep(-blur, blur, inside);
-    float lod = log2(max(blur * float(textureSize(uPages, 0).x) / rect.z, 1.0));
-    vec2 uv = clamp((p - rect.xy) / rect.zw, 0.0, 1.0);
-    vec3 page = textureLod(uPages, vec3(uv, index), lod).rgb;
-    light += page * cover.x * cover.y * (index < 0.5 ? uPresentLight : 1.0);
+    float across = smoothstep(
+      -blur,
+      blur,
+      min(p.x - rect.x, rect.x + rect.z - p.x)
+    );
+    if (across <= 0.0) {
+      continue;
+    }
+    float lod = log2(max(max(blur, apart * 0.6) * float(textureSize(uPages, 0).x) / rect.z, 1.0));
+    vec3 page = vec3(0.0);
+    float sum = 0.0;
+    for (float tap = 0.0; tap < RISES; tap += 1.0) {
+      float weight = exp(-2.2 * tap / RISES);
+      float y = p.y - tap * apart;
+      vec2 uv = clamp((vec2(p.x, y) - rect.xy) / rect.zw, 0.0, 1.0);
+      page += textureLod(uPages, vec3(uv, index), lod).rgb * weight
+        * smoothstep(-soft, soft, min(y - rect.y, rect.y + rect.w - y));
+      sum += weight;
+      if (rise <= 0.0) {
+        break;
+      }
+    }
+    light += page / sum * across * (index < 0.5 ? uPresentLight : 1.0);
   }
   return light;
 }
@@ -112,14 +134,21 @@ vec3 getFloor(vec3 eye, vec3 ray, float floorY) {
   if (bounce.z < 0.0) {
     float travel = -point.z / bounce.z;
     vec2 hit = (point + bounce * travel).xy;
-    float blur = 10.0 + travel * mix(0.022, 0.17, mottle);
+    // Seen this low, a rough floor draws what it mirrors out towards the
+    // viewer and hardly across: colours stay apart, as lights on a wet road.
+    float blur = 8.0 + travel * mix(0.016, 0.065, mottle);
+    float rise = travel * mix(0.35, 0.75, mottle);
     float grazing = pow(1.0 - clamp(ray.y, 0.0, 1.0), 4.0);
-    light = getPages(hit, blur) * (0.035 + 0.27 * grazing) * mix(1.3, 0.62, mottle);
+    light = getPages(hit, blur, rise) * (0.11 + 0.92 * grazing) * mix(1.3, 0.62, mottle);
+    // As an eye used to the dark sees it: a night desk still shows its
+    // colours on the floor, and a white page does not glare.
+    float bright = dot(light, vec3(0.2126, 0.7152, 0.0722));
+    light = max(mix(vec3(bright), light, 1.3), 0.0) / (1.0 + 2.9 * bright);
   }
   // What the matte part scatters: a soft pool in front of each window.
   vec2 above = vec2(point.x, uRow.y + uRow.w * 0.6);
   float pool = exp(-point.z / 520.0) * smoothstep(0.0, 90.0, point.z);
-  light += getPages(above, 380.0) * pool * 0.03 * mix(0.7, 1.3, mottle) * (1.0 + 1.6 * slope.y);
+  light += getPages(above, 380.0, 0.0) * pool * 0.03 * mix(0.7, 1.3, mottle) * (1.0 + 1.6 * slope.y);
   light *= 1.0 - 0.38 * joints;
   return light * exp(-max(reach * length(ray) - uReach, 0.0) / FADE);
 }

@@ -52,7 +52,7 @@ vec3 getWindows(vec3 ray, float rough) {
     float travel = -point.z / out_.z;
     vec2 hit = (point + out_ * travel).xy;
     if (hit.y < getFloorY()) {
-      light += getPages(hit, 8.0 + travel * (0.04 + rough * 0.8)) * 0.95 * exp(-travel / 5200.0);
+      light += getPages(hit, 8.0 + travel * (0.04 + rough * 0.8), 0.0) * 0.95 * exp(-travel / 5200.0);
     }
   }
   return light;
