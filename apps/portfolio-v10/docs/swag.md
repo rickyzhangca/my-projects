@@ -1,6 +1,12 @@
 # Swag bag
 
-Read before changing the swag cover (`src/cards/swag-cover/`, `src/lib/swag/`). A new sticker follows `agents/skills/add-swag-item/SKILL.md`.
+Read before changing the swag cover (`src/cards/swag-cover/`, `src/lib/swag/`).
+
+## Adding a sticker
+
+1. Save the picture as WebP in `src/assets/swag/`, named with the next free number.
+2. Import it and append `{ src, label }`, plus an optional `caption`, to the last `src/assets/swag/swag-data-*.ts` file; start another file near 200 lines and spread it in `swag.ts`.
+3. Only if it may show through the bag's window (rules in `swag.ts`), add `isTextFree: true` and rebuild the previews: `node scripts/generate-swag-atlas.mjs` (see [baking.md](baking.md)).
 
 ## The bag
 

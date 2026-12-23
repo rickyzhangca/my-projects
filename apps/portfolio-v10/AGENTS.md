@@ -17,7 +17,7 @@ The documents record what was tried, measured and rejected, so that nobody pays 
 | The toy car: charge, departure, return, fire, steam | [docs/timecar.md](docs/timecar.md) |
 | The time machine and its archived versions | [docs/time-machine.md](docs/time-machine.md) |
 | ID-9 | [docs/id9.md](docs/id9.md) |
-| Swag bag | [docs/swag.md](docs/swag.md), and `agents/skills/add-swag-item/SKILL.md` to add a sticker |
+| Swag bag | [docs/swag.md](docs/swag.md), also to add a sticker |
 | Street map, `/toronto` | [docs/streetmap.md](docs/streetmap.md) |
 | Routes, articles, readers, SEO, fonts, deployment, the edge worker | [docs/site.md](docs/site.md) |
 | Any picture baked with Blender or a script | [docs/baking.md](docs/baking.md) |
