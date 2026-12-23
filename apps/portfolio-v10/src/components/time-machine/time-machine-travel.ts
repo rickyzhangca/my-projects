@@ -152,8 +152,10 @@ export const startTravel = (options: TravelOptions): JourneyMove | null => {
     const picture =
       canvasWindow.current && takeDeskPicture(canvasWindow.current, geometry);
     if (picture) {
-      getJourneyLayer()?.setDeskPicture(picture);
-      getRoomSpace()?.setDeskPicture(picture);
+      // Not in the click's own frame, busy enough: the camera sees neither
+      // before the car is through.
+      window.setTimeout(() => getJourneyLayer()?.setDeskPicture(picture), 60);
+      window.setTimeout(() => getRoomSpace()?.setDeskPicture(picture), 120);
     }
   } else {
     keepPicture();

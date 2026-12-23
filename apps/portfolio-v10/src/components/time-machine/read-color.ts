@@ -2,7 +2,10 @@ export type Rgb = readonly [number, number, number];
 
 /** Any CSS colour as red, green and blue, 0 to 1. */
 export const readColor = (color: string): Rgb => {
-  const context = new OffscreenCanvas(1, 1).getContext("2d");
+  // Kept off the GPU: reading back from it waits for everything it is doing.
+  const context = new OffscreenCanvas(1, 1).getContext("2d", {
+    willReadFrequently: true,
+  });
   if (!context) {
     return [1, 1, 1];
   }

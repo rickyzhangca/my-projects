@@ -1,3 +1,6 @@
+import { getLampConfig } from "@/components/lighting/desk-lamp";
+import { FALLOFF_STEPS, getRoomFalloff } from "@/lib/room-falloff";
+
 /**
  * What dims the desk are pictures lying on it: the lamp's room and the
  * charging car's shade. Each ends somewhere past the page, and is one even
@@ -11,8 +14,6 @@ export interface DeskCover {
   tone: readonly [number, number, number, number];
 }
 
-/** This far into its canvas the lamp's room no longer fades, canvas px. */
-const INSIDE = 32;
 const NONE: DeskCover = { box: [0, 0, 0, 0], tone: [0, 0, 0, 0] };
 
 let covers = { room: NONE, shade: NONE };
@@ -22,17 +23,23 @@ const getBox = (element: Element): DeskCover["box"] => {
   return [left, top, right, bottom];
 };
 
+/**
+ * Worked out from the lamp, not read from the canvas: that waited 40ms for
+ * the GPU, at the click that starts the trip. Past the pool the room is all
+ * one tone (desk-lamp-room-gradient.ts).
+ */
 const readRoom = (canvas: HTMLCanvasElement | null): DeskCover => {
-  const corner = canvas
-    ?.getContext("2d")
-    ?.getImageData(INSIDE, INSIDE, 1, 1).data;
   const box = canvas && getBox(canvas);
-  if (!(corner && box && box[2] > box[0])) {
+  if (!(box && box[2] > box[0])) {
     return NONE;
   }
-  const alpha = (corner[3] / 255) * Number(canvas.style.opacity || 1);
-  const [red, green, blue] = [0, 1, 2].map((at) => (corner[at] / 255) * alpha);
-  return { box, tone: [red, green, blue, alpha] };
+  const shown = Number(canvas.style.opacity || 1);
+  const [red, green, blue, alpha] =
+    getRoomFalloff(getLampConfig())[FALLOFF_STEPS];
+  return {
+    box,
+    tone: [red * shown, green * shown, blue * shown, alpha * shown],
+  };
 };
 
 /** Takes them in while `desk` lies flat and square on the screen. */
