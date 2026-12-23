@@ -126,7 +126,7 @@ test.describe("inside opened items", () => {
     const dock = mossWorld.getByRole("navigation", {
       name: "Fun projects dock",
     });
-    await dock.getByRole("button").last().click();
+    await dock.getByRole("button", { exact: true, name: "Slides" }).click();
     await page.mouse.move(0, 0);
     // The freeze passes at once while no video is on screen yet.
     await expect(mossWorld.locator("video")).toBeVisible();

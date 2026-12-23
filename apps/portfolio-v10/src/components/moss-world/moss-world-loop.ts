@@ -10,7 +10,11 @@ import {
 import { AMBIENT_FRAME_MS } from "./moss-cloud-cadence";
 import { resetDeskWindowStyle as resetDeskStyle } from "./moss-flight-style";
 import type { MossRenderFrameState } from "./moss-renderer-types";
-import { resizeMossScreenLayer, syncMossScreenLayer } from "./moss-screen-sync";
+import {
+  resizeMossScreenLayer,
+  syncMossScreenLayer,
+  syncMossStrip,
+} from "./moss-screen-sync";
 import {
   clamp,
   getViewportSize,
@@ -27,6 +31,7 @@ interface LoopOptions {
   night: boolean;
   refs: MossWorldRefs;
   setHudShown: Dispatch<SetStateAction<boolean>>;
+  setStripIndex: Dispatch<SetStateAction<number | null>>;
   syncVideoPlayback: () => boolean;
 }
 
@@ -37,6 +42,7 @@ export const useMossLoop = ({
   night,
   refs,
   setHudShown,
+  setStripIndex,
   syncVideoPlayback,
 }: LoopOptions) => {
   const captureForSweep = useCallback(() => {
@@ -135,6 +141,7 @@ export const useMossLoop = ({
     }
     advanceMossMotion(refs, reduced, dt, now, width, height);
     syncMossScreenLayer(refs, width, height, reduced);
+    syncMossStrip(refs, setStripIndex);
     const videoPlaying = syncVideoPlayback();
     const renderer = refs.rendererRef.current;
     const frame = renderer ? getFrameState() : null;

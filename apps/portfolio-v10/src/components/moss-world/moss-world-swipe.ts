@@ -7,7 +7,7 @@ import {
   getViewportSize,
   prefersReducedMotion,
 } from "./moss-world-environment";
-import { getMossSlideSource } from "./moss-world-media";
+import { getMossSlideSource, showMossMedia } from "./moss-world-media";
 import type { MossWorldRefs } from "./moss-world-refs";
 import { getMossSlide } from "./moss-world-still";
 
@@ -69,7 +69,7 @@ const showMedia = (
     return;
   }
   swipe.shown = [current, previous];
-  refs.rendererRef.current?.setActiveMedia(current, previous);
+  showMossMedia(refs, current, previous);
 };
 
 const settle = (refs: MossWorldRefs, dir: number, from: number) => {

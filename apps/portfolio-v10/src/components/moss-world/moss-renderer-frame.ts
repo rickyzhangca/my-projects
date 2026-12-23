@@ -7,15 +7,11 @@ import { MOSS_FLIGHT_EYE } from "./moss-flight-mode";
 import type { CloudTargets, SharedMossGpu } from "./moss-renderer-gpu-types";
 import { writeLens } from "./moss-renderer-lens";
 import type { SlideSlot } from "./moss-renderer-media";
-import type {
-  MossRenderFrameState,
-  MossSlideSource,
-} from "./moss-renderer-types";
+import type { MossRenderFrameState } from "./moss-renderer-types";
 import { FRAME, WAKE_GRID_H, WAKE_GRID_W } from "./moss-shaders";
 
 const EXPOSURE = 1.24;
 const SCREEN_BRIGHTNESS = 0.96;
-const SCREEN_GLOW = 0.22;
 const WIND_ANGLE_RAD = (24 * Math.PI) / 180;
 const WIND_DIR_X = Math.cos(WIND_ANGLE_RAD);
 const WIND_DIR_Y = Math.sin(WIND_ANGLE_RAD);
@@ -24,7 +20,6 @@ interface FrameOptions {
   cssHeight: number;
   cssWidth: number;
   curSlot: SlideSlot;
-  curSource: MossSlideSource | null;
   dpr: number;
   f: Float32Array;
   isVolumetricMode: boolean;
@@ -50,7 +45,6 @@ export const writeMossFrame = ({
   cssHeight,
   cssWidth,
   curSlot,
-  curSource,
   dpr,
   f,
   isVolumetricMode,
@@ -72,7 +66,6 @@ export const writeMossFrame = ({
     cssHeight,
     floor
   );
-  const glowColor = curSource?.glowColor ?? [0.42, 0.72, 1.0];
   const media = MOSS_MEDIA_BOX;
   const fitCur = fitCover(curSlot, MOSS_MEDIA_ASPECT);
   const fitPrev = fitCover(
@@ -139,10 +132,6 @@ export const writeMossFrame = ({
   f[FRAME.transition + 1] = tr ? tr.cloudRush : 0;
   f[FRAME.transition + 2] = tr ? tr.ascentZ : 0;
   f[FRAME.transition + 3] = reduced ? 0 : (tr?.ipadOffsetY ?? 0);
-  f[FRAME.glow] = glowColor[0];
-  f[FRAME.glow + 1] = glowColor[1];
-  f[FRAME.glow + 2] = glowColor[2];
-  f[FRAME.glow + 3] = curSlot.texture ? SCREEN_GLOW : 0.06;
   f[FRAME.slide] = fitCur[0];
   f[FRAME.slide + 1] = fitCur[1];
   f[FRAME.slide + 2] = fitPrev[0];

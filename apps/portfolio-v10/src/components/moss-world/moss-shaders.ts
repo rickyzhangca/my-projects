@@ -34,29 +34,28 @@ export const CLOUD_DETAIL_SIZE = 32;
 
 /** Float offsets into the 16-byte-aligned `Frame` uniform buffer. */
 export const FRAME = {
-  asciiGrid: 68,
+  asciiGrid: 64,
   cloudFlags: 16,
-  glow: 52,
   ipadBody: 36,
   ipadHalf: 32,
   ipadSprite: 40,
   ipadTilt: 44,
   ipadTransform: 28,
-  lens0Rect: 72,
-  lens0Style: 76,
-  lens1Rect: 80,
-  lens1Style: 84,
+  lens0Rect: 68,
+  lens0Style: 72,
+  lens1Rect: 76,
+  lens1Style: 80,
   pointerWorld: 20,
   ripple: 24,
   scaleTime: 4,
-  screenFlags: 60,
-  screenStyle: 64,
-  slide: 56,
+  screenFlags: 56,
+  screenStyle: 60,
+  slide: 52,
   transition: 48,
-  theme: 88,
+  theme: 84,
   viewportCam: 0,
   windDt: 12,
   worldSun: 8,
 } as const;
 
-export const FRAME_FLOATS = 92;
+export const FRAME_FLOATS = 88;

@@ -284,7 +284,9 @@ fn fs_main(in: VOut) -> @location(0) vec4f {
     curMedia.rgb,
     curMedia.a * mediaMask
   );
-  var screenColor = paged * frame.screenStyle.x;
+  // A white page glares in the night sky, so bright pixels dim there (white to
+  // about two thirds) while a dark page keeps its contrast.
+  let screenColor = paged * frame.screenStyle.x / (1.0 + 0.48 * frame.theme.x * luminance(paged));
 
   var surface = mix(chassisCol, screenColor, inScreen);
 

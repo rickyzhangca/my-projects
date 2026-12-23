@@ -127,7 +127,6 @@ export const createMossDraw = ({
       cssHeight: viewport.cssHeight,
       cssWidth: viewport.cssWidth,
       curSlot: screen.curSlot,
-      curSource: screen.curSource,
       dpr: viewport.dpr,
       f,
       isVolumetricMode,

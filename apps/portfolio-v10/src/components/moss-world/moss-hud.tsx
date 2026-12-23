@@ -38,6 +38,9 @@ export interface MossHudProps {
   projects: readonly MossProject[];
   /** The layer placed over the iPad screen each frame (`getMossScreenPlacement`). */
   screenRef?: Ref<HTMLDivElement>;
+  /** The project the strip under the screenshot names (`getMossStrip`). */
+  stripIndex: number;
+  stripRef?: Ref<HTMLDivElement>;
   /** Hidden while the enter/exit transition runs so text never smears. */
   uiVisible?: boolean;
 }
@@ -58,6 +61,8 @@ export const MossHud = ({
   onSelectProject,
   projects,
   screenRef,
+  stripIndex,
+  stripRef,
   uiVisible = true,
 }: MossHudProps) => {
   const handleBackHoverOn = useCallback(() => {
@@ -125,9 +130,10 @@ export const MossHud = ({
           ref={hudCardRef}
         >
           <MossScreenInfo
-            activeIndex={activeIndex}
+            index={stripIndex}
             onNextSlide={onNextSlide}
             projects={projects}
+            ref={stripRef}
           />
         </aside>
       </div>

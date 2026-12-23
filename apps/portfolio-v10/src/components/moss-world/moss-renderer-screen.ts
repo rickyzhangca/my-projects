@@ -52,9 +52,6 @@ export const createMossScreen = (
     get prevSlot() {
       return prevSlot;
     },
-    get curSource() {
-      return curSource;
-    },
     destroy: () => {
       curSlot.texture?.destroy();
       prevSlot.texture?.destroy();

@@ -71,8 +71,8 @@ it("warms one still, idles one more, and holds the GPU screen until the selected
   };
   const first = mossProjects[0].slides[0].src;
   const second = mossProjects[1].slides[0].src;
-  const [slides] = mossProjects[9].slides;
-  if (slides.kind !== "video" || !slides.poster) {
+  const slides = mossProjects.find(({ id }) => id === "slides")?.slides[0];
+  if (slides?.kind !== "video" || !slides.poster) {
     throw new Error("The Slides project needs a video poster");
   }
 

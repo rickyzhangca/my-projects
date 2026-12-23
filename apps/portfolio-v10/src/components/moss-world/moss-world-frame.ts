@@ -1,3 +1,5 @@
+import { useCallback } from "react";
+
 import { getGlassSwellPx } from "@/lib/glass-tokens";
 
 import { getFlightLens } from "./moss-flight-lens";
@@ -32,7 +34,7 @@ const measureLens = (
 };
 
 /** Lens 0 is the dock's frosted glass, lens 1 the Close button's clear one. */
-export const measureGlassLenses = (refs: MossWorldRefs) => {
+const measureGlassLenses = (refs: MossWorldRefs) => {
   if (
     refs.transitionPhaseRef.current !== "open" &&
     refs.glassLensesRef.current[1] !== null
@@ -48,7 +50,7 @@ export const measureGlassLenses = (refs: MossWorldRefs) => {
   ];
 };
 
-export const getMossFrameState = (
+const getMossFrameState = (
   refs: MossWorldRefs,
   includeLenses = refs.deskHiddenRef.current
 ): MossRenderFrameState => {
@@ -130,3 +132,11 @@ export const getMossFrameState = (
     transition: tr,
   };
 };
+
+export const useMossFrame = (refs: MossWorldRefs) => ({
+  getFrameState: useCallback(
+    (includeLenses?: boolean) => getMossFrameState(refs, includeLenses),
+    [refs]
+  ),
+  measureGlassLenses: useCallback(() => measureGlassLenses(refs), [refs]),
+});

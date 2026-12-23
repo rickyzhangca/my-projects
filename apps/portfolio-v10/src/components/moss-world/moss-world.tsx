@@ -1,16 +1,12 @@
 import { useAtomValue } from "jotai";
-import { useCallback, useState } from "react";
+import { useState } from "react";
 
 import { lightingModeAtom } from "@/context/atoms";
 import { clampStationIndex, MOSS_STATION_COUNT } from "@/lib/moss-project";
 import { mossProjects } from "@/scenes/data/moss-projects";
 
-import type { MossRenderFrameState } from "./moss-renderer";
 import { useMossControls, usePauseDeskLamp } from "./moss-world-controls";
-import {
-  getMossFrameState,
-  measureGlassLenses as measureMossGlassLenses,
-} from "./moss-world-frame";
+import { useMossFrame } from "./moss-world-frame";
 import { useMossInput } from "./moss-world-input";
 import { useMossKeyboard } from "./moss-world-keyboard";
 import { useMossLoop } from "./moss-world-loop";
@@ -45,6 +41,8 @@ export const MossWorld = ({
   const [isDragging, setIsDragging] = useState(false);
   const [tapPulse, setTapPulse] = useState(0);
   const [hudShown, setHudShown] = useState(deskHidden);
+  // The project the strip names; null until a picture is on the screen.
+  const [stripIndex, setStripIndex] = useState<number | null>(null);
   const night = useAtomValue(lightingModeAtom) === "nocturne";
   const refs = useMossWorldRefs(
     {
@@ -63,16 +61,7 @@ export const MossWorld = ({
 
   const { pushActiveMedia, syncVideoPlayback } = useMossMedia(refs);
 
-  const measureGlassLenses = useCallback(
-    () => measureMossGlassLenses(refs),
-    [refs]
-  );
-
-  const getFrameState = useCallback(
-    (includeLenses = refs.deskHiddenRef.current): MossRenderFrameState =>
-      getMossFrameState(refs, includeLenses),
-    [refs]
-  );
+  const { getFrameState, measureGlassLenses } = useMossFrame(refs);
 
   const {
     captureForSweep,
@@ -87,6 +76,7 @@ export const MossWorld = ({
     night,
     refs,
     setHudShown,
+    setStripIndex,
     syncVideoPlayback,
   });
 
@@ -191,6 +181,8 @@ export const MossWorld = ({
       screenRef={refs.screenRef}
       slideIndices={slideIndices}
       stageRef={refs.stageRef}
+      stripIndex={stripIndex ?? activeIndex}
+      stripRef={refs.stripRef}
       tapPulse={tapPulse}
     />
   );

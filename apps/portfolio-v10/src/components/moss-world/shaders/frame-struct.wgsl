@@ -12,7 +12,6 @@ export struct Frame {
   ipadSprite: vec4f,       // spriteHalf.xy, parallaxX, parallaxY
   ipadTilt: vec4f,         // tiltX, tiltY, ipadScale, ipadOpacity
   transition: vec4f,       // skyProgress, cloudRush, ascentZ, unused
-  glow: vec4f,             // glowColor.rgb, glowStrength
   slide: vec4f,            // fitCur.xy, fitPrev.xy
   screenFlags: vec4f,      // hasCur, hasPrev, slideMix, slideDir
   screenStyle: vec4f,      // screenBrightness, wakeW, wakeH, ipadTexReady

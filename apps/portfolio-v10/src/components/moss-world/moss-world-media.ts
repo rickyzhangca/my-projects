@@ -1,7 +1,6 @@
 import { useCallback } from "react";
 
 import type { MossProjectSlide } from "@/lib/moss-project";
-import { mossProjects } from "@/scenes/data/moss-projects";
 
 import type { MossSlideSource } from "./moss-renderer-types";
 import { prefersReducedMotion } from "./moss-world-environment";
@@ -50,13 +49,26 @@ export const getMossSlideSource = (
 ): MossSlideSource => {
   const still = getMossStill(slide);
   return {
-    glowColor: mossProjects[projectIndex].glowColor,
     image: (still && refs.imageCacheRef.current.get(still)) || null,
+    project: projectIndex,
     video:
       slide.kind === "video"
         ? (refs.videoCacheRef.current.get(slide.src) ?? null)
         : null,
   };
+};
+
+/** Puts a slide on the screen, and the one it pages away from beside it. */
+export const showMossMedia = (
+  refs: MossWorldRefs,
+  current: MossSlideSource,
+  previous: MossSlideSource | null
+) => {
+  refs.screenProjectsRef.current = [
+    current.project,
+    previous?.project ?? current.project,
+  ];
+  refs.rendererRef.current?.setActiveMedia(current, previous);
 };
 
 export const useMossMedia = (refs: MossWorldRefs) => {
@@ -76,7 +88,7 @@ export const useMossMedia = (refs: MossWorldRefs) => {
     if (!(source.image || playable)) {
       // Keep the last screen until the selected slide can actually be drawn.
       if (!presented) {
-        renderer.setActiveMedia(source, null);
+        showMossMedia(refs, source, null);
       }
       return;
     }
@@ -97,7 +109,7 @@ export const useMossMedia = (refs: MossWorldRefs) => {
       refs.slideAnimStartRef.current = animate ? performance.now() : null;
     }
     refs.presentedSlideRef.current = { slide, source };
-    renderer.setActiveMedia(source, refs.previousSlideSourceRef.current);
+    showMossMedia(refs, source, refs.previousSlideSourceRef.current);
   }, [refs]);
 
   const syncVideoPlayback = useCallback((): boolean => {

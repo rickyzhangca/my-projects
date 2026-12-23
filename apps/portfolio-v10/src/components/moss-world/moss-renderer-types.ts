@@ -3,8 +3,9 @@ import type { MossCamera, MossIpadScreenHit } from "@/lib/moss-floor";
 export type MossRenderMode = "ascii" | "flow";
 
 export interface MossSlideSource {
-  glowColor: readonly [number, number, number];
   image?: ImageBitmap | HTMLImageElement | null;
+  /** The station the slide belongs to. */
+  project: number;
   video?: HTMLVideoElement | null;
 }
 

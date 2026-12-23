@@ -127,8 +127,12 @@ const createRefs = (
     slideFromRef: ref(0),
     slideIndicesRef: ref<number[]>(mossProjects.map(() => 0)),
     slideMixRef: ref(1),
+    /** The projects whose pictures are on the screen: shown, and paged from. */
+    screenProjectsRef: ref<readonly [number, number] | null>(null),
     screenRef: ref<HTMLDivElement | null>(null),
     stageRef: ref<HTMLDivElement | null>(null),
+    stripIndexRef: ref<number | null>(null),
+    stripRef: ref<HTMLDivElement | null>(null),
     swipeRef: ref<MossSwipeState>({
       active: false,
       lastMs: 0,

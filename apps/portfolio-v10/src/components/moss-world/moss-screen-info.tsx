@@ -1,6 +1,6 @@
 import NumberFlow, { type Format } from "@number-flow/react";
 import { ArrowUpRightIcon } from "@phosphor-icons/react";
-import type { MouseEvent } from "react";
+import type { MouseEvent, Ref } from "react";
 
 import { trackProjectLink } from "@/lib/analytics";
 import type { MossProject } from "@/lib/moss-project";
@@ -9,9 +9,10 @@ import { MOSS_INFO_HEIGHT_PX, MOSS_INFO_STRIP } from "@/lib/moss-screen-layout";
 import { restPx } from "./moss-rest-px";
 
 interface MossScreenInfoProps {
-  activeIndex: number;
+  index: number;
   onNextSlide: () => void;
   projects: readonly MossProject[];
+  ref?: Ref<HTMLDivElement>;
 }
 
 const BODY = {
@@ -32,14 +33,17 @@ const trackTitleClick = (event: MouseEvent<HTMLAnchorElement>) =>
  * the strip with the same space on every side.
  */
 export const MossScreenInfo = ({
-  activeIndex,
+  index,
   onNextSlide,
   projects,
+  ref,
 }: MossScreenInfoProps) => {
-  const project = projects[activeIndex] ?? projects[0];
+  const project = projects[index] ?? projects[0];
   return (
     <div
       className="absolute inset-x-0 bottom-0 flex items-center"
+      data-moss-strip=""
+      ref={ref}
       style={{
         columnGap: restPx(24),
         height: MOSS_INFO_STRIP,

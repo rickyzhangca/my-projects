@@ -47,38 +47,6 @@ export const mossProjectsA: readonly MossProject[] = [
     year: 2026,
   },
   {
-    glowColor: [0.92, 0.58, 0.22],
-    icon: fprintsIcon,
-    id: "fprints",
-    slides: [
-      {
-        kind: "image",
-        label: "Factorio blueprint directory",
-        src: fprintsContent,
-      },
-    ],
-    summary: "A community site for sharing Factorio blueprints.",
-    title: "Fprints",
-    url: "https://fprints.xyz",
-    year: 2024,
-  },
-  {
-    glowColor: [0.48, 0.62, 0.95],
-    icon: appleIcon,
-    id: "apple-summary-slides",
-    slides: [
-      {
-        kind: "image",
-        label: "2019–2025 Bento archive",
-        src: summarySlidesContent,
-      },
-    ],
-    summary: "Apple's Bento-style keynote summary slides, 2019 to today.",
-    title: "Apple summary slides",
-    url: "https://apple-summary-slides.vercel.app/",
-    year: 2022,
-  },
-  {
     glowColor: [0.35, 0.78, 0.62],
     icon: svgoIcon,
     id: "svgoui",
@@ -95,6 +63,22 @@ export const mossProjectsA: readonly MossProject[] = [
     year: 2025,
   },
   {
+    glowColor: [0.92, 0.58, 0.22],
+    icon: fprintsIcon,
+    id: "fprints",
+    slides: [
+      {
+        kind: "image",
+        label: "Factorio blueprint directory",
+        src: fprintsContent,
+      },
+    ],
+    summary: "A community site for sharing Factorio blueprints.",
+    title: "Fprints",
+    url: "https://fprints.xyz",
+    year: 2024,
+  },
+  {
     glowColor: [0.52, 0.85, 0.38],
     icon: kiwiIcon,
     id: "fig-kiwi-toolbox",
@@ -109,5 +93,21 @@ export const mossProjectsA: readonly MossProject[] = [
     title: "fig-kiwi-toolbox",
     url: "https://fig-kiwi.rickyzhang.me/",
     year: 2023,
+  },
+  {
+    glowColor: [0.48, 0.62, 0.95],
+    icon: appleIcon,
+    id: "apple-summary-slides",
+    slides: [
+      {
+        kind: "image",
+        label: "2019–2025 Bento archive",
+        src: summarySlidesContent,
+      },
+    ],
+    summary: "Apple's Bento-style keynote summary slides, 2019 to today.",
+    title: "Apple summary slides",
+    url: "https://apple-summary-slides.rickyzhang.me/",
+    year: 2022,
   },
 ];

@@ -44,22 +44,6 @@ export const mossProjectsB: readonly MossProject[] = [
     year: 2022,
   },
   {
-    glowColor: [0.42, 0.72, 0.88],
-    icon: mirrorIcon,
-    id: "mirror-actual-size",
-    slides: [
-      {
-        kind: "image",
-        label: "Actual size wrapper",
-        src: afterMirrorContent,
-      },
-    ],
-    summary: "Previews Figma frames at true size in Figma Mirror.",
-    title: "Mirror Actual Size",
-    url: "https://www.figma.com/community/plugin/989887108667938748/mirror-actual-size",
-    year: 2021,
-  },
-  {
     glowColor: [0.88, 0.48, 0.36],
     icon: slidesIcon,
     id: "slides",
@@ -74,6 +58,22 @@ export const mossProjectsB: readonly MossProject[] = [
     summary: "Forward and back deck interactions across Figma frames.",
     title: "Slides",
     url: "https://www.figma.com/community/plugin/1050766825375940133/slides",
+    year: 2021,
+  },
+  {
+    glowColor: [0.42, 0.72, 0.88],
+    icon: mirrorIcon,
+    id: "mirror-actual-size",
+    slides: [
+      {
+        kind: "image",
+        label: "Actual size wrapper",
+        src: afterMirrorContent,
+      },
+    ],
+    summary: "Previews Figma frames at true size in Figma Mirror.",
+    title: "Mirror Actual Size",
+    url: "https://www.figma.com/community/plugin/989887108667938748/mirror-actual-size",
     year: 2021,
   },
 ];
