@@ -51,9 +51,7 @@ describe("modal accessibility", () => {
       await waitFor(() => expect(document.activeElement).toBe(viewport));
       expect(screen.queryByRole("button", { name: "Background" })).toBeNull();
       if (name === "Resume") {
-        expect(
-          screen.getByText("Senior Design Engineer, Design System")
-        ).toBeTruthy();
+        expect(screen.getByText("Senior Design Engineer")).toBeTruthy();
         expect(screen.getByText("Design")).toBeTruthy();
         expect(screen.getByText("Dev tools")).toBeTruthy();
       }
