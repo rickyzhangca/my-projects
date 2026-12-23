@@ -1,4 +1,4 @@
-import type { WaveStyle } from "@/components/liquid-glass/glass-wave-model";
+import type { WaveStyle } from "@my-projects/liquid-glass/glass-wave-model";
 
 import { isNightTheme, paletteFor } from "./moss-sweep-shared";
 import type { MossSweepDirection } from "./moss-sweep-types";

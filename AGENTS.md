@@ -52,7 +52,7 @@ Run from the repository root unless noted.
 - Vite+ reads `lint` and `fmt` only from the root `vite.config.ts`. Each app's rules are overrides scoped to its folder there; an app's own `vite.config.ts` holds only Vite, Vitest and framework setup. Do not add `lint` or `fmt` blocks, `.oxlintrc*`, `.oxfmtrc*`, Biome, ESLint or Prettier config to an app.
 - Every app gets the same rules: the ultracite presets (core, react, vitest, playwright) and the shared rules in the root `vite.config.ts`. Each app's `lint-baseline.mjs` lists the rules it does not meet yet: shrink it only together with the fixes; never grow it to make a change pass.
 - `max-lines` caps every linted file at 200 lines, every line counted (blank lines and comments too). Split a file by responsibility when it grows past that; do not pack statements, suppress the rule or raise the limit.
-- Liquid Glass UI is forked in `packages/liquid-glass`: change it there, as its README says (marked `FORK:`, new looks as options, no reformatting), not in an app. Its `src/` is neither linted nor formatted, so upstream still merges. `portfolio-v10` still has its own vendored copy, also neither linted nor formatted: its `AGENTS.md` lists the changes to it.
+- Liquid Glass UI is forked in `packages/liquid-glass`: change it there, as its README says (marked `FORK:`, new looks as options, no reformatting), not in an app. Its `src/` is neither linted nor formatted, so upstream still merges.
 - Suppress a rule only on the line that needs it, with a reason: `// oxlint-disable-next-line <rule> -- <reason>`.
 
 ## TypeScript

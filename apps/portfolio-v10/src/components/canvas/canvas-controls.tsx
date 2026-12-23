@@ -1,3 +1,9 @@
+import { GlassButton } from "@my-projects/liquid-glass/glass-button";
+import {
+  GlassPopover,
+  GlassPopoverContent,
+  type GlassPopoverProps,
+} from "@my-projects/liquid-glass/glass-popover";
 import { LampIcon } from "@phosphor-icons/react";
 import { useAtom, useAtomValue } from "jotai";
 import {
@@ -10,12 +16,6 @@ import {
 } from "react";
 
 import { isDeskLampSupported } from "@/components/lighting/desk-lamp-support";
-import { GlassButton } from "@/components/liquid-glass/glass-button";
-import {
-  GlassPopover,
-  GlassPopoverContent,
-  type GlassPopoverProps,
-} from "@/components/liquid-glass/glass-popover";
 import { colorSchemeAtom, lightingModeAtom } from "@/context/atoms";
 import { useCanvasSession } from "@/context/canvas-session";
 import { resolveLightingMode } from "@/hooks/use-color-scheme";

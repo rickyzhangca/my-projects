@@ -18,7 +18,7 @@ import {
 } from "./article-language-links";
 
 const GlassLayer = lazy(() =>
-  import("@/components/liquid-glass/glass-layer").then((module) => ({
+  import("@my-projects/liquid-glass/glass-layer").then((module) => ({
     default: module.GlassLayer,
   }))
 );

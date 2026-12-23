@@ -1,5 +1,5 @@
-import type { Palette, RGB } from "@/components/liquid-glass/glass-wave-model";
-import { WaveRenderer } from "@/components/liquid-glass/glass-wave-renderer";
+import type { Palette, RGB } from "@my-projects/liquid-glass/glass-wave-model";
+import { WaveRenderer } from "@my-projects/liquid-glass/glass-wave-renderer";
 
 import type { MossSweepDirection } from "./moss-sweep-types";
 

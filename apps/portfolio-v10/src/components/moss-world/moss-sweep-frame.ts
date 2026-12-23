@@ -5,11 +5,11 @@ import {
   type Rect,
   rimLumps,
   type WaveStyle,
-} from "@/components/liquid-glass/glass-wave-model";
+} from "@my-projects/liquid-glass/glass-wave-model";
 import type {
   DotBuffer,
   WaveRenderer,
-} from "@/components/liquid-glass/glass-wave-renderer";
+} from "@my-projects/liquid-glass/glass-wave-renderer";
 
 import { LIVE_RELEASE_PT } from "./moss-sweep-shared";
 

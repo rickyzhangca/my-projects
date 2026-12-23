@@ -1,3 +1,4 @@
+import { GlassLens } from "@my-projects/liquid-glass/glass-lens";
 import {
   SegmentedControl,
   SegmentedControlItem,
@@ -10,7 +11,6 @@ import {
   useState,
 } from "react";
 
-import { GlassLens } from "@/components/liquid-glass/glass-lens";
 import { colorSchemeAtom, lightingModeAtom } from "@/context/atoms";
 import { resolveLightingMode } from "@/hooks/use-color-scheme";
 import type { ColorScheme } from "@/lib/color-scheme";

@@ -1,4 +1,4 @@
-import type { Front } from "@/components/liquid-glass/glass-wave-model";
+import type { Front } from "@my-projects/liquid-glass/glass-wave-model";
 
 import { CLIP_SEGMENTS } from "./moss-sweep-shared";
 import type { MossWaveMaskMode } from "./moss-sweep-types";

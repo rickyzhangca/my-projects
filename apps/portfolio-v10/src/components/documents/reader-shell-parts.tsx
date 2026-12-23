@@ -1,5 +1,6 @@
 import { Dialog } from "@base-ui/react/dialog";
 import { ScrollArea } from "@base-ui/react/scroll-area";
+import { GlassButton } from "@my-projects/liquid-glass/glass-button";
 import { ArrowLeftIcon } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import type {
@@ -10,7 +11,6 @@ import type {
   RefObject,
 } from "react";
 
-import { GlassButton } from "@/components/liquid-glass/glass-button";
 import { SPRING_PRESETS } from "@/lib/animation";
 import { tw } from "@/lib/utils";
 

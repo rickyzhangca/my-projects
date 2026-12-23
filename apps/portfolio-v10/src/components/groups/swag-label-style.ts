@@ -1,4 +1,4 @@
-import type { GlassOptics } from "@/components/liquid-glass/glass-layer";
+import type { GlassOptics } from "@my-projects/liquid-glass/glass-layer";
 
 // Heavy frost smears the bent image into stripes. The rim mirrors nothing:
 // its delayed surroundings snapshot would trail a tooltip following the pointer.

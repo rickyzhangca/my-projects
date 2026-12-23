@@ -1,3 +1,4 @@
+import { GlassButton } from "@my-projects/liquid-glass/glass-button";
 import { FileIcon } from "@phosphor-icons/react";
 import { useCallback } from "react";
 
@@ -8,7 +9,6 @@ import {
   READER_ACTION_BUTTON_CLASS,
   READER_GLASS_MATERIAL,
 } from "@/components/documents/reader-toolbar";
-import { GlassButton } from "@/components/liquid-glass/glass-button";
 import { useCanvasEnvironment } from "@/context/canvas-layout";
 import { AnalyticsEvents, track } from "@/lib/analytics";
 import { SPRING_PRESETS } from "@/lib/animation";

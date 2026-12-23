@@ -4,8 +4,8 @@ import {
   lightStyle,
   makeParticles,
   newFront,
-} from "@/components/liquid-glass/glass-wave-model";
-import type { DotBuffer } from "@/components/liquid-glass/glass-wave-renderer";
+} from "@my-projects/liquid-glass/glass-wave-model";
+import type { DotBuffer } from "@my-projects/liquid-glass/glass-wave-renderer";
 
 import {
   clamp,

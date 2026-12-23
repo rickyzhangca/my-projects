@@ -1,11 +1,10 @@
-import { useEffect, useRef } from "react";
-
 import {
   DESIGN_HEIGHT,
   type GlassView,
   getGlassEngine,
-} from "@/components/liquid-glass/engine";
-import { GlassStyles } from "@/components/liquid-glass/glass-layer";
+} from "@my-projects/liquid-glass/engine";
+import { GlassStyles } from "@my-projects/liquid-glass/glass-layer";
+import { useEffect, useRef } from "react";
 
 import {
   BUTTON_PX,

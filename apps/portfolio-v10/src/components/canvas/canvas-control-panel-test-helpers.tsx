@@ -1,11 +1,11 @@
+import {
+  GlassPopover,
+  GlassPopoverContent,
+} from "@my-projects/liquid-glass/glass-popover";
 import { render, screen } from "@testing-library/react";
 import { createStore, Provider } from "jotai";
 import type { ReactNode } from "react";
 
-import {
-  GlassPopover,
-  GlassPopoverContent,
-} from "@/components/liquid-glass/glass-popover";
 import { lightingModeAtom } from "@/context/atoms";
 
 import { CanvasControlPanel } from "./canvas-control-panel";

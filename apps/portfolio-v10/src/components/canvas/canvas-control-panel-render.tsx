@@ -1,7 +1,7 @@
+import { Switch } from "@my-projects/liquid-glass/controls/Switch";
 import { useAtom } from "jotai";
 import { useCallback } from "react";
 
-import { Switch } from "@/components/liquid-glass/controls/Switch";
 import { renderOverlaysAtom, renderPassAtom } from "@/context/atoms";
 import {
   hasRenderOverlay,

@@ -22,9 +22,9 @@ import { TIMELINE, WINDOW_COUNT } from "./time-machine-constants";
 const SCALE_PATTERN = /scale\(([\d.]+)\)/u;
 
 vi.mock("@/components/lighting/desk-lamp", () => ({ pauseLamp: vi.fn() }));
-vi.mock("@/components/liquid-glass/engine", async (importOriginal) => {
+vi.mock("@my-projects/liquid-glass/engine", async (importOriginal) => {
   const original =
-    await importOriginal<typeof import("@/components/liquid-glass/engine")>();
+    await importOriginal<typeof import("@my-projects/liquid-glass/engine")>();
   return { ...original, getGlassEngine: () => null };
 });
 

@@ -23,7 +23,6 @@ export default defineConfig({
         "src/context/atoms.ts",
         "src/components/ui/**",
         // Vendored verbatim from Liquid Glass UI; never edited here.
-        "src/components/liquid-glass/**",
         "src/cards/about/**",
         "src/cards/cover/**",
         "src/cards/email/**",

@@ -1,7 +1,7 @@
+import { RangeSlider } from "@my-projects/liquid-glass/controls/RangeSlider";
 import NumberFlow, { type Format } from "@number-flow/react";
 import { useCallback, useMemo, useRef, useState } from "react";
 
-import { RangeSlider } from "@/components/liquid-glass/controls/RangeSlider";
 import type { KelvinScaleStop } from "@/lib/color-temperature";
 
 interface CanvasControlSliderProps {

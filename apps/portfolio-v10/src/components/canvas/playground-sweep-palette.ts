@@ -1,4 +1,4 @@
-import type { Palette, RGB } from "@/components/liquid-glass/glass-wave-model";
+import type { Palette, RGB } from "@my-projects/liquid-glass/glass-wave-model";
 
 /** The wave's colours by rig, read as Sweep reads four: deep, vivid, light, pale. */
 export const NIGHT_COLORS = [

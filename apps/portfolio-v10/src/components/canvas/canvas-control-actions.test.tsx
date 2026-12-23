@@ -1,11 +1,10 @@
-import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vite-plus/test";
-
 import {
   GlassPopover,
   GlassPopoverContent,
   GlassPopoverTrigger,
-} from "@/components/liquid-glass/glass-popover";
+} from "@my-projects/liquid-glass/glass-popover";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vite-plus/test";
 
 import { CanvasControlActions } from "./canvas-control-actions";
 

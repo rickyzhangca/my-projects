@@ -5,11 +5,11 @@ import {
   type Rect,
   type Spot,
   type WaveStyle,
-} from "@/components/liquid-glass/glass-wave-model";
+} from "@my-projects/liquid-glass/glass-wave-model";
 import {
   type DotBuffer,
   WaveRenderer,
-} from "@/components/liquid-glass/glass-wave-renderer";
+} from "@my-projects/liquid-glass/glass-wave-renderer";
 
 /**
  * One canvas and WebGL2 context for every wave: a browser keeps only a few

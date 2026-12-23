@@ -1,3 +1,7 @@
+import {
+  GlassButtonGroup,
+  GlassButtonGroupItem,
+} from "@my-projects/liquid-glass/glass-button-group";
 import { Link } from "react-router";
 
 import {
@@ -5,10 +9,6 @@ import {
   READER_BUTTON_GROUP_ITEM_CLASS,
   READER_GLASS_MATERIAL,
 } from "@/components/documents/reader-toolbar";
-import {
-  GlassButtonGroup,
-  GlassButtonGroupItem,
-} from "@/components/liquid-glass/glass-button-group";
 import { tw } from "@/lib/utils";
 
 import {

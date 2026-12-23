@@ -1,4 +1,4 @@
-import { drawDom } from "@/components/liquid-glass/dom-snapshot";
+import { drawDom } from "@my-projects/liquid-glass/dom-snapshot";
 
 import { isNightTheme, MAX_CAPTURE_DPR } from "./moss-sweep-shared";
 import type { CaptureDeskSnapshotOptions } from "./moss-sweep-types";

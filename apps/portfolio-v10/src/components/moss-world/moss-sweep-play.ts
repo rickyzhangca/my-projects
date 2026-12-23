@@ -1,4 +1,4 @@
-import { waveFront } from "@/components/liquid-glass/glass-wave-model";
+import { waveFront } from "@my-projects/liquid-glass/glass-wave-model";
 
 import { buildWaveClipPath } from "./moss-sweep-clip";
 import { renderSweepFrame } from "./moss-sweep-frame";

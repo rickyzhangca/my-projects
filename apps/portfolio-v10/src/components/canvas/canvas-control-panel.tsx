@@ -1,6 +1,6 @@
+import { GlassTabs } from "@my-projects/liquid-glass/glass-tabs";
 import { useAtom, useAtomValue } from "jotai";
 
-import { GlassTabs } from "@/components/liquid-glass/glass-tabs";
 import { lightingModeAtom, playgroundTabAtom } from "@/context/atoms";
 
 import { LightingPanel } from "./canvas-control-panel-lighting";
@@ -18,6 +18,11 @@ const PANEL_TABS = "[&_[role=radio]]:!font-medium dark:!bg-black/50";
  * white pill. The lens lands on the pill as it shows over the well (a local
  * change in `glass-lens.tsx`).
  */
+const PANEL_TAB_LABELS = {
+  rest: "text-foreground1/50 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white",
+  selected:
+    "text-neutral-900 dark:text-white [[data-glass-traveling]_&]:text-foreground1/50 dark:[[data-glass-traveling]_&]:text-neutral-400",
+};
 const PANEL_TAB_HIGHLIGHT =
   "bg-white dark:bg-white/[0.16] dark:shadow-[0_1px_3px_rgb(0_0_0/0.3),inset_0_0.5px_0_rgb(255_255_255/0.22)]";
 
@@ -50,6 +55,7 @@ export const CanvasControlPanel = () => {
           aria-label="Playground"
           className={PANEL_TABS}
           highlightClassName={PANEL_TAB_HIGHLIGHT}
+          labelClassNames={PANEL_TAB_LABELS}
           onValueChange={setTab}
           options={TAB_OPTIONS}
           size="sm"

@@ -1,8 +1,8 @@
 import type {
   Rect,
   WaveStyle,
-} from "@/components/liquid-glass/glass-wave-model";
-import type { WaveRenderer } from "@/components/liquid-glass/glass-wave-renderer";
+} from "@my-projects/liquid-glass/glass-wave-model";
+import type { WaveRenderer } from "@my-projects/liquid-glass/glass-wave-renderer";
 
 import {
   clamp,

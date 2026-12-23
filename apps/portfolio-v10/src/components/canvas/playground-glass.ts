@@ -4,7 +4,7 @@ import {
   MORPH_GLOW,
   MORPH_GLOW_SMALL,
   QUICK,
-} from "@/components/liquid-glass/engine";
+} from "@my-projects/liquid-glass/engine";
 
 /**
  * The playground is the kit's only morphing popover, and the kit has no

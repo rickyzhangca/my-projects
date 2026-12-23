@@ -1,12 +1,11 @@
-import { describe, expect, it } from "vite-plus/test";
-
 import {
   GLOW,
   GLOW_SMALL,
   MORPH_GLOW,
   MORPH_GLOW_SMALL,
   QUICK,
-} from "@/components/liquid-glass/engine";
+} from "@my-projects/liquid-glass/engine";
+import { describe, expect, it } from "vite-plus/test";
 
 import { setGlassNight } from "./playground-glass";
 

@@ -1,3 +1,4 @@
+import { GlassButton } from "@my-projects/liquid-glass/glass-button";
 import { ArrowLeftIcon } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import {
@@ -12,7 +13,6 @@ import {
   READER_BACK_BUTTON_CLASS,
   READER_GLASS_MATERIAL,
 } from "@/components/documents/reader-toolbar";
-import { GlassButton } from "@/components/liquid-glass/glass-button";
 import { whenPageIdle } from "@/hooks/page-idle";
 import { tw } from "@/lib/utils";
 

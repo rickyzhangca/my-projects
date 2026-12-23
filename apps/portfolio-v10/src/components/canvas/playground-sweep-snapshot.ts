@@ -1,5 +1,6 @@
+import { drawDom } from "@my-projects/liquid-glass/dom-snapshot";
+
 import alloFontUrl from "@/assets/fonts/allo/allo-latin-variable.woff2?url";
-import { drawDom } from "@/components/liquid-glass/dom-snapshot";
 
 /**
  * Allo with its tabular figures on, for the values in pictures: a canvas

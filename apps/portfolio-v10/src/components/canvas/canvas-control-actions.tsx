@@ -1,6 +1,5 @@
+import { GlassPopoverClose } from "@my-projects/liquid-glass/glass-popover";
 import { XIcon } from "@phosphor-icons/react";
-
-import { GlassPopoverClose } from "@/components/liquid-glass/glass-popover";
 
 interface CanvasControlActionsProps {
   onReset: () => void;

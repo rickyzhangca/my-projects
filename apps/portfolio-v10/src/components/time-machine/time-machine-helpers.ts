@@ -1,6 +1,6 @@
+import { getGlassEngine } from "@my-projects/liquid-glass/engine";
 import { useEffect, useState } from "react";
 
-import { getGlassEngine } from "@/components/liquid-glass/engine";
 import {
   getWindowRect,
   type Rect,

@@ -22,9 +22,7 @@ const apps = [
 
 // Not linted or formatted: vendored code, generated files and snapshots.
 const generated = [
-  // Liquid Glass UI is vendored verbatim; update it from upstream, never by hand.
-  "apps/portfolio-v10/src/components/liquid-glass/**",
-  // Our fork of it, kept in its style so upstream changes merge (its README).
+  // Our fork of Liquid Glass UI, kept in its style so upstream changes merge (its README).
   "packages/liquid-glass/src/**",
   "apps/portfolio-v10/e2e/visual/__snapshots__/**",
   // Bake manifests are written by tools/blender/bake_common.py.

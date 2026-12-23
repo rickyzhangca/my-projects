@@ -1,6 +1,5 @@
+import { Checkbox } from "@my-projects/liquid-glass/controls/Checkbox";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
-
-import { Checkbox } from "@/components/liquid-glass/controls/Checkbox";
 
 interface RadioOptionProps<Value extends string> {
   isActive: boolean;

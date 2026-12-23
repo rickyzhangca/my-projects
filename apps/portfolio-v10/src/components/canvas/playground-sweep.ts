@@ -1,9 +1,8 @@
-import { flushSync } from "react-dom";
-
 import {
   waveFront,
   rimLumps,
-} from "@/components/liquid-glass/glass-wave-model";
+} from "@my-projects/liquid-glass/glass-wave-model";
+import { flushSync } from "react-dom";
 
 import { glideHeight } from "./playground-sweep-height";
 import { createSweepLayout } from "./playground-sweep-layout";

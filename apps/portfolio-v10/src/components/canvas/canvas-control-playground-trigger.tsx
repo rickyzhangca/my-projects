@@ -1,9 +1,9 @@
+import { GlassBadge } from "@my-projects/liquid-glass/glass-badge";
+import { GlassPopoverTrigger } from "@my-projects/liquid-glass/glass-popover";
 import { MagicWandIcon } from "@phosphor-icons/react";
 import { useAtomValue } from "jotai";
 import { useId } from "react";
 
-import { GlassBadge } from "@/components/liquid-glass/glass-badge";
-import { GlassPopoverTrigger } from "@/components/liquid-glass/glass-popover";
 import { playgroundOverrideCountAtom } from "@/context/atoms";
 
 import { ICON_BUTTON } from "./canvas-controls-styles";

@@ -1,3 +1,5 @@
+import { GlassCard } from "@my-projects/liquid-glass/glass-card";
+import { followGlass } from "@my-projects/liquid-glass/glass-layer";
 import { motion } from "motion/react";
 import {
   useCallback,
@@ -8,8 +10,6 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 
-import { GlassCard } from "@/components/liquid-glass/glass-card";
-import { followGlass } from "@/components/liquid-glass/glass-layer";
 import { fitSpan } from "@/lib/fit-span";
 import type { Position } from "@/types/canvas";
 

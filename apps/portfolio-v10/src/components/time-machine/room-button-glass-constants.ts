@@ -1,4 +1,5 @@
-import { DESIGN_HEIGHT, type Rgb } from "@/components/liquid-glass/engine";
+import { DESIGN_HEIGHT, type Rgb } from "@my-projects/liquid-glass/engine";
+
 import { GLASS_ACTION_PX } from "@/lib/glass-tokens";
 
 /** Squircle (superellipse, exponent 4) handle length, matching `time-machine.ts`. */
