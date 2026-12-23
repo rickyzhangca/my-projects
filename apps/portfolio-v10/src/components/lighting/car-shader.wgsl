@@ -370,12 +370,23 @@ const CAR_EDGE_STEP = 6.0;
 const CAR_EDGE_STEPS = 12;
 const CAR_EDGE_REACH = 34.0;
 
+fn onCar(p: vec2f) -> bool {
+  let uv = toUv(p);
+  return textureSampleLevel(maps, linearSampler, uv, 0, 1.5).a * inside(uv) >= 0.5;
+}
+
 fn carEdgeLitDistance(p: vec2f, dir: vec2f) -> f32 {
   for (var i = 1; i <= CAR_EDGE_STEPS; i++) {
-    let s = f32(i) * CAR_EDGE_STEP;
-    let uv = toUv(p + dir * s);
-    if (textureSampleLevel(maps, linearSampler, uv, 0, 1.5).a * inside(uv) < 0.5) {
-      return s - CAR_EDGE_STEP * 0.5;
+    var out = f32(i) * CAR_EDGE_STEP;
+    if (!onCar(p + dir * out)) {
+      // Halved down to a fifth of a px: whole steps drew the outline again
+      // and again across the hood, like the contours of a map.
+      var on = out - CAR_EDGE_STEP;
+      for (var j = 0; j < 5; j++) {
+        let mid = (on + out) * 0.5;
+        if (onCar(p + dir * mid)) { on = mid; } else { out = mid; }
+      }
+      return (on + out) * 0.5;
     }
   }
   return f32(CAR_EDGE_STEPS) * CAR_EDGE_STEP;
@@ -605,17 +616,20 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
     let glowHdr = rigSrgbToLinear(clamp(glow, vec3f(0.0), vec3f(1.0))) * 1.6
       + max(glow - vec3f(1.0), vec3f(0.0)) * 1.4;
     let stripDir = rigStripDir2D(p, g.rig);
-    let edgeLit = exp(-carEdgeLitDistance(p, stripDir) / CAR_EDGE_REACH) * rShadow.direct;
+    let edgeEnd = exp(-f32(CAR_EDGE_STEPS) * CAR_EDGE_STEP / CAR_EDGE_REACH);
+    let edgeLit = (exp(-carEdgeLitDistance(p, stripDir) / CAR_EDGE_REACH) - edgeEnd)
+      / (1.0 - edgeEnd) * rShadow.direct;
     let sideLight = baseLin * diffWeight * (RIG_STRIP_MID * rigStripTint(g.rig)) * (edgeLit * 0.22 + edgeLit * edgeLit * 0.20) * aoNorm
       + f0Lin * (RIG_STRIP_MID * rigStripTint(g.rig)) * (edgeLit * edgeLit * edgeLit * 0.10 * steel);
 
-    // A hairline where the silhouette faces the tube.
-    let er = 1.25;
+    // A soft line where the silhouette faces the tube. Bright and a px wide
+    // it was a chalk outline, stepped along every wheel and bumper.
+    let er = 2.0;
     let edge = vec2f(
       coverageAt(p + vec2f(er, 0.0)) - coverageAt(p - vec2f(er, 0.0)),
       coverageAt(p + vec2f(0.0, er)) - coverageAt(p - vec2f(0.0, er)),
     );
-    let edgeMask = smoothstep(0.08, 0.5, length(edge));
+    let edgeMask = smoothstep(0.05, 0.9, length(edge));
     let cutRim = evalDirectionalCutRim(-edge, p, g.surfaceHeight, g.rig, rShadow.direct) * edgeMask;
 
     let hdr = baseLin * diffWeight * (ambient + prtStripDiffuse * 1.35)
@@ -623,7 +637,7 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
       + steelEnv
       + stripSpec
       + softboxReflect * 0.35
-      + cutRim * 2.4
+      + cutRim * 0.6
       + glowHdr;
     nocturneLit = rigToneMapLinearToSrgb(hdr);
   }
