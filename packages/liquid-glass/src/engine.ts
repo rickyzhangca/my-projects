@@ -1987,7 +1987,7 @@ function createEngine(): GlassEngine | null {
    * such a picture: a program of a few lines and the framebuffer it draws through. null = it could not be
    * made, and a new picture takes the old one's place at once, as it did.
    */
-  let mixer: { program: WebGLProgram; at: WebGLUniformLocation | null; fbo: WebGLFramebuffer; sure: boolean } | null | undefined
+  let mixer: { program: WebGLProgram; at: WebGLUniformLocation | null; fbo: WebGLFramebuffer } | null | undefined
   const mixerOf = () => {
     if (mixer !== undefined) return mixer
     mixer = null
@@ -1998,7 +1998,7 @@ function createEngine(): GlassEngine | null {
     gl.uniform1i(gl.getUniformLocation(mixing, 'uWas'), 4)
     gl.uniform1i(gl.getUniformLocation(mixing, 'uNext'), 5)
     gl.useProgram(program)
-    return (mixer = { program: mixing, at: gl.getUniformLocation(mixing, 'uMix'), fbo, sure: false })
+    return (mixer = { program: mixing, at: gl.getUniformLocation(mixing, 'uMix'), fbo })
   }
   /** A fade that has run its time: the new picture is the one the glass reads. */
   const settle = (a: Mirrored) => {
@@ -2021,15 +2021,8 @@ function createEngine(): GlassEngine | null {
     room(a.pic, a.w, a.h, true)
     gl.bindFramebuffer(gl.FRAMEBUFFER, m.fbo)
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, a.pic.tex, 0)
-    // Asked once: the answer waits for the GPU, and a picture of this kind can always be drawn into.
-    if (!m.sure) {
-      m.sure = true
-      if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
-        gl.bindFramebuffer(gl.FRAMEBUFFER, null)
-        mixer = null
-        return settle(a)
-      }
-    }
+    // FORK: whether it can be drawn into is not asked, not even once: the answer waits for the GPU
+    // (45ms on a busy 5K page), and WebGL2 promises it of RGBA8 (`room`).
     gl.viewport(0, 0, a.w, a.h)
     gl.useProgram(m.program)
     gl.uniform4f(m.at, a.dx, a.dy, share, 0)
