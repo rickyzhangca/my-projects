@@ -129,6 +129,14 @@ const CREASE_SOFTNESS = 0.07;
 const RAKE_REACH = 210.0;
 const RAKE_LIGHT = 0.034;
 const RAKE_GRAIN = 7.0;
+// A print by night is lit by the same low tube: brightest at its near edge,
+// darker across the sheet, and darker as a whole the further off it lies.
+// Evenly bright, it read as a screen. Local px, then screen px.
+const PRINT_REACH = 330.0;
+const PRINT_FALL = 0.34;
+const PRINT_FAR = vec2f(500.0, 2300.0);
+const PRINT_FAR_FALL = 0.2;
+const PRINT_DARK = vec3f(0.016, 0.02, 0.032);
 
 fn hash(p: vec2f) -> f32 {
   let q = fract(p * vec2f(0.1031, 0.1030));
@@ -479,9 +487,25 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
     let gloss = glossColor * paper.intensity * coverage;
     let shadowDarken = clamp(rShadow.alpha * paper.intensity * coverage, 0.0, 1.0);
     let bright = max(gloss.r, max(gloss.g, gloss.b));
-    let alpha = clamp(max(bright, min(shadowDarken * SHADOW_DEPTH, 1.0)), 0.0, 1.0);
+    let shadow = min(shadowDarken * SHADOW_DEPTH, 1.0);
+    var fall = 0.0;
+    if (nocturne > 0.001 && coverage > 0.001) {
+      let inward = rigEdgeLitDistance(p, vec2f(0.0), paper.size, rigStripDir2D(p, paper.rig));
+      let a = paper.rig.stripA.xy;
+      let ab = paper.rig.stripB.xy - a;
+      let along = clamp(dot(p - a, ab) / max(dot(ab, ab), 1e-3), 0.0, 1.0);
+      let far = distance(p, a + ab * along) * paper.rig.softbox.w;
+      fall = (1.0 - (1.0 - PRINT_FALL * (1.0 - exp(-inward / PRINT_REACH)))
+        * (1.0 - PRINT_FAR_FALL * smoothstep(PRINT_FAR.x, PRINT_FAR.y, far)))
+        * nocturne * paper.intensity * coverage;
+      // So slow a slope over white shows its steps without this.
+      fall = max(fall + (hash(in.position.xy) - 0.5) / 160.0 * coverage, 0.0);
+    }
+    let dark = 1.0 - (1.0 - shadow) * (1.0 - fall);
+    let darkTint = mix(PRINT_DARK, neighborTint, shadow / max(shadow + fall, 1e-4));
+    let alpha = clamp(max(bright, dark), 0.0, 1.0);
     let rgb = min(gloss + rShadow.bounce * paper.intensity * coverage
-      + neighborTint * (shadowDarken * SHADOW_DEPTH * (1.0 - bright)), vec3f(alpha));
+      + darkTint * (dark * (1.0 - bright)), vec3f(alpha));
     return vec4f(rgb, alpha);
   }
 
