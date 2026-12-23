@@ -98,8 +98,11 @@ export function PaperCardProjection({
       <motion.div
         className={tw(
           "pointer-events-none absolute inset-0 bg-[color-mix(in_oklab,#fff,#161616_var(--night-amount))] transition-[filter,background-color] duration-300",
-          !covered &&
-            "outline-1 -outline-offset-1 outline-[rgb(255_255_255/calc(0.08*var(--night)))]",
+          "outline-1 -outline-offset-1",
+          // White on a white desk, a tucked sheet needs its cut edge.
+          covered
+            ? "outline-[rgb(20_24_40/calc(0.1*(1_-_var(--night))))]"
+            : "outline-[rgb(255_255_255/calc(0.08*var(--night)))]",
           shadow === "soft"
             ? "drop-shadow-[0_6px_10px_rgba(0,0,0,0.06)]"
             : "drop-shadow-[0_16px_16px_rgba(0,0,0,0.12)] group-hover:drop-shadow-[0_12px_24px_rgba(0,0,0,0.24)]"

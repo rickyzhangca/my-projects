@@ -41,7 +41,7 @@ The car and paper plane already draw their silhouettes on the desk and over lowe
 
 Keep `ShadowOutlines` after the four compact caster headers. For silhouettes `axes.z` indexes that table in vec4s instead of storing a radius. Read the table directly from each shader's uniform with `outlinePair`: passing the array by value inside `ShadowCaster` slowed even the ordinary desk by roughly 10x in a local Chromium lamp sweep.
 
-Article sheets keep the same paper colour when tucked and expanded. Ending the folder flight changes lighting priority, not the paper stock, so the edge does not turn grey after landing.
+Article sheets keep the same paper colour when tucked and expanded. Ending the folder flight changes lighting priority, not the paper stock, so the edge does not turn grey after landing. A tucked sheet lies flat (`curl` 0 while `covered`): its lifted corner showed past the cover as a lone dark line. By day a faint cut edge (an outline) tells the white sheets from the white desk. The Thoughts label dims at night by its colour, not a `brightness` filter, because the lamp writes its shadow into `filter`.
 
 Only fallback covers use the 44px hover gradient. Lit Thoughts sheets receive the cover's shadow directly, and tucked company prints stay unshaded when they peek out.
 

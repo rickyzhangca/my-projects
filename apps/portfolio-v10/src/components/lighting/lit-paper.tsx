@@ -77,7 +77,8 @@ const LitPaper = ({
         { height, intensity, light, pixelScale, rig, shadows, width }
       ) =>
         surface.render({
-          curl: curlLift,
+          // In a closed folder nothing lifts it.
+          curl: coveredRef.current ? 0 : curlLift,
           curlCorner: { x: corner.x * width, y: corner.y * height },
           curlRadius:
             curlShare *
