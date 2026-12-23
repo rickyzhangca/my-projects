@@ -1,5 +1,5 @@
 import { createMipmappedTextureArray, TEXTURE_USAGE } from "./gpu";
-import { loadLampBitmap } from "./lamp-bitmap";
+import { loadLampBitmap, READ_BACK } from "./lamp-bitmap";
 
 export const loadPlaneBitmap = async (
   url: string
@@ -93,7 +93,7 @@ export const loadBakedPrtTexture = async (
   try {
     const PRT_GRID = 4;
     const canvas = new OffscreenCanvas(sheet.width, sheet.height);
-    const ctx = canvas.getContext("2d");
+    const ctx = canvas.getContext("2d", READ_BACK);
     if (!ctx) {
       throw new Error("No 2D context for paper plane PRT");
     }

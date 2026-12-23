@@ -1,6 +1,6 @@
 import curlUrl from "@/assets/paper/paper-curl.webp?no-inline";
 
-import { loadLampBitmap } from "./lamp-bitmap";
+import { loadLampBitmap, READ_BACK } from "./lamp-bitmap";
 
 /** GPUTextureUsage.COPY_DST | TEXTURE_BINDING */
 const CURL_TEXTURE_USAGE = 0x06;
@@ -76,7 +76,7 @@ export const loadCurlMap = async (device: GPUDevice) => {
   });
   const { height, width } = bitmap;
   const canvas = new OffscreenCanvas(width, height);
-  const context = canvas.getContext("2d");
+  const context = canvas.getContext("2d", READ_BACK);
   if (!context) {
     bitmap.close();
     throw new Error("No 2D context for the paper curls");

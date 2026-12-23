@@ -5,7 +5,7 @@ import {
 } from "./folder-renderer-constants";
 import type { FolderLogoInput } from "./folder-renderer-types";
 import { TEXTURE_USAGE } from "./gpu";
-import { loadLampBitmap } from "./lamp-bitmap";
+import { loadLampBitmap, READ_BACK } from "./lamp-bitmap";
 
 export const loadStraightRgbaTexture = async (
   device: GPUDevice,
@@ -69,7 +69,7 @@ export const loadPrtTexture = async (device: GPUDevice, src: string) => {
   const stripWidth = strip.width;
   const tileHeight = Math.max(1, strip.height);
   const canvas = new OffscreenCanvas(stripWidth, tileHeight);
-  const context = canvas.getContext("2d");
+  const context = canvas.getContext("2d", READ_BACK);
   if (!context) {
     strip.close();
     throw new Error("No 2D context for folder PRT unpacking");
