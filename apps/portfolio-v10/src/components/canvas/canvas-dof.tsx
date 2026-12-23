@@ -6,6 +6,7 @@ import type { ReactZoomPanPinchRef } from "react-zoom-pan-pinch";
 
 import { syncLampTransform } from "@/components/lighting/desk-lamp";
 import type { useCanvasViewport } from "@/hooks/use-canvas-viewport";
+import { getFilmGrain } from "@/lib/film-grain";
 import type { LightingMode } from "@/lib/lamp-config";
 import { tw } from "@/lib/utils";
 import type { CanvasItem, ViewportState } from "@/types/canvas";
@@ -149,7 +150,7 @@ export const renderDofOverlays = ({
           backdropFilter: lightweight
             ? undefined
             : `blur(${blurPx}px) contrast(1.02) saturate(1.03)`,
-          background: vignette,
+          background: [getFilmGrain(), vignette].filter(Boolean).join(", "),
           height: viewport.dimensions.height / (viewport.scale || 1) + 4,
           translate: `${-viewport.viewportRef.current.positionX / (viewport.viewportRef.current.scale || 1) - 2}px ${-viewport.viewportRef.current.positionY / (viewport.viewportRef.current.scale || 1) - 2}px`,
           width: viewport.dimensions.width / (viewport.scale || 1) + 4,
