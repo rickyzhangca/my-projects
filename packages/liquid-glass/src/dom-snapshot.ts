@@ -15,6 +15,7 @@
 // COPY THIS FILE VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
 // FORK: changed from upstream (marked FORK): boxes with a `corner-shape` are drawn with it (glass-corner.ts).
+// Whether a canvas may be read is asked without reading it.
 
 import { curvedRect, curveOf } from './glass-corner'
 
@@ -120,7 +121,14 @@ function isClean(source: Drawable, key = '') {
     probe.width = probe.height = 1
     const ctx = probe.getContext('2d', { willReadFrequently: true })
     if (ctx) {
-      ctx.drawImage(source, 0, 0, 1, 1)
+      // FORK: a canvas is tried as a pattern filled outside the probe: that taints it as drawing
+      // the canvas does, but copies nothing. Drawn into it, a canvas on the GPU was read back whole,
+      // and a page turning to its night waited 7ms for one folder.
+      const pattern = source instanceof HTMLCanvasElement ? ctx.createPattern(source, 'repeat') : null
+      if (pattern) {
+        ctx.fillStyle = pattern
+        ctx.fillRect(2, 2, 1, 1)
+      } else ctx.drawImage(source, 0, 0, 1, 1)
       ctx.getImageData(0, 0, 1, 1)
       ok = true
     }

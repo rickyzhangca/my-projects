@@ -1961,6 +1961,9 @@ function createEngine(): GlassEngine | null {
   /** FORK: the steps the shared GL canvas grows in, device px. */
   const GROWTH = 512
   const GLANCE_APART = 2
+  /** FORK: how long after its last step a change of the page's colours counts as over (ms), and when that step was. */
+  const TURNING = 150
+  let recolouredAt = -Infinity
   const glance = document.createElement('canvas')
   const glanceCtx = glance.getContext('2d', { willReadFrequently: true })
   const glanceOf = (from: HTMLCanvasElement) => {
@@ -2873,8 +2876,9 @@ function createEngine(): GlassEngine | null {
         const same = a.pic.tex !== null && a.w === aw && a.h === ah && a.reach === reach
         // FORK: `live` glass always goes over to its new picture, without a glance at it: reading
         // it back on every frame held the main thread up until the GPU had caught up.
-        // Nor does glass on a page that is turning its colours: what surrounds it is new for certain.
-        const known = f.live || a.turned
+        // Nor does glass on a page that is turning its colours: what surrounds it is new for certain,
+        // and glass that mounts meanwhile would remember a colour on its way to another.
+        const known = f.live || a.turned || now - recolouredAt < TURNING
         a.turned = false
         const glanced = over > 0 && !known ? glanceOf(around.canvas) : null
         const isNew = known ? over > 0 : glanced && (!a.glance || unlike(glanced, a.glance))
@@ -3562,6 +3566,7 @@ function createEngine(): GlassEngine | null {
   // Theme switches (class="dark", data-theme, color-scheme) re-read every colour.
   // FORK: and what surrounds the glass has changed with them (see `turned`).
   new MutationObserver(() => {
+    recolouredAt = performance.now()
     for (const a of mirrored.values()) a.turned = true
     invalidateAll()
   }).observe(document.documentElement, {
