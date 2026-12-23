@@ -131,6 +131,15 @@ const POLISHED_F0 = 0.95;
 const OUTER_CHAMFER_W = 1.55;
 // Ultra-fine micro-bead blasting grain scale, in local px.
 const GRAIN = 0.4;
+// By day, how the light lies across the flat top: brighter towards the lamp,
+// with a glow along the edge that faces it. Evenly lit it read as grey card.
+const DAY_SWEEP = 0.085;
+const DAY_GLOW = 0.1;
+const DAY_GLOW_REACH = 26.0;
+// How far beside the slab the lamp stands for all of it, in local px.
+const DAY_ASIDE = 220.0;
+// The blasted finish: how much its grain shows by day.
+const DAY_GRAIN = 0.05;
 // Shadows, soft at their narrowest: a slab's tight shadow reads as an outline.
 const SHADOW_SOFTNESS = 2.5;
 const MIN_PENUMBRA = 5.0;
@@ -446,7 +455,19 @@ fn shadeMetal(
       + env
       + toLinear(lampTint) * cursorSheen
       + emit;
-    lampLit = expose(diffuseAlbedo, room, diffuse, reflected);
+    let flatTop = blasted * (1.0 - edge);
+    // One direction for the whole slab. Taken from each point, it turned round
+    // under a lamp over the slab, in a seam through the pointer. From there
+    // the light is even: both fade as the lamp comes over the card.
+    let half = id1.size * 0.5;
+    let toLampFlat = id1.light.xy - half;
+    let beside = length(max(abs(toLampFlat) - half, vec2f(0.0)));
+    let aside = smoothstep(0.0, DAY_ASIDE, beside);
+    let away = toLampFlat / max(length(toLampFlat), 1e-4);
+    let sweep = dot(q - half, away) / max(dot(half, abs(away)), 1.0);
+    let glow = exp(-rigEdgeLitDistance(q, vec2f(0.0), id1.size, away) / DAY_GLOW_REACH);
+    let lie = 1.0 + flatTop * (aside * (DAY_SWEEP * sweep + DAY_GLOW * glow) + DAY_GRAIN * grain);
+    lampLit = expose(diffuseAlbedo, room, diffuse, reflected) * lie;
   }
 
   var nocturneLit = lampLit;
