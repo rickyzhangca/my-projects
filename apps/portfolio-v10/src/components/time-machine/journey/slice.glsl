@@ -51,7 +51,9 @@ vec3 getDesk(vec3 eye, vec3 ray) {
   }
   float reach = -eye.z / ray.z;
   float fog = 1.0 - exp(-max(reach - 700.0, 0.0) / 1500.0);
-  return mix(uDeskColor * 0.1 + haze * 0.9, haze, fog);
+  vec2 p = (eye + ray * reach).xy;
+  vec3 car = p.x > 0.0 ? getCarLight(p, getUnder(p)) : vec3(0.0);
+  return mix(uDeskColor * 0.1 + haze * 0.9, haze, fog) + car * exp(-max(reach - 900.0, 0.0) / 2400.0);
 }
 
 void main() {

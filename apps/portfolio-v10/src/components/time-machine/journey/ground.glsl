@@ -13,8 +13,6 @@ uniform vec4 uShadeTone;
 uniform vec2 uWorn;
 // y: the light ahead of the car.
 uniform vec2 uFire;
-// How far the car goes in a tenth of a second, metres.
-uniform float uRush;
 // How brightly the burst lights the ground.
 uniform float uBurst;
 
@@ -78,8 +76,7 @@ void main() {
       cover -= 0.42 * uBurst * getPool(p, 2.2 * metre);
       cover = dark * mix(cover, 1.0, max(fog, off * dark));
     }
-    vec2 body = abs(car) / metre - vec2(1.75, 0.62);
-    float under = length(max(body, 0.0)) + min(max(body.x, body.y), 0.0);
+    float under = getUnder(p);
     float shadow = smoothstep(0.42, -0.3, under) * 0.72 * uCar.y * here;
     // The desk's own car, still under it, has its own shadow and glow.
     shadow *= 1.0 - uWorn.y;
@@ -88,10 +85,7 @@ void main() {
     light += ELECTRIC * (slice * 0.4 + orb * 0.42);
     // The conduits' glow under the sills, and the tail lamps behind.
     light += ELECTRIC * exp(-max(under, 0.0) * 4.0) * 0.2 * uCar.y * uCharge.x * here;
-    // Each tail lamp's own light, from under it backwards.
-    vec2 tail = vec2(car.x / metre + 2.0, abs(car.y) / metre - 0.44);
-    float back = tail.x < 0.0 ? 1.1 / (1.0 + 2.2 * uRush) : 4.0;
-    light += vec3(1.0, 0.06, 0.03) * exp(-dot(tail * vec2(back, 1.9), tail * vec2(back, 1.9))) * 0.2 / (1.0 + 0.35 * uRush) * uCar.y * uCar.z * here;
+    light += getCarLight(p, under) * here;
     light += getContact(p, ray);
     light += vec3(0.78, 0.86, 1.0) * uBurst * getPool(p + vec2(1.2 * metre, 0.0), 2.5 * metre) * 0.8;
     light *= exp(-max(reach - 900.0, 0.0) / 2400.0);

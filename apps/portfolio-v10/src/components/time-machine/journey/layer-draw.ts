@@ -1,5 +1,3 @@
-import type { Size } from "@/lib/time-machine";
-
 import { getRaisedItems } from "../desk-items";
 import { fitCanvas, getWindowSize } from "../fit-canvas";
 import type { Rgb } from "../read-color";
@@ -9,7 +7,8 @@ import { drawFlames } from "./flames-layer";
 import { createGlowLayer } from "./glow-layer";
 import { createItemsLayer } from "./items-layer";
 import { createLayerBuffers, type Sheets } from "./layer-buffers";
-import { getLayerQuality, settleLayerQuality } from "./layer-quality";
+import { getDensity } from "./layer-density";
+import { settleLayerQuality } from "./layer-quality";
 import {
   getFrameRide,
   type LayerFrame,
@@ -17,6 +16,7 @@ import {
 } from "./layer-uniforms";
 import type { Pass, Passes } from "./passes";
 import { createPictureLayer } from "./picture-layer";
+import { createShadeLayer } from "./shade-layer";
 import { SPARK_FLOATS, writeSparks } from "./sparks";
 import { drawTubes } from "./tubes-layer";
 import { warmPasses } from "./warm-passes";
@@ -29,20 +29,8 @@ interface LayerParts {
   sheets: Sheets;
 }
 
-/** As sharp as the desk, whose picture the car starts out wearing. */
-const MAX_DENSITY = 2;
-/** On the largest screens it is drawn a little coarser to keep its pace. */
-const MAX_PIXELS = 9e6;
 /** How strong the fire's glow is round it, and mirrored in the floor. */
 const GLOW = { air: 0.12, floor: 0.42 };
-
-const getDensity = ({ height, width }: Size) =>
-  getLayerQuality() *
-  Math.min(
-    MAX_DENSITY,
-    window.devicePixelRatio || 1,
-    Math.sqrt(MAX_PIXELS / (width * height))
-  );
 
 export const createLayerDraw = ({
   canvas,
@@ -54,6 +42,7 @@ export const createLayerDraw = ({
   const buffers = createLayerBuffers(gl, mesh, sheets);
   const picture = createPictureLayer(gl, passes.reach, buffers.car, mesh);
   const items = createItemsLayer(gl);
+  const shade = createShadeLayer(gl);
   const glow = createGlowLayer(gl, passes.glow, buffers.empty);
   let isClear = true;
   let deskColor: Rgb = [1, 1, 1];
@@ -126,6 +115,10 @@ export const createLayerDraw = ({
       items.draw();
     }
     drawScreen(passes.ground);
+    if (hasItems) {
+      begin(passes.shade);
+      shade.draw();
+    }
     if (slice > 0) {
       drawScreen(passes.slice);
     }
@@ -183,7 +176,7 @@ export const createLayerDraw = ({
   const warm = () => {
     const ahead = getWindowSize();
     const size = fitCanvas(canvas, ahead, getDensity(ahead));
-    const arrays = { ...buffers, items: items.array };
+    const arrays = { ...buffers, items: items.array, shade: shade.array };
     return warmPasses(gl, passes, arrays, glow, size);
   };
   return {

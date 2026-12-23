@@ -17,7 +17,10 @@ const nextFrame = () =>
 export const warmPasses = async (
   gl: WebGL2RenderingContext,
   passes: Passes,
-  arrays: Record<"car" | "empty" | "items" | "spark", WebGLVertexArrayObject>,
+  arrays: Record<
+    "car" | "empty" | "items" | "shade" | "spark",
+    WebGLVertexArrayObject
+  >,
   glow: GlowLayer,
   { height, width }: Size
 ) => {
@@ -56,6 +59,7 @@ export const warmPasses = async (
     flat(passes.slice, arrays.empty),
     flat(passes.tracks, arrays.empty),
     flat(passes.items, arrays.items),
+    deep(passes.shade, arrays.shade, strip),
     deep(passes.car, arrays.car),
     deep(passes.tubes, arrays.empty, strip),
     deep(passes.flames, arrays.empty, strip),

@@ -8,6 +8,7 @@ import bodySource from "./body.glsl?raw";
 import burstSource from "./burst.glsl?raw";
 import carDepthVertexSource from "./car-depth-vertex.glsl?raw";
 import carDepthSource from "./car-depth.glsl?raw";
+import carLightSource from "./car-light.glsl?raw";
 import carPictureSource from "./car-picture.glsl?raw";
 import carVertexSource from "./car-vertex.glsl?raw";
 import carSource from "./car.glsl?raw";
@@ -21,6 +22,8 @@ import itemsSource from "./items.glsl?raw";
 import photoSource from "./photo.glsl?raw";
 import reachVertexSource from "./reach-vertex.glsl?raw";
 import roadSource from "./road.glsl?raw";
+import shadeVertexSource from "./shade-vertex.glsl?raw";
+import shadeSource from "./shade.glsl?raw";
 import sliceSource from "./slice.glsl?raw";
 import sparkVertexSource from "./spark-vertex.glsl?raw";
 import sparkSource from "./spark.glsl?raw";
@@ -133,6 +136,7 @@ export const createPasses = async (gl: WebGL2RenderingContext) => {
     ground,
     items,
     reach,
+    shade,
     slice,
     flames,
     glow,
@@ -150,10 +154,15 @@ export const createPasses = async (gl: WebGL2RenderingContext) => {
       road + photoSource + bodySource + carDepthVertexSource,
       road + carDepthSource
     ),
-    build("Ground", SCREEN_VERTEX, road + contactSource + groundSource),
+    build(
+      "Ground",
+      SCREEN_VERTEX,
+      road + carLightSource + contactSource + groundSource
+    ),
     build("Items", road + itemsVertexSource, road + itemsSource),
     build("Reach", HEADER + photoSource + reachVertexSource, HEADER + NOTHING),
-    build("Slice", SCREEN_VERTEX, scene + sliceSource),
+    build("Shade", road + shadeVertexSource, road + shadeSource),
+    build("Slice", SCREEN_VERTEX, scene + carLightSource + sliceSource),
     build("Flames", road + flamesVertexSource, road + flamesSource),
     build("Glow", SCREEN_VERTEX, HEADER + glowSource),
     build(
@@ -176,6 +185,7 @@ export const createPasses = async (gl: WebGL2RenderingContext) => {
     ground,
     items,
     reach,
+    shade,
     slice,
     spark,
     tracks,

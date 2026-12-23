@@ -13,6 +13,7 @@ vec3 getTracks(vec2 p, out float soot) {
   float metre = uRoad.z;
   vec3 light = vec3(0.0);
   soot = 0.0;
+  float worn = 0.75 + 0.5 * noise2(p / (0.5 * metre)) * noise2(p / (0.07 * metre) + 3.0);
   for (float side = -1.0; side < 2.0; side += 2.0) {
     vec4 burn = texture(uBurn, vec2(p.x / uBurnLength, 0.5 + 0.25 * side));
     float rough = noise2(p / (0.11 * metre) + side * 19.0) - 0.5;
@@ -20,6 +21,9 @@ vec3 getTracks(vec2 p, out float soot) {
     float bed = smoothstep(0.17 * metre, 0.05 * metre, across);
     float leap = 0.7 + 0.6 * noise2(vec2(p.x / (0.5 * metre), uTime * 9.0 + side * 7.0));
     float near = exp(-across / (0.2 * metre)) * 0.5 + exp(-across / (1.3 * metre)) * 0.26;
+    // Further off it is low light over a rough floor: what stands up takes it.
+    float far = across / (2.6 * metre);
+    near += 0.1 * worn / (1.0 + far * far);
     // Yellow with soot, then the faint blue of what burns clean (flames.glsl).
     vec3 shine = mix(vec3(0.03, 0.1, 0.36), vec3(0.8, 0.32, 0.07), smoothstep(0.24, 0.8, burn.r));
     light += shine * burn.r * leap * near;
