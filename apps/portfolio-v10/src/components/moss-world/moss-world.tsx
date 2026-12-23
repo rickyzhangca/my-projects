@@ -5,6 +5,7 @@ import { lightingModeAtom } from "@/context/atoms";
 import { clampStationIndex, MOSS_STATION_COUNT } from "@/lib/moss-project";
 import { mossProjects } from "@/scenes/data/moss-projects";
 
+import { getMossOrder } from "./moss-order";
 import { useMossTrip } from "./moss-trip-sync";
 import { useMossControls, usePauseDeskLamp } from "./moss-world-controls";
 import { useMossFrame } from "./moss-world-frame";
@@ -31,8 +32,10 @@ export const MossWorld = ({
   onFirstFrame,
   onRequestClose,
 }: MossWorldProps) => {
-  const safeInitialIndex = clampStationIndex(initialIndex, MOSS_STATION_COUNT);
-
+  // It opens at a place in the dock, whichever project lies there by then.
+  const [safeInitialIndex] = useState(
+    () => getMossOrder()[clampStationIndex(initialIndex, MOSS_STATION_COUNT)]
+  );
   const [activeIndex, setActiveIndex] = useState(safeInitialIndex);
   const [slideIndices, setSlideIndices] = useState<number[]>(() =>
     mossProjects.map(() => 0)
@@ -68,6 +71,7 @@ export const MossWorld = ({
   const {
     captureForSweep,
     captureForSweepRef,
+    handleDockLayout,
     resetDeskWindowStyle,
     scheduleFrame,
     wakeLoop,
@@ -123,7 +127,6 @@ export const MossWorld = ({
 
   const {
     handleBackHoverChange,
-    handleDockLayout,
     handleBackPressChange,
     hitTestScreenPoint,
     requestClose,

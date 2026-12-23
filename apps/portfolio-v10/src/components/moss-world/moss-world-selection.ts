@@ -4,11 +4,11 @@ import {
   clampSlideIndex,
   clampStationIndex,
   MOSS_STATION_COUNT,
-  stepStationIndex,
   wrapSlideIndex,
 } from "@/lib/moss-project";
 import { mossProjects } from "@/scenes/data/moss-projects";
 
+import { getMossDirection, stepMossStation } from "./moss-order";
 import type { useMossMedia } from "./moss-world-media";
 import type { MossWorldRefs } from "./moss-world-refs";
 
@@ -36,7 +36,7 @@ export const useMossSelection = ({
       }
       refs.pendingSlideDirectionRef.current =
         directionHint === undefined
-          ? Math.sign(clamped - prevIdx)
+          ? getMossDirection(prevIdx, clamped)
           : Math.sign(directionHint);
       refs.activeIndexRef.current = clamped;
       setActiveIndex(clamped);
@@ -48,12 +48,7 @@ export const useMossSelection = ({
   );
   const handleStepProject = useCallback(
     (delta: number) => {
-      const next = stepStationIndex(
-        refs.activeIndexRef.current,
-        delta,
-        MOSS_STATION_COUNT
-      );
-      selectProject(next, delta);
+      selectProject(stepMossStation(refs.activeIndexRef.current, delta), delta);
     },
     [refs, selectProject]
   );

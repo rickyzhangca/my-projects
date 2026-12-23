@@ -169,10 +169,6 @@ export const useMossControls = ({
     [refs, wakeLoop]
   );
   // The magnifying dock resizes its glass and moves Close beside it.
-  const handleDockLayout = useCallback(() => {
-    measureGlassLenses();
-    wakeLoop();
-  }, [measureGlassLenses, wakeLoop]);
   const handleBackPressChange = useCallback(
     (pressed: boolean) => {
       refs.backPressTargetRef.current = pressed ? 1 : 0;
@@ -183,7 +179,6 @@ export const useMossControls = ({
   return {
     handleBackHoverChange,
     handleBackPressChange,
-    handleDockLayout,
     hitTestScreenPoint,
     requestClose,
     resetCamera,

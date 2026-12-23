@@ -2,9 +2,10 @@ import { useEffect } from "react";
 
 import { MOSS_STATION_COUNT } from "@/lib/moss-project";
 
+import { getMossOrder } from "./moss-order";
 import type { MossWorldRefs } from "./moss-world-refs";
 
-/** Digit keys 1 to 9 jump to the first nine stations. */
+/** Digit keys 1 to 9 jump to the first nine icons in the dock. */
 const DIGIT_STATIONS = Math.min(9, MOSS_STATION_COUNT);
 
 interface KeyboardOptions {
@@ -51,7 +52,7 @@ export const useMossKeyboard = ({
       const digit = Number(event.key);
       if (Number.isInteger(digit) && digit >= 1 && digit <= DIGIT_STATIONS) {
         event.preventDefault();
-        selectProject(digit - 1);
+        selectProject(getMossOrder()[digit - 1]);
         return;
       }
       if (event.key === "+" || event.key === "=") {

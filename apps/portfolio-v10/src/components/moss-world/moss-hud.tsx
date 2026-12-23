@@ -31,7 +31,7 @@ export interface MossHudProps {
   onBackPressChange?: (pressed: boolean) => void;
   onClose: (origin: { x: number; y: number }) => void;
   /** The dock changed size (magnification): its glass is measured again. */
-  onDockLayout?: () => void;
+  onDockLayout?: (now: number) => void;
   onNextSlide: () => void;
   onPrefetchProject: (projectIndex: number) => void;
   onSelectProject: (projectIndex: number) => void;

@@ -1,7 +1,7 @@
 import { getMossCameraScale } from "@/lib/moss-floor";
 import { MOSS_SCREEN_WIDTH } from "@/lib/moss-screen-layout";
-import { mossProjects } from "@/scenes/data/moss-projects";
 
+import { getMossNeighbour } from "./moss-order";
 import type { MossSlideSource } from "./moss-renderer-types";
 import {
   getViewportSize,
@@ -43,8 +43,8 @@ const getNeighbour = (origin: number, offsetPx: number) => {
     return null;
   }
   const step = offsetPx < 0 ? 1 : -1;
-  const index = origin + step;
-  return index >= 0 && index < mossProjects.length ? { index, step } : null;
+  const index = getMossNeighbour(origin, step);
+  return index === null ? null : { index, step };
 };
 
 const rubberBand = (offsetPx: number, pagePx: number): number =>

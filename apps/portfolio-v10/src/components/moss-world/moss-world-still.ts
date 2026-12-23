@@ -1,10 +1,11 @@
 import {
   clampSlideIndex,
   type MossProjectSlide,
-  stepStationIndex,
   wrapSlideIndex,
 } from "@/lib/moss-project";
 import { mossProjects } from "@/scenes/data/moss-projects";
+
+import { getMossOrder, stepMossStation } from "./moss-order";
 
 export const getMossSlide = (projectIndex: number, indices: number[]) => {
   const project = mossProjects[projectIndex];
@@ -27,19 +28,22 @@ export const getNextMossStill = (
       project.slides[wrapSlideIndex(slideIndex + 1, project.slides.length)]
     );
   }
-  const nextProject = stepStationIndex(projectIndex, 1, mossProjects.length);
-  return getMossStill(getMossSlide(nextProject, slideIndices));
+  return getMossStill(
+    getMossSlide(stepMossStation(projectIndex, 1), slideIndices)
+  );
 };
 
-const firstStill = getMossStill(mossProjects[0].slides[0]);
-let warmStill: Promise<Blob | null> | null = null;
+/** The picture Moss World opens with: the first icon's in the dock. */
+const getFirstStill = () =>
+  getMossStill(mossProjects[getMossOrder()[0]].slides[0]);
+let warmStill: { ready: Promise<Blob | null>; src: string } | null = null;
 
 export const loadMossStill = (
   src: string,
   priority: "auto" | "low"
 ): Promise<Blob | null> => {
-  if (src === firstStill && warmStill) {
-    return warmStill;
+  if (src === warmStill?.src) {
+    return warmStill.ready;
   }
   const ready = fetch(src, { priority })
     .then((response) => {
@@ -52,10 +56,10 @@ export const loadMossStill = (
       console.warn("Moss World could not load a project image.", error);
       return null;
     });
-  if (src === firstStill) {
-    warmStill = ready;
+  if (src === getFirstStill()) {
+    warmStill = { ready, src };
     ready.then((loaded) => {
-      if (!loaded) {
+      if (!loaded && warmStill?.ready === ready) {
         warmStill = null;
       }
     });
@@ -64,6 +68,7 @@ export const loadMossStill = (
 };
 
 export const warmFirstMossStill = () => {
+  const firstStill = getFirstStill();
   if (firstStill && typeof Image !== "undefined") {
     loadMossStill(firstStill, "auto");
   }

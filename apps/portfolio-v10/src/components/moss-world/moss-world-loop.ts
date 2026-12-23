@@ -3,18 +3,15 @@ import {
   type SetStateAction,
   useCallback,
   useEffect,
-  useLayoutEffect,
   useRef,
 } from "react";
 
 import { AMBIENT_FRAME_MS } from "./moss-cloud-cadence";
+import { useMossDockGlass } from "./moss-dock-glass";
 import { resetDeskWindowStyle as resetDeskStyle } from "./moss-flight-style";
 import type { MossRenderFrameState } from "./moss-renderer-types";
-import {
-  resizeMossScreenLayer,
-  syncMossScreenLayer,
-  syncMossStrip,
-} from "./moss-screen-sync";
+import { useMossScreenPlace } from "./moss-screen-place";
+import { syncMossScreenLayer, syncMossStrip } from "./moss-screen-sync";
 import { syncMossTrip } from "./moss-trip-sync";
 import {
   clamp,
@@ -90,19 +87,17 @@ export const useMossLoop = ({
       scheduleFrame();
     }
   }, [refs, scheduleFrame]);
+  const handleDockLayout = useMossDockGlass({
+    measureGlassLenses,
+    refs,
+    tickRef,
+    wakeLoop,
+  });
   const resetDeskWindowStyle = useCallback(() => {
     resetDeskStyle(refs.canvasWindowRef.current?.current);
   }, [refs]);
   useEffect(() => resetDeskWindowStyle, [resetDeskWindowStyle]);
-  useLayoutEffect(() => {
-    const place = () => {
-      const { height, width } = getViewportSize();
-      resizeMossScreenLayer(refs, width, height, prefersReducedMotion());
-    };
-    place();
-    window.addEventListener("resize", place);
-    return () => window.removeEventListener("resize", place);
-  }, [refs]);
+  useMossScreenPlace(refs);
   useEffect(() => {
     refs.nightRef.current = night;
     wakeLoop();
@@ -186,6 +181,7 @@ export const useMossLoop = ({
   return {
     captureForSweep,
     captureForSweepRef,
+    handleDockLayout,
     resetDeskWindowStyle,
     scheduleFrame,
     wakeLoop,

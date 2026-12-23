@@ -13,7 +13,8 @@ import {
 import { tw } from "@/lib/utils";
 
 import { MossDockLabel } from "./moss-dock-label";
-import { useDockMagnify } from "./moss-dock-magnify";
+import { useDockPointer } from "./moss-dock-pointer";
+import { useMossOrder } from "./moss-order";
 
 interface MossDockProps {
   activeIndex: number;
@@ -23,7 +24,7 @@ interface MossDockProps {
   onDockClick: (event: MouseEvent<HTMLButtonElement>) => void;
   onDockIntent: (event: SyntheticEvent<HTMLButtonElement>) => void;
   /** The dock changed size (magnification). */
-  onLayoutChange?: () => void;
+  onLayoutChange?: (now: number) => void;
   projects: readonly MossProject[];
   visible: boolean;
 }
@@ -31,7 +32,8 @@ interface MossDockProps {
 /**
  * The app dock beside the Close button at the foot of the viewport, as tall
  * as it, with a light and a night icon for each project. Its glass is the renderer's lens 0, measured from this box, and it
- * magnifies under a mouse as macOS's dock does (`useDockMagnify`).
+ * magnifies under a mouse and lets its icons be dragged into another order, as
+ * macOS's dock does (`useDockPointer`).
  */
 export const MossDock = ({
   activeIndex,
@@ -45,11 +47,8 @@ export const MossDock = ({
 }: MossDockProps) => {
   const localRef = useRef<HTMLElement | null>(null);
   const ref = dockRef ?? localRef;
-  const { handlers, label, labelRef } = useDockMagnify(
-    ref,
-    projects.length,
-    onLayoutChange
-  );
+  const { handlers, label, labelRef } = useDockPointer(ref, onLayoutChange);
+  const order = useMossOrder();
   return (
     <nav
       aria-label="Fun projects dock"
@@ -74,34 +73,38 @@ export const MossDock = ({
         shown={label.shown}
         title={label.index === null ? undefined : projects[label.index]?.title}
       />
-      {projects.map((item, index) => (
-        <button
-          aria-current={index === activeIndex ? "true" : undefined}
-          aria-label={item.title}
-          className="group relative flex shrink-0 cursor-pointer focus-visible:outline-none"
-          data-moss-dock-item={index}
-          key={item.id}
-          onClick={onDockClick}
-          onFocus={onDockIntent}
-          onPointerEnter={onDockIntent}
-          style={getMossDockSlot(1)}
-          type="button"
-        >
-          <span
-            // The icons' own corners are ~26% of a side at any magnification.
-            className="block h-full w-full overflow-hidden rounded-[26.3%] shadow-[0_2px_6px_rgba(0,0,0,0.22)] transition-transform duration-150 group-active:scale-(--glass-press-scale)"
+      {order.map((index) => {
+        const item = projects[index];
+        return (
+          <button
+            aria-current={index === activeIndex ? "true" : undefined}
+            aria-label={item.title}
+            className="group relative flex shrink-0 cursor-pointer touch-none focus-visible:outline-none data-carried:cursor-default"
+            data-moss-dock-item={index}
+            key={item.id}
+            onClick={onDockClick}
+            onFocus={onDockIntent}
+            onPointerEnter={onDockIntent}
+            style={getMossDockSlot(1)}
+            type="button"
           >
-            <img
-              alt=""
-              // White icons glare in the night sky at full brightness.
-              className="h-full w-full object-cover dark:brightness-78"
-              height={MOSS_DOCK_ICON}
-              src={item.icon}
-              width={MOSS_DOCK_ICON}
-            />
-          </span>
-        </button>
-      ))}
+            <span
+              // The icons' own corners are ~26% of a side at any magnification.
+              className="block h-full w-full overflow-hidden rounded-[26.3%] shadow-[0_2px_6px_rgba(0,0,0,0.22)] transition-transform duration-150 group-active:not-group-data-carried:scale-(--glass-press-scale)"
+            >
+              <img
+                alt=""
+                draggable={false}
+                // White icons glare in the night sky at full brightness.
+                className="h-full w-full object-cover dark:brightness-78"
+                height={MOSS_DOCK_ICON}
+                src={item.icon}
+                width={MOSS_DOCK_ICON}
+              />
+            </span>
+          </button>
+        );
+      })}
     </nav>
   );
 };

@@ -21,7 +21,7 @@ interface MossWorldViewProps {
   onBackHoverChange: (hovered: boolean) => void;
   onBackPressChange: (pressed: boolean) => void;
   onClose: (origin?: { x: number; y: number }) => void;
-  onDockLayout: () => void;
+  onDockLayout: (now: number) => void;
   onNextSlide: () => void;
   onPrefetchProject: (index: number) => void;
   onSelectProject: (index: number) => void;
