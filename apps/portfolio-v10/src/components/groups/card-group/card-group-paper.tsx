@@ -109,6 +109,8 @@ export function StackPaper({
     />
   );
 
+  // Laid out, a print takes the pointer itself: its box spans bare desk too.
+  const takesPointer = isExpanded ? card.kind !== "project" : !stack.cover;
   const cardBoxWidth = card.size.width ?? 350;
   const cardBoxHeight =
     card.kind === "project" ? cardBoxWidth : (card.size.height ?? 360);
@@ -140,7 +142,7 @@ export function StackPaper({
         inert={!isExpanded}
         initial={index < COLLAPSED_VISIBLE_COUNT ? false : collapsedStackPose}
         style={{
-          pointerEvents: isExpanded || !stack.cover ? "auto" : "none",
+          pointerEvents: takesPointer ? "auto" : "none",
           transformOrigin: "top left",
           zIndex: cardCount - index,
         }}

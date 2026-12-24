@@ -99,7 +99,7 @@ const ProjectCardComponent = ({
           <div
             className={tw(
               "no-pan rounded-[4px] border-[5px] border-(--print-frame) bg-[color-mix(in_oklab,#f4f4f1,#161616_var(--night-amount))] transition-[border-color] duration-300",
-              isExpanded && restingShadow
+              isExpanded && ["pointer-events-auto", restingShadow]
             )}
           >
             {imageError ? (
@@ -137,7 +137,7 @@ const ProjectCardComponent = ({
         <div
           className={tw(
             "no-pan relative -mt-[5px] flex items-center gap-3 rounded-b-[4px] bg-(--print-frame) px-3.5 py-2 text-[13px] text-[color-mix(in_oklab,#1f2633,#e4e4e1_var(--night-ink-amount))]",
-            isExpanded && restingShadow
+            isExpanded && ["pointer-events-auto", restingShadow]
           )}
         >
           <span className="font-medium">{content.title}</span>
