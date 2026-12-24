@@ -1,11 +1,13 @@
 "use no memo";
 
 import { motion } from "motion/react";
-import { useCallback, useLayoutEffect, useRef } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import type { ReactZoomPanPinchRef } from "react-zoom-pan-pinch";
 
 import { syncLampTransform } from "@/components/lighting/lamp/desk-lamp";
 import type { useCanvasViewport } from "@/hooks/canvas/use-canvas-viewport";
+import { whenPageIdle } from "@/hooks/page-idle";
+import { detach } from "@/lib/detach";
 import { getFilmGrain } from "@/lib/film-grain";
 import type { LightingMode } from "@/lib/lamp/lamp-config";
 import { tw } from "@/lib/utils";
@@ -64,6 +66,11 @@ export const useDofBackdrops = (
     },
     [positionDofBackdrops, viewport]
   );
+
+  // Drawn ahead of the first press, which would otherwise wait 5ms for it.
+  useEffect(() => {
+    detach("Film grain", whenPageIdle().then(getFilmGrain));
+  }, []);
 
   useLayoutEffect(() => {
     if (state.focusedItemId || state.expandedStackId) {
