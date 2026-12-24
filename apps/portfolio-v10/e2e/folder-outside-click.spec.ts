@@ -32,10 +32,14 @@ test("a click on the bare desk beside a print's label closes the folder", async 
   await expect(cover).toHaveAttribute("aria-expanded", "false");
 });
 
-test("a click on a print closes the folder", async ({ page }) => {
+test("a click on a print or its label leaves the folder open", async ({
+  page,
+}) => {
   const { cover, label } = await openFolder(page);
+  await page.mouse.click(label.x + 10, label.y + label.height / 2);
   await page.mouse.click(label.x + 40, label.y - 80);
-  await expect(cover).toHaveAttribute("aria-expanded", "false");
+  await page.waitForTimeout(300);
+  await expect(cover).toHaveAttribute("aria-expanded", "true");
 });
 
 test("a quick click whose mouse slides still closes the folder", async ({

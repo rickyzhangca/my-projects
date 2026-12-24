@@ -36,22 +36,17 @@ const isPaintedAt = (image: HTMLImageElement, x: number, y: number) => {
 };
 
 /**
- * Whether a press inside an open folder lands on nothing that answers it: a
- * print, its caption, or the desk that shows round a sticker, whose box is a
- * rectangle though the sticker is not.
+ * A sticker's box is a rectangle though the sticker is not: whether a press on
+ * that box lands beside the sticker, on the desk that shows round it.
  */
-export const isIdlePress = (event: PointerEvent) => {
+export const isBesideSticker = (event: MouseEvent) => {
   const { target } = event;
   if (!(target instanceof Element)) {
     return false;
   }
-  const control = target.closest("a, button, [role='button']");
-  const image = control
-    ?.closest("[data-swag-index]")
+  const image = target
+    .closest("[data-swag-index]")
     ?.querySelector<HTMLImageElement>("button img");
-  return (
-    !control ||
-    // Offsets are in the box's own px, however it is turned or scaled.
-    (!!image && !isPaintedAt(image, event.offsetX, event.offsetY))
-  );
+  // Offsets are in the box's own px, however it is turned or scaled.
+  return !!image && !isPaintedAt(image, event.offsetX, event.offsetY);
 };

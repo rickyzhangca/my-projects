@@ -66,3 +66,26 @@ it("ignores a press inside that lands on something", () => {
   press({ distance: 0, milliseconds: 80 });
   expect(onContent).not.toHaveBeenCalled();
 });
+
+it("closes on the click when the release never came through", () => {
+  const onClickOutside = setup();
+  const at = { bubbles: true, button: 0, clientX: 40, detail: 1 };
+  document.body.dispatchEvent(new PointerEvent("pointerdown", at));
+  window.dispatchEvent(new Event("blur"));
+  document.body.dispatchEvent(new MouseEvent("click", at));
+  expect(onClickOutside).toHaveBeenCalledOnce();
+});
+
+it("answers a press once, and never the click that ends a pan", () => {
+  const onClickOutside = setup();
+  const click = (clientX: number) =>
+    document.body.dispatchEvent(
+      new MouseEvent("click", { bubbles: true, clientX, detail: 1 })
+    );
+  press({ distance: 0, milliseconds: 80 });
+  click(0);
+  expect(onClickOutside).toHaveBeenCalledOnce();
+  press({ distance: 60, milliseconds: 120 });
+  click(60);
+  expect(onClickOutside).toHaveBeenCalledOnce();
+});

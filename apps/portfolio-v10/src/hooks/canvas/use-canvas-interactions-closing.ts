@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef } from "react";
 import { useEscapeKey } from "@/hooks/use-escape-key";
 import { useOutsideClick } from "@/hooks/use-outside-click";
 import { AnalyticsEvents, track } from "@/lib/analytics";
-import { isIdlePress } from "@/lib/folder-press";
+import { isBesideSticker } from "@/lib/folder-press";
 import type { CanvasState, ViewportState } from "@/types/canvas";
 
 import type { InteractionRefs } from "./use-canvas-interactions-types";
@@ -119,7 +119,7 @@ export const useCanvasClosing = ({
       [state.expandedStackId]
     ),
     isActive: !!state.expandedStackId && !isLocked,
-    isBlank: isIdlePress,
+    isBlank: isBesideSticker,
     onClickOutside: useCallback(() => {
       closeStack();
       track(AnalyticsEvents.STACK_CLOSE, {

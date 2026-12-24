@@ -6,7 +6,7 @@ interface UseOutsideClickOptions {
   getElement?: () => HTMLElement | null | undefined;
   excludedSelectors?: string[];
   /** Whether a press inside the element lands on nothing that answers it. */
-  isBlank?: (event: PointerEvent) => boolean;
+  isBlank?: (event: MouseEvent) => boolean;
   moveThreshold?: number;
 }
 
@@ -18,7 +18,9 @@ const DEFAULT_EXCLUDED_SELECTORS = ["[data-no-collapse]"];
 
 /**
  * Hook to detect clicks outside an element while filtering out drag gestures.
- * Uses pointer events for consistent cross-device behavior.
+ * Uses pointer events for consistent cross-device behavior. A press whose
+ * release never came through (cancelled, or the window lost focus) is judged
+ * by the click the browser still sends.
  */
 export const useOutsideClick = ({
   isActive,
@@ -37,13 +39,22 @@ export const useOutsideClick = ({
     /** The furthest it has been from where it was pressed. */
     travel: number;
   } | null>(null);
+  /** Whether the click to come has already been answered, or must not be. */
+  const isClickSettledRef = useRef(false);
+  const lastPressRef = useRef({ clientX: 0, clientY: 0 });
 
   useEffect(() => {
     if (!isActive) {
       return;
     }
 
+    const lands = (event: MouseEvent, target: Element) =>
+      !excludedSelectors.some((selector) => target.closest(selector)) &&
+      (!getElement?.()?.contains(target) || !!isBlank?.(event));
+
     const onPointerDown = (event: PointerEvent) => {
+      isClickSettledRef.current = false;
+      lastPressRef.current = { clientX: event.clientX, clientY: event.clientY };
       if (event.button !== 0) {
         pointerDownRef.current = null;
         return;
@@ -54,19 +65,10 @@ export const useOutsideClick = ({
         return;
       }
 
-      // Check if target matches any excluded selectors
-      const isExcluded = excludedSelectors.some((selector) =>
-        target.closest(selector)
-      );
-      if (isExcluded) {
-        pointerDownRef.current = null;
-        return;
-      }
-
       pointerDownRef.current = {
         clientX: event.clientX,
         clientY: event.clientY,
-        startedOutside: !getElement?.()?.contains(target) || !!isBlank?.(event),
+        startedOutside: lands(event, target),
         pointerId: event.pointerId,
         pressedAt: event.timeStamp,
         travel: 0,
@@ -95,6 +97,7 @@ export const useOutsideClick = ({
       }
       measureTravel(event);
       pointerDownRef.current = null;
+      isClickSettledRef.current = true;
 
       const isSlip =
         event.pointerType === "mouse" &&
@@ -108,7 +111,26 @@ export const useOutsideClick = ({
       }
     };
 
+    const onClick = (event: MouseEvent) => {
+      const { target } = event;
+      const isSettled = isClickSettledRef.current;
+      const { clientX, clientY } = lastPressRef.current;
+      isClickSettledRef.current = false;
+      // A key's click has no detail: Enter on something is not a press outside.
+      if (
+        !isSettled &&
+        event.detail > 0 &&
+        Math.hypot(event.clientX - clientX, event.clientY - clientY) <
+          SLIP_PX &&
+        target instanceof Element &&
+        lands(event, target)
+      ) {
+        onClickOutside();
+      }
+    };
+
     window.addEventListener("pointerdown", onPointerDown, true);
+    window.addEventListener("click", onClick, true);
     window.addEventListener("pointermove", measureTravel, true);
     window.addEventListener("pointerup", onPointerUp, true);
     window.addEventListener("pointercancel", onPointerCancel, true);
@@ -116,6 +138,7 @@ export const useOutsideClick = ({
 
     return () => {
       window.removeEventListener("pointerdown", onPointerDown, true);
+      window.removeEventListener("click", onClick, true);
       window.removeEventListener("pointermove", measureTravel, true);
       window.removeEventListener("pointerup", onPointerUp, true);
       window.removeEventListener("pointercancel", onPointerCancel, true);
