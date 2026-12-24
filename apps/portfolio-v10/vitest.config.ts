@@ -47,6 +47,8 @@ export default defineConfig({
         statements: 60,
       },
     },
+    // Instrumented code runs slower: timing tests read this and stand aside.
+    env: { COVERAGE: process.argv.includes("--coverage") ? "1" : "" },
     environment: "happy-dom",
     globals: true,
     include: ["src/**/*.test.{ts,tsx}", "tools/**/*.test.ts"],

@@ -129,12 +129,16 @@ describe("swag bag interaction", () => {
     }
   });
 
-  it("steps quickly enough to run every frame", () => {
-    const simulation = createBagSimulation(ASPECTS);
-    simulation.setFinger(90, 120, 1);
-    const start = performance.now();
-    run(simulation, 1);
-    const perFrame = (performance.now() - start) / 60;
-    expect(perFrame).toBeLessThan(4);
-  });
+  // Coverage counters more than double the time, so only a plain run counts.
+  it.skipIf(import.meta.env.COVERAGE)(
+    "steps quickly enough to run every frame",
+    () => {
+      const simulation = createBagSimulation(ASPECTS);
+      simulation.setFinger(90, 120, 1);
+      const start = performance.now();
+      run(simulation, 1);
+      const perFrame = (performance.now() - start) / 60;
+      expect(perFrame).toBeLessThan(4);
+    }
+  );
 });
