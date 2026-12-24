@@ -32,12 +32,42 @@ test("a click on the bare desk beside a print's label closes the folder", async 
   await expect(cover).toHaveAttribute("aria-expanded", "false");
 });
 
-test("a click on a print or its label leaves the folder open", async ({
+test("a click on a print closes the folder", async ({ page }) => {
+  const { cover, label } = await openFolder(page);
+  await page.mouse.click(label.x + 40, label.y - 80);
+  await expect(cover).toHaveAttribute("aria-expanded", "false");
+});
+
+test("a quick click whose mouse slides still closes the folder", async ({
   page,
 }) => {
   const { cover, label } = await openFolder(page);
-  await page.mouse.click(label.x + 10, label.y + label.height / 2);
-  await page.mouse.click(label.x + 40, label.y - 80);
+  const x = label.x + label.width + 60;
+  const y = label.y + 120;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 14, y, { steps: 3 });
+  await page.mouse.up();
+  await expect(cover).toHaveAttribute("aria-expanded", "false");
+});
+
+test("in the open bag, only the stickers themselves keep it open", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await waitForCanvasEntrance(page);
+  const cover = page.getByRole("button", { name: "Toggle swag collection" });
+  await cover.click();
+  await expect(cover).toHaveAttribute("aria-expanded", "true");
+  await page.waitForTimeout(2500);
+  // Two spots on a round sticker's box: on the sticker, and in its corner.
+  const box = await page.locator('[data-swag-index="5"] img').boundingBox();
+  if (!box) {
+    throw new Error("The sticker is missing");
+  }
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await page.waitForTimeout(300);
   await expect(cover).toHaveAttribute("aria-expanded", "true");
+  await page.mouse.click(box.x + 12, box.y + 12);
+  await expect(cover).toHaveAttribute("aria-expanded", "false");
 });

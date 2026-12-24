@@ -5,10 +5,17 @@ interface UseOutsideClickOptions {
   onClickOutside: () => void;
   getElement?: () => HTMLElement | null | undefined;
   excludedSelectors?: string[];
+  /** Whether a press inside the element lands on nothing that answers it. */
+  isBlank?: (event: PointerEvent) => boolean;
   moveThreshold?: number;
 }
 
+/** A mouse often slides while it clicks; that quick, it is not a drag. */
+const SLIP_MS = 300;
+const SLIP_PX = 24;
+
 const DEFAULT_EXCLUDED_SELECTORS = ["[data-no-collapse]"];
+
 /**
  * Hook to detect clicks outside an element while filtering out drag gestures.
  * Uses pointer events for consistent cross-device behavior.
@@ -18,6 +25,7 @@ export const useOutsideClick = ({
   onClickOutside,
   getElement,
   excludedSelectors = DEFAULT_EXCLUDED_SELECTORS,
+  isBlank,
   moveThreshold = 6,
 }: UseOutsideClickOptions) => {
   const pointerDownRef = useRef<{
@@ -25,7 +33,9 @@ export const useOutsideClick = ({
     clientY: number;
     startedOutside: boolean;
     pointerId: number;
-    moved: boolean;
+    pressedAt: number;
+    /** The furthest it has been from where it was pressed. */
+    travel: number;
   } | null>(null);
 
   useEffect(() => {
@@ -56,20 +66,23 @@ export const useOutsideClick = ({
       pointerDownRef.current = {
         clientX: event.clientX,
         clientY: event.clientY,
-        startedOutside: !getElement?.()?.contains(target),
+        startedOutside: !getElement?.()?.contains(target) || !!isBlank?.(event),
         pointerId: event.pointerId,
-        moved: false,
+        pressedAt: event.timeStamp,
+        travel: 0,
       };
     };
 
-    const onPointerMove = (event: PointerEvent) => {
+    const measureTravel = (event: PointerEvent) => {
       const start = pointerDownRef.current;
       if (start?.pointerId === event.pointerId) {
-        start.moved ||=
+        start.travel = Math.max(
+          start.travel,
           Math.hypot(
             event.clientX - start.clientX,
             event.clientY - start.clientY
-          ) >= moveThreshold;
+          )
+        );
       }
     };
     const onPointerCancel = () => {
@@ -77,38 +90,44 @@ export const useOutsideClick = ({
     };
     const onPointerUp = (event: PointerEvent) => {
       const start = pointerDownRef.current;
-      if (start?.pointerId !== event.pointerId) {
+      if (!start || start.pointerId !== event.pointerId) {
         return;
       }
+      measureTravel(event);
       pointerDownRef.current = null;
 
-      if (!start?.startedOutside || start.moved) {
-        return;
-      }
-
-      const moved = Math.hypot(
-        event.clientX - start.clientX,
-        event.clientY - start.clientY
-      );
-
-      if (moved < moveThreshold) {
+      const isSlip =
+        event.pointerType === "mouse" &&
+        event.timeStamp - start.pressedAt < SLIP_MS;
+      if (
+        start.startedOutside &&
+        start.travel <
+          (isSlip ? Math.max(SLIP_PX, moveThreshold) : moveThreshold)
+      ) {
         onClickOutside();
       }
     };
 
     window.addEventListener("pointerdown", onPointerDown, true);
-    window.addEventListener("pointermove", onPointerMove, true);
+    window.addEventListener("pointermove", measureTravel, true);
     window.addEventListener("pointerup", onPointerUp, true);
     window.addEventListener("pointercancel", onPointerCancel, true);
     window.addEventListener("blur", onPointerCancel);
 
     return () => {
       window.removeEventListener("pointerdown", onPointerDown, true);
-      window.removeEventListener("pointermove", onPointerMove, true);
+      window.removeEventListener("pointermove", measureTravel, true);
       window.removeEventListener("pointerup", onPointerUp, true);
       window.removeEventListener("pointercancel", onPointerCancel, true);
       window.removeEventListener("blur", onPointerCancel);
       pointerDownRef.current = null;
     };
-  }, [isActive, onClickOutside, getElement, excludedSelectors, moveThreshold]);
+  }, [
+    isActive,
+    onClickOutside,
+    getElement,
+    excludedSelectors,
+    isBlank,
+    moveThreshold,
+  ]);
 };
