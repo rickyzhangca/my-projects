@@ -62,20 +62,19 @@ const toClipPath = (points: OutlinePoint[]) =>
 // The DOM fallback draws the flat plan-view silhouette; the lit plane draws
 // the folded 3D model, which rests rolled onto one wing and rights itself as
 // it lifts, so its outline differs (most for the long basic dart).
-const getOutlines = (variant: PaperPlaneVariant, isLit: boolean) => {
-  if (isLit) {
-    // Every pose the hover charge passes through (it settles into a bob).
-    const hover = HOVER_SAMPLES_S.flatMap((t) =>
-      getLitPlaneOutline(variant, sampleHoverChargePose(t), LIT_CAMERA)
-    );
-    return {
-      hover,
-      rest: getLitPlaneOutline(variant, REST_LOCAL_POSE, LIT_CAMERA),
-    };
-  }
-  const silhouette = parsePoints(getPlaneSilhouette(variant));
-  return { hover: silhouette.map(elevate), rest: silhouette };
-};
+const getRestOutline = (variant: PaperPlaneVariant, isLit: boolean) =>
+  isLit
+    ? getLitPlaneOutline(variant, REST_LOCAL_POSE, LIT_CAMERA)
+    : parsePoints(getPlaneSilhouette(variant));
+
+/** Folds the plane once for every pose, so only for a hover that needs it. */
+const getHoverOutline = (variant: PaperPlaneVariant, isLit: boolean) =>
+  isLit
+    ? // Every pose the hover charge passes through (it settles into a bob).
+      HOVER_SAMPLES_S.flatMap((t) =>
+        getLitPlaneOutline(variant, sampleHoverChargePose(t), LIT_CAMERA)
+      )
+    : getRestOutline(variant, false).map(elevate);
 
 const cache = new Map<string, string>();
 
@@ -95,10 +94,13 @@ export const getPlaneHitClipPath = (
   if (cached) {
     return cached;
   }
-  const { hover, rest } = getOutlines(variant, isLit);
+  const rest = getRestOutline(variant, isLit);
   const clipPath = toClipPath(
     hovered
-      ? padOutline(convexHull([...rest, ...hover]), HOVER_PAD_PX)
+      ? padOutline(
+          convexHull([...rest, ...getHoverOutline(variant, isLit)]),
+          HOVER_PAD_PX
+        )
       : padOutline(convexHull(rest), REST_PAD_PX)
   );
   cache.set(key, clipPath);
