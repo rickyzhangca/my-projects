@@ -81,6 +81,22 @@ describe(useWarmInView, () => {
     expect(warm).not.toHaveBeenCalled();
   });
 
+  it("waits for a held or scrolled desk to rest", async () => {
+    const warm = vi.fn<() => void>();
+    render(<Car warm={warm} />);
+    see(true);
+    window.dispatchEvent(new Event("pointerdown"));
+    await act(() => vi.advanceTimersByTimeAsync(5000));
+    expect(warm).not.toHaveBeenCalled();
+    window.dispatchEvent(new Event("pointerup"));
+    await act(() => vi.advanceTimersByTimeAsync(500));
+    window.dispatchEvent(new Event("wheel"));
+    await act(() => vi.advanceTimersByTimeAsync(500));
+    expect(warm).not.toHaveBeenCalled();
+    await act(() => vi.advanceTimersByTimeAsync(300));
+    expect(warm).toHaveBeenCalledOnce();
+  });
+
   it("waits while something else is open", async () => {
     const warm = vi.fn();
     const { rerender } = render(<Car warm={warm} />);

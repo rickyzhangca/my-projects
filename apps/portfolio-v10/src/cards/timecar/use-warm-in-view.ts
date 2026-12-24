@@ -3,8 +3,13 @@ import { type RefObject, useEffect, useEffectEvent } from "react";
 import { useCanvasSession } from "@/context/canvas-session";
 import { whenPageIdle } from "@/hooks/page-idle";
 
-/** It has to stay in view this long: passing over it is no interest. */
+/**
+ * It has to stay in view this long, with the desk left alone: passing over it
+ * is no interest, and its shaders cost a desk being dragged its frames.
+ */
 const REST_MS = 700;
+
+const PASSIVE = { capture: true, passive: true };
 
 /** Network Information API: Chromium only, and not in TypeScript's DOM. */
 interface NetworkHints {
@@ -24,7 +29,7 @@ const isFrugal = () => {
 };
 
 /**
- * Readies the journey once the car rests in view, ahead of any hover. Loaded
+ * Readies the journey once the car and the desk rest, ahead of any hover. Loaded
  * at the hover it was often not there for the click, which then plays without
  * the 3D car, and a first visit's shaders held the hover up. Not while
  * something else is open: the camera brings the car into view on
@@ -49,28 +54,53 @@ export const useWarmInView = (
       return;
     }
     let rest: number | undefined;
-    let isOver = false;
+    let isInView = false;
+    let isHeld = false;
+    const settle = () => {
+      window.clearTimeout(rest);
+      rest = undefined;
+      if (!isInView || isHeld) {
+        return;
+      }
+      const timer = window.setTimeout(async () => {
+        await whenPageIdle();
+        // Moved again, or gone, while the page was busy.
+        if (rest === timer) {
+          stop();
+          handleRest();
+        }
+      }, REST_MS);
+      rest = timer;
+    };
+    const handlePress = () => {
+      isHeld = true;
+      settle();
+    };
+    const handleRelease = () => {
+      isHeld = false;
+      settle();
+    };
     const observer = new IntersectionObserver(
       ([entry]) => {
-        window.clearTimeout(rest);
-        if (entry?.isIntersecting) {
-          rest = window.setTimeout(async () => {
-            await whenPageIdle();
-            if (!isOver) {
-              isOver = true;
-              observer.disconnect();
-              handleRest();
-            }
-          }, REST_MS);
-        }
+        isInView = entry?.isIntersecting ?? false;
+        settle();
       },
       { threshold: 0.5 }
     );
-    observer.observe(element);
-    return () => {
-      isOver = true;
-      observer.disconnect();
+    const stop = () => {
       window.clearTimeout(rest);
+      rest = undefined;
+      observer.disconnect();
+      window.removeEventListener("wheel", settle, PASSIVE);
+      window.removeEventListener("pointerdown", handlePress, PASSIVE);
+      window.removeEventListener("pointerup", handleRelease, PASSIVE);
+      window.removeEventListener("pointercancel", handleRelease, PASSIVE);
     };
+    observer.observe(element);
+    window.addEventListener("wheel", settle, PASSIVE);
+    window.addEventListener("pointerdown", handlePress, PASSIVE);
+    window.addEventListener("pointerup", handleRelease, PASSIVE);
+    window.addEventListener("pointercancel", handleRelease, PASSIVE);
+    return stop;
   }, [isPaused, ref]);
 };
