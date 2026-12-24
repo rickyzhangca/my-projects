@@ -1,5 +1,6 @@
 import { createBagSimulation } from "@/lib/swag/swag-bag-simulation";
 
+import { createLaminateLevels } from "../desk/desk-laminate-map";
 import { drawProjectCardLayer } from "../folder/folder-renderer-print";
 import { type GraphPaper, drawGraphPaper } from "../plane/plane-renderer-paper";
 
@@ -28,6 +29,8 @@ export const deskJobs = {
   /** The swag bag's film, settled over its pile. */
   film: ({ aspects, open }: { aspects: readonly number[]; open: boolean }) =>
     Promise.resolve(createBagSimulation(aspects, { open }).film),
+  /** The desk's laminate, a level per mip. */
+  laminate: (_: null) => Promise.resolve(createLaminateLevels()),
   /** One side of the paper plane's sheet, without its ink. */
   paper: (paper: GraphPaper) =>
     drawLayer(
@@ -41,6 +44,16 @@ export const deskJobs = {
       drawProjectCardLayer(context, image, size);
       image?.close();
     }),
+};
+
+/** What a result can hand over to the page rather than have copied. */
+export const listTransfers = (
+  result: DeskJobResult<keyof DeskJobs>
+): Transferable[] => {
+  if (Array.isArray(result)) {
+    return result.map(({ data }) => data.buffer);
+  }
+  return [result instanceof Float32Array ? result.buffer : result];
 };
 
 export type DeskJobs = typeof deskJobs;

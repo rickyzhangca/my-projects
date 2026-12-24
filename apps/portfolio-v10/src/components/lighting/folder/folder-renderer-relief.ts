@@ -1,5 +1,6 @@
 import { TEXTURE_USAGE } from "../gpu/gpu";
-import { loadLampBitmap, READ_BACK } from "../lamp/lamp-bitmap";
+import { loadLampData } from "../gpu/lamp-data";
+import { READ_BACK } from "../lamp/lamp-bitmap";
 
 /**
  * A logo's process baked as relief by tools/blender/folder-logo-bake.py: a
@@ -26,8 +27,11 @@ export const packReliefStrip = (
   return { packed, tileWidth };
 };
 
-export const loadReliefTexture = async (device: GPUDevice, src: string) => {
-  const strip = await loadLampBitmap(src, { colorSpaceConversion: "none" });
+export const loadReliefStrip = (src: string) =>
+  loadLampData(src, { colorSpaceConversion: "none" });
+
+/** Unpacks a strip into its texture and closes it. */
+export const createReliefTexture = (device: GPUDevice, strip: ImageBitmap) => {
   const canvas = new OffscreenCanvas(strip.width, strip.height);
   const context = canvas.getContext("2d", READ_BACK);
   if (!context) {

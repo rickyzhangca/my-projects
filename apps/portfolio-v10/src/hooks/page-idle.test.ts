@@ -47,4 +47,22 @@ describe("whenPageIdle", () => {
     expect(whenPageIdle()).toBe(whenPageIdle());
     expect(idle).toHaveBeenCalledOnce();
   });
+
+  it("waits out a hold, then asks for idle time again", async () => {
+    vi.spyOn(document, "readyState", "get").mockReturnValue("complete");
+    const idle = stubIdleCallback();
+    const { holdPageIdle, whenPageIdle } = await loadModule();
+    const release = holdPageIdle();
+    const resolved = vi.fn<() => void>();
+    void whenPageIdle().then(resolved);
+
+    await Promise.resolve();
+    expect(idle).toHaveBeenCalledOnce();
+    expect(resolved).not.toHaveBeenCalled();
+
+    release();
+    await whenPageIdle();
+    expect(idle).toHaveBeenCalledTimes(2);
+    expect(resolved).toHaveBeenCalledOnce();
+  });
 });

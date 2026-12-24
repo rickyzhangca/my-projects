@@ -8,7 +8,11 @@ import {
   drawQuad,
   UNIFORM_USAGE,
 } from "../gpu/gpu";
-import { loadLampBitmap, loadPremultipliedBitmap } from "../lamp/lamp-bitmap";
+import { loadLampData } from "../gpu/lamp-data";
+import {
+  loadPremultipliedBitmap,
+  loadPremultipliedData,
+} from "../lamp/lamp-bitmap";
 import { packStudioRig } from "../rig/lighting-rig";
 import { carOutline } from "./car-outline";
 import { createPrtTexture, padBitmap } from "./car-renderer-textures";
@@ -35,10 +39,12 @@ export const attachCar = async (
 ): Promise<CarSurface> => {
   const [{ gpu, value: pipeline }, images, prtStrip] = await Promise.all([
     getPipeline(),
-    Promise.all(
-      [maps.photo, maps.normal, maps.surface].map(loadPremultipliedBitmap)
-    ),
-    loadLampBitmap(maps.prt, { colorSpaceConversion: "none" }),
+    Promise.all([
+      loadPremultipliedBitmap(maps.photo),
+      loadPremultipliedData(maps.normal),
+      loadPremultipliedData(maps.surface),
+    ]),
+    loadLampData(maps.prt, { colorSpaceConversion: "none" }),
   ]);
   const [photo] = images;
   if (!photo) {

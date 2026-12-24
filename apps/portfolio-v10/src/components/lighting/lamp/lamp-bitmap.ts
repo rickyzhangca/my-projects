@@ -1,3 +1,5 @@
+import { loadLampData } from "../gpu/lamp-data";
+
 /**
  * For a canvas that only unpacks a baked sheet: kept in memory, its pixels are
  * read at once. On the GPU, reading them waits until it has done all it was
@@ -24,6 +26,12 @@ export async function loadLampBitmap(
 
 export const loadPremultipliedBitmap = (src: string) =>
   loadLampBitmap(src, {
+    colorSpaceConversion: "none",
+    premultiplyAlpha: "premultiply",
+  });
+
+export const loadPremultipliedData = (src: string) =>
+  loadLampData(src, {
     colorSpaceConversion: "none",
     premultiplyAlpha: "premultiply",
   });

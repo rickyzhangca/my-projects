@@ -5,7 +5,6 @@ import {
   type LaminateLevel,
 } from "./desk-laminate-tile";
 
-const LAMINATE_TEXTURE_USAGE = 0x06;
 const ROUGHNESS_LIMIT = 1;
 
 const decode = (value: number) => ((value - 128) / 127) * LAMINATE_MAX_SLOPE;
@@ -60,22 +59,5 @@ export const buildLaminateMips = (base: LaminateLevel) => {
   return levels;
 };
 
-export const createLaminateMap = (device: GPUDevice) => {
-  const levels = buildLaminateMips(createLaminateTile());
-  const [{ size }] = levels;
-  const texture = device.createTexture({
-    format: "rgba8unorm",
-    mipLevelCount: levels.length,
-    size: [size, size],
-    usage: LAMINATE_TEXTURE_USAGE,
-  });
-  levels.forEach((level, mipLevel) => {
-    device.queue.writeTexture(
-      { mipLevel, texture },
-      level.data,
-      { bytesPerRow: level.size * 4, rowsPerImage: level.size },
-      [level.size, level.size]
-    );
-  });
-  return texture;
-};
+export const createLaminateLevels = () =>
+  buildLaminateMips(createLaminateTile());

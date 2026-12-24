@@ -61,7 +61,7 @@ The desk's surface is a laminate worked out on the device (`desk-laminate-tile.t
 
 RG holds slopes up to `LAMINATE_MAX_SLOPE` (0.012, also in `desk-shadow-shader.wgsl` and `compare-laminate.py`).
 
-`desk-laminate-map.ts` uploads it with a Toksvig mip chain (slope variance lost by averaging becomes roughness, so a zoomed-out desk does not shimmer), and the shader reads it world-locked for both rigs: by day a relief term (`dot(n, L) / L.z - 1`, clamped to ±0.2) darkens or lights the overlay, all but nothing under an overhead lamp and a faint texture as it drops toward the desk; at night the normal and roughness drive the horizon strip's GGX sheen.
+The desk's worker (`runDeskJob`) draws it while the desk's shaders compile. `desk-laminate-map.ts` gives it a Toksvig mip chain (slope variance lost by averaging becomes roughness, so a zoomed-out desk does not shimmer), and the shader reads it world-locked for both rigs: by day a relief term (`dot(n, L) / L.z - 1`, clamped to ±0.2) darkens or lights the overlay, all but nothing under an overhead lamp and a faint texture as it drops toward the desk; at night the normal and roughness drive the horizon strip's GGX sheen.
 
 `pnpm compare:bakes` checks the relief against Cycles. The light it adds stays within the overlay's alpha: past it is more than the white page can take, which Chromium stops at white and WebKit wrapped round to black, in specks all over the desk.
 

@@ -2,6 +2,7 @@ import { type RefObject, useContext, useEffect, useMemo, useRef } from "react";
 
 import type { TimecarCardContent } from "@/cards/registry";
 import type { CarGlow } from "@/components/lighting/car/car-glow";
+import { preloadLampData } from "@/components/lighting/gpu/lamp-data";
 import { isLampVisible } from "@/components/lighting/lamp/lamp-shadows";
 import {
   LampDeskContext,
@@ -69,8 +70,9 @@ export const TimecarBody = ({
       element &&
       isLampVisible(element.getBoundingClientRect(), 0)
     ) {
-      for (const url of Object.values(maps)) {
-        preloadLampTexture(url);
+      preloadLampTexture(maps.photo);
+      for (const url of [maps.normal, maps.surface, maps.prt]) {
+        preloadLampData(url);
       }
     }
   }, [bodyRef, isLampOn, maps]);

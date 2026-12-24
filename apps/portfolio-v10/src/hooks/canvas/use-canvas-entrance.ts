@@ -1,5 +1,6 @@
 import { type RefObject, useEffect, useState } from "react";
 
+import { holdPageIdle } from "../page-idle";
 import { HURRY_MS, hurryEntranceOnInput } from "./hurry-entrance";
 
 /**
@@ -70,6 +71,9 @@ export const useCanvasEntrance = (
   const [phase, setPhase] = useState<CanvasEntrancePhase>("waiting");
   const [isViewReady, setViewReady] = useState(false);
   const [isOverdue, setOverdue] = useState(false);
+
+  const isDone = phase === "done";
+  useEffect(() => (isDone ? undefined : holdPageIdle()), [isDone]);
 
   useEffect(() => {
     const root = rootRef.current;

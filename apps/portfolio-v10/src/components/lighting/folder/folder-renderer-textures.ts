@@ -1,4 +1,5 @@
 import { TEXTURE_USAGE } from "../gpu/gpu";
+import { loadLampData } from "../gpu/lamp-data";
 import { loadLampBitmap, READ_BACK } from "../lamp/lamp-bitmap";
 import {
   LOGO_DENSITY,
@@ -11,11 +12,7 @@ export const loadStraightRgbaTexture = async (
   device: GPUDevice,
   src: string
 ) => {
-  const response = await fetch(src);
-  if (!response.ok) {
-    throw new Error(`Could not load ${src}`);
-  }
-  const bitmap = await createImageBitmap(await response.blob(), {
+  const bitmap = await loadLampData(src, {
     colorSpaceConversion: "none",
     premultiplyAlpha: "none",
   });
@@ -59,11 +56,7 @@ const packPrtStrip = (
 };
 
 export const loadPrtTexture = async (device: GPUDevice, src: string) => {
-  const response = await fetch(src);
-  if (!response.ok) {
-    throw new Error(`Could not load ${src}`);
-  }
-  const strip = await createImageBitmap(await response.blob(), {
+  const strip = await loadLampData(src, {
     colorSpaceConversion: "none",
   });
   const stripWidth = strip.width;

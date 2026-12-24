@@ -1,8 +1,10 @@
 import {
   type DeskJobReply,
   type DeskJobRequest,
+  type DeskJobResult,
   type DeskJobs,
   deskJobs,
+  listTransfers,
 } from "./desk-jobs";
 
 const run = async <Name extends keyof DeskJobs>(
@@ -11,12 +13,10 @@ const run = async <Name extends keyof DeskJobs>(
 ) => {
   const job = deskJobs[name] as (
     given: typeof input
-  ) => Promise<ImageBitmap | Float32Array<ArrayBuffer>>;
+  ) => Promise<DeskJobResult<keyof DeskJobs>>;
   try {
     const result = await job(input);
-    port.postMessage({ result }, [
-      result instanceof Float32Array ? result.buffer : result,
-    ]);
+    port.postMessage({ result }, listTransfers(result));
   } catch (error) {
     const reply: DeskJobReply<Name> = { error: String(error) };
     port.postMessage(reply);

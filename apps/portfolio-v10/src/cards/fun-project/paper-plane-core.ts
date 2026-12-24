@@ -3,7 +3,7 @@
 import { useAtomValue, useSetAtom } from "jotai";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { preloadLampTexture } from "@/components/lighting/lamp/use-lamp-desk";
+import { preloadLampData } from "@/components/lighting/gpu/lamp-data";
 import type { PlaneInteractionState } from "@/components/lighting/plane/lit-plane";
 import { VARIANT_BAKE_URLS } from "@/components/lighting/plane/plane-bake-urls";
 import {
@@ -44,8 +44,8 @@ export const usePaperPlaneCore = (
   useEffect(() => {
     if (isLampOn) {
       const { maps, prt } = VARIANT_BAKE_URLS[variant];
-      preloadLampTexture(maps);
-      preloadLampTexture(prt);
+      preloadLampData(maps);
+      preloadLampData(prt);
     }
   }, [isLampOn, variant]);
   const { mossWorldOpen, mossWorldPhase } = useCanvasSession();

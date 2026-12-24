@@ -1,6 +1,7 @@
 import curlUrl from "@/assets/paper/paper-curl.webp?no-inline";
 
-import { loadLampBitmap, READ_BACK } from "../lamp/lamp-bitmap";
+import { loadLampData } from "../gpu/lamp-data";
+import { READ_BACK } from "../lamp/lamp-bitmap";
 
 /** GPUTextureUsage.COPY_DST | TEXTURE_BINDING */
 const CURL_TEXTURE_USAGE = 0x06;
@@ -70,7 +71,7 @@ export const packCurlMap = (
 
 /** The baked curls as an rgba16float texture: height, slope x, y, desk AO. */
 const loadCurlMap = async (device: GPUDevice) => {
-  const bitmap = await loadLampBitmap(curlUrl, {
+  const bitmap = await loadLampData(curlUrl, {
     colorSpaceConversion: "none",
     premultiplyAlpha: "none",
   });

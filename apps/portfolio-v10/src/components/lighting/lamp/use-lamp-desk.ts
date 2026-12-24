@@ -4,6 +4,8 @@ import { preload } from "react-dom";
 import mapsUrl from "@/assets/id1/id1-maps.webp?no-inline";
 import prtUrl from "@/assets/id1/id1-prt.webp?no-inline";
 
+import { preloadLampData } from "../gpu/lamp-data";
+
 type LampDesk = typeof import("./lamp-desk");
 export const LampDeskContext = createContext<LampDesk | null>(null);
 
@@ -32,8 +34,8 @@ export function useLampDesk(enabled: boolean) {
         }
       }
     );
-    preloadLampTexture(mapsUrl);
-    preloadLampTexture(prtUrl);
+    preloadLampData(mapsUrl);
+    preloadLampData(prtUrl);
     return () => {
       active = false;
     };

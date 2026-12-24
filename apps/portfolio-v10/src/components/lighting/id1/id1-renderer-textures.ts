@@ -4,21 +4,21 @@ import mapsUrl from "@/assets/id1/id1-maps.webp?no-inline";
 import prtUrl from "@/assets/id1/id1-prt.webp?no-inline";
 
 import { createMipmappedTextureArray, TEXTURE_USAGE } from "../gpu/gpu";
+import { loadLampData } from "../gpu/lamp-data";
 import { loadLampBitmap, READ_BACK } from "../lamp/lamp-bitmap";
 
 /** `id1-prt.webp`: 4 x 8 grey tiles, a row per texture layer (four a layer). */
 const PRT_COLUMNS = 4;
 const PRT_ROWS = 8;
 
-const loadBitmap = (src: string) =>
-  loadLampBitmap(src, {
-    colorSpaceConversion: "none",
-    premultiplyAlpha: "none",
-  });
+const STRAIGHT = {
+  colorSpaceConversion: "none",
+  premultiplyAlpha: "none",
+} as const satisfies ImageBitmapOptions;
 
 /** The chassis's and the movers' maps, stacked in the file, as two layers. */
 export const loadMaps = async (device: GPUDevice) => {
-  const sheet = await loadBitmap(mapsUrl);
+  const sheet = await loadLampData(mapsUrl, STRAIGHT);
   const height = sheet.height / 2;
   const layers = await Promise.all(
     [0, height].map((y) =>
@@ -35,15 +35,15 @@ export const loadMaps = async (device: GPUDevice) => {
 /** Cycles studio renders of both layers for path-traced bevel & cavity bounce. */
 export const loadStudio = async (device: GPUDevice) => {
   const layers = await Promise.all([
-    loadBitmap(chassisUrl),
-    loadBitmap(keysUrl),
+    loadLampBitmap(chassisUrl, STRAIGHT),
+    loadLampBitmap(keysUrl, STRAIGHT),
   ]);
   return await createMipmappedTextureArray(device, layers);
 };
 
 /** Each row of grey tiles becomes one RGBA layer. */
 export const loadPrt = async (device: GPUDevice) => {
-  const sheet = await loadBitmap(prtUrl);
+  const sheet = await loadLampData(prtUrl, STRAIGHT);
   const canvas = new OffscreenCanvas(sheet.width, sheet.height);
   const context = canvas.getContext("2d", READ_BACK);
   if (!context) {

@@ -13,8 +13,9 @@ import {
 import { subscribeLamp, wakeLamp } from "../lamp/desk-lamp";
 import { setOakDesk } from "../lamp/desk-lamp-rig";
 import { cancelGpuDraw } from "../surface/lit-surface";
+import { runDeskJob } from "../worker/desk-worker";
 import { offerDeskFlight } from "./desk-flight-layer";
-import { createLaminateMap } from "./desk-laminate-map";
+import { createLaminateTexture } from "./desk-laminate-texture";
 import { createMaterialWave } from "./desk-material-wave";
 import { createOakSurface } from "./desk-oak-surface";
 import { setDeskShadowPlaneReady } from "./desk-proxies";
@@ -48,14 +49,17 @@ export const runDeskShadowPlane = (
   let cleanupGpu: (() => void) | null = null;
 
   const start = async () => {
-    const {
-      gpu,
-      value: { pipeline, module },
-    } = await getPipeline();
+    const [
+      {
+        gpu,
+        value: { pipeline, module },
+      },
+      levels,
+    ] = await Promise.all([getPipeline(), runDeskJob("laminate", null)]);
     if (abort.signal.aborted) {
       return;
     }
-    const laminate = createLaminateMap(gpu.device);
+    const laminate = createLaminateTexture(gpu.device, levels);
     const buffer = gpu.device.createBuffer({
       size: TOTAL_FLOATS * 4,
       usage: UNIFORM_USAGE,

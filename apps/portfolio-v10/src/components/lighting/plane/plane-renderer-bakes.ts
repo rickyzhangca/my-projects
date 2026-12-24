@@ -1,4 +1,5 @@
 import { createMipmappedTextureArray, TEXTURE_USAGE } from "../gpu/gpu";
+import { loadLampData } from "../gpu/lamp-data";
 import { loadLampBitmap, READ_BACK } from "../lamp/lamp-bitmap";
 
 export const loadPlaneBitmap = async (
@@ -12,6 +13,9 @@ export const loadPlaneBitmap = async (
     return null;
   }
 };
+
+const loadBake = (url: string): Promise<ImageBitmap | null> =>
+  loadLampData(url, { colorSpaceConversion: "none" }).catch(() => null);
 
 const createNeutralMapsTexture = (device: GPUDevice): GPUTexture => {
   const texture = device.createTexture({
@@ -49,7 +53,7 @@ export const loadBakedMapsTexture = async (
   device: GPUDevice,
   url: string
 ): Promise<GPUTexture> => {
-  const sheet = await loadPlaneBitmap(url);
+  const sheet = await loadBake(url);
   if (!sheet) {
     return createNeutralMapsTexture(device);
   }
@@ -86,7 +90,7 @@ export const loadBakedPrtTexture = async (
   device: GPUDevice,
   url: string
 ): Promise<GPUTexture> => {
-  const sheet = await loadPlaneBitmap(url);
+  const sheet = await loadBake(url);
   if (!sheet) {
     return createNeutralPrtTexture(device);
   }
