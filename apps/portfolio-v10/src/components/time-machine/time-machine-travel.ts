@@ -81,6 +81,9 @@ const resume = (options: TravelOptions): JourneyMove | null => {
 /** Gives the slice and the floor the desk to show. */
 const showDeskPicture = (desk: HTMLElement, geometry: TimelineGeometry) => {
   const picture = takeDeskPicture(desk, geometry);
+  // The picture was lit with everything back in its place. What the charge
+  // has thrown aside left its shadow there, unless it was still moving.
+  syncDeskLight(desk, false);
   if (picture) {
     // Not in the click's own frame, busy enough: the camera sees neither
     // before the car is through.
