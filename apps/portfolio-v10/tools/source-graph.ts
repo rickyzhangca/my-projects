@@ -24,6 +24,9 @@ const STATIC =
   /\b(?:import|export)\s+(?:type\s+)?([^"';()=]*?)\s*from\s*["']([^"']+)["']/gu;
 const DYNAMIC =
   /(?:import(?:Actual|Original)?(?:<[^>]*>)?\(\s*|\bimport\s+|\bmock\(\s*)["']([^"']+)["']/gu;
+/** A worker's file, which a URL names relative to the module. */
+const BESIDE =
+  /new URL\(\s*["'](?:\.\/)?([^"']+\.tsx?)["'],\s*import\.meta\.url/gu;
 const DECLARED =
   /^export\s+(?:declare\s+)?(?:async\s+)?(?:const|let|function\*?|class|interface|type|enum)\s+([\w$]+)/gmu;
 const LISTED = /^export\s+(?:type\s+)?\{([^}]*)\}/gmu;
@@ -74,6 +77,9 @@ const readSource = (root: string, path: string): SourceFile => {
   }
   for (const [, specifier] of text.matchAll(DYNAMIC)) {
     add(specifier, [], true);
+  }
+  for (const [, file] of text.matchAll(BESIDE)) {
+    add(`./${file}`, [], true);
   }
   const exports = [...text.matchAll(DECLARED)].map(([, name]) => name);
   for (const [, list] of text.matchAll(LISTED)) {

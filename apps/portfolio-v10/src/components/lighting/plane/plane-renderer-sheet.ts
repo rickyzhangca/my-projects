@@ -7,7 +7,7 @@ import {
   ARROWHEAD_INK_ANCHOR,
   PAPER_SIDES,
 } from "@/lib/origami/origami-plane-ink";
-import { drawPaperFibres } from "@/lib/paper-grain";
+import { drawPaperFibres } from "@/lib/paper-fibres";
 
 import { getArrowheadUpperWingAffine } from "./plane-renderer-affine";
 import { loadPlaneBitmap } from "./plane-renderer-bakes";
