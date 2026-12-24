@@ -15,7 +15,7 @@
 // COPY THIS FILE VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
 // FORK: changed from upstream (marked FORK): boxes with a `corner-shape` are drawn with it (glass-corner.ts).
-// Whether a canvas may be read is asked without reading it.
+// Whether a canvas or an image may be read is asked without reading it.
 
 import { curvedRect, curveOf } from './glass-corner'
 
@@ -115,28 +115,36 @@ const verdicts = new WeakMap<Drawable, { key: string; ok: boolean }>()
 function isClean(source: Drawable, key = '') {
   const known = verdicts.get(source)
   if (known && known.key === key) return known.ok
-  let ok = false
+  // FORK: Safari takes no pattern of an SVG for clean, though it lets one be drawn: an image that
+  // fails as a pattern is drawn to be sure.
+  const ok = isReadable(source, !(source instanceof HTMLVideoElement)) || (source instanceof HTMLImageElement && isReadable(source, false))
+  verdicts.set(source, { key, ok })
+  return ok
+}
+
+/**
+ * FORK: `asPattern`: a canvas or an image is tried as a pattern filled outside the probe: that taints
+ * it as drawing the source does, but copies nothing. Drawn into it, a canvas on the GPU was read back
+ * whole, and a page turning to its night waited 7ms for one folder; an image was decoded there and
+ * then, and each new one behind a glass held its first frame up.
+ */
+function isReadable(source: Drawable, asPattern: boolean) {
   try {
     const probe = document.createElement('canvas')
     probe.width = probe.height = 1
     const ctx = probe.getContext('2d', { willReadFrequently: true })
-    if (ctx) {
-      // FORK: a canvas is tried as a pattern filled outside the probe: that taints it as drawing
-      // the canvas does, but copies nothing. Drawn into it, a canvas on the GPU was read back whole,
-      // and a page turning to its night waited 7ms for one folder.
-      const pattern = source instanceof HTMLCanvasElement ? ctx.createPattern(source, 'repeat') : null
-      if (pattern) {
-        ctx.fillStyle = pattern
-        ctx.fillRect(2, 2, 1, 1)
-      } else ctx.drawImage(source, 0, 0, 1, 1)
-      ctx.getImageData(0, 0, 1, 1)
-      ok = true
-    }
+    if (!ctx) return false
+    const pattern = asPattern ? ctx.createPattern(source, 'repeat') : null
+    if (pattern) {
+      ctx.fillStyle = pattern
+      ctx.fillRect(2, 2, 1, 1)
+    } else ctx.drawImage(source, 0, 0, 1, 1)
+    ctx.getImageData(0, 0, 1, 1)
+    return true
   } catch {
     // SecurityError: another origin without CORS. InvalidStateError: a broken image.
+    return false
   }
-  verdicts.set(source, { key, ok })
-  return ok
 }
 
 const waiting = new WeakMap<HTMLImageElement, Set<() => void>>()

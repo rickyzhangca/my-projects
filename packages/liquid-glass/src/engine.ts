@@ -20,7 +20,8 @@
 // into their edges (glass-corner.ts). Without it they are circles, as upstream's.
 // `live` surroundings are never read back to the CPU, the shared canvas grows in steps, and glass under
 // `data-glass-still` is not drawn anew. Empty glass is cleared once, and surroundings are not read back
-// either while the page turns its colours. `prepareGlassEngine` links the shader ahead, in the background.
+// either while the page turns its colours, nor the first time.
+// `prepareGlassEngine` links the shader ahead, in the background.
 
 import { fitCorner } from './glass-corner'
 
@@ -2880,7 +2881,9 @@ function createEngine(): GlassEngine | null {
         // and glass that mounts meanwhile would remember a colour on its way to another.
         const known = f.live || a.turned || now - recolouredAt < TURNING
         a.turned = false
-        const glanced = over > 0 && !known ? glanceOf(around.canvas) : null
+        // FORK: nor is a first picture, or one of another size, which has none to be told from: reading
+        // it waits for the GPU, at its busiest as a page comes in. The next one is faded to, unread.
+        const glanced = over > 0 && !known && same ? glanceOf(around.canvas) : null
         const isNew = known ? over > 0 : glanced && (!a.glance || unlike(glanced, a.glance))
         if (same && isNew && mixerOf()) {
           begun = true
@@ -3667,12 +3670,20 @@ export async function prepareGlassEngine() {
   if (typeof window === 'undefined' || engine !== undefined || begun !== undefined) return
   begun = beginEngine()
   if (!begun) return
-  const { gl, program } = begun
+  const { gl, glCanvas, mixing, program } = begun
   const parallel = gl.getExtension('KHR_parallel_shader_compile')
-  while (parallel && engine === undefined && !gl.isContextLost() && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) {
+  const linking = (p: WebGLProgram | null) => !!p && !gl.getProgramParameter(p, parallel!.COMPLETION_STATUS_KHR)
+  while (parallel && engine === undefined && !gl.isContextLost() && (linking(program) || linking(mixing))) {
     await new Promise((resolve) => setTimeout(resolve, 8))
   }
   if (engine !== undefined || gl.isContextLost() || !gl.getProgramParameter(program, gl.LINK_STATUS)) return
+  // What `mixerOf` will ask of its own program, while the answer is at hand: asked after the draw
+  // below, by the first glass, it waited for all of that draw. The browser remembers both answers.
+  if (mixing && gl.getProgramParameter(mixing, gl.LINK_STATUS)) gl.getUniformLocation(mixing, 'uMix')
+  // And the canvas has room for controls and labels from the start: a new size waits for that draw
+  // too, and the first glass wider than any before it held its own frame up for one (see GROWTH).
+  glCanvas.width = 1024
+  glCanvas.height = 512
   gl.useProgram(program)
   bindTriangle(gl)
   gl.viewport(0, 0, 1, 1)
