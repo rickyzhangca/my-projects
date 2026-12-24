@@ -11,11 +11,13 @@ import { defineConfig } from "vite-plus";
 
 import { iconsBaseline } from "./apps/macos-icons-history/lint-baseline.mjs";
 import { portfolioBaseline } from "./apps/portfolio-v10/lint-baseline.mjs";
+import { iconHistoryBaseline } from "./packages/icon-history/lint-baseline.mjs";
 
 // Each app and the rules it does not meet yet (see its lint-baseline.mjs).
 const apps = [
   { dir: "apps/portfolio-v10", baseline: portfolioBaseline },
   { dir: "apps/macos-icons-history", baseline: iconsBaseline },
+  { dir: "packages/icon-history", baseline: iconHistoryBaseline },
   { dir: "apps/apple-summary-slides", baseline: [] },
   { dir: "apps/liquid-glass-playground", baseline: [] },
 ];

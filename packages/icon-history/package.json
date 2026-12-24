@@ -1,0 +1,34 @@
+{
+  "name": "@my-projects/icon-history",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/icon-history.tsx",
+    "./build/data": "./build/data.mjs",
+    "./build/prerender": "./build/prerender.mjs",
+    "./site": "./src/site.ts",
+    "./styles.css": "./src/styles.css"
+  },
+  "dependencies": {
+    "@base-ui/react": "catalog:",
+    "@my-projects/liquid-glass": "workspace:*",
+    "@tabler/icons-react": "^3.60.0",
+    "clsx": "catalog:",
+    "sharp": "catalog:",
+    "tailwind-merge": "catalog:"
+  },
+  "devDependencies": {
+    "@my-projects/tsconfig": "workspace:*",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:"
+  },
+  "peerDependencies": {
+    "@ui-sdk/core": "catalog:",
+    "@ui-sdk/react": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  }
+}

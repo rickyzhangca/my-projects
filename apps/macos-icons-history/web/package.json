@@ -12,16 +12,13 @@
     "preview": "vp preview"
   },
   "dependencies": {
-    "@base-ui/react": "catalog:",
+    "@my-projects/icon-history": "workspace:*",
     "@my-projects/liquid-glass": "workspace:*",
-    "@tabler/icons-react": "^3.60.0",
     "@tailwindcss/vite": "catalog:",
     "@ui-sdk/core": "catalog:",
     "@ui-sdk/react": "catalog:",
-    "clsx": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "tailwind-merge": "catalog:",
     "tailwindcss": "catalog:"
   },
   "devDependencies": {
@@ -34,7 +31,7 @@
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",
     "babel-plugin-react-compiler": "catalog:",
-    "sharp": "^0.35.6",
+    "sharp": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:"

@@ -20,6 +20,8 @@ After adding a release, `../tools/share-copies.py` lets the archive's identical 
 
 The icons are Apple's and are not in git: `public/thumbs`, `public/mini` and `public/layers` exist only where `pnpm data` has run, so build and deploy from that machine.
 
+The app itself, the data build and the prerender are in `packages/icon-history`, shared with other archives. What is about the Mac is here: `src/site.ts` (names and notes the site shows), `icon-history.config.mjs`, and the rules it gathers from `scripts/rules/`.
+
 ## Deploying
 
 Upload `dist/` to a static host. It is about 80 MB in some 6,200 files, so it fits Cloudflare Pages' free plan (20,000 files, 25 MiB a file), which also has no bandwidth charge.
@@ -31,7 +33,7 @@ Upload `dist/` to a static host. It is about 80 MB in some 6,200 files, so it fi
 
 ## What the build makes
 
-`scripts/prerender.mjs` writes, after the Vite build:
+`scripts/prerender.mjs` (`packages/icon-history/build/prerender.mjs`) writes, after the Vite build:
 
 - a page per app and a home page, each with its own title, description, canonical address, Open Graph and Twitter tags, JSON-LD and the page's content as plain HTML for crawlers;
 - `og/<slug>.png`, the 1200 × 630 link preview of each app (cached in `node_modules/.cache/og`);

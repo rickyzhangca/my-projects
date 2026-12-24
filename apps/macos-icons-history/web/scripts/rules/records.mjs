@@ -1,0 +1,36 @@
+// Which records of the manifests go on the site, and how.
+import { NOT_FROM_BETAS } from "./not-from-betas.mjs";
+
+// Hidden hosts of Notification Center widgets, not apps: their icons only label a widget, and
+// some share an id with the real app (com.apple.stocks, com.apple.weather), whose row they'd join.
+const WIDGET_HOSTS = new Set(
+  [
+    "Stocks", // 10.11–10.14
+    "StocksWidget", // 10.15
+    "NowPlayingWidgetContainer", // 10.13–10.15
+    "Weather", // 10.11–10.15
+    "ClimateProxy", // Weather's, 11–12
+    "Clock", // 11–12
+  ].map((n) => `/System/Library/CoreServices/${n}.app`)
+);
+
+export const keep = (record, version) =>
+  !WIDGET_HOSTS.has(record.path) &&
+  !NOT_FROM_BETAS[version.of]?.includes(record.bundleId);
+
+/** Files under /System/Library/Templates/Data are copied to / when macOS installs; that path is shown. */
+export const recordOf = (record) => ({
+  ...record,
+  path: record.path.replace(/^\/System\/Library\/Templates\/Data(?=\/)/, ""),
+});
+
+/** Mac OS X Server 1.x: "Server 1.0", where its key is "server-1.0". */
+export const titleOf = (version) =>
+  version.brand === "Mac OS X Server"
+    ? { label: version.key.replace(/^server-/, ""), shortBrand: "Server" }
+    : {};
+
+/** The same artwork, but placed a hair differently, which the comparison takes for a change. */
+export const SAME_AS = {
+  "com.apple.launchpad.launcher": { "10.7-dp3": "10.7-dp1" }, // 2 px lower
+};
