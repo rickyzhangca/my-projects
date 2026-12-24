@@ -184,8 +184,11 @@ static BOOL better(CGImageRef img, CGImageRef than) {
   return img && labs((long)CGImageGetWidth(img) - (long)CGImageGetHeight(img)) <= 2 && rank(img) > rank(than);
 }
 
-// The best icon the catalog holds under these names, in one appearance (nil: the light one).
-static CGImageRef catalogIcon(NSString *car, NSArray *names, NSString *appearance) {
+// The best icon the catalog holds under these names, in one appearance (nil: the light one). `stray`
+// are the widths at which an unmarked picture is the tinted one (see strayTinted).
+static CGImageRef catalogIcon(NSString *car, NSArray *names, NSString *appearance, NSSet *stray) {
+  BOOL tinted = stray.count && [appearance isEqual:@"ISAppearanceTintable"];
+  if (tinted) appearance = nil;
   id catalog = CALL(id, NSURL *, NSError **)([NSClassFromString(@"CUICatalog") alloc], SEL_("initWithURL:error:"),
                                              [NSURL fileURLWithPath:car], NULL);
   static NSSet *light;
@@ -198,6 +201,7 @@ static CGImageRef catalogIcon(NSString *car, NSArray *names, NSString *appearanc
       if (appearance ? ![is isEqual:appearance] : is && ![light containsObject:is]) continue;
       CGImageRef img = CALL(CGImageRef)(image, SEL_("image"));
       if (!img) continue;
+      if (!appearance && [stray containsObject:@(CGImageGetWidth(img))] != tinted) continue;
       // Small icons are packed together, and CoreUI hands back the whole sheet: not the icon's size.
       double px = CALL(CGSize)(image, SEL_("size")).width * CALL(double)(image, SEL_("scale"));
       if (fabs(px - CGImageGetWidth(img)) > 1.5 || !better(img, best)) continue;
@@ -205,6 +209,23 @@ static CGImageRef catalogIcon(NSString *car, NSArray *names, NSString *appearanc
       best = CGImageRetain(img);
     }
   return best;
+}
+
+// iOS 18 beta 1 stored some tinted icons unmarked, as plain images that took the light one's place at
+// their size: the widths of those.
+static NSSet *strayTinted(NSArray *assets, NSArray *names) {
+  NSMutableSet *plain = [NSMutableSet set], *light = [NSMutableSet set];
+  BOOL dark = NO;
+  for (NSDictionary *a in assets) {
+    if (![names containsObject:a[@"Name"] ?: @""]) continue;
+    BOOL isIcon = [a[@"AssetType"] isEqual:@"Icon Image"];
+    if (isIcon && [a[@"Appearance"] isEqual:@"UIAppearanceDark"]) dark = YES;
+    if (a[@"Appearance"] || !a[@"PixelWidth"]) continue;
+    if (isIcon) [light addObject:a[@"PixelWidth"]];
+    if ([a[@"AssetType"] isEqual:@"Image"]) [plain addObject:a[@"PixelWidth"]];
+  }
+  [plain minusSet:light];
+  return dark ? plain : nil;
 }
 
 // ---- Icon Composer ---------------------------------------------------------------------------
@@ -383,9 +404,16 @@ static void processApp(NSString *app, NSString *root, NSString *out) {
   if (asset) [names addObject:asset];
   for (NSString *f in files) [names addObject:[f.pathExtension isEqual:@"png"] ? f.stringByDeletingPathExtension : f];
   BOOL layered = NO;
+  NSSet *stray = nil;
   NSMutableSet *looks = [NSMutableSet set];
   if ([gFiles fileExistsAtPath:car]) {
-    for (NSDictionary *a in catalogInfo(car)) {
+    NSArray *assets = catalogInfo(car);
+    // Asked for a name it lacks, CoreUI can hand back a sheet of small pictures (Bluetooth in iOS 18).
+    NSArray *held = [assets valueForKey:@"Name"];
+    if (assets.count) [names filterUsingPredicate:[NSPredicate predicateWithFormat:@"SELF IN %@", held]];
+    stray = strayTinted(assets, names);
+    if (stray.count) [looks addObject:@"ISAppearanceTintable"];
+    for (NSDictionary *a in assets) {
       if (![names containsObject:a[@"Name"] ?: @""]) continue;
       if ([a[@"AssetType"] isEqual:@"IconImageStack"]) layered = YES;
       if ([a[@"AssetType"] isEqual:@"Icon Image"] && a[@"Appearance"]) [looks addObject:a[@"Appearance"]];
@@ -395,19 +423,19 @@ static void processApp(NSString *app, NSString *root, NSString *out) {
   }
 
   NSString *file = nil;
-  CGImageRef flat = car ? catalogIcon(car, names, nil) : NULL;
+  CGImageRef flat = car ? catalogIcon(car, names, nil, stray) : NULL;
   if (layered) {
     const Look all[] = {{@"dark", 1, 0, NO}, {@"clear-light", 0, 3, NO}, {@"clear-dark", 1, 3, NO},
                         {@"tinted-light", 0, 2, YES}, {@"tinted-dark", 1, 2, YES}};
-    const Look light = {@"light", 0, 0, NO};
+    const Look plain = {@"light", 0, 0, NO};
     long glass = gMajor == 26 ? 1 : 2;
-    CGImageRef img = renderIcon(app, light, 1024, glass);
+    CGImageRef img = renderIcon(app, plain, 1024, glass);
     if (img) {
       save(img, record, out);
       record[@"source"] = @"iconservices";
       if (flat) {
         // Apple's flat pictures are of the first glass, in iOS 27 too.
-        CGImageRef like = glass == 1 ? CGImageRetain(img) : renderIcon(app, light, 1024, 1);
+        CGImageRef like = glass == 1 ? CGImageRetain(img) : renderIcon(app, plain, 1024, 1);
         if (like) record[@"flatDiff"] = @(round(imageDiff(like, flat) * 10) / 10);
         CGImageRelease(like);
       }
@@ -428,7 +456,7 @@ static void processApp(NSString *app, NSString *root, NSString *out) {
       NSDictionary *stored = @{ @"UIAppearanceDark" : @"dark", @"ISAppearanceTintable" : @"tinted" };
       for (NSString *look in stored) {
         if (![looks containsObject:look]) continue;
-        CGImageRef v = catalogIcon(car, names, look);
+        CGImageRef v = catalogIcon(car, names, look, stray);
         CGImageRef grounded = onDark(v);
         saveVariant(grounded, stored[look], record, out);
         CGImageRelease(grounded);

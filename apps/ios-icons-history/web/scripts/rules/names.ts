@@ -30,7 +30,6 @@ const NAMES: Partial<Record<string, string>> = {
   "com.apple.ShazamEventsApp": "Shazam Events",
   "com.apple.ShazamViewService": "Shazam View Service",
   "com.apple.SiriViewService": "Siri View Service",
-  "com.apple.TVRemoteUIService": "Apple TV Remote",
   "com.apple.avkit.AVKitRoutingService": "AVKit Routing Service",
   "com.apple.campo": "Siri (Campo)",
   "com.apple.findmy.FindingUIAngel": "Find My Finding UI",

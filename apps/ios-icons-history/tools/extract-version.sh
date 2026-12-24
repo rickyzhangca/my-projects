@@ -1,8 +1,10 @@
 #!/bin/zsh
 # Extract the app icons of an iOS release from its iPhone restore image.
 #
-# usage: extract-version.sh <version>                   a version listed in firmware.tsv
+# usage: extract-version.sh <version>                   a version listed in firmware.tsv, or a beta: 27.0-beta1
 #        extract-version.sh --from-skeleton <version>   again from skeletons/<version>, no download
+#        extract-version.sh --from-skeleton 26.0-on-27  iOS 26's icons in iOS 27's glass, only for the
+#                                                       site to compare 27's betas with
 #
 # How the system is read depends on its age:
 #   iOS 1 to 9    encrypted: the whole firmware is downloaded, checked against its checksum and
@@ -23,9 +25,10 @@ MAC=$PROJECT/../macos-icons-history   # its ipsw-fetch.py, extract-layers and to
 FETCH=1
 [[ ${1:-} == --from-skeleton ]] && { FETCH=; shift; }
 VERSION=${1:-}
-[[ $VERSION =~ '^[0-9]+(\.[0-9]+)+$' ]] || { sed -n '4,5s/^# //p' "$0" >&2; exit 1; }
+[[ $VERSION =~ '^[0-9]+(\.[0-9]+)+(-beta[0-9]+|-on-[0-9]+)?$' ]] || { sed -n '4,5s/^# //p' "$0" >&2; exit 1; }
 MAJOR=${VERSION%%.*}
-SKELETON=$PROJECT/skeletons/$VERSION DL=$PROJECT/installers/$VERSION
+[[ $VERSION == *-on-* ]] && MAJOR=${VERSION##*-on-}
+SKELETON=$PROJECT/skeletons/${VERSION%-on-*} DL=$PROJECT/installers/$VERSION
 WORK=$PROJECT/work/$VERSION OUT=$PROJECT/icons/$VERSION
 
 fail() { echo "iOS $VERSION: $1" >&2; exit 1; }
@@ -86,11 +89,11 @@ if [[ ! $HERE/extract-icons -nt $HERE/extract-icons.m ]]; then
 fi
 rm -rf "$WORK" && mkdir -p "$WORK"
 "$HERE/extract-icons" "$SKELETON" "$WORK" --ios "$MAJOR" > "$WORK/manifest.jsonl"
-python3 -I "$HERE/check-icons.py" "$WORK/manifest.jsonl" | tee "$WORK/check.txt" ||
+python3 -I "$HERE/check-icons.py" "$WORK/manifest.jsonl" ${${(M)VERSION:#*-beta*}:+--beta} | tee "$WORK/check.txt" ||
   fail "check failed; icons/$VERSION left as it was, see $WORK"
 "$HERE/extract-icons" --sheet "$WORK" < "$WORK/manifest.jsonl"
 # The layers of the Icon Composer icons, which iOS has had since 26.
-if (( MAJOR >= 26 )); then
+if (( MAJOR >= 26 )) && [[ $VERSION != *-on-* ]]; then
   LAYERS=$MAC/tools/extract-layers
   if [[ ! $LAYERS -nt $LAYERS.m ]]; then
     clang -fobjc-arc -O2 -Wall -framework AppKit -o "$LAYERS" "$LAYERS.m"

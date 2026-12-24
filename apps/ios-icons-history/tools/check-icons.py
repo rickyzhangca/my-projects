@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Check a set of icons before it replaces the archive's.
 
-usage: check-icons.py <manifest.jsonl>
+usage: check-icons.py <manifest.jsonl> [--beta]
 
 Fails (exit status 1) when an app of the home screen has no icon, when one every iPhone has had since
 2007 is missing, when two apps share an identifier, or when a rendered icon is unlike the flat
 picture Apple ships beside its layers. Only mentions what may be right and is worth a look: an icon
 smaller than the home screen's, or of a single colour (Calendar, whose date iOS draws).
+
+In a beta, a missing icon and a render unlike the flat picture are only mentioned too: iOS 18 beta 1
+had an app without one, and until iOS 26 beta 6 the flat pictures were iOS 18's or half drawn.
 """
 import json
 import sys
@@ -27,14 +30,18 @@ with open(sys.argv[1], encoding="utf-8") as f:
 home = [r for r in records if r["home"]]
 ids = Counter(r["bundleId"] for r in home)
 
-errors = [f"{r['bundleId']}: no icon ({r['path']})" for r in home if not r["icon"]]
-errors += [f"{i}: missing" for i in sorted(ALWAYS - set(ids))]
+missing = [f"{r['bundleId']}: no icon ({r['path']})" for r in home if not r["icon"]]
+errors = [f"{i}: missing" for i in sorted(ALWAYS - set(ids))]
 errors += [f"{i}: {n} apps on the home screen" for i, n in ids.items() if n > 1]
-errors += [
+unlike = [
     f"{r['bundleId']}: render differs from Apple's picture by {r['flatDiff']}"
     for r in home if r.get("flatDiff", 0) > FLAT_DIFF
 ]
-notes = [f"{r['bundleId']}: {r['px']} px" for r in home if r["icon"] and r["px"] not in HOME_SIZES]
+BETA = "--beta" in sys.argv[2:]
+if not BETA:
+    errors += missing + unlike
+notes = missing + unlike if BETA else []
+notes += [f"{r['bundleId']}: {r['px']} px" for r in home if r["icon"] and r["px"] not in HOME_SIZES]
 notes += [f"{r['bundleId']}: a single colour" for r in home if r.get("blank")]
 
 sizes = Counter(r["px"] for r in home if r["icon"])

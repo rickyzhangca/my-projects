@@ -21,6 +21,7 @@ The site is `packages/icon-history`, shared with the macOS archive. What is abou
 ```sh
 tools/extract-version.sh 9.0                   # download, extract, check
 tools/extract-version.sh --from-skeleton 9.0   # again from the kept files, no download
+tools/extract-version.sh 27.0-beta1            # a beta: its line comes before its release's
 ```
 
 It needs Xcode's command line tools, `ipsw` (`brew install ipsw`) and the workspace installed (`pnpm install`), and borrows `ipsw-fetch.py`, `extract-layers` and `to-webp.mjs` from `apps/macos-icons-history`.
@@ -37,7 +38,13 @@ Take the newest iPhone of the day, as its icons are the largest. Up to iOS 9 it 
 | --- | --- | --- |
 | iOS 1 to 9 | the whole firmware, decrypted with the key The Apple Wiki publishes | the first release of each |
 | iOS 10 to 17 | the system's disk image only | the first release of each |
-| iOS 18 on | just the files the icons need, by HTTP range; layered icons are drawn by this Mac | 18.0, 26.0, 27.0 |
+| iOS 18 on | just the files the icons need, by HTTP range; layered icons are drawn by this Mac | 18.0, 26.0, 27.0 and their betas |
+
+The site shows a beta's icon only where its release and the beta before it had another. iOS 27 also changed the glass every icon is drawn in, so its betas are compared with iOS 26's icons in the new glass, too, which are never shown. Make those again after any change to how icons are drawn:
+
+```sh
+tools/extract-version.sh --from-skeleton 26.0-on-27
+```
 
 Drawing the icons of iOS 26 and 27 takes macOS 26 or later, and was only tried on macOS 27.
 
@@ -60,4 +67,7 @@ In the manifest, `home` marks the apps a person sees, `optional` those that deci
 - Clock in 7.0 and 8.0 is only stored at 80 px, and Mail in 8.0 for an iPad, at 144 px; the check notes both.
 - iOS 18's tinted icons are left grey, as stored: iOS colours them as the person chose. Where a dark or tinted one has no ground, the one iOS puts there is drawn in.
 - iOS 27's glass is drawn as macOS 27 does by default, not as in the flat pictures Apple ships beside the layers, which still show iOS 26's; the check compares them with a drawing in that style. The ragged highlights on Compass's dial are that glass's own, at any size.
+- A beta's icons are drawn by this Mac's glass, not by that beta's own: what is told apart is the artwork, not how each beta rendered it.
+- The flat pictures in iOS 26's betas 1 to 5 are iOS 18's, or half drawn, so for a beta the check only notes where they differ from the drawing. It only notes a missing icon, too: Playground had none in 18 beta 1.
+- App Store in 18 beta 1 is at 120 px, and Contacts and Translate at 180: their tinted icons were stored in place of the large light ones.
 - The wallpapers that are apps since iOS 27 are not counted among the home screen's, nor are those Apple tags as internal (Siri until iOS 18).
