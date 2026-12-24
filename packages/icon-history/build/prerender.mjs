@@ -4,7 +4,8 @@
 //                              and one per release (/macos-26/), with every app that shipped in it
 //   dist/404.html              what the host serves for an unknown address (not indexed)
 //   dist/og/<slug>.png         1200 × 630 link-preview images: the app's icon designs in order
-//   dist/sitemap.xml, dist/robots.txt, the PNG favicons and dist/site.webmanifest
+//   dist/sitemap.xml, dist/robots.txt, dist/_headers, the PNG favicons and
+//                              dist/site.webmanifest
 // Each page is the built app shell with its own <head> (title, description, canonical, Open Graph,
 // Twitter, JSON-LD) and, inside #root, the page's content as plain HTML: the name, a summary and
 // every release with its icon. The app replaces it once it runs; crawlers that don't run scripts

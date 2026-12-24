@@ -7,6 +7,7 @@
     ".": "./src/icon-history.tsx",
     "./build/data": "./build/data.mjs",
     "./build/prerender": "./build/prerender.mjs",
+    "./build/vite": "./build/vite.ts",
     "./site": "./src/site.ts",
     "./styles.css": "./src/styles.css"
   },

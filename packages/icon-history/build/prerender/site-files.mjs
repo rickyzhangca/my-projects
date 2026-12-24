@@ -1,5 +1,5 @@
-// The sitemap, robots.txt, PNG favicons and web manifest.
-import { readFile, writeFile } from "node:fs/promises";
+// The response headers, sitemap, robots.txt, PNG favicons and web manifest.
+import { copyFile, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import sharp from "sharp";
@@ -8,6 +8,10 @@ import { dist, esc, NAME, pub, SITE } from "./paths.mjs";
 
 /** Writes them, the sitemap listing the pages in `sitemap`. */
 export async function writeSiteFiles(sitemap) {
+  await copyFile(
+    new URL("_headers", import.meta.url),
+    path.join(dist, "_headers")
+  );
   const today = new Date().toISOString().slice(0, 10);
   await writeFile(
     path.join(dist, "sitemap.xml"),
