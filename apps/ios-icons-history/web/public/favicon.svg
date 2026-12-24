@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- A phone with a row of icon tiles for each era of iPhone icons: glossy, flat and glass. -->
+  <defs>
+    <linearGradient id="plate" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e6e8ee"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a4256"/>
+      <stop offset="1" stop-color="#171b26"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8fd3ff"/>
+      <stop offset=".5" stop-color="#2f8cf0"/>
+      <stop offset=".5" stop-color="#1467d8"/>
+      <stop offset="1" stop-color="#2f8cf0"/>
+    </linearGradient>
+    <linearGradient id="flat" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffb340"/>
+      <stop offset="1" stop-color="#ff5f57"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f2f7ff"/>
+      <stop offset="1" stop-color="#b9c8e6"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#plate)"/>
+  <rect x="2.5" y="2.5" width="59" height="59" rx="14.5" fill="none" stroke="#000" stroke-opacity=".08"/>
+  <rect x="14" y="6" width="36" height="52" rx="9" fill="url(#screen)"/>
+  <rect x="18.5" y="11" width="12" height="12" rx="3.5" fill="url(#gloss)"/>
+  <rect x="33.5" y="11" width="12" height="12" rx="3.5" fill="url(#gloss)"/>
+  <rect x="18.5" y="26" width="12" height="12" rx="3.5" fill="url(#flat)"/>
+  <rect x="33.5" y="26" width="12" height="12" rx="3.5" fill="url(#flat)"/>
+  <rect x="18.5" y="41" width="12" height="12" rx="3.5" fill="url(#glass)"/>
+  <rect x="33.5" y="41" width="12" height="12" rx="3.5" fill="url(#glass)"/>
+</svg>

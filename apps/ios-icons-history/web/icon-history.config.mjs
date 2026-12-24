@@ -1,11 +1,20 @@
-// What is the iPhone's own in this site; the rest is packages/icon-history. It has no `pages`: it only
-// runs locally, so nothing is prerendered.
+// What is the iPhone's own in this site; the rest is packages/icon-history.
 import { displayName } from "./scripts/rules/names.ts";
+import { ERAS, FAMOUS } from "./scripts/rules/pages.ts";
 import { APART, recordOf } from "./scripts/rules/records.ts";
 import { titleOf } from "./scripts/rules/releases.ts";
 import { groupOf, GROUPS } from "./scripts/rules/sections.ts";
 
 export { site } from "./src/site.ts";
+
+export const pages = {
+  device: "iPhone",
+  eras: ERAS,
+  famous: FAMOUS,
+  homeAppName: "Settings",
+  os: "iOS",
+  url: "https://ios-icon-history.rickyzhang.me",
+};
 
 export const data = {
   apart: APART,

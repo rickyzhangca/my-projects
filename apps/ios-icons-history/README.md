@@ -1,6 +1,6 @@
 # iOS Icon History
 
-The icons of Apple's iPhone apps across the releases of iOS, as they shipped: the tools that extract them, and a page to browse them on this machine.
+The icons of Apple's iPhone apps across the releases of iOS, as they shipped: the tools that extract them, and the site that shows them.
 
 ## Browsing
 
@@ -14,7 +14,16 @@ After extracting a release, put it on the site:
 pnpm --filter ios-icons-history data
 ```
 
-The site is `packages/icon-history`, shared with the macOS archive. What is about the iPhone is in `web/`: `src/site.ts`, `icon-history.config.mjs` and the rules it gathers from `scripts/rules/` (names, sidebar sections, the releases and their years). It only runs locally: there is no build and nothing to deploy yet.
+The site is `packages/icon-history`, shared with the macOS archive. What is about the iPhone is in `web/`: `src/site.ts`, `icon-history.config.mjs` and the rules it gathers from `scripts/rules/` (names, sidebar sections, the releases and their years, what its static pages say).
+
+## Deploying
+
+```sh
+pnpm --filter ios-icons-history build        # the site into web/dist, a static page per app and release
+pnpm --filter ios-icons-history run deploy   # build, then upload to Cloudflare Pages
+```
+
+Both need the pictures `data` makes, which are not in git, so they only work on a machine that has the archive. The site's address, which its pages and link previews carry, is `url` in `web/icon-history.config.mjs`; `SITE_URL` overrides it for one build.
 
 ## Extracting a release
 

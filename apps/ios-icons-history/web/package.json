@@ -4,8 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "build": "tsc -b && vp build && node scripts/prerender.mjs",
     "data": "node scripts/build-data.mjs",
-    "dev": "vp dev --port 5190 --strictPort"
+    "deploy": "pnpm build && pnpm dlx wrangler@4 pages deploy dist --project-name ios-icons-history",
+    "dev": "vp dev --port 5190 --strictPort",
+    "preview": "vp preview"
   },
   "dependencies": {
     "@my-projects/icon-history": "workspace:*",

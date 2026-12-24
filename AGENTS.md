@@ -12,7 +12,7 @@ apps/
     tools/                    icon extraction scripts (zsh, Python, Objective-C)
     icons/ skeletons/ ...     extracted archive, not in git (see below)
   ios-icons-history/
-    web/                      the site (package `ios-icons-history`); local only so far
+    web/                      the site (package `ios-icons-history`)
     tools/                    icon extraction scripts, for iPhone firmware (see its README)
   apple-summary-slides/       React Router (framework mode), prerendered
   liquid-glass-playground/    every part of packages/liquid-glass on sliders, and its tests; local only
@@ -83,7 +83,7 @@ The site is `packages/icon-history`; `web/` holds only what is about the Mac: `s
 
 ## ios-icons-history data
 
-The same site and layout as the Mac's: `icons/`, `skeletons/`, `installers/` and `work/` are the extracted archive, and `pnpm --filter ios-icons-history data` makes `web/public/`, of which only `data/` may be committed. It has no build or deploy yet.
+The same site and layout as the Mac's: `icons/`, `skeletons/`, `installers/` and `work/` are the extracted archive, and `pnpm --filter ios-icons-history data` makes `web/public/`, of which only `data/` may be committed. `pnpm --filter ios-icons-history run deploy` builds it and uploads it to Cloudflare Pages by hand, from a machine that has the images.
 
 ## apple-summary-slides data
 
