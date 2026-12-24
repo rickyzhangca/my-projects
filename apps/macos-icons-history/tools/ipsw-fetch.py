@@ -3,8 +3,8 @@
 
 usage: ipsw-fetch.py <ipsw-url> <out.dmg>
 
-An .ipsw is a zip whose largest member is the system's .dmg, stored uncompressed, so it can be
-read in place by HTTP range. The parts are fetched a few at a time, each retried on its own, and
+An .ipsw is a zip whose largest member is the system's .dmg, so it can be read in place by HTTP
+range; one deflated in the zip (the iPhone's until iOS 11) is then inflated. The parts are fetched a few at a time, each retried on its own, and
 the whole is checked against the CRC-32 the zip records. A complete image already at <out.dmg> is
 kept.
 """
@@ -75,9 +75,11 @@ def crc(path):
 
 
 image = max(zipfile.ZipFile(Remote()).infolist(), key=lambda i: i.file_size)
-if not image.filename.endswith(".dmg") or image.compress_type != zipfile.ZIP_STORED:
+if not image.filename.endswith(".dmg") or image.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED):
     raise SystemExit(f"unexpected largest member: {image.filename}")
 size = image.file_size
+stored = image.compress_type == zipfile.ZIP_STORED
+fetched, length = (OUT, size) if stored else (f"{OUT}.deflated", image.compress_size)
 if os.path.exists(OUT) and os.path.getsize(OUT) == size and crc(OUT) == image.CRC:
     print(f"  {image.filename}: already here")
     raise SystemExit
@@ -85,21 +87,28 @@ if os.path.exists(OUT) and os.path.getsize(OUT) == size and crc(OUT) == image.CR
 # The data follows the member's own header, whose name and extra field have their own lengths.
 head = fetch(image.header_offset, image.header_offset + 30)
 base = image.header_offset + 30 + int.from_bytes(head[26:28], "little") + int.from_bytes(head[28:30], "little")
-fd = os.open(OUT, os.O_RDWR | os.O_CREAT | os.O_TRUNC, 0o644)
-os.ftruncate(fd, size)
+fd = os.open(fetched, os.O_RDWR | os.O_CREAT | os.O_TRUNC, 0o644)
+os.ftruncate(fd, length)
 
 
 def part(start):
-    data = fetch(base + start, base + min(size, start + PART))
+    data = fetch(base + start, base + min(length, start + PART))
     while data:
         n = os.pwrite(fd, data, start)
         data, start = data[n:], start + n
 
 
 with ThreadPoolExecutor(4) as pool:
-    for _ in pool.map(part, range(0, size, PART)):
+    for _ in pool.map(part, range(0, length, PART)):
         pass
 os.close(fd)
+if not stored:
+    inflate = zlib.decompressobj(-15)
+    with open(fetched, "rb") as f, open(OUT, "wb") as out:
+        while data := f.read(PART):
+            out.write(inflate.decompress(data))
+        out.write(inflate.flush())
+    os.remove(fetched)
 if crc(OUT) != image.CRC:
     raise SystemExit(f"{image.filename}: checksum mismatch")
 print(f"  {image.filename}: {size} bytes, checksum matches")
