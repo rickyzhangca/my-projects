@@ -31,9 +31,17 @@ export const releaseFor = <V extends Release>(versions: V[], slug: string) =>
 export const releasePageTitle = (v: Release) =>
   `${releaseTitle(v)} app icons (${releaseNote(v)})`;
 
-/** The release before the one at `i`, betas skipped: what a release or a beta is measured against. */
-export const releaseBefore = <V extends Release>(versions: V[], i: number) =>
-  versions.slice(0, i).findLast((v) => v.of === undefined);
+/**
+ * What the release or beta at `i` is measured against: for a beta, the one before it of the same
+ * release; for a release, or its first beta, the release before, betas skipped.
+ */
+export const releaseBefore = <V extends Release>(versions: V[], i: number) => {
+  const { of } = versions[i],
+    earlier = versions.slice(0, i),
+    release = earlier.findLast((v) => v.of === undefined);
+  if (of === undefined) return release;
+  return earlier.findLast((v) => v.of === of) ?? release;
+};
 /** The newest release, betas left out. */
 export const latestRelease = <V extends Release>(versions: V[]) =>
   versions.findLast((v) => v.of === undefined);
@@ -118,9 +126,9 @@ export const shownAt = (a: Shipped, versions: Release[], key: string) => {
 };
 
 /**
- * What an app's icon did in the release (or beta) at `i`, against the release before it: "new",
- * not in it (first shipped, or back after a gap); "updated", unlike its icon there; or nothing.
- * The first release has nothing before it to differ from, nor do the betas before it. A beta that
+ * What an app's icon did in the release (or beta) at `i`, against the one before it
+ * (releaseBefore): "new", not in it (first shipped, or back after a gap); "updated", unlike its icon
+ * there; or nothing. The very first has nothing before it to differ from. A release's first beta that
  * still had an older design, which a later update to that release replaced, changed nothing.
  */
 export type Change = "new" | "updated" | undefined;
@@ -137,6 +145,7 @@ export const changeIn = (
   const same = (v: Release) => a.icons[v.key]?.design === icon.design;
   const kept =
     versions[i].of !== undefined &&
+    before.of === undefined &&
     versions.slice(0, versions.indexOf(before)).some(same);
   return kept || same(before) ? undefined : "updated";
 };

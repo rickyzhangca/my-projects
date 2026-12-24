@@ -8,7 +8,7 @@ import { useCols } from "../../lib/use-cols.ts";
 import { IconCell } from "./icon-cell.tsx";
 import { StillBadge } from "./still-badge.tsx";
 
-// New icons in orange, updated ones in blue; an icon as it was in the release before goes unmarked.
+// New icons in orange, updated ones in blue; an icon as it was in the one before goes unmarked.
 const CHANGE = {
   new: { label: "New", tone: "bg-orange-500" },
   updated: { label: "Updated", tone: "bg-blue-500" },
