@@ -127,11 +127,13 @@ export const startTravel = (options: TravelOptions): JourneyMove | null => {
         isBoarded = !isBoarded;
         getTimecar()?.[isBoarded ? "onBoarded" : "onRewound"]();
       }
-      // The car has taken its light along: the desk in the row is without it.
-      if (canvasWindow.current && moment.side === "room" && !isRelit) {
-        isRelit = true;
-        syncDeskLight(canvasWindow.current, true);
-      } else if (canvasWindow.current && !isRelit && lane.hasMoved) {
+      const isInRoom = moment.side === "room";
+      if (canvasWindow.current && isInRoom !== isRelit) {
+        // The car has taken its light along: the desk in the row is without
+        // it. Run back over the desk, what lay there is aside for it again.
+        isRelit = isInRoom;
+        syncDeskLight(canvasWindow.current, isInRoom);
+      } else if (canvasWindow.current && !isInRoom && lane.hasMoved) {
         // What slides back behind it takes its shadow along.
         syncDeskLight(canvasWindow.current, false);
       }
