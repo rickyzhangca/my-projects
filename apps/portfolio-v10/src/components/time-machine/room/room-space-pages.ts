@@ -1,7 +1,7 @@
 import type { Size } from "@/lib/time-machine/time-machine";
 
 /** The floor only ever shows the pages blurred. */
-const FLOOR_PAGE: Size = { height: 160, width: 256 };
+export const FLOOR_PAGE: Size = { height: 160, width: 256 };
 
 /**
  * Puts a canvas the GPU painted into a layer without its pixels ever leaving
@@ -97,7 +97,7 @@ export const createPages = (
   canvas.width = page.width;
   canvas.height = page.height;
   const context = canvas.getContext("2d", { willReadFrequently: true });
-  const upload = (layer: number) => {
+  const upload = (layer: number, picture: HTMLCanvasElement | ImageBitmap) => {
     gl.texSubImage3D(
       gl.TEXTURE_2D_ARRAY,
       0,
@@ -109,7 +109,7 @@ export const createPages = (
       1,
       gl.RGBA,
       gl.UNSIGNED_BYTE,
-      canvas
+      picture
     );
     gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
   };
@@ -120,7 +120,7 @@ export const createPages = (
       if (context && !pictured.has(layer)) {
         context.fillStyle = color;
         context.fillRect(0, 0, page.width, page.height);
-        upload(layer);
+        upload(layer, canvas);
       }
     },
     /** A picture of exactly what its window shows. */
@@ -129,26 +129,10 @@ export const createPages = (
       gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
       pictured.add(layer);
     },
-    /** Cropped as its window crops it: covering, from the top left. */
-    setImage: (layer: number, image: HTMLImageElement, window: Size) => {
-      if (context && image.naturalWidth > 0) {
-        const cover = Math.max(
-          window.width / image.naturalWidth,
-          window.height / image.naturalHeight
-        );
-        context.drawImage(
-          image,
-          0,
-          0,
-          window.width / cover,
-          window.height / cover,
-          0,
-          0,
-          page.width,
-          page.height
-        );
-        upload(layer);
-      }
+    /** One from page-image.ts, at this page's size; it is closed after. */
+    setImage: (layer: number, image: ImageBitmap) => {
+      upload(layer, image);
+      image.close();
     },
   };
 };

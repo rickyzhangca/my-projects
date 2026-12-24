@@ -3,6 +3,7 @@ import flameSheetUrl from "@/assets/timecar/flames.webp";
 import { getTimelineGeometry } from "@/lib/time-machine/time-machine";
 
 import { FLOOR, loadBakedSheet, WHEEL } from "../baked-sheet";
+import { loadPageImage } from "../page-image";
 import { readColor } from "../read-color";
 import { createPages } from "../room/room-space-pages";
 import { takeTurn } from "../take-turn";
@@ -81,11 +82,10 @@ const buildLayer = async (): Promise<JourneyLayer> => {
     loadBakedSheet(gl, UNITS.floor, FLOOR).catch(() => null),
     loadBakedSheet(gl, UNITS.wheel, WHEEL).catch(() => null),
     ...TIMELINE.map(async (version, position) => {
-      const image = new Image();
-      image.src = getScreenshotNow(version);
       try {
-        await image.decode();
-        await takeTurn(() => pages.setImage(position + 1, image, size));
+        const url = getScreenshotNow(version);
+        const image = await loadPageImage(url, size, PAGE);
+        await takeTurn(() => pages.setImage(position + 1, image));
       } catch {
         // Its window is dark in the slice.
       }

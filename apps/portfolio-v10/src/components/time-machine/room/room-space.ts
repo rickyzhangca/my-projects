@@ -3,12 +3,13 @@ import { buildProgram } from "@/lib/webgl-program";
 
 import { FLOOR, loadBakedSheet } from "../baked-sheet";
 import { fitCanvas, getWindowSize } from "../fit-canvas";
+import { loadPageImage } from "../page-image";
 import { type Rgb, readColor } from "../read-color";
 import { takeTurn } from "../take-turn";
 import { TIMELINE, WINDOW_COUNT } from "../time-machine-constants";
 import { getScreenshotNow } from "../version-screenshot";
 import sceneSource from "./room-scene.glsl?raw";
-import { createPages } from "./room-space-pages";
+import { createPages, FLOOR_PAGE } from "./room-space-pages";
 import mainSource from "./room-space-shader.glsl?raw";
 import {
   ROOM_UNIFORMS,
@@ -120,12 +121,11 @@ const buildRoomSpace = async (): Promise<RoomSpace> => {
     version: (typeof TIMELINE)[number],
     page: number
   ) => {
-    const image = new Image();
-    image.src = getScreenshotNow(version);
     try {
-      await image.decode();
+      const url = getScreenshotNow(version);
+      const image = await loadPageImage(url, size, FLOOR_PAGE);
       await takeTurn(() => {
-        pages.setImage(page, image, size);
+        pages.setImage(page, image);
         if (last) {
           draw(last);
         }
