@@ -235,12 +235,86 @@ fn cloudVisibility(p: vec3f, sun: vec3f, t: f32, wake: vec2f, rush: f32, z: f32)
   return vec2f(depth, sky);
 }
 
+// What the flight does to the deck at this height, for the view and its light.
+struct Flight {
+  // 1 for the eye that travels through the deck, 0 for the resting view.
+  persp: f32,
+  edgeRush: f32,
+  ascentZ: f32,
+  // How much of the passing strata shows, and their surges.
+  env: f32,
+  surge: f32,
+}
+
+fn getFlight(alt: f32) -> Flight {
+  // Before rest the eye hands back to the classic near-orthographic view.
+  let persp = frame.theme.w * (1.0 - smoothstep(MOSS_LIGHT_GRID_CEILING, 0.995, alt));
+  let flightEnv = smoothstep(0.08, 0.20, alt) * (1.0 - smoothstep(0.78, 0.95, alt));
+  let strataPhase = clamp((alt - 0.16) / 0.66, 0.0, 1.0);
+  let strataWave = sin(strataPhase * PI * 3.0);
+  let strataSurge = strataWave * strataWave * flightEnv;
+  let pierceMist = clamp(frame.transition.y, 0.0, 1.0);
+  // The classic flight thickens the deck to fake passing strata. The eye
+  // needs the gaps: it flies past crowns rather than through a solid wall.
+  let edgeRush = (strataSurge * 0.36 + pierceMist * 0.34) * (1.0 - persp);
+  // It also slides the noise to fake the climb; a moving eye must not.
+  return Flight(persp, edgeRush, frame.transition.z * (1.0 - persp), flightEnv, strataSurge);
+}
+
+struct Ray {
+  origin: vec3f,
+  dir: vec3f,
+}
+
+// The view ray through a point this far from the camera's on the resting plane.
+fn viewRay(offset: vec2f, alt: f32, persp: f32) -> Ray {
+  // True exponential high-altitude vertical perspective (constant perceived zoom velocity!):
+  //   alt = 1.00 (high cruising sky): worldSpan = 1.00 (1.0x vast cloud sea)
+  //   alt = 0.70 (approaching cloud tops): worldSpan ~ 0.36 (2.8x closer before touching clouds!)
+  //   alt = 0.54 (piercing cloud deck): worldSpan ~ 0.21 (4.8x towering billows)
+  //   alt = 0.34 (emerging below cloud base): worldSpan ~ 0.11 (9.4x cloud undersides flying overhead)
+  let cam = frame.viewportCam.zw;
+  let world = cam + offset * exp(-MOSS_WORLD_SPAN_RATE * (1.0 - alt));
+
+  // Close-up aerial lens perspective + strong dynamic wide-angle FOV rush during high-speed climb/dive!
+  let flightSpeed = sin(clamp(alt, 0.0, 1.0) * PI);
+  let fovStrength = 0.00046 + flightSpeed * 0.00050 + clamp(frame.transition.y, 0.0, 1.0) * 0.00060;
+  let viewOff = (world - cam) * fovStrength;
+  let classicDir = normalize(vec3f(viewOff.x, viewOff.y, -1.0));
+  // Anchor ray so it passes through world at upper cloud altitude (z = 270).
+  let classicOrigin = vec3f(world.x - classicDir.x * (CLOUD_Z_MAX - 270.0), world.y - classicDir.y * (CLOUD_Z_MAX - 270.0), CLOUD_Z_MAX);
+
+  // In flight a real eye travels through the deck. Its height keeps the
+  // classic zoom on a plane just under the cloud base, so the trip's pace is
+  // unchanged, while nearer crowns grow faster than troughs and rush past the
+  // edges.
+  let eyeDir = normalize(vec3f(offset / FLIGHT_EYE_DIST, -1.0));
+  return Ray(
+    mix(classicOrigin, vec3f(cam, frame.cloudFlags.y), persp),
+    normalize(mix(classicDir, eyeDir, persp)),
+  );
+}
+
+// How far from the camera's axis a ray is at height z.
+fn reachAt(ray: Ray, z: f32) -> vec2f {
+  return abs(ray.origin.xy - frame.viewportCam.zw + ray.dir.xy * ((ray.origin.z - z) / max(-ray.dir.z, 0.5)));
+}
+
 // At rest, allow for the oblique rays beyond the viewport. In the lower
 // cone, bound the grid by the highest eye that uses it, not the moving eye.
+// Between the two, by the corner ray where it enters and leaves the deck.
 fn lightSpan() -> vec3f {
   let viewport = frame.viewportCam.xy / frame.scaleTime.x;
-  if (frame.transition.x == 1.0) {
+  let alt = frame.transition.x;
+  if (alt == 1.0) {
     return vec3f(viewport * 1.18, CLOUD_Z_MAX);
+  }
+  if (alt > MOSS_LIGHT_GRID_CEILING) {
+    let persp = getFlight(alt).persp;
+    let corner = viewRay(viewport * 0.5, alt, persp);
+    let bottom = -EXTRA_DEPTH * persp;
+    let reach = max(reachAt(corner, bottom), reachAt(corner, CLOUD_Z_MAX));
+    return vec3f(reach * 2.0 * 1.04, CLOUD_Z_MAX - bottom);
   }
   let height = MOSS_GRID_HEIGHT;
   return vec3f(viewport * (1.02 * height / FLIGHT_EYE_DIST), CLOUD_Z_MAX + EXTRA_DEPTH);
@@ -251,9 +325,10 @@ fn cs_main(@builtin(global_invocation_id) id: vec3u) {
   let size = vec3f(textureDimensions(sunlightOut));
   let uv = (vec3f(id) + 0.5) / size;
   let t = frame.scaleTime.y;
-  microDetail = select(1.0, 0.0, frame.transition.x == 1.0);
+  let flight = getFlight(frame.transition.x);
+  microDetail = flight.persp;
   let p = vec3f(frame.viewportCam.zw, -EXTRA_DEPTH * microDetail) + (uv - vec3f(0.5, 0.5, 0.0)) * lightSpan();
-  let light = cloudVisibility(p, sunDir3(t), t, sampleWake(p.xy), 0.0, 0.0);
+  let light = cloudVisibility(p, sunDir3(t), t, sampleWake(p.xy), flight.edgeRush, flight.ascentZ);
   textureStore(sunlightOut, id, vec4f(light.x / 6.0, light.y, 0.0, 0.0));
 }
 
@@ -264,39 +339,21 @@ fn marchClouds(in: VOut, ascii: bool) -> CloudMrtOut {
   if (alt <= 0.0) {
     return CloudMrtOut(vec4f(0.0), vec4f(0.0));
   }
-  let pierceMist = clamp(frame.transition.y, 0.0, 1.0);
-
-  // True exponential high-altitude vertical perspective (constant perceived zoom velocity!):
-  //   alt = 1.00 (high cruising sky): worldSpan = 1.00 (1.0x vast cloud sea)
-  //   alt = 0.70 (approaching cloud tops): worldSpan ~ 0.36 (2.8x closer before touching clouds!)
-  //   alt = 0.54 (piercing cloud deck): worldSpan ~ 0.21 (4.8x towering billows)
-  //   alt = 0.34 (emerging below cloud base): worldSpan ~ 0.11 (9.4x cloud undersides flying overhead)
-  let worldSpan = exp(-MOSS_WORLD_SPAN_RATE * (1.0 - alt));
   let worldBase = cam + (frag - frame.viewportCam.xy * 0.5) / max(frame.scaleTime.x, 1e-4);
-  let world = cam + (worldBase - cam) * worldSpan;
+  let world = cam + (worldBase - cam) * exp(-MOSS_WORLD_SPAN_RATE * (1.0 - alt));
   let t = frame.scaleTime.y;
   let sun3 = sunDir3(t);
   let night = frame.theme.x;
-
-  // Close-up aerial lens perspective + strong dynamic wide-angle FOV rush during high-speed climb/dive!
-  let flightSpeed = sin(clamp(alt, 0.0, 1.0) * PI);
-  let fovStrength = 0.00046 + flightSpeed * 0.00050 + pierceMist * 0.00060;
-  let viewOff = (world - cam) * fovStrength;
-  let classicDir = normalize(vec3f(viewOff.x, viewOff.y, -1.0));
-  // Anchor ray so it passes through world at upper cloud altitude (z = 270).
-  let classicOrigin = vec3f(world.x - classicDir.x * (CLOUD_Z_MAX - 270.0), world.y - classicDir.y * (CLOUD_Z_MAX - 270.0), CLOUD_Z_MAX);
-
-  // In flight a real eye travels through the deck. Its height keeps the
-  // classic zoom on a plane just under the cloud base, so the trip's pace is
-  // unchanged, while nearer crowns grow faster than troughs and rush past the
-  // edges. Before rest it hands back to the classic near-orthographic view.
-  let persp = frame.theme.w * (1.0 - smoothstep(MOSS_LIGHT_GRID_CEILING, 0.995, alt));
-  let eyeZ = frame.cloudFlags.y;
-  let eyeDir = normalize(vec3f((worldBase - cam) / FLIGHT_EYE_DIST, -1.0));
-  let rayDir = normalize(mix(classicDir, eyeDir, persp));
-  let rayOrigin = mix(classicOrigin, vec3f(cam, eyeZ), persp);
-  // The classic flight slides the noise to fake the climb; a moving eye must not.
-  let ascentZ = frame.transition.z * (1.0 - persp);
+  let flight = getFlight(alt);
+  let persp = flight.persp;
+  let edgeRush = flight.edgeRush;
+  let ascentZ = flight.ascentZ;
+  let flightEnv = flight.env;
+  let strataSurge = flight.surge;
+  let pierceMist = clamp(frame.transition.y, 0.0, 1.0);
+  let ray = viewRay(worldBase - cam, alt, persp);
+  let rayDir = ray.dir;
+  let rayOrigin = ray.origin;
   microDetail = persp;
 
   // --- Vibrant Clear-Day High-Altitude Cobalt & Cerulean Sky ---
@@ -309,14 +366,6 @@ fn marchClouds(in: VOut, ascii: bool) -> CloudMrtOut {
   var skyCol = mix(brightCerulean, deepAzure, clamp(radial * 0.55 + (1.0 - skySweep) * 0.42, 0.0, 1.0));
   let distantVeil = textureSampleLevel(cloudVol, repeatSamp, vec3f((world - frame.windDt.xy * t * 9.0) / 2600.0, 0.18), 0.0).g;
   skyCol = mix(skyCol, paleHaze, smoothstep(0.56, 0.90, distantVeil) * 0.18);
-
-  let flightEnv = smoothstep(0.08, 0.20, alt) * (1.0 - smoothstep(0.78, 0.95, alt));
-  let strataPhase = clamp((alt - 0.16) / 0.66, 0.0, 1.0);
-  let strataWave = sin(strataPhase * PI * 3.0);
-  let strataSurge = strataWave * strataWave * flightEnv;
-  // The classic flight thickens the deck to fake passing strata. The eye
-  // needs the gaps: it flies past crowns rather than through a solid wall.
-  let edgeRush = (strataSurge * 0.36 + pierceMist * 0.34) * (1.0 - persp);
 
   let jitter = ign(frag);
   // The classic ray starts on the deck's top; the eye can start above it or inside.
@@ -336,6 +385,9 @@ fn marchClouds(in: VOut, ascii: bool) -> CloudMrtOut {
   let skyAmbientBot = mix(vec3f(0.045, 0.15, 0.44), vec3f(0.002, 0.004, 0.016), night);
   let ipadShadowActive = frame.ipadTilt.w;
   let planeShade = frame.planeShape.y;
+
+  let gridSpan = lightSpan();
+  let gridEdge = 0.5 / vec3f(textureDimensions(sunlight));
 
   var transmittance = 1.0;
   var scattered = vec3f(0.0);
@@ -407,9 +459,8 @@ fn marchClouds(in: VOut, ascii: bool) -> CloudMrtOut {
 
       var visibility: vec2f;
       if (frame.cloudFlags.x > 0.5) {
-        let uv = (p - vec3f(cam, bottom)) / lightSpan() + vec3f(0.5, 0.5, 0.0);
-        let edge = 0.5 / vec3f(textureDimensions(sunlight));
-        visibility = textureSampleLevel(sunlight, repeatSamp, clamp(uv, edge, 1.0 - edge), 0.0).rg * vec2f(6.0, 1.0);
+        let uv = (p - vec3f(cam, bottom)) / gridSpan + vec3f(0.5, 0.5, 0.0);
+        visibility = textureSampleLevel(sunlight, repeatSamp, clamp(uv, gridEdge, 1.0 - gridEdge), 0.0).rg * vec2f(6.0, 1.0);
       } else {
         visibility = cloudVisibility(p, sun3, t, wake, edgeRush, ascentZ);
       }

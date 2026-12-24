@@ -1,7 +1,4 @@
-import {
-  MOSS_FLIGHT_SCALE,
-  MOSS_LIGHT_GRID_CEILING,
-} from "@/lib/moss/moss-cloud-quality";
+import { MOSS_FLIGHT_SCALE } from "@/lib/moss/moss-cloud-quality";
 
 import { MOSS_FLIGHT_EYE } from "../moss-flight-mode";
 import { createCloudCadence } from "./moss-cloud-cadence";
@@ -146,10 +143,7 @@ export const createMossDraw = ({
     });
 
     if (refreshCloud) {
-      const altitude = state.transition?.skyProgress ?? 1;
-      const bake =
-        optimize &&
-        (!flying || (MOSS_FLIGHT_EYE && altitude <= MOSS_LIGHT_GRID_CEILING));
+      const bake = optimize && (!flying || MOSS_FLIGHT_EYE);
       f[FRAME.cloudFlags] = bake ? 1 : 0;
       device.queue.writeBuffer(frameBuffer, 0, f);
       const parity = wakeParity;
