@@ -46,7 +46,7 @@ The model's steel texture is mottled (~3% blotches a few texels wide): flat stee
 
 `FluxCharge` mounts `charge-runtime` in an effect; `charge-lifecycle` quenches obscured effects and cleans up on unmount. `charge-loop` owns the animation RAF, and `charge-frame` coordinates simulation, 2D painting, shader rendering, body transforms and lighting. `charge-assets` loads `TripRenderer` lazily and destroys late arrivals after disposal; the renderer releases its WebGL resources and steam-upload RAF on destruction.
 
-Resting the pointer on it (or focusing it from the keyboard: `:focus-visible`, and not the focus the browser hands back when the tab returns, which charged it wherever the pointer was) charges it up, and a click sends it off, after the film (`FluxCharge` in `flux-charge.tsx`, timing in `src/lib/time-machine/flux-charge.ts`). The effect is its own chunk, loaded on the first hover or focus; a click before it loads (or with reduced motion) opens the time machine directly.
+Resting the pointer on it (or focusing it from the keyboard: `:focus-visible`, and not the focus the browser hands back when the tab returns, which charged it wherever the pointer was) charges it up, and a click sends it off, after the film (`FluxCharge` in `flux-charge.tsx`, timing in `src/lib/time-machine/flux-charge.ts`). The effect is its own chunk, loaded on the first hover or focus; a click before it loads waits for it, the car charging as soon as it can (`departure-waits.ts`; opening at once skipped the whole way in). Only with reduced motion, or if it cannot load, does a click open the time machine directly.
 
 Charging follows the film: the energy comes only from the flux hardware, never bare panels.
 

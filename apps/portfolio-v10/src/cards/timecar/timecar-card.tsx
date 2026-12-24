@@ -47,6 +47,16 @@ export const TimecarCard = ({
   const [FluxCharge, setFluxCharge] = useState<FluxChargeType | null>(null);
   const bodyRef = useRef<HTMLDivElement | null>(null);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
+  const loadEffect = useCallback(async () => {
+    try {
+      const component = await loadFluxCharge();
+      setFluxCharge(() => component);
+      return true;
+    } catch {
+      // Without the effect, a click opens the time machine directly.
+      return false;
+    }
+  }, []);
   const {
     arrivedMs,
     depart,
@@ -54,7 +64,7 @@ export const TimecarCard = ({
     handleReturned,
     isBoarding,
     trip,
-  } = useTimecarTrip(buttonRef, FluxCharge !== null);
+  } = useTimecarTrip(buttonRef, FluxCharge !== null, loadEffect);
   // Set when the window, not the car, lost focus: switching back to the tab
   // focuses the car again, wherever the pointer is.
   const windowBlurredRef = useRef<boolean>(false);
@@ -73,12 +83,8 @@ export const TimecarCard = ({
 
   const warm = useCallback(() => {
     warmTimeMachine();
-    loadFluxCharge()
-      .then((component) => setFluxCharge(() => component))
-      .catch(() => {
-        // Without the effect, a click opens the time machine directly.
-      });
-  }, []);
+    void loadEffect();
+  }, [loadEffect]);
 
   useWarmInView(buttonRef, warm, obscured);
 

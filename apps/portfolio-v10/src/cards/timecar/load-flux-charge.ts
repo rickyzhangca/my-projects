@@ -10,6 +10,12 @@ let fluxCharge: Promise<FluxChargeType> | undefined;
 
 // The effect stays out of the first load; the first hover or focus loads it.
 export const loadFluxCharge = () => {
-  fluxCharge ??= import("./flux-charge").then((module) => module.FluxCharge);
+  fluxCharge ??= import("./flux-charge")
+    .then((module) => module.FluxCharge)
+    .catch((error: unknown) => {
+      // The next hover or click tries again.
+      fluxCharge = undefined;
+      throw error;
+    });
   return fluxCharge;
 };
