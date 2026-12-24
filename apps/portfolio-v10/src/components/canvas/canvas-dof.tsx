@@ -58,13 +58,14 @@ export const useDofBackdrops = (
     },
     [viewport.viewportRef]
   );
+  const { onTransformed } = viewport;
   const handleTransform = useCallback(
     (ref: ReactZoomPanPinchRef) => {
-      viewport.onTransformed(ref);
+      onTransformed(ref);
       positionDofBackdrops(ref.state);
       syncLampTransform();
     },
-    [positionDofBackdrops, viewport]
+    [onTransformed, positionDofBackdrops]
   );
 
   // Drawn ahead of the first press, which would otherwise wait 5ms for it.

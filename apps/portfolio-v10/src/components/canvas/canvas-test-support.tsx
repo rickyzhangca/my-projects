@@ -43,7 +43,7 @@ export const zoomPanMock = {
     onPanningStop,
     panning,
   }: {
-    children: (controls: { resetTransform: () => void }) => ReactNode;
+    children: ReactNode;
     ref: Ref<unknown>;
     onTransform: typeof transform.onTransformed;
     onPanningStop: typeof transform.onPanningStop;
@@ -66,7 +66,7 @@ export const zoomPanMock = {
       }),
       []
     );
-    return children({ resetTransform: () => transform.setTransform(0, 0, 1) });
+    return children;
   },
 };
 

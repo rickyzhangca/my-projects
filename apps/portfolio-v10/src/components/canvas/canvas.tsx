@@ -1,6 +1,6 @@
 import { AnimatePresence, LayoutGroup } from "motion/react";
 import { type HTMLAttributes, useMemo } from "react";
-import { TransformComponent, TransformWrapper } from "react-zoom-pan-pinch";
+import { TransformComponent } from "react-zoom-pan-pinch";
 
 import {
   LampDeskContext,
@@ -17,6 +17,7 @@ import {
 } from "@/lib/canvas/canvas-layout";
 import type { CanvasItem } from "@/types/canvas";
 
+import { CanvasCamera } from "./canvas-camera";
 import { renderCanvasChrome } from "./canvas-chrome";
 import { renderDofOverlays } from "./canvas-dof";
 import { useCanvasScene } from "./canvas-scene";
@@ -89,76 +90,61 @@ const CanvasScene = ({ initialItems }: Pick<CanvasProps, "initialItems">) => {
         onWheelCapture={interaction.cancelPendingPan}
         ref={viewport.containerRef}
       >
-        <TransformWrapper
-          centerOnInit={false}
-          doubleClick={{ disabled: true, mode: "zoomIn" }}
-          initialPositionX={state.viewportState.positionX}
-          initialPositionY={state.viewportState.positionY}
-          initialScale={1}
-          limitToBounds={false}
-          maxScale={3}
-          minScale={0.3}
+        <CanvasCamera
+          initialViewport={state.viewportState}
+          isCoarsePointer={isCoarsePointer}
+          isPanDisabled={isDragging || interaction.isLocked}
+          lockAxisX={lockAxisX}
           onPanningStop={viewport.onStopped}
           onTransform={handleTransform}
           onZoomStop={viewport.onStopped}
-          panning={{
-            disabled: isDragging || interaction.isLocked,
-            // A finger has no empty gutter to grab: swipes must pan from cards too.
-            excluded: isCoarsePointer ? [] : ["no-pan"],
-            lockAxisX,
-            velocityDisabled: false,
-          }}
-          pinch={{ disabled: true }}
           ref={viewport.transformRef}
-          wheel={{ disabled: true }}
         >
-          {() => (
-            <>
-              {/* All the light falls on; day and night turn it as one. */}
-              <div className="absolute inset-0" data-desk-scene="">
-                {/* Unified z = 0 bare-desk shadow plane sits behind all cards. */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 z-0"
-                  data-desk-shadow-host=""
-                  ref={shadowHostRef}
-                />
-                <TransformComponent
-                  contentClass="relative !w-full !h-full"
-                  contentProps={GLASS_OVERFLOW_PROPS}
-                  wrapperClass="relative z-10 !w-full !h-full !overflow-clip touch-none [&_img]:[-webkit-touch-callout:none]"
+          <>
+            {/* All the light falls on; day and night turn it as one. */}
+            <div className="absolute inset-0" data-desk-scene="">
+              {/* Unified z = 0 bare-desk shadow plane sits behind all cards. */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 z-0"
+                data-desk-shadow-host=""
+                ref={shadowHostRef}
+              />
+              <TransformComponent
+                contentClass="relative !w-full !h-full"
+                contentProps={GLASS_OVERFLOW_PROPS}
+                wrapperClass="relative z-10 !w-full !h-full !overflow-clip touch-none [&_img]:[-webkit-touch-callout:none]"
+              >
+                <CanvasEntranceSettledContext.Provider
+                  value={entrance === "done"}
                 >
-                  <CanvasEntranceSettledContext.Provider
-                    value={entrance === "done"}
-                  >
-                    <LampDeskContext.Provider value={desk}>
-                      {renderCanvasItems(scene)}
-                    </LampDeskContext.Provider>
-                  </CanvasEntranceSettledContext.Provider>
-                  <AnimatePresence>
-                    {renderDofOverlays({
-                      lightweight,
-                      focusedItemId: state.focusedItemId,
-                      isLampOn,
-                      items: state.items,
-                      lightingMode,
-                      overlays,
-                      registerDofBackdrop,
-                      viewport,
-                    })}
-                  </AnimatePresence>
-                </TransformComponent>
-                {desk ? (
-                  <desk.DeskLampRoom
-                    onShadowsCast={handleLampShadowsCast}
-                    shadowHostRef={shadowHostRef}
-                  />
-                ) : null}
-              </div>
-              {renderCanvasChrome(scene)}
-            </>
-          )}
-        </TransformWrapper>
+                  <LampDeskContext.Provider value={desk}>
+                    {renderCanvasItems(scene)}
+                  </LampDeskContext.Provider>
+                </CanvasEntranceSettledContext.Provider>
+                <AnimatePresence>
+                  {renderDofOverlays({
+                    lightweight,
+                    focusedItemId: state.focusedItemId,
+                    isLampOn,
+                    items: state.items,
+                    lightingMode,
+                    overlays,
+                    registerDofBackdrop,
+                    viewport,
+                  })}
+                </AnimatePresence>
+              </TransformComponent>
+              {desk ? (
+                <desk.DeskLampRoom
+                  onShadowsCast={handleLampShadowsCast}
+                  shadowHostRef={shadowHostRef}
+                />
+              ) : null}
+            </div>
+            {renderCanvasChrome(scene)}
+          </>
+        </CanvasCamera>
         {DocumentModals ? (
           <DocumentModals
             activeDocument={interaction.activeDocument}
