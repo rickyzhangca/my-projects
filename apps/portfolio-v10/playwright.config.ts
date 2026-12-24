@@ -1,3 +1,7 @@
+import { mkdirSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
 import { defineConfig, devices, type Project } from "@playwright/test";
 
 const visualTestMatch = "**/visual/**/*.spec.ts";
@@ -14,6 +18,14 @@ const useDevServer = process.env.PW_DEV === "1";
 // older preview there would be compared as if it were this build.
 const port = includeVisualProjects ? 4175 : 4173;
 const baseURL = `http://127.0.0.1:${port}`;
+
+// On macOS 27, Playwright's Firefox exits with "Could not find profile folder"
+// when the app that starts it lacks Full Disk Access. An empty home for it
+// keeps it away from the protected folder.
+const firefoxHome = path.join(tmpdir(), "playwright-firefox-home");
+if (process.platform === "darwin") {
+  mkdirSync(firefoxHome, { recursive: true });
+}
 
 const desktopViewport = { width: 1440, height: 1000 };
 const SNAPSHOT_PATH =
@@ -115,6 +127,10 @@ export default defineConfig({
       use: {
         ...devices["Desktop Firefox"],
         viewport: { width: 1440, height: 1000 },
+        launchOptions:
+          process.platform === "darwin"
+            ? { env: { ...process.env, CFFIXED_USER_HOME: firefoxHome } }
+            : {},
       },
     },
     ...(includeVisualProjects ? visualProjects : []),
