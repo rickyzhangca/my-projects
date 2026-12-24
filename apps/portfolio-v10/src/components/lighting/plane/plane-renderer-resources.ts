@@ -38,15 +38,15 @@ export const loadPlaneBake = (variant: PaperPlaneVariant) =>
   variantBakes[variant]();
 
 export const getSharedResources = cachePerDevice(async (gpu) => {
-  const [module, sheetLayers] = await Promise.all([
-    compileShader(gpu.device, shaderSource),
-    rasterizeSharedSheet(),
+  // The pipelines compile off this thread while it rasterises the sheet.
+  const [pipelines, sheetTexture] = await Promise.all([
+    compileShader(gpu.device, shaderSource).then((module) =>
+      createPlanePipelines(gpu, module)
+    ),
+    rasterizeSharedSheet().then((layers) =>
+      createMipmappedTextureArray(gpu.device, layers)
+    ),
   ]);
-
-  const sheetTexture = await createMipmappedTextureArray(
-    gpu.device,
-    sheetLayers
-  );
 
   const sampler = gpu.device.createSampler({
     addressModeU: "clamp-to-edge",
@@ -56,8 +56,6 @@ export const getSharedResources = cachePerDevice(async (gpu) => {
     minFilter: "linear",
     mipmapFilter: "linear",
   });
-
-  const pipelines = await createPlanePipelines(gpu, module);
 
   return {
     ...pipelines,

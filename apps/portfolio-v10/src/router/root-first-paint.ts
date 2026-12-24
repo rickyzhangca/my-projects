@@ -32,6 +32,15 @@ export const FIRST_PAINT = `(() => {
   document.documentElement.setAttribute(night
     ? ${JSON.stringify(NOCTURNE_START_ATTRIBUTE)}
     : ${JSON.stringify(LAMP_START_ATTRIBUTE)}, "");
+  // Asked here, the GPU gets ready while the app still downloads: the probe
+  // and the preloads (tools/finalize-build.ts) wait for the adapter, gpu.ts
+  // takes the device. Moss World's quality switch needs a device of its own.
+  globalThis.deskAdapter = navigator.gpu.requestAdapter().catch(() => null);
+  if (!location.search.includes("moss-quality")) {
+    globalThis.deskDevice = deskAdapter
+      .then((adapter) => adapter?.requestDevice())
+      .catch(() => undefined);
+  }
 })();`;
 
 // A lit surface can subscribe before the room mounts and writes its mode.

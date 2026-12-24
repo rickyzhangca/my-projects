@@ -1,6 +1,7 @@
 import { withGpuFrame } from "../gpu/gpu-frame";
 import {
   isLampCatchingUp,
+  isLampSceneHidden,
   type LampPosition,
   wakeLamp,
 } from "../lamp/desk-lamp";
@@ -107,7 +108,8 @@ export const paceFrame = (time: number, lamp: LampPosition) => {
 };
 
 // Runs after every lamp listener of this frame has queued its redraw. The
-// first surface always draws, so one larger than the budget is not stuck.
+// first surface always draws, so one larger than the budget is not stuck. A
+// hidden scene has no frame to keep: there the budget only held the entrance.
 export const flushDraws = () => {
   flushQueued = false;
   const queue = [...pending.entries()].sort(
@@ -115,6 +117,7 @@ export const flushDraws = () => {
   );
   const extra = [...sideDraws.values()];
   sideDraws.clear();
+  const unlimited = isDrawingWhole() || isLampSceneHidden();
   let spent = 0;
   let redrawn = 0;
   let drawn = 0;
@@ -123,11 +126,7 @@ export const flushDraws = () => {
       run();
     }
     for (const [owner, entry] of queue) {
-      if (
-        !isDrawingWhole() &&
-        drawn > 0 &&
-        spent + entry.pixels > getPixelBudget()
-      ) {
+      if (!unlimited && drawn > 0 && spent + entry.pixels > getPixelBudget()) {
         budgetSpent = true;
         wakeLamp();
         return;

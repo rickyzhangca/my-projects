@@ -23,18 +23,25 @@ export interface Gpu {
 // context, buffers and textures.
 let shared: Promise<Gpu> | null = null;
 
-const createGpu = async (): Promise<Gpu> => {
+const requestDevice = async () => {
   const adapter = await navigator.gpu.requestAdapter();
   if (!adapter) {
     throw new Error("No WebGPU adapter");
   }
-  const device = await adapter.requestDevice({
+  return await adapter.requestDevice({
     requiredFeatures:
       requestsMossAdaptiveQuality(window.location.search) &&
       adapter.features.has("timestamp-query")
         ? ["timestamp-query"]
         : [],
   });
+};
+
+const createGpu = async (): Promise<Gpu> => {
+  // The first-paint script's, once; after a loss, another.
+  const early = window.deskDevice;
+  window.deskDevice = undefined;
+  const device = (await early) ?? (await requestDevice());
   void device.lost.then(() => {
     shared = null;
   });
@@ -49,16 +56,24 @@ export const getGpu = () => {
   return shared;
 };
 
+/**
+ * A shader module, compiled in the background. A pipeline built from a broken
+ * one is refused, so nothing waits for the compiler's report here: it held
+ * every pipeline of the first view back by 130ms. In development the report
+ * is awaited, for the line it names.
+ */
 export const compileShader = async (device: GPUDevice, code: string) => {
   const module = device.createShaderModule({ code });
-  const info = await module.getCompilationInfo();
-  const errors = info.messages.filter((message) => message.type === "error");
-  if (errors.length > 0) {
-    throw new Error(
-      errors
-        .map((error) => `${error.lineNum}:${error.linePos} ${error.message}`)
-        .join("\n")
-    );
+  if (import.meta.env.DEV) {
+    const { messages } = await module.getCompilationInfo();
+    const errors = messages.filter(({ type }) => type === "error");
+    if (errors.length > 0) {
+      throw new Error(
+        errors
+          .map((error) => `${error.lineNum}:${error.linePos} ${error.message}`)
+          .join("\n")
+      );
+    }
   }
   return module;
 };

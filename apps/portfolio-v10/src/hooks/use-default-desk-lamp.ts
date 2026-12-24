@@ -44,8 +44,7 @@ export const useDeskLampProbe = (enabled: boolean): DeskLampProbe => {
       return;
     }
     let cancelled = false;
-    navigator.gpu
-      .requestAdapter()
+    (window.deskAdapter ?? navigator.gpu.requestAdapter())
       .then((adapter) => {
         if (!cancelled) {
           setProbe(adapter ? "found" : "none");

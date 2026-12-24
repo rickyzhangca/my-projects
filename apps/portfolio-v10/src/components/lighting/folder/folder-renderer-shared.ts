@@ -9,6 +9,7 @@ import {
   createMipmappedTexture,
   createQuadPipeline,
 } from "../gpu/gpu";
+import type { Gpu } from "../gpu/gpu";
 import { createFrostGapCache } from "./folder-renderer-gap";
 import { rasterizeOutline } from "./folder-renderer-raster";
 import {
@@ -65,27 +66,37 @@ const getModule = cachePerDevice(({ device }) =>
   compileShader(device, shaderSource)
 );
 
+const createPassPipelines = async ({ device }: Gpu) => {
+  const { value: module } = await getModule();
+  return await Promise.all([
+    createPassPipeline(device, module, "fsBake"),
+    createPassPipeline(device, module, "fsCompositeInner"),
+    createPassPipeline(device, module, "fsBlurH"),
+    createPassPipeline(device, module, "fsBlurV"),
+    createPassPipeline(device, module, "fsFrostGap", "r32float"),
+  ]);
+};
+
 const getCommon = cachePerDevice(async (gpu) => {
-  const [{ value: module }, frostMaps, frostPrt, frostLightmap, folioMaps] =
-    await Promise.all([
-      getModule(),
-      loadStraightRgbaTexture(gpu.device, frostMapsUrl),
-      loadPrtTexture(gpu.device, frostPrtUrl),
-      loadStraightRgbaTexture(gpu.device, frostLightmapUrl),
-      loadStraightRgbaTexture(gpu.device, folioMapsUrl),
-    ]);
+  // The passes compile while the maps load.
   const [
-    bakePipeline,
-    compositeInnerPipeline,
-    blurHPipeline,
-    blurVPipeline,
-    gapPipeline,
+    [
+      bakePipeline,
+      compositeInnerPipeline,
+      blurHPipeline,
+      blurVPipeline,
+      gapPipeline,
+    ],
+    frostMaps,
+    frostPrt,
+    frostLightmap,
+    folioMaps,
   ] = await Promise.all([
-    createPassPipeline(gpu.device, module, "fsBake"),
-    createPassPipeline(gpu.device, module, "fsCompositeInner"),
-    createPassPipeline(gpu.device, module, "fsBlurH"),
-    createPassPipeline(gpu.device, module, "fsBlurV"),
-    createPassPipeline(gpu.device, module, "fsFrostGap", "r32float"),
+    createPassPipelines(gpu),
+    loadStraightRgbaTexture(gpu.device, frostMapsUrl),
+    loadPrtTexture(gpu.device, frostPrtUrl),
+    loadStraightRgbaTexture(gpu.device, frostLightmapUrl),
+    loadStraightRgbaTexture(gpu.device, folioMapsUrl),
   ]);
   const sampler = gpu.device.createSampler({
     magFilter: "linear",

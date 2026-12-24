@@ -104,6 +104,9 @@ assert.ok(canvasPreloads.shared.length > 0, "Expected shared canvas chunks");
 for (const file of canvasPreloads.shared) {
   assert.ok(homeHtml.includes(`href="/${file}"`), `Home must preload ${file}`);
 }
+for (const file of [...canvasPreloads.desktop, ...canvasPreloads.lamp]) {
+  assert.ok(homeHtml.includes(`"${file}"`), `Home must preload ${file}`);
+}
 for (const file of canvasPreloads.viewportOnly) {
   assert.ok(
     !homeHtml.includes(`href="/${file}"`),
