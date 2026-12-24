@@ -54,3 +54,40 @@ test("a canvas on the page shows in the glass, unless it may not be read", async
   expect(change, "the same glass each time").toBeLessThan(4);
   expect(errors).toEqual([]);
 });
+
+const SIZE = 'width="640" height="560"';
+const ICONS = {
+  "an image": `<img ${SIZE} src="data:image/svg+xml,${encodeURIComponent(PICTURE)}">`,
+  inline: `<svg ${SIZE}><rect ${SIZE} fill="red"/></svg>`,
+};
+
+for (const [kind, icon] of Object.entries(ICONS)) {
+  test(`an SVG on the page shows in the glass: ${kind}`, async ({ page }) => {
+    const lab = new Lab(page);
+    await lab.open({ scene: "card", backdrop: "blank" });
+    /** Lays the same red over the whole page in one way or another. */
+    const lay = async (html: string) => {
+      await page.evaluate((markup) => {
+        document.querySelector("[data-laid]")?.remove();
+        const layer = document.createElement("div");
+        layer.dataset.laid = "";
+        layer.style.cssText = "position:absolute;inset:0";
+        layer.innerHTML = markup;
+        document.querySelector("main")?.append(layer);
+        window.dispatchEvent(new Event("resize"));
+      }, html);
+      await lab.rest();
+      return await lab.shot("[data-stage] [data-glass-host]");
+    };
+    const plain = await lay(
+      '<div style="width:640px;height:560px;background:red"></div>'
+    );
+    // (The icon's own picture may arrive after the glass has come to rest once.)
+    await expect
+      .poll(async () => {
+        const { worst } = await difference(page, plain, await lay(icon));
+        return worst;
+      })
+      .toBeLessThan(20);
+  });
+}
