@@ -26,7 +26,6 @@ const toLinear = (matrix: DOMMatrix): Linear => ({
 export const createTransformCache = () => ({
   bounds: new Map<Element, DOMRect>(),
   linear: new Map<Element, Linear>(),
-  matrices: new Map<string, Linear>(),
   styles: new Map<Element, CSSStyleDeclaration>(),
 });
 
@@ -62,12 +61,21 @@ export const screenBounds = (element: Element, cache: TransformCache) => {
   return rect;
 };
 
-/** Leave room for shadows that reach on screen while their caster does not. */
-const parseLinear = (value: string, cache: TransformCache) => {
-  let linear = cache.matrices.get(value);
+/**
+ * Parsed transforms, kept from frame to frame: most of the desk rests at the
+ * same few. Something in motion adds one a frame, so it is emptied when full.
+ */
+const parsed = new Map<string, Linear>();
+const MAX_PARSED = 512;
+
+const parseLinear = (value: string) => {
+  let linear = parsed.get(value);
   if (!linear) {
     linear = toLinear(new DOMMatrix(value));
-    cache.matrices.set(value, linear);
+    if (parsed.size >= MAX_PARSED) {
+      parsed.clear();
+    }
+    parsed.set(value, linear);
   }
   return linear;
 };
@@ -75,27 +83,25 @@ const parseLinear = (value: string, cache: TransformCache) => {
 // Rotation and scale of one element, ignoring translation: offsets and blur
 // are vectors and lengths, so only the linear part of a transform matters.
 // CSS applies the individual `rotate` and `scale` properties before
-// `transform`, and Tailwind and Motion use both.
+// `transform`, and Tailwind and Motion use both. Each is read once: a computed
+// style writes its value out anew every time, for every ancestor of everything
+// lit, and that was the largest cost of a frame with the pointer moving.
 const ownLinear = (element: Element, cache: TransformCache): Linear => {
-  const style = transformStyle(element, cache);
+  const { rotate, scale, transform } = transformStyle(element, cache);
   let linear = IDENTITY;
-  if (style.rotate && style.rotate !== "none") {
-    const parts = style.rotate.split(" ");
+  if (rotate && rotate !== "none") {
+    const parts = rotate.split(" ");
     const angle = parts.at(-1);
     if (angle) {
-      linear = multiply(linear, parseLinear(`rotate(${angle})`, cache));
+      linear = multiply(linear, parseLinear(`rotate(${angle})`));
     }
   }
-  if (style.scale && style.scale !== "none") {
-    const [x = "1", y = x] = style.scale.split(" ");
+  if (scale && scale !== "none") {
+    const [x = "1", y = x] = scale.split(" ");
     linear = multiply(linear, { a: Number(x), b: 0, c: 0, d: Number(y) });
   }
-  if (
-    style.transform &&
-    style.transform !== "none" &&
-    style.transform !== IDENTITY_MATRIX
-  ) {
-    linear = multiply(linear, parseLinear(style.transform, cache));
+  if (transform && transform !== "none" && transform !== IDENTITY_MATRIX) {
+    linear = multiply(linear, parseLinear(transform));
   }
   return linear;
 };

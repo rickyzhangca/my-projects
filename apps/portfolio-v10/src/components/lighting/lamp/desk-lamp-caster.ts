@@ -152,16 +152,11 @@ export const readCasterOpacity = (
   let current: HTMLElement | null = element;
   while (current && current !== root) {
     const computed = styles.get(current);
-    if (
-      current.style.visibility === "hidden" ||
-      computed?.visibility === "hidden"
-    ) {
+    const { opacity: inline, visibility } = current.style;
+    if (visibility === "hidden" || computed?.visibility === "hidden") {
       return 0;
     }
-    const raw =
-      current.style.opacity === ""
-        ? (computed?.opacity ?? "")
-        : current.style.opacity;
+    const raw = inline === "" ? (computed?.opacity ?? "") : inline;
     if (raw !== "" && raw !== "1") {
       const value = Number(raw);
       if (Number.isFinite(value)) {

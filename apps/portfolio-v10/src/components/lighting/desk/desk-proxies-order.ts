@@ -69,14 +69,12 @@ export const readItemZIndex = (itemRoot: Element | null) => {
   ) {
     return TIME_TRAVEL_Z_INDEX;
   }
-  if (itemRoot instanceof HTMLElement && itemRoot.style.zIndex !== "") {
-    return Number(itemRoot.style.zIndex) || 0;
+  const own = itemRoot instanceof HTMLElement ? itemRoot.style.zIndex : "";
+  if (own !== "") {
+    return Number(own) || 0;
   }
   const child = itemRoot.firstElementChild;
-  if (child instanceof HTMLElement && child.style.zIndex !== "") {
-    return Number(child.style.zIndex) || 0;
-  }
-  return 0;
+  return child instanceof HTMLElement ? Number(child.style.zIndex) || 0 : 0;
 };
 
 /**
