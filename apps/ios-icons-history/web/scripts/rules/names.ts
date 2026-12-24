@@ -1,8 +1,10 @@
 // The iPhone archive's display names, where the bundle's own is an internal one or another app's: the
 // data build writes each app's into icons.json.
 const NAMES: Partial<Record<string, string>> = {
+  "com.apple.AuthenticationServicesUI": "Authentication Services",
   "com.apple.AutoSettings": "CarPlay Vehicle",
   "com.apple.BluetoothUIService": "Bluetooth",
+  "com.apple.BusinessChatViewService": "Business Chat View Service",
   "com.apple.CarCamera": "CarPlay Camera",
   "com.apple.CarCharge": "CarPlay Charge",
   "com.apple.CarClimate": "CarPlay Climate",
@@ -13,6 +15,7 @@ const NAMES: Partial<Record<string, string>> = {
   "com.apple.CarTrip": "CarPlay Trip",
   "com.apple.ClarityCamera": "Camera (Assistive Access)",
   "com.apple.ClarityPhotos": "Photos (Assistive Access)",
+  "com.apple.CloudKit.ShareBear": "iCloud Sharing",
   "com.apple.EventViewService": "Events",
   "com.apple.FCAuthenticationUI": "Family Controls Authentication",
   "com.apple.FaceTimeLinkTrampoline": "FaceTime Links",
@@ -25,9 +28,15 @@ const NAMES: Partial<Record<string, string>> = {
   "com.apple.PeopleViewService": "Contacts View Service",
   "com.apple.SharingViewService": "Sharing View Service",
   "com.apple.ShazamEventsApp": "Shazam Events",
+  "com.apple.ShazamViewService": "Shazam View Service",
+  "com.apple.SiriViewService": "Siri View Service",
+  "com.apple.TVRemoteUIService": "Apple TV Remote",
   "com.apple.avkit.AVKitRoutingService": "AVKit Routing Service",
+  "com.apple.campo": "Siri (Campo)",
+  "com.apple.findmy.FindingUIAngel": "Find My Finding UI",
   "com.apple.gamecenter.widgets": "Game Center Widgets",
   "com.apple.ios.StoreKitUIService": "StoreKit UI Service",
+  "com.apple.siri": "Siri (System)",
   "com.apple.uikit.PrintStatus": "Print Status",
 };
 

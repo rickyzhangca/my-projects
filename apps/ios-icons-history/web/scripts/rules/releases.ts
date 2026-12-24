@@ -35,7 +35,7 @@ export const releasesIn = (folders: string[], firmware: string): Release[] => {
     });
 };
 
-/** "26.0" goes by "26". */
+/** "26.0" goes by "26", and "10.0.1", which iOS 10 came out as, by "10". */
 export const titleOf = ({ key }: { key: string }) => ({
-  label: key.replace(/\.0$/u, ""),
+  label: key.replace(/\.0(?:\.\d+)?$/u, ""),
 });

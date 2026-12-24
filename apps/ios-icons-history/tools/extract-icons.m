@@ -213,7 +213,7 @@ typedef struct { NSString *name; long appearance, variant; BOOL tinted; } Look;
 
 // platformStyle 1 is the iPhone's: edge to edge, without the Mac's margin and shadow.
 // designGeneration 1 is the glass of the 26 releases, lit at 45 degrees; 2 is that of 27.
-static CGImageRef renderIcon(NSString *app, Look look, int px) {
+static CGImageRef renderIcon(NSString *app, Look look, int px, long glass) {
   id icon = CALL(id, NSURL *)([NSClassFromString(@"ISBundleIcon") alloc], SEL_("initWithBundleURL:"),
                               [NSURL fileURLWithPath:app]);
   id d = CALL(id, CGSize, double)([NSClassFromString(@"ISImageDescriptor") alloc], SEL_("initWithSize:scale:"),
@@ -221,7 +221,7 @@ static CGImageRef renderIcon(NSString *app, Look look, int px) {
   if (!icon || !d) return NULL;
   [d setValue:@YES forKey:@"ignoreCache"];
   CALL(void, long)(d, SEL_("setPlatformStyle:"), 1);
-  CALL(void, long)(d, SEL_("setDesignGeneration:"), gMajor == 26 ? 1 : 2);
+  CALL(void, long)(d, SEL_("setDesignGeneration:"), glass);
   CALL(void, long)(d, SEL_("setAppearance:"), look.appearance);
   CALL(void, long)(d, SEL_("setAppearanceVariant:"), look.variant);
   if (look.tinted)  // the system's blue, #007AFF
@@ -276,15 +276,20 @@ static NSString *englishName(NSString *app, NSDictionary *info) {
 
 static BOOL onHomeScreen(NSString *path, NSDictionary *info) {
   if ([path hasPrefix:@"/System/"]) return NO;
-  if ([[info[@"SBAppTags"] description] containsString:@"hidden"]) return NO;
+  NSString *tags = [info[@"SBAppTags"] description];
+  if ([tags containsString:@"hidden"] || [tags containsString:@"SBInternalAppTag"]) return NO;
   if ([info[@"LSApplicationLaunchProhibited"] boolValue]) return NO;  // stickers and other message apps
   static NSSet *internal;
   if (!internal) internal = [NSSet setWithArray:@[
     @"com.apple.webapp", @"com.apple.webapp1",      // what a web page saved to the home screen runs in
     @"com.apple.DemoApp", @"com.apple.fieldtest",   // not yet tagged as hidden in iPhone OS 1
+    @"com.apple.dt.XcodePreviews",                  // while an app is being developed on the phone
+    @"com.apple.NanoUniverse.AegirProxyApp",        // the Astronomy wallpaper, untagged since iOS 27
     @"com.apple.FTMInternal", @"com.apple.PreviewShell", @"com.apple.sidecar",
   ]];
-  return ![internal containsObject:info[@"CFBundleIdentifier"]];
+  NSString *bid = info[@"CFBundleIdentifier"];
+  // iOS 27's wallpapers are apps of their own, most without an icon.
+  return ![bid containsString:@"Poster"] && ![internal containsObject:bid];
 }
 
 static void emit(NSDictionary *record) {
@@ -310,6 +315,24 @@ static void saveVariant(CGImageRef img, NSString *look, NSMutableDictionary *rec
   NSMutableDictionary *all = [record[@"variants"] ?: @{} mutableCopy];
   all[look] = file;
   record[@"variants"] = all;
+}
+
+// What iOS 18 puts under a dark or tinted icon that has no ground of its own: #313131 to #141414, as
+// the opaque ones have it drawn in. The tint is left out: a tinted icon stays grey.
+static CGImageRef onDark(CGImageRef img) {
+  if (!img) return NULL;
+  size_t w = CGImageGetWidth(img), h = CGImageGetHeight(img);
+  CGColorSpaceRef cs = CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
+  CGContextRef c = CGBitmapContextCreate(NULL, w, h, 8, 0, cs, (CGBitmapInfo)kCGImageAlphaPremultipliedLast);
+  const CGFloat ends[] = {49 / 255.0, 49 / 255.0, 49 / 255.0, 1, 20 / 255.0, 20 / 255.0, 20 / 255.0, 1};
+  CGGradientRef ground = CGGradientCreateWithColorComponents(cs, ends, NULL, 2);
+  CGContextDrawLinearGradient(c, ground, CGPointMake(0, h), CGPointZero, 0);
+  CGContextDrawImage(c, CGRectMake(0, 0, w, h), img);
+  CGImageRef out = CGBitmapContextCreateImage(c);
+  CGGradientRelease(ground);
+  CGContextRelease(c);
+  CGColorSpaceRelease(cs);
+  return out;
 }
 
 // One bundle, two icons: Photos and Camera until iOS 4, as "roles". The iPod's bundle also holds the
@@ -376,13 +399,20 @@ static void processApp(NSString *app, NSString *root, NSString *out) {
   if (layered) {
     const Look all[] = {{@"dark", 1, 0, NO}, {@"clear-light", 0, 3, NO}, {@"clear-dark", 1, 3, NO},
                         {@"tinted-light", 0, 2, YES}, {@"tinted-dark", 1, 2, YES}};
-    CGImageRef img = renderIcon(app, (Look){@"light", 0, 0, NO}, 1024);
+    const Look light = {@"light", 0, 0, NO};
+    long glass = gMajor == 26 ? 1 : 2;
+    CGImageRef img = renderIcon(app, light, 1024, glass);
     if (img) {
       save(img, record, out);
       record[@"source"] = @"iconservices";
-      if (flat) record[@"flatDiff"] = @(round(imageDiff(img, flat) * 10) / 10);
+      if (flat) {
+        // Apple's flat pictures are of the first glass, in iOS 27 too.
+        CGImageRef like = glass == 1 ? CGImageRetain(img) : renderIcon(app, light, 1024, 1);
+        if (like) record[@"flatDiff"] = @(round(imageDiff(like, flat) * 10) / 10);
+        CGImageRelease(like);
+      }
       for (size_t i = 0; [record[@"home"] boolValue] && i < sizeof all / sizeof *all; i++) {
-        CGImageRef v = renderIcon(app, all[i], 1024);
+        CGImageRef v = renderIcon(app, all[i], 1024, glass);
         saveVariant(v, all[i].name, record, out);
         CGImageRelease(v);
       }
@@ -399,7 +429,9 @@ static void processApp(NSString *app, NSString *root, NSString *out) {
       for (NSString *look in stored) {
         if (![looks containsObject:look]) continue;
         CGImageRef v = catalogIcon(car, names, look);
-        saveVariant(v, stored[look], record, out);
+        CGImageRef grounded = onDark(v);
+        saveVariant(grounded, stored[look], record, out);
+        CGImageRelease(grounded);
         CGImageRelease(v);
       }
     } else if (exportRoles(app, record, out)) {
