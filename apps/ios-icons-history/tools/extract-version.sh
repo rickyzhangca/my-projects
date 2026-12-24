@@ -1,0 +1,97 @@
+#!/bin/zsh
+# Extract the app icons of an iOS release from its iPhone restore image.
+#
+# usage: extract-version.sh <version>                   a version listed in firmware.tsv
+#        extract-version.sh --from-skeleton <version>   again from skeletons/<version>, no download
+#
+# How the system is read depends on its age:
+#   iOS 1 to 9    encrypted: the whole firmware is downloaded, checked against its checksum and
+#                 decrypted with the published key (rootfs-key.py, decrypt-rootfs.py)
+#   iOS 10 to 17  open, but compressed: only the system image is downloaded (ipsw-fetch.py)
+#   iOS 18 on     only the files the icons need are read, by HTTP range (ipsw --ranged)
+#
+# skeletons/<version> keeps those files for good, so a change to the exporter never needs the
+# firmware again. The download, in installers/<version>, is deleted once the icons are checked;
+# KEEP=1 keeps it, and one already there is used instead of fetching it again.
+# icons/<version> is replaced only by a set that passes check-icons.py.
+#
+# Needs Xcode's command line tools, ipsw (brew install ipsw) and the workspace's node modules.
+set -euo pipefail
+HERE=${0:A:h} PROJECT=${0:A:h:h}
+MAC=$PROJECT/../macos-icons-history   # its ipsw-fetch.py and to-webp.mjs are used as they are
+
+FETCH=1
+[[ ${1:-} == --from-skeleton ]] && { FETCH=; shift; }
+VERSION=${1:-}
+[[ $VERSION =~ '^[0-9]+(\.[0-9]+)+$' ]] || { sed -n '4,5s/^# //p' "$0" >&2; exit 1; }
+MAJOR=${VERSION%%.*}
+SKELETON=$PROJECT/skeletons/$VERSION DL=$PROJECT/installers/$VERSION
+WORK=$PROJECT/work/$VERSION OUT=$PROJECT/icons/$VERSION
+
+fail() { echo "iOS $VERSION: $1" >&2; exit 1; }
+unmount() { hdiutil detach "$DL/mnt" >/dev/null 2>&1 || true; }
+
+# Copy the icon files out of a disk image into the skeleton being made.
+collect_image() {
+  mkdir -p "$DL/mnt"
+  trap unmount EXIT
+  hdiutil attach -nobrowse -readonly -mountpoint "$DL/mnt" "$1" >/dev/null 2>&1 || fail "could not mount $1"
+  python3 -I "$HERE/collect-apps.py" "$DL/mnt" "$SKELETON.new"
+  unmount
+  trap - EXIT
+}
+
+if [[ -n $FETCH ]]; then
+  IFS=$'\t' read -r _ BUILD DEVICE SHA URL < <(grep "^$VERSION"$'\t' "$HERE/firmware.tsv") ||
+    fail "not in firmware.tsv (find-firmware.py makes its line)"
+  echo "iOS $VERSION ($BUILD, $DEVICE)"
+  mkdir -p "$DL"
+  rm -rf "$SKELETON.new" && mkdir -p "$SKELETON.new"
+
+  if (( MAJOR < 10 )); then
+    if [[ ! -f $DL/firmware.ipsw ]]; then
+      curl -fsS --retry 5 -C - -o "$DL/firmware.part" "$URL"
+      mv "$DL/firmware.part" "$DL/firmware.ipsw"
+    fi
+    # AppleDB has only the SHA-1 of a few.
+    [[ $(shasum -a $(( ${#SHA} == 40 ? 1 : 256 )) "$DL/firmware.ipsw" | cut -d' ' -f1) == $SHA ]] || fail "$DL/firmware.ipsw: wrong checksum"
+    if [[ ! -f $DL/system.dmg ]]; then
+      ROOTFS=$(python3 -I "$HERE/rootfs-key.py" "$BUILD" "$DEVICE")
+      unzip -oqj "$DL/firmware.ipsw" "${ROOTFS% *}" -d "$DL"
+      python3 -I "$HERE/decrypt-rootfs.py" "$DL/${ROOTFS% *}" "$DL/system.dmg" "${ROOTFS#* }"
+      rm "$DL/${ROOTFS% *}"
+    fi
+    collect_image "$DL/system.dmg"
+  elif (( MAJOR < 18 )); then
+    python3 -I "$MAC/tools/ipsw-fetch.py" "$URL" "$DL/system.dmg"
+    collect_image "$DL/system.dmg"
+  else
+    if [[ ! -d $DL/files ]]; then
+      rm -rf "$DL/files.part"
+      ipsw extract --remote --files --ranged -o "$DL/files.part" "$URL" --pattern \
+        '^/?(Applications|private/var/staged_system_apps|System/Library/CoreServices)/[^/]+\.app/(Info\.plist|Assets\.car|InfoPlist\.loctable|[^/]*[Ii]con[^/]*\.png)$' \
+        > "$DL/files.log" 2>&1 || fail "could not read the firmware, see $DL/files.log"
+      mv "$DL/files.part" "$DL/files"
+    fi
+    SYSTEMS=("$DL"/files/*(/))   # one folder, named after the build and the device
+    [[ ${#SYSTEMS} == 1 ]] || fail "expected one system in $DL/files, found ${#SYSTEMS}"
+    python3 -I "$HERE/collect-apps.py" "${SYSTEMS[1]}" "$SKELETON.new"
+  fi
+  rm -rf "$SKELETON" && mv "$SKELETON.new" "$SKELETON"
+fi
+[[ -d $SKELETON/Applications ]] || fail "no skeleton at $SKELETON"
+
+if [[ ! $HERE/extract-icons -nt $HERE/extract-icons.m ]]; then
+  clang -fobjc-arc -O2 -Wall -framework AppKit -lz -o "$HERE/extract-icons" "$HERE/extract-icons.m"
+fi
+rm -rf "$WORK" && mkdir -p "$WORK"
+"$HERE/extract-icons" "$SKELETON" "$WORK" --ios "$MAJOR" > "$WORK/manifest.jsonl"
+python3 -I "$HERE/check-icons.py" "$WORK/manifest.jsonl" | tee "$WORK/check.txt" ||
+  fail "check failed; icons/$VERSION left as it was, see $WORK"
+"$HERE/extract-icons" --sheet "$WORK" < "$WORK/manifest.jsonl"
+node "$MAC/web/scripts/to-webp.mjs" "$WORK" >/dev/null
+mkdir -p "${OUT:h}" && rm -rf "$OUT" && mv "$WORK" "$OUT"
+# The site's pictures of this release, made from the old icons.
+rm -rf "$PROJECT/work/images/thumbs/$VERSION" "$PROJECT/work/images/mini/$VERSION"
+[[ -z $FETCH || -n ${KEEP:-} ]] || rm -rf "$DL"
+echo "  -> $OUT (then: pnpm --filter ios-icons-history data)"

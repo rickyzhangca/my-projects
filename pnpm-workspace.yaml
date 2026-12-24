@@ -1,5 +1,6 @@
 packages:
   - apps/*
+  - apps/ios-icons-history/web
   - apps/macos-icons-history/web
   - packages/*
 

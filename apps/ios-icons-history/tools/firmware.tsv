@@ -1,0 +1,12 @@
+# version	build	device	checksum	url   (each line from find-firmware.py)
+1.0	1A543a	iPhone1,1	468d8b10061642b32f79046d6266a775cb26f02879839d8d445bdec82085c51a	https://secure-appldnld.apple.com/iPhone/061-3538.20070629.B7vXa/iPhone1,1_1.0_1A543a_Restore.ipsw
+2.0	5A347	iPhone1,1	aeaeff89a4a5c3fb45145820b8a010879a87d97a2648d3923e037053342f3799	https://secure-appldnld.apple.com/iPhone/061-4956.20080710.V50OI/iPhone1,1_2.0_5A347_Restore.ipsw
+3.0	7A341	iPhone1,1	1d718997e64ccd9ddd8d7048d1b9e7d836e93ef9d318482d1718ae2658bc88cd	https://secure-appldnld.apple.com/iPhone/061-6580.20090617.XsP76/iPhone1,1_3.0_7A341_Restore.ipsw
+4.0	8A293	iPhone3,1	171c2a3995fa149f2a369ccd87f82c5c30da3f88	https://secure-appldnld.apple.com/iPhone4/061-7380.20100621,Vfgb5/iPhone3,1_4.0_8A293_Restore.ipsw
+5.0	9A334	iPhone3,1	fce4fa81e1fe34c0f6af301168a18f89e1922fa9055fb5a4b190075e51a36c8e	https://secure-appldnld.apple.com/iPhone4/041-8358.20111012.FFc34/iPhone3,1_5.0_9A334_Restore.ipsw
+6.0	10A403	iPhone3,1	f1c3cfc30f626a60ccbf98495f2670cc247b16095978f38d75fce09986e13cff	https://secure-appldnld.apple.com/iOS6/Restore/041-7175.20120919.wvv7Y/iPhone3,1_6.0_10A403_Restore.ipsw
+7.0	11A465	iPhone3,1	bc7dd6f24998fe33e1f0ad3fb95b783343e3db171d2e77e33fdef8202a47fb03	https://secure-appldnld.apple.com/iOS7/091-9485.20130918.Xa98u/iPhone3,1_7.0_11A465_Restore.ipsw
+8.0	12A365	iPhone4,1	38a9d3bc27805d703868d43ee7c93170c06b3790d2494461de50662591ec3c13	https://secure-appldnld.apple.com/iOS8/031-05612.20140917.FB40v/iPhone4,1_8.0_12A365_Restore.ipsw
+9.0	13A344	iPhone4,1	ff1d73a0beef7102f3ac041518cff2047ebafbaceaef3fc72f2f688a3eba8065	https://secure-appldnld.apple.com/ios9/058-25016-20150916-131EC4B2-5679-11E5-BBE9-BCF96CA99CB1/iPhone4,1_9.0_13A344_Restore.ipsw
+12.0	16A366	iPhone10,3	a5d2d7ae5c12380164f549e9aa46a4b22961599e6dc144a684123dda5b59e694	https://updates.cdn-apple.com/2018FallFCS/fullrestores/091-63369/11933E2A-AC8E-11E8-9CF3-C6BCB65C09D5/iPhone10,3,iPhone10,6_12.0_16A366_Restore.ipsw
+26.0	23A341	iPhone18,3	7ac821e432567834eb21023e3ea679c3d4b9d35597b141373b2a885e651cedc9	https://updates.cdn-apple.com/2025FallFCS/fullrestores/093-41338/A4CC0565-1F51-4F4B-B303-CA52DDE0E53B/iPhone18,3_26.0_23A341_Restore.ipsw

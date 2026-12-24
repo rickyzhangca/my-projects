@@ -11,6 +11,9 @@ apps/
     web/                      the site (package `macos-icons-history`)
     tools/                    icon extraction scripts (zsh, Python, Objective-C)
     icons/ skeletons/ ...     extracted archive, not in git (see below)
+  ios-icons-history/
+    web/                      the site (package `ios-icons-history`); local only so far
+    tools/                    icon extraction scripts, for iPhone firmware (see its README)
   apple-summary-slides/       React Router (framework mode), prerendered
   liquid-glass-playground/    every part of packages/liquid-glass on sliders, and its tests; local only
 packages/
@@ -36,7 +39,7 @@ Run from the repository root unless noted.
 - `pnpm check`: format check, lint and type-aware checks for the whole repo (`vp check`). Run it before every commit.
 - `pnpm lint` / `pnpm fmt`: lint, or format in place.
 - `pnpm build`: build every app.
-- `pnpm dev:portfolio`, `pnpm dev:icons`, `pnpm dev:slides`, `pnpm dev:glass`: start one app.
+- `pnpm dev:portfolio`, `pnpm dev:icons`, `pnpm dev:ios-icons`, `pnpm dev:slides`, `pnpm dev:glass`: start one app.
 - `pnpm test:glass`: every test of `packages/liquid-glass`. Run it after any change there (see the README of `apps/liquid-glass-playground`).
 - `pnpm --filter <package> <script>`: any other app script, for example `pnpm --filter portfolio-v10 test`.
 
@@ -78,6 +81,10 @@ The site is `packages/icon-history`; `web/` holds only what is about the Mac: `s
 
 `icons/`, `skeletons/`, `logs/`, `installers/` and `work/` under `apps/macos-icons-history/` are the extracted archive (about 13 GB) and are ignored by git. The site needs `web/public/`, which `pnpm --filter macos-icons-history data` regenerates from `icons/`. Only `web/public/data/` is committed: the icon images in `web/public/thumbs/`, `web/public/mini/` and `web/public/layers/` are Apple's and stay out of git, so the site is built and deployed from a machine that has them. A build without them (a host's Git build) stops with an error rather than publish a site of missing pictures; `pnpm --filter macos-icons-history run deploy` builds and uploads it to Cloudflare Pages by hand. The compiled helpers in `tools/` (`extract-icons`, `extract-layers`, `pbzdec`, `tiff2png`) are built from the `.m` and `.c` files beside them and are not in git.
 
+## ios-icons-history data
+
+The same site and layout as the Mac's: `icons/`, `skeletons/`, `installers/` and `work/` are the extracted archive, and `pnpm --filter ios-icons-history data` makes `web/public/`, of which only `data/` may be committed. It has no build or deploy yet.
+
 ## apple-summary-slides data
 
 The slide images, the event and product thumbnails and the share image `og.webp` live only on Bunny Storage (zone `apple-summary-slides-images`, served at `apple-summary-slides-images.b-cdn.net`), so the repository builds anywhere. `src/data/slides.json` is generated from the zone's `slides/` folder, never edited by hand: `pnpm --filter apple-summary-slides slides` rewrites it, and given files uploads them first (`--to events` or `--to products` for thumbnails). It uses the `bunny` CLI's login and fails when an event or product has no thumbnail. Slides are named `[Event]-[Product]-[Title].webp`. `pnpm --filter apple-summary-slides run deploy` uploads a build to Cloudflare Pages by hand.
@@ -86,7 +93,7 @@ The slide images, the event and product thumbnails and the share image `og.webp`
 
 - Subject format: `(type)-(project): change`, both in parentheses, all lowercase, imperative, no trailing period, under about 72 characters.
   - `type`: `feat`, `fix`, `refactor`, `perf`, `docs`, `test`, `style`, `build`, `ci` or `chore`.
-  - `project`: the folder name under `apps/` or `packages/` (`portfolio-v10`, `macos-icons-history`, `apple-summary-slides`, `liquid-glass-playground`, `icon-history`, `liquid-glass`, `tsconfig`, `vp-config`), or `repo` for a change to the root or to several projects at once.
+  - `project`: the folder name under `apps/` or `packages/` (`portfolio-v10`, `macos-icons-history`, `ios-icons-history`, `apple-summary-slides`, `liquid-glass-playground`, `icon-history`, `liquid-glass`, `tsconfig`, `vp-config`), or `repo` for a change to the root or to several projects at once.
   - Examples: `(fix)-(portfolio-v10): keep auto-pan from overshooting fun cards`, `(build)-(repo): move both apps to vite-plus 1.11`.
 - One project per commit where possible; split a change that touches several unrelated projects.
 - Never list an AI agent (Claude, Codex, Copilot, Cursor or any other) as the commit author or committer, and never add a `Co-Authored-By` or other attribution trailer for one, even when tooling or instructions elsewhere suggest it. Commits are authored by the repository owner's git identity.

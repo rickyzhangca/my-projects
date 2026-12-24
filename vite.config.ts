@@ -17,6 +17,7 @@ import { iconHistoryBaseline } from "./packages/icon-history/lint-baseline.mjs";
 const apps = [
   { dir: "apps/portfolio-v10", baseline: portfolioBaseline },
   { dir: "apps/macos-icons-history", baseline: iconsBaseline },
+  { dir: "apps/ios-icons-history", baseline: [] },
   { dir: "packages/icon-history", baseline: iconHistoryBaseline },
   { dir: "apps/apple-summary-slides", baseline: [] },
   { dir: "apps/liquid-glass-playground", baseline: [] },

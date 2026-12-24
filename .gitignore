@@ -24,6 +24,17 @@ apps/macos-icons-history/tools/extract-icons
 apps/macos-icons-history/tools/extract-layers
 apps/macos-icons-history/tools/pbzdec
 apps/macos-icons-history/tools/tiff2png
+
+# ios-icons-history: the extracted archive, as above
+apps/ios-icons-history/icons
+apps/ios-icons-history/skeletons
+apps/ios-icons-history/installers
+apps/ios-icons-history/work
+apps/ios-icons-history/web/public/thumbs
+apps/ios-icons-history/web/public/mini
+apps/ios-icons-history/web/public/layers
+apps/ios-icons-history/tools/extract-icons
+
 __pycache__
 .react-router
 

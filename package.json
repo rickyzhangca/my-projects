@@ -7,6 +7,7 @@
     "check": "vp check",
     "dev:glass": "pnpm --filter liquid-glass-playground dev",
     "dev:icons": "pnpm --filter macos-icons-history dev",
+    "dev:ios-icons": "pnpm --filter ios-icons-history dev",
     "dev:portfolio": "pnpm --filter portfolio-v10 dev",
     "dev:slides": "pnpm --filter apple-summary-slides dev",
     "fmt": "vp fmt",
