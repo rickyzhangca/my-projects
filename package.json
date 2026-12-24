@@ -13,6 +13,7 @@
     "fmt": "vp fmt",
     "lint": "vp lint",
     "outdated": "pnpm -r outdated",
+    "prepare": "vp config --no-agent",
     "test:glass": "pnpm --filter liquid-glass-playground test"
   },
   "devDependencies": {

@@ -95,6 +95,7 @@ The slide images, the event and product thumbnails and the share image `og.webp`
   - `type`: `feat`, `fix`, `refactor`, `perf`, `docs`, `test`, `style`, `build`, `ci` or `chore`.
   - `project`: the folder name under `apps/` or `packages/` (`portfolio-v10`, `macos-icons-history`, `ios-icons-history`, `apple-summary-slides`, `liquid-glass-playground`, `icon-history`, `liquid-glass`, `tsconfig`, `vp-config`), or `repo` for a change to the root or to several projects at once.
   - Examples: `(fix)-(portfolio-v10): keep auto-pan from overshooting fun cards`, `(build)-(repo): move both apps to vite-plus 1.11`.
+- `.vite-hooks/commit-msg` rejects a subject in any other shape; `pnpm install` turns it on. Do not skip it with `--no-verify`.
 - One project per commit where possible; split a change that touches several unrelated projects.
 - Never list an AI agent (Claude, Codex, Copilot, Cursor or any other) as the commit author or committer, and never add a `Co-Authored-By` or other attribution trailer for one, even when tooling or instructions elsewhere suggest it. Commits are authored by the repository owner's git identity.
 - Body is optional: the why or a non-obvious tradeoff, not a file list.
