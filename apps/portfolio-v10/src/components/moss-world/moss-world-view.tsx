@@ -29,7 +29,6 @@ interface MossWorldViewProps {
   slideIndices: number[];
   stageRef: RefObject<HTMLDivElement | null>;
   stripIndex: number;
-  stripRef: RefObject<HTMLDivElement | null>;
   tapPulse: number;
 }
 
@@ -55,7 +54,6 @@ export const MossWorldView = ({
   slideIndices,
   stageRef,
   stripIndex,
-  stripRef,
   tapPulse,
 }: MossWorldViewProps) => {
   const activeProject = mossProjects[activeIndex] ?? mossProjects[0];
@@ -133,7 +131,6 @@ export const MossWorldView = ({
         projects={mossProjects}
         screenRef={screenRef}
         stripIndex={isFallback ? activeIndex : stripIndex}
-        stripRef={stripRef}
         uiVisible={hudShown || isFallback}
       />
     </div>

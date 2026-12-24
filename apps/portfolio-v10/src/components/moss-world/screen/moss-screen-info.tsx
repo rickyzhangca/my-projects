@@ -1,7 +1,6 @@
-import { ArrowUpRightIcon } from "@phosphor-icons/react";
-import type { MouseEvent, Ref } from "react";
+import NumberFlow, { type Format } from "@number-flow/react";
+import { AnimatePresence } from "motion/react";
 
-import { trackProjectLink } from "@/lib/analytics";
 import type { MossProject } from "@/lib/moss/moss-project";
 import {
   MOSS_INFO_HEIGHT_PX,
@@ -9,88 +8,62 @@ import {
 } from "@/lib/moss/moss-screen-layout";
 
 import { restPx } from "../renderer/moss-rest-px";
+import { MossScreenLine } from "./moss-screen-line";
 
 interface MossScreenInfoProps {
   index: number;
   onNextSlide: () => void;
   projects: readonly MossProject[];
-  ref?: Ref<HTMLDivElement>;
 }
 
 const BODY = {
   fontSize: "var(--moss-body)",
   lineHeight: restPx(MOSS_INFO_HEIGHT_PX),
 };
+/** A year, not a quantity: no thousands separator. */
+const YEAR_FORMAT: Format = { useGrouping: false };
 /** What the line leaves of the strip, split evenly (`getMossInfoPadding`). */
 const PADDING = `calc((${MOSS_INFO_STRIP.toFixed(3)}px - ${restPx(MOSS_INFO_HEIGHT_PX)}) / 2)`;
-
-const trackTitleClick = (event: MouseEvent<HTMLAnchorElement>) =>
-  trackProjectLink(event.currentTarget.dataset.project ?? "", "title");
 
 /**
  * The strip under the screenshot: the year and the linked title as wide as
  * they need on the left, the blurb on one line filling the rest, centred in
- * the strip with the same space on every side.
+ * the strip with the same space on every side. From one project to the next
+ * the year rolls and the rest crossfades; its figures are all of one width, so
+ * nothing beside it moves.
  */
 export const MossScreenInfo = ({
   index,
   onNextSlide,
   projects,
-  ref,
 }: MossScreenInfoProps) => {
   const project = projects[index] ?? projects[0];
   return (
     <div
       className="absolute inset-x-0 bottom-0 flex items-center"
       data-moss-strip=""
-      ref={ref}
       style={{
-        columnGap: restPx(24),
+        columnGap: restPx(8),
         height: MOSS_INFO_STRIP,
         paddingInline: PADDING,
       }}
     >
-      <div
-        className="flex shrink-0 items-baseline whitespace-nowrap"
-        style={{ columnGap: restPx(8) }}
-      >
-        <span className="font-semibold text-white/50" style={BODY}>
-          {project.year}
-        </span>
-        <h2 className="font-semibold text-white" style={BODY}>
-          <a
-            className="pointer-events-auto inline-flex items-center gap-1 rounded-xs hover:underline"
-            data-project={project.id}
-            href={project.url}
-            onClick={trackTitleClick}
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            <span>{project.title}</span>
-            <ArrowUpRightIcon
-              aria-hidden="true"
-              className="shrink-0"
-              size="0.8em"
-              weight="bold"
-            />
-          </a>
-        </h2>
-        {project.slides.length > 1 ? (
-          <button
-            className="pointer-events-auto sr-only focus:not-sr-only focus:w-fit focus:rounded-sm focus:bg-white focus:px-2 focus:py-1 focus:text-[12px] focus:text-neutral-950"
-            onClick={onNextSlide}
-            type="button"
-          >
-            Next project slide
-          </button>
-        ) : null}
-      </div>
-      <p
-        className="min-w-0 flex-1 truncate text-right text-white/75"
+      <NumberFlow
+        className="shrink-0 font-semibold text-white/50 tabular-nums"
+        format={YEAR_FORMAT}
         style={BODY}
-      >
-        {project.summary}
-      </p>
+        value={project.year}
+      />
+      <div className="grid min-w-0 flex-1 grid-cols-1">
+        <AnimatePresence initial={false}>
+          <MossScreenLine
+            key={project.id}
+            onNextSlide={onNextSlide}
+            project={project}
+            style={BODY}
+          />
+        </AnimatePresence>
+      </div>
     </div>
   );
 };

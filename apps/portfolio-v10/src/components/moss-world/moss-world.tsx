@@ -187,7 +187,6 @@ export const MossWorld = ({
       slideIndices={slideIndices}
       stageRef={refs.stageRef}
       stripIndex={stripIndex ?? activeIndex}
-      stripRef={refs.stripRef}
       tapPulse={tapPulse}
     />
   );

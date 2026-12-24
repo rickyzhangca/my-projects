@@ -132,7 +132,6 @@ const createRefs = (
     screenRef: ref<HTMLDivElement | null>(null),
     stageRef: ref<HTMLDivElement | null>(null),
     stripIndexRef: ref<number | null>(null),
-    stripRef: ref<HTMLDivElement | null>(null),
     swipeRef: ref<MossSwipeState>({
       active: false,
       lastMs: 0,
