@@ -171,7 +171,7 @@ catalogs:
       specifier: ^1.10.0
       version: 1.10.0
     '@playwright/test':
-      specifier: ^1.65.1
+      specifier: ^1.66.1
       version: 1.66.1
     '@react-router/dev':
       specifier: 8.5.2
