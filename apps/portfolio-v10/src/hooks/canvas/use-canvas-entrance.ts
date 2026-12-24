@@ -1,5 +1,7 @@
 import { type RefObject, useEffect, useState } from "react";
 
+import { HURRY_MS, hurryEntranceOnInput } from "./hurry-entrance";
+
 /**
  * `waiting`: the scene is mounted but hidden while its first view gets ready.
  * `playing`: cards come down onto the desk. `done`: they have settled.
@@ -111,15 +113,25 @@ export const useCanvasEntrance = (
       return;
     }
     const root = rootRef.current;
-    const timer = setTimeout(() => {
+    const land = () => {
       setPhase("done");
       // For the two frames it takes to draw what fell again, at rest.
       root?.toggleAttribute("data-entrance-landed", true);
       void nextFrame()
         .then(nextFrame)
         .then(() => root?.removeAttribute("data-entrance-landed"));
-    }, durationMs);
-    return () => clearTimeout(timer);
+    };
+    let timer = setTimeout(land, durationMs);
+    const stopHurry = root
+      ? hurryEntranceOnInput(root, () => {
+          clearTimeout(timer);
+          timer = setTimeout(land, HURRY_MS);
+        })
+      : undefined;
+    return () => {
+      clearTimeout(timer);
+      stopHurry?.();
+    };
   }, [phase, durationMs, rootRef]);
 
   return phase;
