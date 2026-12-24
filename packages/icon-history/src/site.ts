@@ -6,6 +6,8 @@ export interface Site {
   homeApp: string;
   /** The title of the page of icons only betas had, where the archive has betas. */
   betaOnlyTitle?: string;
+  /** Whether its icons fill their pictures, as an iPhone's do; a Mac's have a margin. */
+  edgeToEdge?: boolean;
   /** What an entry is when it is not an app, by App.kind: in a sentence, and as a card notes it. */
   kinds: Record<string, { noun: string; note: string }>;
   /** Where an icon was found, by Icon.origin. */

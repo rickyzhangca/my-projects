@@ -23,6 +23,15 @@
   corner-shape: inherit;
 }
 
+/* The same curve on an icon that fills its picture, at any size (build/data/corners.mjs cuts it). */
+@utility rounded-icon {
+  border-radius: 22.5%;
+  @supports (corner-shape: superellipse(1.72)) {
+    border-radius: 34.6%;
+    corner-shape: superellipse(1.72);
+  }
+}
+
 /* Not inherited: it changes as the list scrolls, and would restyle every row in it. */
 @property --fade-top {
   syntax: "*";

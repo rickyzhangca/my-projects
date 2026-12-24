@@ -1,6 +1,7 @@
 // extract-layers: export the layers of every Icon Composer icon of a release, each on its own.
 //
 // usage: extract-layers <systemRoot> <iconsDir> --macos <major>   (26 or 27)
+//        extract-layers <systemRoot> <iconsDir> --ios <major>     (the same, for an iPhone's apps)
 //   <iconsDir> holds the manifest.jsonl extract-icons wrote; layers go to
 //   <iconsDir>/layers/<icon>/<look>-<n>.png, back to front, at 512 px.
 //
@@ -34,6 +35,7 @@ static BOOL gOnBackground;   // or leave the icon's own background behind it
 static long gCount;          // layers in the last stack read
 static BOOL gHasBackground;  // whether its first is a colour or gradient rather than artwork
 static IMP gStack;
+static BOOL gIOS;            // an iPhone's icons: edge to edge, without the Mac's margin
 
 static CGColorRef solidColor(id self, SEL s) { return gSolid; }
 
@@ -76,8 +78,8 @@ static const Look kLooks[] = {
 
 static uint8_t *render(NSString *car, NSString *name, int major, Look look, BOOL mask) {
   id res = nil;
-  // Platform 1 is macOS; an icon made for iPad (Maps, Messages) is under 2.
-  for (unsigned long platform = 1; platform <= 2; platform++) {
+  // Platform 1 is macOS; an icon made for iPad (Maps, Messages) is under 2, as the iPhone's are.
+  for (unsigned long platform = gIOS ? 2 : 1; platform <= 2; platform++) {
     res = CALL(id, id, id, unsigned long, NSError **)((id)NSClassFromString(@"ISIconStackAssetCatalogResource"),
         SEL_("assetCatalogResourceWithURL:imageName:platform:error:"), [NSURL fileURLWithPath:car], name, platform, NULL);
     if ([res respondsToSelector:SEL_("setCompositingDescriptor:")]) break;
@@ -88,6 +90,7 @@ static uint8_t *render(NSString *car, NSString *name, int major, Look look, BOOL
   CALL(void, long)(res, SEL_("setAppearance:"), look.appearance);
   CALL(void, long)(res, SEL_("setAppearanceVariant:"), look.variant);  // which artwork it takes
   id d = CALL(id, CGSize, double)(res, SEL_("_compositingDescriptorWithSize:scale:"), size, 2.0);
+  if (gIOS) CALL(void, unsigned long)(d, SEL_("setPlatformStyle:"), 1);
   // Design generation 1 is macOS 26's glass, lit at 45 degrees; 0 is the system's own.
   CALL(void, long)(d, SEL_("setDesignGeneration:"), major == 26 ? 1 : 0);
   CALL(void, long)(d, SEL_("setAppearance:"), look.appearance);
@@ -197,6 +200,22 @@ static long exportLook(NSString *car, NSString *name, int major, Look look, NSSt
   return n;
 }
 
+// Where an app keeps its icon: the catalog's file, and the icon's name in it.
+static NSString *iconOf(NSString *app, NSString **car) {
+  NSString *contents = gIOS ? app : [app stringByAppendingPathComponent:@"Contents"];
+  NSDictionary *info = [NSDictionary dictionaryWithContentsOfFile:[contents stringByAppendingPathComponent:@"Info.plist"]];
+  *car = [contents stringByAppendingPathComponent:gIOS ? @"Assets.car" : @"Resources/Assets.car"];
+  if (!gIOS) return info[@"CFBundleIconName"];
+  id icons = info[@"CFBundleIcons"], primary = [icons isKindOfClass:NSDictionary.class] ? icons[@"CFBundlePrimaryIcon"] : nil;
+  id name = [primary isKindOfClass:NSDictionary.class] ? primary[@"CFBundleIconName"] : nil;
+  return name ?: info[@"CFBundleIconName"];
+}
+
+// macOS shows every look; iOS has no second dark one, and only home screen apps were drawn in all.
+static BOOL hasLook(NSDictionary *record, const char *look) {
+  return !gIOS || !strcmp(look, "light") || record[@"variants"][@(look)];
+}
+
 static BOOL prepare(void) {
   dlopen("/System/Library/PrivateFrameworks/IconServices.framework/IconServices", RTLD_NOW);
   Class color = NSClassFromString(@"CUINamedColor");
@@ -227,8 +246,9 @@ static BOOL prepare(void) {
 
 int main(int argc, char **argv) {
   @autoreleasepool {
-    int major = argc == 5 && !strcmp(argv[3], "--macos") ? atoi(argv[4]) : 0;
-    if (major < 26) return fprintf(stderr, "usage: extract-layers <systemRoot> <iconsDir> --macos <26|27>\n"), 2;
+    gIOS = argc == 5 && !strcmp(argv[3], "--ios");
+    int major = gIOS || (argc == 5 && !strcmp(argv[3], "--macos")) ? atoi(argv[4]) : 0;
+    if (major < 26) return fprintf(stderr, "usage: extract-layers <systemRoot> <iconsDir> --macos|--ios <26|27>\n"), 2;
     if (!prepare()) return fprintf(stderr, "extract-layers: this macOS has no icon compositor\n"), 1;
     NSString *root = @(argv[1]), *dir = @(argv[2]);
     NSFileManager *fm = NSFileManager.defaultManager;
@@ -239,14 +259,13 @@ int main(int argc, char **argv) {
       if (!line.length) continue;
       NSDictionary *r = [NSJSONSerialization JSONObjectWithData:[line dataUsingEncoding:NSUTF8StringEncoding] options:0 error:nil];
       if (![r[@"source"] isEqual:@"iconservices"] || ![r[@"icon"] isKindOfClass:NSString.class]) continue;
-      NSString *contents = [[root stringByAppendingPathComponent:r[@"path"]] stringByAppendingPathComponent:@"Contents"];
-      NSString *name = [NSDictionary dictionaryWithContentsOfFile:[contents stringByAppendingPathComponent:@"Info.plist"]][@"CFBundleIconName"];
-      NSString *car = [contents stringByAppendingPathComponent:@"Resources/Assets.car"];
+      NSString *car, *name = iconOf([root stringByAppendingPathComponent:r[@"path"]], &car);
       NSString *out = [[dir stringByAppendingPathComponent:@"layers"] stringByAppendingPathComponent:[r[@"icon"] stringByDeletingPathExtension]];
       [fm removeItemAtPath:out error:nil];
       [fm createDirectoryAtPath:out withIntermediateDirectories:YES attributes:nil error:nil];
       BOOL ok = name != nil;
-      for (size_t i = 0; ok && i < sizeof kLooks / sizeof *kLooks; i++) ok = exportLook(car, name, major, kLooks[i], out) > 0;
+      for (size_t i = 0; ok && i < sizeof kLooks / sizeof *kLooks; i++)
+        if (hasLook(r, kLooks[i].name)) ok = exportLook(car, name, major, kLooks[i], out) > 0;
       if (ok) { done++; continue; }
       [fm removeItemAtPath:out error:nil];
       fprintf(stderr, "extract-layers: %s: no layers\n", [r[@"path"] UTF8String]);

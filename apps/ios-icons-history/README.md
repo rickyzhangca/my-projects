@@ -23,7 +23,7 @@ tools/extract-version.sh 9.0                   # download, extract, check
 tools/extract-version.sh --from-skeleton 9.0   # again from the kept files, no download
 ```
 
-It needs Xcode's command line tools, `ipsw` (`brew install ipsw`) and the workspace installed (`pnpm install`), and borrows `ipsw-fetch.py` and `to-webp.mjs` from `apps/macos-icons-history`.
+It needs Xcode's command line tools, `ipsw` (`brew install ipsw`) and the workspace installed (`pnpm install`), and borrows `ipsw-fetch.py`, `extract-layers` and `to-webp.mjs` from `apps/macos-icons-history`.
 
 To add a release, look it up and put the line it prints in `tools/firmware.tsv`:
 
@@ -44,7 +44,7 @@ Drawing iOS 26's icons takes macOS 26 or later, and was only tried on macOS 27.
 ## What it makes
 
 - `skeletons/<version>/`: each app's `Info.plist`, icon files and asset catalog, kept for good.
-- `icons/<version>/`: the icons as lossless WebP, `manifest.jsonl` with a record per app, `check.txt`, and `sheet.png` with every home screen icon. Look at the sheet after each new release: the check cannot tell a wrong picture of the right size.
+- `icons/<version>/`: the icons as lossless WebP, the layers of the iOS 26 ones in `layers/`, `manifest.jsonl` with a record per app, `check.txt`, and `sheet.png` with every home screen icon. Look at the sheet after each new release: the check cannot tell a wrong picture of the right size.
 - `icons/versions.json`: the releases, written by `data`.
 - `installers/` and `work/`: downloads, unfinished runs, and the site's pictures by release (`work/images/`).
 - `web/public/`: what the site shows, made by `data`.
@@ -55,7 +55,7 @@ In the manifest, `home` marks the apps a person sees, `optional` those that deci
 
 ## Known gaps
 
-- An iOS 26 icon does not come apart into its layers, as a Mac one does: they are not extracted.
+- A few iOS 26 icons have a layer that only colours what is under it (Playground, Fitness). On its own it is drawn plainly, so their layers do not add up to the whole icon.
 - Calendar's date was drawn by the system: its icon is an empty page up to iOS 6, and all white from iOS 7 to at least 12.
 - Clock in 7.0 and 8.0 is only stored at 80 px, and Mail in 8.0 for an iPad, at 144 px; the check notes both.
 - iOS 18's stored dark and tinted icons are exported as variants, and iOS 27's glass is drawn in its own style, but neither has been tried on a release yet.

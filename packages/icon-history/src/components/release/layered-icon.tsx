@@ -5,6 +5,7 @@ import { styleOf } from "../../lib/catalog.ts";
 import { type Layers, useLayers } from "../../lib/layers.ts";
 import { useHover } from "../../lib/use-hover.ts";
 import { useParting } from "../../lib/use-parting.ts";
+import { useSite } from "../../lib/use-site.ts";
 import { IconFigure } from "./icon-figure.tsx";
 
 // The stack seen from its side: turned about its upright, so every layer still reads. Apart, it is
@@ -86,6 +87,7 @@ function Stack({
   layers: Layers;
   dark: boolean;
 }) {
+  const { edgeToEdge } = useSite();
   const last = count - 1;
   const step =
     (REACH * 100) / SIZE / Math.sin((TURN * Math.PI) / 180) / Math.max(last, 2);
@@ -112,7 +114,7 @@ function Stack({
             {/* The icon's outline, so a small or pale layer still shows where it sits. */}
             {i > 0 && (
               <span
-                className={`rounded-smooth-44 absolute inset-[9.8%] border ${dark ? "border-white/20 bg-white/[0.03]" : "border-black/15 bg-black/[0.02]"}`}
+                className={`absolute border ${edgeToEdge ? "rounded-icon inset-0" : "rounded-smooth-44 inset-[9.8%]"} ${dark ? "border-white/20 bg-white/[0.03]" : "border-black/15 bg-black/[0.02]"}`}
                 style={{ opacity: "var(--part, 0)" }}
               />
             )}

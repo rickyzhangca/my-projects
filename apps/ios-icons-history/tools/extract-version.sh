@@ -18,7 +18,7 @@
 # Needs Xcode's command line tools, ipsw (brew install ipsw) and the workspace's node modules.
 set -euo pipefail
 HERE=${0:A:h} PROJECT=${0:A:h:h}
-MAC=$PROJECT/../macos-icons-history   # its ipsw-fetch.py and to-webp.mjs are used as they are
+MAC=$PROJECT/../macos-icons-history   # its ipsw-fetch.py, extract-layers and to-webp.mjs are used as they are
 
 FETCH=1
 [[ ${1:-} == --from-skeleton ]] && { FETCH=; shift; }
@@ -89,6 +89,14 @@ rm -rf "$WORK" && mkdir -p "$WORK"
 python3 -I "$HERE/check-icons.py" "$WORK/manifest.jsonl" | tee "$WORK/check.txt" ||
   fail "check failed; icons/$VERSION left as it was, see $WORK"
 "$HERE/extract-icons" --sheet "$WORK" < "$WORK/manifest.jsonl"
+# The layers of the Icon Composer icons, which iOS has had since 26.
+if (( MAJOR >= 26 )); then
+  LAYERS=$MAC/tools/extract-layers
+  if [[ ! $LAYERS -nt $LAYERS.m ]]; then
+    clang -fobjc-arc -O2 -Wall -framework AppKit -o "$LAYERS" "$LAYERS.m"
+  fi
+  "$LAYERS" "$SKELETON" "$WORK" --ios "$MAJOR" || echo "iOS $VERSION: some icons have no layers" >&2
+fi
 node "$MAC/web/scripts/to-webp.mjs" "$WORK" >/dev/null
 mkdir -p "${OUT:h}" && rm -rf "$OUT" && mv "$WORK" "$OUT"
 # The site's pictures of this release, made from the old icons.
