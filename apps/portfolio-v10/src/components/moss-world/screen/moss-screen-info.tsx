@@ -54,7 +54,7 @@ export const MossScreenInfo = ({
         style={BODY}
         value={project.year}
       />
-      <div className="grid min-w-0 flex-1 grid-cols-1">
+      <div className="grid min-w-0 flex-1 grid-cols-1" data-moss-line="">
         <AnimatePresence initial={false}>
           <MossScreenLine
             key={project.id}

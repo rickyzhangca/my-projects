@@ -123,6 +123,52 @@ fn applyGlassLens(
   return mix(color, clamp(glassCol, vec3f(0.0), vec3f(1.0)), lensMask);
 }
 
+// The blur (CSS px) of the dock label's glass, and the frost's own at a DPR of 1.
+const LABEL_SIGMA: f32 = 14.0;
+const FROST_SIGMA: f32 = 16.8;
+
+// The sky behind the dock's label, softened and brightened as the CSS glass
+// it stands in for (blur 14px, saturate 1.8). The page lays its veil on top.
+fn applyLabel(baseColor: vec3f, sharp: vec3f, fragCss: vec2f, viewportCss: vec2f, dpr: f32) -> vec3f {
+  let rect = frame.labelRect;
+  let style = frame.labelStyle;
+  let p = fragCss - rect.xy;
+  if (style.x <= 0.0 || any(p < vec2f(-1.0)) || any(p > rect.zw + 1.0)) {
+    return baseColor;
+  }
+  let half = vec2f(rect.z, rect.w - style.w) * 0.5;
+  let bubble = sdRoundBox(p - half, half, style.y);
+  let fromTip = rect.w - p.y;
+  let slope = style.z / style.w;
+  let pointer = max(
+    (abs(p.x - half.x) - fromTip * slope) / sqrt(1.0 + slope * slope),
+    fromTip - style.w - 1.0
+  );
+  let mask = clamp(0.5 - min(bubble, pointer) * dpr, 0.0, 1.0) * style.x;
+  if (mask <= 0.0) {
+    return baseColor;
+  }
+  // A ring of twelve, a quarter of the weight in its middle, widens the frost to the label's blur.
+  let frost = FROST_SIGMA / dpr;
+  let reach = sqrt(max(LABEL_SIGMA * LABEL_SIGMA - frost * frost, 0.0) * 2.0 / 0.75);
+  // CSS blurs only what is within the glass, so what lies past its edge (the dark
+  // iPad above it) must not stain it: the frost is read where it holds none of that.
+  let inset = min(vec2f(frost), half - 1.0);
+  let low = rect.xy + inset;
+  let high = rect.xy + half * 2.0 - inset;
+  var soft = textureSampleLevel(frostedTex, linSamp, clamp(fragCss, low, high) / viewportCss, 0.0).rgb * 0.25;
+  for (var i = 0u; i < 12u; i++) {
+    let angle = f32(i) * 0.5235988;
+    let at = clamp(fragCss + vec2f(cos(angle), sin(angle)) * reach, low, high);
+    soft += textureSampleLevel(frostedTex, linSamp, at / viewportCss, 0.0).rgb * 0.0625;
+  }
+  let luma = dot(soft, vec3f(0.2126, 0.7152, 0.0722));
+  soft = clamp(vec3f(luma) + (soft - luma) * 1.8, vec3f(0.0), vec3f(1.0));
+  // The dock's shadow, which the frost was taken without, falls on it too.
+  let shade = clamp(dot(baseColor, vec3f(1.0)) / max(dot(sharp, vec3f(1.0)), 1e-3), 0.8, 1.0);
+  return mix(baseColor, soft * shade, mask);
+}
+
 @fragment
 fn fs_main(in: VOut) -> @location(0) vec4f {
   let viewport = frame.viewportCam.xy;
@@ -137,6 +183,7 @@ fn fs_main(in: VOut) -> @location(0) vec4f {
   if (alpha > 0.98) {
     color = applyGlassLens(color, fragCss, uv, viewportCss, frame.lens0Rect, frame.lens0Style, true);
     color = applyGlassLens(color, fragCss, uv, viewportCss, frame.lens1Rect, frame.lens1Style, true);
+    color = applyLabel(color, sceneSample.rgb / alpha, fragCss, viewportCss, dpr);
   }
 
   return vec4f(clamp(color, vec3f(0.0), vec3f(1.0)) * alpha, alpha);

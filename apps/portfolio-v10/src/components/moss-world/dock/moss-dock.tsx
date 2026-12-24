@@ -69,9 +69,9 @@ export const MossDock = ({
       }}
     >
       <MossDockLabel
+        isFallback={isFallback}
         labelRef={labelRef}
-        shown={label.shown}
-        title={label.index === null ? undefined : projects[label.index]?.title}
+        title={label === null ? undefined : projects[label]?.title}
       />
       {order.map((index) => {
         const item = projects[index];

@@ -9,6 +9,15 @@ export interface MossSlideSource {
   video?: HTMLVideoElement | null;
 }
 
+/** The dock's label with the pointer at its foot, in viewport CSS px. */
+export interface MossLabelGlass {
+  height: number;
+  opacity: number;
+  width: number;
+  x: number;
+  y: number;
+}
+
 export interface MossGlassLens {
   /** Optional curved bevel width in CSS px (defaults to 26 for card, 14 for button). */
   bevelWidth?: number;
@@ -64,6 +73,8 @@ export interface MossRenderFrameState {
   flying?: boolean;
   /** Up to 2 live screen-space glass lenses (0: HUD card, 1: Back button). */
   glassLenses?: readonly [MossGlassLens | null, MossGlassLens | null];
+  /** The dock's label, whose glass softens the sky behind it. */
+  label?: MossLabelGlass | null;
   night?: boolean;
   /** True when pointer is actively swirling clouds (not dragging / over screen / over HUD). */
   pointerActive?: boolean;

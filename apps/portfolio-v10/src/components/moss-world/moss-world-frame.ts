@@ -2,6 +2,7 @@ import { useCallback } from "react";
 
 import { getGlassSwellPx } from "@/lib/glass-tokens";
 
+import { measureLabel } from "./dock/moss-dock-label-glass";
 import type { MossWorldRefs } from "./moss-world-refs";
 import { getFlightLens } from "./renderer/moss-flight-lens";
 import type {
@@ -48,6 +49,10 @@ const measureGlassLenses = (refs: MossWorldRefs) => {
     measureLens(refs.dockRef.current, 12, 14),
     back && { ...back, cornerRadius: 28 },
   ];
+  refs.labelGlassRef.current = measureLabel(
+    refs.dockRef.current,
+    refs.screenRef.current
+  );
 };
 
 const getMossFrameState = (
@@ -118,6 +123,10 @@ const getMossFrameState = (
     dtSeconds: refs.lastDtRef.current,
     flying: refs.transitionPhaseRef.current !== "open",
     glassLenses: allowLenses ? [hudLens, backLens] : [null, null],
+    label:
+      allowLenses && refs.transitionPhaseRef.current === "open"
+        ? refs.labelGlassRef.current
+        : null,
     night: refs.nightRef.current,
     pointerActive: brushLive,
     pointerVelWorldX: brushLive ? brush.velX : 0,

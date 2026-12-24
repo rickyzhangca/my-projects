@@ -24,4 +24,6 @@ export struct Frame {
   plane: vec4f,            // centre.xy, heading cos, sin (world px)
   planeShape: vec4f,       // length, shade, share set in type, unused
   planeImage: vec4f,       // its drawing's corner.xy (CSS px), uv per CSS px (0 = none), uv it fills
+  labelRect: vec4f,        // x, y, w, h with the pointer at its foot (CSS px)
+  labelStyle: vec4f,       // opacity, radius, pointer's half width, pointer's height
 };

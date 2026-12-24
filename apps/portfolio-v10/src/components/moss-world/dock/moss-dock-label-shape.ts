@@ -1,8 +1,8 @@
 import { useLayoutEffect, useRef } from "react";
 
 /** The bubble's corner radius, and the pointer's width and height, in px. */
-const LABEL_RADIUS = 10;
-const POINTER_WIDTH = 14;
+export const LABEL_RADIUS = 10;
+export const POINTER_WIDTH = 14;
 export const POINTER_HEIGHT = 7;
 
 /**

@@ -11,6 +11,7 @@ import type {
   SharedMossGpu,
   VolumePipelines,
 } from "./moss-renderer-gpu-types";
+import { getFrostBoxes } from "./moss-renderer-lens";
 import type { MossRenderFrameState } from "./moss-renderer-types";
 import { FRAME, WAKE_GRID_H, WAKE_GRID_W } from "./moss-shaders";
 
@@ -153,7 +154,7 @@ export const renderScenePasses = ({
     drawMossIpad(scenePass, frame);
   }
   scenePass.end();
-  const clip = frost?.targets.scissors(dpr, state.glassLenses);
+  const clip = frost?.targets.scissors(dpr, getFrostBoxes(state));
   let composite = scene.compositeBindGroup;
   if (frost && clip) {
     const blur = frost.targets;

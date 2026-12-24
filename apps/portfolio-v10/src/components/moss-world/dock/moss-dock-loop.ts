@@ -1,3 +1,4 @@
+import { clamp } from "@/lib/math";
 import type { Point } from "@/lib/moss/moss-dock-drag";
 
 import { prefersReducedMotion } from "../moss-world-environment";
@@ -6,6 +7,8 @@ import { createDockLayout } from "./moss-dock-layout";
 
 /** Gap between a label's tip and the top of its icon. */
 const LABEL_GAP = 6;
+/** How long a label takes to show or to go, in seconds. */
+const LABEL_FADE = 0.1;
 
 interface DockLoopOptions {
   getDock: () => HTMLElement | null;
@@ -37,6 +40,8 @@ export const createDockLoop = ({
   let pointerX: number | null = null;
   /** The icon the label names, as its `data-moss-dock-item`. */
   let labelled: string | null = null;
+  let isLabelShown = false;
+  let labelOpacity = 0;
   let frame: number | null = null;
   let lastMs: number | null = null;
 
@@ -51,6 +56,21 @@ export const createDockLoop = ({
       const y = button.offsetTop - LABEL_GAP;
       bubble.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) translate(-50%, -100%)`;
     }
+  };
+
+  /** Fades the label a step on; whether it is still at it. */
+  const fadeLabel = (dt: number) => {
+    const to = isLabelShown ? 1 : 0;
+    if (labelOpacity === to) {
+      return false;
+    }
+    const by = dt / LABEL_FADE;
+    labelOpacity = clamp(to, labelOpacity - by, labelOpacity + by);
+    const bubble = getLabel();
+    if (bubble) {
+      bubble.style.opacity = String(labelOpacity);
+    }
+    return labelOpacity !== to;
   };
 
   const layOut = (dock: HTMLElement, buttons: HTMLElement[], dt: number) => {
@@ -87,7 +107,8 @@ export const createDockLoop = ({
       onLanded();
     }
     placeLabel(buttons);
-    if (isMoving || isParting || icon.isMoving) {
+    const isFading = fadeLabel(dt);
+    if (isMoving || isParting || icon.isMoving || isFading) {
       wake();
     } else if (frame === null) {
       lastMs = null;
@@ -108,6 +129,7 @@ export const createDockLoop = ({
     isHeld: carry.isHeld,
     label: (item: string | null) => {
       labelled = item ?? labelled;
+      isLabelShown = item !== null;
       wake();
     },
     lift: (button: HTMLElement, grab: Point, pointer: Point) => {
@@ -141,5 +163,6 @@ export const createDockLoop = ({
         frame = null;
       }
     },
+    wake,
   };
 };

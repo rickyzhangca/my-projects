@@ -41,6 +41,8 @@ export const FRAME = {
   ipadSprite: 40,
   ipadTilt: 44,
   ipadTransform: 28,
+  labelRect: 100,
+  labelStyle: 104,
   lens0Rect: 68,
   lens0Style: 72,
   lens1Rect: 76,
@@ -61,4 +63,4 @@ export const FRAME = {
   worldSun: 8,
 } as const;
 
-export const FRAME_FLOATS = 100;
+export const FRAME_FLOATS = 108;

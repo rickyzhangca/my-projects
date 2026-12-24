@@ -8,6 +8,7 @@ import { computeAscentZ } from "./moss-world-environment";
 import type { MossWorldProps } from "./moss-world-props";
 import type {
   MossGlassLens,
+  MossLabelGlass,
   MossRenderer,
   MossRenderMode,
   MossSlideSource,
@@ -82,6 +83,7 @@ const createRefs = (
       null,
       null,
     ]),
+    labelGlassRef: ref<MossLabelGlass | null>(null),
     hudCardRef: ref<HTMLElement | null>(null),
     imageCacheRef: ref(new Map<string, HTMLImageElement | ImageBitmap>()),
     lastDtRef: ref(1 / 60),

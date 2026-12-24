@@ -8,7 +8,7 @@ import {
 
 import { MOSS_FLIGHT_EYE } from "../moss-flight-mode";
 import type { CloudTargets, SharedMossGpu } from "./moss-renderer-gpu-types";
-import { writeLens } from "./moss-renderer-lens";
+import { writeLabel, writeLens } from "./moss-renderer-lens";
 import type { SlideSlot } from "./moss-renderer-media";
 import type { MossRenderFrameState } from "./moss-renderer-types";
 import { FRAME, WAKE_GRID_H, WAKE_GRID_W } from "./moss-shaders";
@@ -176,5 +176,6 @@ export const writeMossFrame = ({
     14,
     18
   );
+  writeLabel(f, state.label);
   return cameraScale * dpr;
 };

@@ -1,5 +1,5 @@
 import type { FocusEvent, MouseEvent, PointerEvent, RefObject } from "react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import type { Point } from "@/lib/moss/moss-dock-drag";
 
@@ -28,7 +28,7 @@ const getName = (target: EventTarget | null) =>
 const createDockPointer = (
   dockRef: RefObject<HTMLElement | null>,
   labelRef: RefObject<HTMLElement | null>,
-  onLabel: (item: string | null) => void
+  onLabel: (item: string) => void
 ) => {
   let onLayout: ((now: number) => void) | undefined;
   let press: Press | null = null;
@@ -38,7 +38,9 @@ const createDockPointer = (
   let isClickSpent = false;
 
   const hover = (item: string | null) => {
-    onLabel(item);
+    if (item !== null) {
+      onLabel(item);
+    }
     loop.label(item);
   };
   const point = () => {
@@ -154,6 +156,7 @@ const createDockPointer = (
       window.removeEventListener("keydown", onKeyDown, true);
       loop.stop();
     },
+    wake: loop.wake,
   };
 };
 
@@ -169,21 +172,12 @@ export const useDockPointer = (
 ) => {
   const labelRef = useRef<HTMLDivElement | null>(null);
   // The last name stays in the label while it fades out.
-  const [label, setLabel] = useState<{ index: number | null; shown: boolean }>({
-    index: null,
-    shown: false,
-  });
+  const [label, setLabel] = useState<number | null>(null);
   const [pointer] = useState(() =>
-    createDockPointer(dockRef, labelRef, (item) =>
-      setLabel((was) => {
-        const index = item === null ? was.index : Number(item);
-        const shown = item !== null;
-        return was.index === index && was.shown === shown
-          ? was
-          : { index, shown };
-      })
-    )
+    createDockPointer(dockRef, labelRef, (item) => setLabel(Number(item)))
   );
+  // Another name is another width, and the glass is drawn to it.
+  useLayoutEffect(() => pointer.wake(), [label, pointer]);
   useEffect(() => {
     pointer.setOnLayout(onLayoutChange);
   }, [onLayoutChange, pointer]);
