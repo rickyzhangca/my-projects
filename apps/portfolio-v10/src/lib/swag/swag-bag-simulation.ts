@@ -2,7 +2,6 @@ import { clamp } from "../math";
 import { zipGapAtIn } from "./swag-bag-confine";
 import {
   RELAX_SWEEPS,
-  SETTLE_SWEEPS,
   FINGER_RATE,
   STATIC_FRICTION_ACCELERATION,
   ZIP_CLOSE_HOLD_S,
@@ -22,11 +21,12 @@ import { createZip, ZIP_OPEN_PULL, ZIP_PEEK_PULL } from "./swag-zip";
 
 /**
  * Builds the bag's pile, one sticker per aspect ratio (width / height) given,
- * each picture once, and settles the film over it.
+ * each picture once, and settles the film over it, unless the same pile's
+ * `settled` film is given.
  */
 export const createBagSimulation = (
   aspects: readonly number[],
-  { open = false }: { open?: boolean } = {}
+  { open = false, settled }: { open?: boolean; settled?: Float32Array } = {}
 ): BagSimulation => {
   const stickers = createBagStickers(aspects, open);
 
@@ -51,8 +51,7 @@ export const createBagSimulation = (
   let isSettled = false;
 
   const solver = createFilmSolver(stickers, finger, () => zipOpen, zipGapAt);
-  const { fillFinger, fillObstacle, film, measureVolume, relax, restFilm } =
-    solver;
+  const { fillFinger, fillObstacle, film, measureVolume, restFilm } = solver;
 
   const sealedPressure = () => solver.sealedPressure(restVolume);
 
@@ -111,8 +110,7 @@ export const createBagSimulation = (
       if (immediate) {
         zip.jump(next ? ZIP_OPEN_PULL : 0);
         zipOpen = zip.open;
-        fillObstacle();
-        relax(SETTLE_SWEEPS, sealedPressure());
+        solver.settle(sealedPressure());
         measureVolume();
         stickersVersion += 1;
       }
@@ -164,7 +162,7 @@ export const createBagSimulation = (
       }
       fillObstacle();
       fillFinger();
-      filmDelta = relax(RELAX_SWEEPS, sealedPressure());
+      filmDelta = solver.relax(RELAX_SWEEPS, sealedPressure());
       const volume = measureVolume();
       if (finger.amount < 0.01) {
         restVolume = volume;
@@ -192,8 +190,7 @@ export const createBagSimulation = (
     },
   };
 
-  fillObstacle();
-  relax(SETTLE_SWEEPS, sealedPressure());
+  solver.settle(sealedPressure(), settled);
   restVolume = measureVolume();
   restFilm.set(film);
   return simulation;

@@ -18,20 +18,6 @@ export const drawRoundedRect = (
   ctx.closePath();
 };
 
-export const drawImageCover = (
-  ctx: OffscreenCanvasRenderingContext2D,
-  img: ImageBitmap,
-  x: number,
-  y: number,
-  w: number,
-  h: number
-) => {
-  const scale = Math.max(w / img.width, h / img.height);
-  const dw = img.width * scale;
-  const dh = img.height * scale;
-  ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
-};
-
 export const wrapLines = (
   ctx: OffscreenCanvasRenderingContext2D,
   text: string,

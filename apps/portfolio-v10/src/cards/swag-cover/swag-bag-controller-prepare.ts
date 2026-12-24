@@ -1,7 +1,9 @@
 import processUrl from "@/assets/swag/bag-process.webp?no-inline";
 import foldsUrl from "@/assets/swag/bag-wrinkles.png";
+import { runDeskJob } from "@/components/lighting/worker/desk-worker";
 import { nextTask } from "@/lib/next-task";
-import { type BagSimulation, createBagSimulation } from "@/lib/swag/swag-bag";
+import type { BagSimulation } from "@/lib/swag/swag-bag";
+import { createBagSimulation } from "@/lib/swag/swag-bag-simulation";
 
 import { BagAtlasError, type BagTile, getBagAtlas } from "./bag-preview";
 import {
@@ -19,8 +21,8 @@ import {
 
 /**
  * Loads the stickers and the baked folds and sealing marks, then builds the
- * renderer and the simulation. Settling the film and the first drawing after
- * it are each a frame's work, so each gets a task of its own.
+ * renderer and the simulation. A shut bag's film settles in the desk's worker
+ * meanwhile; the first drawing is a frame's work, so it gets a task of its own.
  */
 export const prepareBag = async (
   canvas: HTMLCanvasElement,
@@ -28,6 +30,11 @@ export const prepareBag = async (
   print: BagPrint,
   isOpen: () => boolean
 ) => {
+  const aspects = tiles.map((tile) => tile.aspect);
+  const settling = runDeskJob("film", { aspects, open: false }).catch(
+    // The simulation then settles it here.
+    () => undefined
+  );
   const { density, url } = getBagAtlas();
   const [foldImage, processImage, atlas] = await Promise.all([
     loadImage(foldsUrl),
@@ -36,7 +43,6 @@ export const prepareBag = async (
       throw new BagAtlasError(`Could not decode ${url}`, { cause: error });
     }),
   ]);
-  const aspects = tiles.map((tile) => tile.aspect);
   const renderer: SwagBagRenderer | null = await createSwagBagRenderer(
     canvas,
     atlas,
@@ -55,8 +61,12 @@ export const prepareBag = async (
     throw new Error("WebGL2 unavailable");
   }
   await nextTask();
+  const settled = await settling;
   const open = isOpen();
-  const simulation: BagSimulation = createBagSimulation(aspects, { open });
+  const simulation: BagSimulation = createBagSimulation(aspects, {
+    open,
+    settled: open ? undefined : settled,
+  });
   await nextTask();
   // The bag may have been opened or closed while the browser had its turn.
   if (isOpen() !== open) {

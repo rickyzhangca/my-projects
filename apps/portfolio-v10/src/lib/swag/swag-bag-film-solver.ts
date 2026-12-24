@@ -4,6 +4,7 @@ import {
   FILM_COLS,
   FILM_ROWS,
   SEALED_PRESSURE,
+  SETTLE_SWEEPS,
 } from "./swag-bag-constants";
 import {
   createFreeCells,
@@ -47,6 +48,16 @@ export const createFilmSolver = (
   const relax = (sweeps: number, pressure: number) =>
     relaxFilm(film, lower, upper, free, sweeps, pressure);
 
+  /** Drapes the film over the pile at once, or takes one already draped. */
+  const settle = (pressure: number, settled?: Float32Array) => {
+    fillObstacle();
+    if (settled) {
+      film.set(settled);
+    } else {
+      relax(SETTLE_SWEEPS, pressure);
+    }
+  };
+
   const measureVolume = () => {
     const { fill: measuredFill, volume } = measureFilmVolume(film, free, count);
     fill = measuredFill;
@@ -75,5 +86,6 @@ export const createFilmSolver = (
     relax,
     restFilm,
     sealedPressure,
+    settle,
   };
 };

@@ -1,7 +1,5 @@
-import {
-  drawArticleCardLayer,
-  drawProjectCardLayer,
-} from "./folder-renderer-card-layers";
+import { runDeskJob, warmDeskWorker } from "../worker/desk-worker";
+import { drawArticleCardLayer } from "./folder-renderer-card-layers";
 import {
   ARTICLE_CARD_LAYER_H,
   ARTICLE_CARD_LAYER_W,
@@ -11,9 +9,40 @@ import {
 import { loadOptionalBitmap } from "./folder-renderer-textures";
 import type { FolderCardPreview } from "./folder-renderer-types";
 
+const drawOnPage = (
+  width: number,
+  height: number,
+  card?: Extract<FolderCardPreview, { kind: "article" }>
+) => {
+  const canvas = new OffscreenCanvas(width, height);
+  const ctx = canvas.getContext("2d");
+  if (!ctx) {
+    throw new Error("No 2D context for folder inner card layer");
+  }
+  if (card) {
+    drawArticleCardLayer(ctx, card, width, height);
+  }
+  return createImageBitmap(canvas, {
+    colorSpaceConversion: "none",
+    premultiplyAlpha: "premultiply",
+  });
+};
+
+const drawPrint = async (imageSrc: string | undefined) => {
+  void warmDeskWorker();
+  const image = await loadOptionalBitmap(imageSrc);
+  return await runDeskJob(
+    "print",
+    { image, size: PROJECT_CARD_LAYER_PX },
+    image ? [image] : []
+  );
+};
+
 /**
  * Rasterizes up to 3 cards into a 3-layer canonical `innerCards` bitmap array
  * (`420 × 420` per layer for projects, `360 × 540` per layer for articles).
+ * Prints are toned pixel by pixel in the desk's worker; articles are text,
+ * whose font only the page has.
  */
 export const rasterizeInnerCardLayers = async (
   previews: readonly FolderCardPreview[]
@@ -23,42 +52,14 @@ export const rasterizeInnerCardLayers = async (
     return null;
   }
   const isArticle = sliced[0]?.kind === "article";
-  const layerW = isArticle ? ARTICLE_CARD_LAYER_W : PROJECT_CARD_LAYER_PX;
-  const layerH = isArticle ? ARTICLE_CARD_LAYER_H : PROJECT_CARD_LAYER_PX;
-
-  const projectBitmaps = isArticle
-    ? []
-    : await Promise.all(
-        sliced.map((card) =>
-          card.kind === "project"
-            ? loadOptionalBitmap(card.imageSrc)
-            : Promise.resolve(null)
-        )
-      );
-
-  const bitmapPromises: Promise<ImageBitmap>[] = [];
-  for (let k = 0; k < MAX_LIVE_CARDS; k += 1) {
-    const canvas = new OffscreenCanvas(layerW, layerH);
-    const ctx = canvas.getContext("2d");
-    if (!ctx) {
-      throw new Error("No 2D context for folder inner card layer");
-    }
-    const preview = sliced[k];
-    if (preview) {
-      if (preview.kind === "article") {
-        drawArticleCardLayer(ctx, preview, layerW, layerH);
-      } else {
-        const img = projectBitmaps[k] ?? null;
-        drawProjectCardLayer(ctx, img, layerW);
-        img?.close();
-      }
-    }
-    bitmapPromises.push(
-      createImageBitmap(canvas, {
-        colorSpaceConversion: "none",
-        premultiplyAlpha: "premultiply",
-      })
-    );
-  }
-  return await Promise.all(bitmapPromises);
+  const width = isArticle ? ARTICLE_CARD_LAYER_W : PROJECT_CARD_LAYER_PX;
+  const height = isArticle ? ARTICLE_CARD_LAYER_H : PROJECT_CARD_LAYER_PX;
+  return await Promise.all(
+    Array.from({ length: MAX_LIVE_CARDS }, (_, index) => {
+      const card = sliced[index];
+      return card?.kind === "project"
+        ? drawPrint(card.imageSrc)
+        : drawOnPage(width, height, card);
+    })
+  );
 };

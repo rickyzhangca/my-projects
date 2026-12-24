@@ -9,6 +9,12 @@ const LAMP_ENTRIES = [
   "src/cards/swag-cover/swag-bag-controller.ts",
 ];
 
+/**
+ * The worker those renderers wait for. Browsers fetch a worker's script after
+ * every image, which held the entrance until the last of them.
+ */
+const LAMP_WORKER = /\/desk\.worker-[^/]+\.js$/u;
+
 interface ManifestChunk {
   file: string;
   imports?: string[];
@@ -41,6 +47,13 @@ export function getCanvasPreloads(manifest: Record<string, ManifestChunk>) {
   const lamp = new Set(
     LAMP_ENTRIES.flatMap((entry) => [...collectFiles(entry)])
   );
+  const worker = Object.values(manifest).find(({ file }) =>
+    LAMP_WORKER.test(file)
+  );
+  if (!worker) {
+    throw new Error("Missing the desk's worker in the manifest");
+  }
+  lamp.add(worker.file);
   return {
     /** What only the desktop layout runs, and what its lamp adds to that. */
     desktop: [...desktop].filter(

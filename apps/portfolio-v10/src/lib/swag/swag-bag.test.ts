@@ -9,12 +9,12 @@ import {
   BAG_ZIP_SPLIT,
   type BagSimulation,
   type BagSticker,
-  createBagSimulation,
   FILM_CELL,
   FILM_COLS,
   getBagPileSlots,
   getVisibleBagStickers,
 } from "./swag-bag";
+import { createBagSimulation } from "./swag-bag-simulation";
 
 /** Twenty-nine pictures, as many as the text-free whitelist holds. */
 const ASPECTS = Array.from({ length: 29 }, (_, index) =>

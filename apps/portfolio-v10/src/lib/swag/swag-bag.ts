@@ -44,7 +44,6 @@ export {
 } from "./swag-bag-constants";
 export { confineSticker } from "./swag-bag-confine";
 export { getBagMouthPose, getBagPileSlots } from "./swag-bag-pile";
-export { createBagSimulation } from "./swag-bag-simulation";
 export type { BagSimulation, BagSticker } from "./swag-bag-types";
 
 /** Stickers that show in the bag right now, bottom of the pile first. */

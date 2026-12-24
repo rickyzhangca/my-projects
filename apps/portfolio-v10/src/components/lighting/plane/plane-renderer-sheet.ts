@@ -7,8 +7,8 @@ import {
   ARROWHEAD_INK_ANCHOR,
   PAPER_SIDES,
 } from "@/lib/origami/origami-plane-ink";
-import { drawPaperFibres } from "@/lib/paper-fibres";
 
+import { runDeskJob } from "../worker/desk-worker";
 import { getArrowheadUpperWingAffine } from "./plane-renderer-affine";
 import { loadPlaneBitmap } from "./plane-renderer-bakes";
 
@@ -16,50 +16,6 @@ export { ARROWHEAD_INK_ANCHOR } from "@/lib/origami/origami-plane-ink";
 
 /** 4x supersampled unfolded sheet texture (`1224 × 1584`) for razor-sharp grid & handwriting. */
 const SHEET_TEX_SCALE = 4;
-const GRID_STEP_PX = 8.5;
-
-const drawGraphPaperBase = (
-  ctx: OffscreenCanvasRenderingContext2D,
-  { fill, print }: { fill: string; print: number }
-) => {
-  // Crisp bright natural white bond/graph paper (zero yellow cast!).
-  ctx.fillStyle = fill;
-  ctx.fillRect(0, 0, DART_SHEET_WIDTH, DART_SHEET_LENGTH);
-
-  // Clean engineering graph grid in flat unfolded sheet space.
-  ctx.strokeStyle = `rgba(92, 148, 212, ${0.25 * print})`;
-  ctx.lineWidth = 0.6;
-  ctx.beginPath();
-  for (let x = GRID_STEP_PX * 0.5; x < DART_SHEET_WIDTH; x += GRID_STEP_PX) {
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, DART_SHEET_LENGTH);
-  }
-  for (let y = GRID_STEP_PX * 0.5; y < DART_SHEET_LENGTH; y += GRID_STEP_PX) {
-    ctx.moveTo(0, y);
-    ctx.lineTo(DART_SHEET_WIDTH, y);
-  }
-  ctx.stroke();
-
-  // Subtle coral-red notebook margin rule running down the sheet.
-  ctx.strokeStyle = `rgba(218, 112, 112, ${0.24 * print})`;
-  ctx.lineWidth = 0.75;
-  ctx.beginPath();
-  ctx.moveTo(34, 0);
-  ctx.lineTo(34, DART_SHEET_LENGTH);
-  ctx.stroke();
-
-  drawPaperFibres(ctx, {
-    height: DART_SHEET_LENGTH,
-    // A little more than a card: the grid's lines hide some of it.
-    strength: 1.2,
-    width: DART_SHEET_WIDTH,
-  });
-
-  // The cut edge, half of it on the sheet: what shows of the paper's thickness.
-  ctx.strokeStyle = "rgba(74, 80, 94, 0.2)";
-  ctx.lineWidth = 1;
-  ctx.strokeRect(0, 0, DART_SHEET_WIDTH, DART_SHEET_LENGTH);
-};
 
 /**
  * Rasterizes ONE single physical 8.5 x 11 graph-paper sheet shared by all
@@ -71,28 +27,30 @@ const drawGraphPaperBase = (
 export const rasterizeSharedSheet = async (): Promise<
   [ImageBitmap, ImageBitmap]
 > => {
-  const width = DART_SHEET_WIDTH * SHEET_TEX_SCALE;
-  const height = DART_SHEET_LENGTH * SHEET_TEX_SCALE;
-
-  const frontCanvas = new OffscreenCanvas(width, height);
-  const frontCtx = frontCanvas.getContext("2d");
-  if (!frontCtx) {
-    throw new Error("No 2D context for paper plane front texture");
-  }
-  frontCtx.scale(SHEET_TEX_SCALE, SHEET_TEX_SCALE);
-  frontCtx.imageSmoothingQuality = "high";
-  drawGraphPaperBase(frontCtx, PAPER_SIDES.front);
-
-  const backCanvas = new OffscreenCanvas(width, height);
-  const backCtx = backCanvas.getContext("2d");
-  if (!backCtx) {
-    throw new Error("No 2D context for paper plane back texture");
-  }
-  backCtx.scale(SHEET_TEX_SCALE, SHEET_TEX_SCALE);
-  backCtx.imageSmoothingQuality = "high";
-  drawGraphPaperBase(backCtx, PAPER_SIDES.back);
-
-  const ink = await loadPlaneBitmap(sideProjectsInkUrl);
+  const drawSide = async ({ fill, print }: { fill: string; print: number }) => {
+    const paper = await runDeskJob("paper", {
+      fill,
+      height: DART_SHEET_LENGTH,
+      print,
+      scale: SHEET_TEX_SCALE,
+      width: DART_SHEET_WIDTH,
+    });
+    const canvas = new OffscreenCanvas(paper.width, paper.height);
+    const context = canvas.getContext("2d");
+    if (!context) {
+      throw new Error("No 2D context for the paper plane's sheet");
+    }
+    context.drawImage(paper, 0, 0);
+    paper.close();
+    context.scale(SHEET_TEX_SCALE, SHEET_TEX_SCALE);
+    context.imageSmoothingQuality = "high";
+    return { canvas, context };
+  };
+  const [front, back, ink] = await Promise.all([
+    drawSide(PAPER_SIDES.front),
+    drawSide(PAPER_SIDES.back),
+    loadPlaneBitmap(sideProjectsInkUrl),
+  ]);
   if (ink) {
     try {
       const [a, b, c, d, e, f] = getArrowheadUpperWingAffine();
@@ -116,19 +74,19 @@ export const rasterizeSharedSheet = async (): Promise<
       };
       // Layer 0 (front face): full ballpoint ink; Layer 1 (back face): subtle
       // reverse-side bleed-through when a flap folds upside down over the ink!
-      stampInk(frontCtx, PAPER_SIDES.front.ink);
-      stampInk(backCtx, PAPER_SIDES.back.ink);
+      stampInk(front.context, PAPER_SIDES.front.ink);
+      stampInk(back.context, PAPER_SIDES.back.ink);
     } finally {
       ink.close();
     }
   }
 
   const [frontBitmap, backBitmap] = await Promise.all([
-    createImageBitmap(frontCanvas, {
+    createImageBitmap(front.canvas, {
       colorSpaceConversion: "none",
       premultiplyAlpha: "premultiply",
     }),
-    createImageBitmap(backCanvas, {
+    createImageBitmap(back.canvas, {
       colorSpaceConversion: "none",
       premultiplyAlpha: "premultiply",
     }),

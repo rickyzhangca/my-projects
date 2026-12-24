@@ -38,14 +38,22 @@ export function getArticlePath(slug: string, locale?: ArticleLocale) {
   return `/writing/${locale ?? defaultLocale}/${slug}`;
 }
 
+/** Kept, as making one costs more than all it formats. */
+const dateFormats = new Map<ArticleLocale, Intl.DateTimeFormat>();
+
 export function getArticleDate(
   published: string,
   locale: ArticleLocale = "en"
 ) {
-  return new Intl.DateTimeFormat(locale === "cn" ? "zh-CN" : "en-CA", {
-    day: "numeric",
-    month: "short",
-    timeZone: "UTC",
-    year: "numeric",
-  }).format(new Date(`${published}T00:00:00Z`));
+  let format = dateFormats.get(locale);
+  if (!format) {
+    format = new Intl.DateTimeFormat(locale === "cn" ? "zh-CN" : "en-CA", {
+      day: "numeric",
+      month: "short",
+      timeZone: "UTC",
+      year: "numeric",
+    });
+    dateFormats.set(locale, format);
+  }
+  return format.format(new Date(`${published}T00:00:00Z`));
 }

@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from "vite-plus/test";
 
-import { createBagSimulation } from "@/lib/swag/swag-bag";
+import { createBagSimulation } from "@/lib/swag/swag-bag-simulation";
 
 import type { BagTile } from "./bag-preview";
 import { prepareBag } from "./swag-bag-controller-prepare";
@@ -12,7 +12,10 @@ vi.mock("./swag-bag-controller-config", async (load) => ({
   ...(await load<object>()),
   loadImage: () => Promise.resolve(new Image()),
 }));
-vi.mock("@/lib/swag/swag-bag", async (load) => {
+vi.mock("@/components/lighting/worker/desk-worker", () => ({
+  runDeskJob: () => Promise.reject(new Error("No worker")),
+}));
+vi.mock("@/lib/swag/swag-bag-simulation", async (load) => {
   const bag = await load<{ createBagSimulation: typeof createBagSimulation }>();
   return {
     ...bag,

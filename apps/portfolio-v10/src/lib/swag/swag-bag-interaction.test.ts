@@ -6,11 +6,11 @@ import {
   type BagSimulation,
   type BagSticker,
   confineSticker,
-  createBagSimulation,
   FILM_CELL,
   FILM_COLS,
   getBagMouthPose,
 } from "./swag-bag";
+import { createBagSimulation } from "./swag-bag-simulation";
 
 const ASPECTS = Array.from({ length: 29 }, (_, index) =>
   index % 2 === 0 ? 0.8 : 1.2
