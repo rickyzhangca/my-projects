@@ -1,4 +1,3 @@
-import NumberFlow, { type Format } from "@number-flow/react";
 import { ArrowUpRightIcon } from "@phosphor-icons/react";
 import type { MouseEvent, Ref } from "react";
 
@@ -22,8 +21,6 @@ const BODY = {
   fontSize: "var(--moss-body)",
   lineHeight: restPx(MOSS_INFO_HEIGHT_PX),
 };
-/** A year, not a quantity: no thousands separator. */
-const YEAR_FORMAT: Format = { useGrouping: false };
 /** What the line leaves of the strip, split evenly (`getMossInfoPadding`). */
 const PADDING = `calc((${MOSS_INFO_STRIP.toFixed(3)}px - ${restPx(MOSS_INFO_HEIGHT_PX)}) / 2)`;
 
@@ -57,12 +54,9 @@ export const MossScreenInfo = ({
         className="flex shrink-0 items-baseline whitespace-nowrap"
         style={{ columnGap: restPx(8) }}
       >
-        <NumberFlow
-          className="font-semibold text-white/50"
-          format={YEAR_FORMAT}
-          style={BODY}
-          value={project.year}
-        />
+        <span className="font-semibold text-white/50" style={BODY}>
+          {project.year}
+        </span>
         <h2 className="font-semibold text-white" style={BODY}>
           <a
             className="pointer-events-auto inline-flex items-center gap-1 rounded-xs hover:underline"

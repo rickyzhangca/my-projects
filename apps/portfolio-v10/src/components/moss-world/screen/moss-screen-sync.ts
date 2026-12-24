@@ -63,21 +63,18 @@ export const resizeMossScreenLayer = (
   syncMossScreenLayer(refs, vw, vh, reduced);
 };
 
-/** How far the strip's line drifts with the picture, in screen world px. */
-const STRIP_DRIFT = 40;
-
 /**
  * The strip's line while the pictures page from one project to the next: the
- * old line leaves over the first half of the way and the new one arrives over
- * the second, so the words always belong to the picture that fills the screen.
+ * old line fades out over the first half of the way and the new one fades in
+ * over the second, so the words always belong to the picture that fills the
+ * screen. They stay in place: words that slide are tiring to read.
  */
 export const getMossStrip = (
   [shown, from]: readonly [number, number],
-  mix: number,
-  dir: number
+  mix: number
 ) => {
   if (shown === from || mix >= 1) {
-    return { index: shown, opacity: 1, shift: 0 };
+    return { index: shown, opacity: 1 };
   }
   const leaving = mix < 0.5;
   // 0 where a line rests, 1 where the two change over.
@@ -86,7 +83,6 @@ export const getMossStrip = (
   return {
     index: leaving ? from : shown,
     opacity: 1 - fade * fade * (3 - 2 * fade),
-    shift: dir * (leaving ? -away : away) * STRIP_DRIFT,
   };
 };
 
@@ -99,11 +95,7 @@ export const syncMossStrip = (
   if (!projects) {
     return;
   }
-  const strip = getMossStrip(
-    projects,
-    refs.slideMixRef.current,
-    refs.slideDirRef.current
-  );
+  const strip = getMossStrip(projects, refs.slideMixRef.current);
   if (refs.stripIndexRef.current !== strip.index) {
     refs.stripIndexRef.current = strip.index;
     show(strip.index);
@@ -115,11 +107,5 @@ export const syncMossStrip = (
   const opacity = strip.opacity === 1 ? "" : strip.opacity.toFixed(3);
   if (el.style.opacity !== opacity) {
     el.style.opacity = opacity;
-  }
-  const transform = strip.shift
-    ? `translate3d(${strip.shift.toFixed(2)}px, 0, 0)`
-    : "";
-  if (el.style.transform !== transform) {
-    el.style.transform = transform;
   }
 };
