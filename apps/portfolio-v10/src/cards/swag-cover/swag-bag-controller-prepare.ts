@@ -1,5 +1,6 @@
 import processUrl from "@/assets/swag/bag-process.webp?no-inline";
 import foldsUrl from "@/assets/swag/bag-wrinkles.png";
+import { nextTask } from "@/lib/next-task";
 import { type BagSimulation, createBagSimulation } from "@/lib/swag/swag-bag";
 
 import { BagAtlasError, type BagTile, getBagAtlas } from "./bag-preview";
@@ -18,7 +19,8 @@ import {
 
 /**
  * Loads the stickers and the baked folds and sealing marks, then builds the
- * renderer and the simulation.
+ * renderer and the simulation. Settling the film and the first drawing after
+ * it are each a frame's work, so each gets a task of its own.
  */
 export const prepareBag = async (
   canvas: HTMLCanvasElement,
@@ -52,9 +54,14 @@ export const prepareBag = async (
   if (!renderer) {
     throw new Error("WebGL2 unavailable");
   }
-  const simulation: BagSimulation = createBagSimulation(aspects, {
-    open: isOpen(),
-  });
+  await nextTask();
+  const open = isOpen();
+  const simulation: BagSimulation = createBagSimulation(aspects, { open });
+  await nextTask();
+  // The bag may have been opened or closed while the browser had its turn.
+  if (isOpen() !== open) {
+    simulation.setOpen(!open, { immediate: true });
+  }
   // Zoom can take a 1x desk past native size. Keep drawing the old sheet
   // until the sharper one arrives, without resetting the simulation.
   let requestedRetina = density === 2;
