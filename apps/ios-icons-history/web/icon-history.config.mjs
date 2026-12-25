@@ -11,7 +11,7 @@ export const pages = {
   device: "iPhone",
   eras: ERAS,
   famous: FAMOUS,
-  homeAppName: "Messages",
+  homeAppName: "Music",
   os: "iOS",
   url: "https://ios-icon-history.rickyzhang.me",
 };
