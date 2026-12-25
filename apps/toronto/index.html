@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Tiny Toronto · An illustrated map of Toronto</title>
+    <meta
+      name="description"
+      content="An illustrated, zoomable map of Toronto, redrawn tile by tile by image models."
+    />
+    <meta name="theme-color" content="#e2e9ee" />
+    <link rel="canonical" href="https://toronto.rickyzhang.me/" />
+    <!-- Link previews; og.jpg is a hand-picked view of the waterfront. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Tiny Toronto" />
+    <meta property="og:locale" content="en_CA" />
+    <meta property="og:url" content="https://toronto.rickyzhang.me/" />
+    <meta property="og:title" content="Tiny Toronto" />
+    <meta
+      property="og:description"
+      content="An illustrated, zoomable map of Toronto, redrawn tile by tile by image models."
+    />
+    <meta property="og:image" content="https://toronto.rickyzhang.me/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="The illustrated map of downtown Toronto's waterfront, with the Rogers Centre and the CN Tower"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "Tiny Toronto",
+        "url": "https://toronto.rickyzhang.me/",
+        "description": "An illustrated, zoomable map of Toronto, redrawn tile by tile by image models.",
+        "image": "https://toronto.rickyzhang.me/og.jpg",
+        "inLanguage": "en",
+        "author": { "@type": "Person", "name": "Ricky Zhang" },
+        "about": {
+          "@type": "City",
+          "name": "Toronto",
+          "sameAs": "https://en.wikipedia.org/wiki/Toronto"
+        }
+      }
+    </script>
+    <script>
+      // The tile index and the level files it names are the first things the map needs: they load with the page,
+      // while the app's code downloads (src/lib/tile-index.ts takes them over, or loads them itself if these fail).
+      (() => {
+        const base = "%VITE_DATA_BASE%";
+        const get = (url, init) =>
+          fetch(url, init).then((r) =>
+            r.ok ? r : Promise.reject(new Error(`${r.status} ${url}`))
+          );
+        const index = get(`${base}tiles/index.json`, {
+          cache: "no-cache",
+        }).then((r) => r.json());
+        // Preload only the lighter level bins (< levels - 1); the deepest 2 bins (~1.2 MB) load after first paint
+        // so they don't compete with initial visible WebP tiles over HTTP/2.
+        const levels = index.then((meta) =>
+          Object.fromEntries(
+            Object.entries(meta.files)
+              .filter(([level]) => Number(level) <= meta.levels - 2)
+              .map(([level, hash]) => {
+                const data = get(`${base}tiles/i/${hash}.bin`).then((r) =>
+                  r.arrayBuffer()
+                );
+                data.catch(() => {});
+                return [level, data];
+              })
+          )
+        );
+        levels.catch(() => {});
+        window.mapData = { base, index, levels };
+      })();
+    </script>
+    <script>
+      // Follow the system theme before first paint (no flash).
+      (() => {
+        const q = matchMedia("(prefers-color-scheme: dark)");
+        const apply = () =>
+          document.documentElement.classList.toggle("dark", q.matches);
+        apply();
+        q.addEventListener("change", apply);
+      })();
+    </script>
+  </head>
+  <body>
+    <!-- Until React replaces it with the map: just the map's background, so no text flashes by. The words are there
+         for crawlers and screen readers, and show only without JavaScript. -->
+    <div id="root">
+      <style>
+        #intro {
+          position: fixed;
+          inset: 0;
+          display: grid;
+          place-items: center;
+          padding: 24px;
+          text-align: center;
+          background: #e2e9ee;
+          color: #556;
+          font:
+            14px/1.5 ui-sans-serif,
+            system-ui,
+            sans-serif;
+        }
+        #intro > div {
+          opacity: 0;
+        }
+      </style>
+      <noscript>
+        <style>
+          #intro > div {
+            opacity: 1;
+          }
+        </style>
+      </noscript>
+      <main id="intro">
+        <div>
+          <h1 style="margin: 0 0 4px; font-size: 16px; color: #111">
+            Tiny Toronto
+          </h1>
+          <p style="margin: 0">
+            An illustrated, zoomable map of Toronto, redrawn tile by tile by
+            image models.
+          </p>
+          <noscript><p>The map needs JavaScript.</p></noscript>
+        </div>
+      </main>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -15,6 +15,7 @@ apps/
     web/                      the site (package `ios-icons-history`)
     tools/                    icon extraction scripts, for iPhone firmware (see its README)
   apple-summary-slides/       React Router (framework mode), prerendered
+  toronto/                    the illustrated map of Toronto (data made elsewhere, see its README)
   liquid-glass-playground/    every part of packages/liquid-glass on sliders, and its tests; local only
 packages/
   tsconfig/                   shared TypeScript bases: base, react, node
@@ -39,7 +40,7 @@ Run from the repository root unless noted.
 - `pnpm check`: format check, lint and type-aware checks for the whole repo (`vp check`). Run it before every commit.
 - `pnpm lint` / `pnpm fmt`: lint, or format in place.
 - `pnpm build`: build every app.
-- `pnpm dev:portfolio`, `pnpm dev:icons`, `pnpm dev:ios-icons`, `pnpm dev:slides`, `pnpm dev:glass`: start one app.
+- `pnpm dev:portfolio`, `pnpm dev:icons`, `pnpm dev:ios-icons`, `pnpm dev:slides`, `pnpm dev:toronto`, `pnpm dev:glass`: start one app.
 - `pnpm test:glass`: every test of `packages/liquid-glass`. Run it after any change there (see the README of `apps/liquid-glass-playground`).
 - `pnpm --filter <package> <script>`: any other app script, for example `pnpm --filter portfolio-v10 test`.
 
@@ -93,7 +94,7 @@ The slide images, the event and product thumbnails and the share image `og.webp`
 
 - Subject format: `(type)-(project): change`, both in parentheses, all lowercase, imperative, no trailing period, under about 72 characters.
   - `type`: `feat`, `fix`, `refactor`, `perf`, `docs`, `test`, `style`, `build`, `ci` or `chore`.
-  - `project`: the folder name under `apps/` or `packages/` (`portfolio-v10`, `macos-icons-history`, `ios-icons-history`, `apple-summary-slides`, `liquid-glass-playground`, `icon-history`, `liquid-glass`, `tsconfig`, `vp-config`), or `repo` for a change to the root or to several projects at once.
+  - `project`: the folder name under `apps/` or `packages/` (`portfolio-v10`, `macos-icons-history`, `ios-icons-history`, `apple-summary-slides`, `toronto`, `liquid-glass-playground`, `icon-history`, `liquid-glass`, `tsconfig`, `vp-config`), or `repo` for a change to the root or to several projects at once.
   - Examples: `(fix)-(portfolio-v10): keep auto-pan from overshooting fun cards`, `(build)-(repo): move both apps to vite-plus 1.11`.
 - `.vite-hooks/commit-msg` rejects a subject in any other shape; `pnpm install` turns it on. Do not skip it with `--no-verify`.
 - One project per commit where possible; split a change that touches several unrelated projects.

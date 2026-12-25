@@ -21,6 +21,7 @@ const apps = [
   { dir: "packages/icon-history", baseline: iconHistoryBaseline },
   { dir: "apps/apple-summary-slides", baseline: [] },
   { dir: "apps/liquid-glass-playground", baseline: [] },
+  { dir: "apps/toronto", baseline: [] },
 ];
 
 // Not linted or formatted: vendored code, generated files and snapshots.

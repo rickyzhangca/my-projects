@@ -10,6 +10,7 @@
     "dev:ios-icons": "pnpm --filter ios-icons-history dev",
     "dev:portfolio": "pnpm --filter portfolio-v10 dev",
     "dev:slides": "pnpm --filter apple-summary-slides dev",
+    "dev:toronto": "pnpm --filter toronto dev",
     "fmt": "vp fmt",
     "lint": "vp lint",
     "outdated": "pnpm -r outdated",
