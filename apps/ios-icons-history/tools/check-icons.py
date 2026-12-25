@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check a set of icons before it replaces the archive's.
 
-usage: check-icons.py <manifest.jsonl> [--beta]
+usage: check-icons.py <manifest.jsonl> [--beta] [--ipad]
 
 Fails (exit status 1) when an app of the home screen has no icon, when one every iPhone has had since
 2007 is missing, when two apps share an identifier, or when a rendered icon is unlike the flat
@@ -10,6 +10,8 @@ smaller than the home screen's, or of a single colour (Calendar, whose date iOS 
 
 In a beta, a missing icon and a render unlike the flat picture are only mentioned too: iOS 18 beta 1
 had an app without one, and until iOS 26 beta 6 the flat pictures were iOS 18's or half drawn.
+
+An iPad, read where no iPhone's firmware is left, had no Calculator, Phone, Stocks or Weather then.
 """
 import json
 import sys
@@ -22,7 +24,8 @@ ALWAYS = {
         "mobilesafari", "mobileslideshow", "MobileSMS", "mobiletimer", "Preferences", "stocks", "weather",
     )
 }
-HOME_SIZES = {57, 59, 60, 114, 118, 120, 180, 1024}
+IPAD_LACKS = {f"com.apple.{app}" for app in ("calculator", "mobilephone", "stocks", "weather")}
+HOME_SIZES = {57, 59, 60, 114, 118, 120, 167, 180, 1024}
 FLAT_DIFF = 15  # of 255; the furthest of iOS 26.0's is Find My, at about 10
 
 with open(sys.argv[1], encoding="utf-8") as f:
@@ -31,7 +34,8 @@ home = [r for r in records if r["home"]]
 ids = Counter(r["bundleId"] for r in home)
 
 missing = [f"{r['bundleId']}: no icon ({r['path']})" for r in home if not r["icon"]]
-errors = [f"{i}: missing" for i in sorted(ALWAYS - set(ids))]
+always = ALWAYS - IPAD_LACKS if "--ipad" in sys.argv[2:] else ALWAYS
+errors = [f"{i}: missing" for i in sorted(always - set(ids))]
 errors += [f"{i}: {n} apps on the home screen" for i, n in ids.items() if n > 1]
 unlike = [
     f"{r['bundleId']}: render differs from Apple's picture by {r['flatDiff']}"

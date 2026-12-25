@@ -9,7 +9,13 @@
 # How the system is read depends on its age:
 #   iOS 1 to 9    encrypted: the whole firmware is downloaded, checked against its checksum and
 #                 decrypted with the published key (rootfs-key.py, decrypt-rootfs.py)
+#   (a .rar       the same, packed: their betas, on the Internet Archive)
 #   iOS 10 to 17  open, but compressed: only the system image is downloaded (ipsw-fetch.py)
+#   (a .zip       an over-the-air update, for a beta whose firmware needs a developer login: only
+#                 the files the icons need are kept, ota-apps.py)
+#   (archive.org  a copy of firmware Apple no longer serves openly, whose checksum there is
+#                 Apple's: from iOS 15 read as iOS 18 on, for that server is slow; ipsw cannot
+#                 read iOS 13's image so)
 #   iOS 18 on     only the files the icons need are read, by HTTP range (ipsw --ranged)
 #
 # skeletons/<version> keeps those files for good, so a change to the exporter never needs the
@@ -44,17 +50,27 @@ collect_image() {
   trap - EXIT
 }
 
+IFS=$'\t' read -r _ BUILD DEVICE SHA URL < <(grep "^$VERSION"$'\t' "$HERE/firmware.tsv") ||
+  [[ -z $FETCH ]] || fail "not in firmware.tsv (find-firmware.py makes its line)"
 if [[ -n $FETCH ]]; then
-  IFS=$'\t' read -r _ BUILD DEVICE SHA URL < <(grep "^$VERSION"$'\t' "$HERE/firmware.tsv") ||
-    fail "not in firmware.tsv (find-firmware.py makes its line)"
   echo "iOS $VERSION ($BUILD, $DEVICE)"
   mkdir -p "$DL"
   rm -rf "$SKELETON.new" && mkdir -p "$SKELETON.new"
 
   if (( MAJOR < 10 )); then
     if [[ ! -f $DL/firmware.ipsw ]]; then
-      curl -fsS --retry 5 -C - -o "$DL/firmware.part" "$URL"
-      mv "$DL/firmware.part" "$DL/firmware.ipsw"
+      for TRY in {1..20}; do   # the Internet Archive drops connections
+        curl -fsSL --speed-limit 1000 --speed-time 60 -C - -o "$DL/firmware.part" "$URL" && break
+        (( TRY < 20 )) || fail "could not download the firmware"
+        sleep 5
+      done
+      if [[ $URL == *.rar ]]; then
+        bsdtar -xOf "$DL/firmware.part" '*.ipsw' > "$DL/firmware.unpacked"
+        mv "$DL/firmware.unpacked" "$DL/firmware.ipsw"
+        rm "$DL/firmware.part"
+      else
+        mv "$DL/firmware.part" "$DL/firmware.ipsw"
+      fi
     fi
     # AppleDB has only the SHA-1 of a few.
     [[ $(shasum -a $(( ${#SHA} == 40 ? 1 : 256 )) "$DL/firmware.ipsw" | cut -d' ' -f1) == $SHA ]] || fail "$DL/firmware.ipsw: wrong checksum"
@@ -65,15 +81,23 @@ if [[ -n $FETCH ]]; then
       rm "$DL/${ROOTFS% *}"
     fi
     collect_image "$DL/system.dmg"
-  elif (( MAJOR < 18 )); then
+  elif [[ $URL == *.zip ]]; then
+    rm -rf "$DL/files"
+    python3 -I "$HERE/ota-apps.py" "$URL" "$DL/files"
+    python3 -I "$HERE/collect-apps.py" "$DL/files" "$SKELETON.new"
+  elif (( MAJOR < 15 )) || [[ $MAJOR -lt 18 && $URL != https://archive.org/* ]]; then
     python3 -I "$MAC/tools/ipsw-fetch.py" "$URL" "$DL/system.dmg"
     collect_image "$DL/system.dmg"
   else
     if [[ ! -d $DL/files ]]; then
-      rm -rf "$DL/files.part"
-      ipsw extract --remote --files --ranged -o "$DL/files.part" "$URL" --pattern \
-        '^/?(Applications|private/var/staged_system_apps|System/Library/CoreServices)/[^/]+\.app/(Info\.plist|Assets\.car|InfoPlist\.loctable|[^/]*[Ii]con[^/]*\.png)$' \
-        > "$DL/files.log" 2>&1 || fail "could not read the firmware, see $DL/files.log"
+      for TRY in 1 2 3 4 5; do   # the Internet Archive drops connections
+        rm -rf "$DL/files.part"
+        ipsw extract --remote --files --ranged -o "$DL/files.part" "$URL" --pattern \
+          '^/?(Applications|private/var/staged_system_apps|System/Library/CoreServices)/[^/]+\.app/(Info\.plist|Assets\.car|InfoPlist\.loctable|(en|English)\.lproj/InfoPlist\.strings|[^/]*([Ii]con|CalendarMonth)[^/]*\.png)$' \
+          > "$DL/files.log" 2>&1 && break
+        (( TRY < 5 )) || fail "could not read the firmware, see $DL/files.log"
+        sleep 5
+      done
       mv "$DL/files.part" "$DL/files"
     fi
     SYSTEMS=("$DL"/files/*(/))   # one folder, named after the build and the device
@@ -84,12 +108,13 @@ if [[ -n $FETCH ]]; then
 fi
 [[ -d $SKELETON/Applications ]] || fail "no skeleton at $SKELETON"
 
-if [[ ! $HERE/extract-icons -nt $HERE/extract-icons.m ]]; then
+if [[ ! $HERE/extract-icons -nt $HERE/extract-icons.m || ! $HERE/extract-icons -nt $HERE/calendar-date.h ]]; then
   clang -fobjc-arc -O2 -Wall -framework AppKit -lz -o "$HERE/extract-icons" "$HERE/extract-icons.m"
 fi
 rm -rf "$WORK" && mkdir -p "$WORK"
-"$HERE/extract-icons" "$SKELETON" "$WORK" --ios "$MAJOR" > "$WORK/manifest.jsonl"
-python3 -I "$HERE/check-icons.py" "$WORK/manifest.jsonl" ${${(M)VERSION:#*-beta*}:+--beta} | tee "$WORK/check.txt" ||
+"$HERE/extract-icons" "$SKELETON" "$WORK" --ios "${${VERSION:#*-on-*}:-$MAJOR}" > "$WORK/manifest.jsonl"
+python3 -I "$HERE/check-icons.py" "$WORK/manifest.jsonl" ${${(M)VERSION:#*-beta*}:+--beta} \
+  ${${(M)DEVICE:#iPad*}:+--ipad} | tee "$WORK/check.txt" ||
   fail "check failed; icons/$VERSION left as it was, see $WORK"
 "$HERE/extract-icons" --sheet "$WORK" < "$WORK/manifest.jsonl"
 # The layers of the Icon Composer icons, which iOS has had since 26.

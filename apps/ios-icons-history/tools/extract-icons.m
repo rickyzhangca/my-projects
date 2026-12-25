@@ -1,6 +1,6 @@
 // extract-icons: export the home screen icon of every Apple app under an iOS system root.
 //
-// usage: extract-icons <systemRoot> <outDir> --ios <major>   writes <outDir>/<bundleId>.png and
+// usage: extract-icons <systemRoot> <outDir> --ios <version> writes <outDir>/<bundleId>.png and
 //                                                            prints one JSON object per app
 //        extract-icons --sheet <outDir> < manifest.jsonl     draws <outDir>/sheet.png, all of the
 //                                                            home screen's icons, to look over
@@ -11,6 +11,7 @@
 //     picture Apple keeps beside the layers ("flatDiff").
 //   * Everything else: the stored bitmap of the home screen's size, as it is. Up to iOS 6 the corners,
 //     gloss and shadow are part of it; from iOS 7 on it is a full square the system rounds ("square").
+//   * Calendar until iOS 14: the stored bitmap is an empty page, so the date is drawn on it ("dated").
 //
 // "home" tells the apps a person sees from the system's own (services, test and message apps).
 
@@ -19,11 +20,14 @@
 #import <objc/message.h>
 #import <zlib.h>
 
+#import "calendar-date.h"
+
 #define CALL(ret, ...) ((ret (*)(id, SEL, ##__VA_ARGS__))objc_msgSend)
 #define SEL_(x) NSSelectorFromString(@x)
 
 static NSFileManager *gFiles;
 static int gMajor;
+static int gCalendar;  // the iOS whose way of drawing Calendar's date this one has (calendar-date.h)
 
 // ---- Pictures --------------------------------------------------------------------------------
 
@@ -266,13 +270,35 @@ static NSString *bareName(NSString *file) {
   return n.lowercaseString;
 }
 
+// A picture too tall for an icon, without the all but clear rows above and below it (the iPod's in
+// iPhone OS 3 beta 2 is 59 x 66).
+static CGImageRef trimmed(CGImageRef img) {
+  size_t w = CGImageGetWidth(img), h = CGImageGetHeight(img);
+  if (h <= w + 2) return CGImageRetain(img);
+  uint8_t *alpha = calloc(w * h, 1);
+  CGContextRef c = CGBitmapContextCreate(alpha, w, h, 8, w, NULL, (CGBitmapInfo)kCGImageAlphaOnly);
+  CGContextDrawImage(c, CGRectMake(0, 0, w, h), img);
+  CGContextRelease(c);
+  size_t top = h, end = 0;
+  for (size_t i = 0; i < w * h; i++) {
+    if (alpha[i] < 8) continue;
+    top = MIN(top, i / w);
+    end = i / w + 1;
+  }
+  free(alpha);
+  return end > top ? CGImageCreateWithImageInRect(img, CGRectMake(0, top, w, end - top)) : CGImageRetain(img);
+}
+
 static CGImageRef looseIcon(NSString *app, NSArray *names, NSString **file) {
   NSMutableSet *wanted = [NSMutableSet set];
   for (NSString *n in names) [wanted addObject:bareName(n)];
   CGImageRef best = NULL;
   for (NSString *f in [[gFiles contentsOfDirectoryAtPath:app error:nil] sortedArrayUsingSelector:@selector(compare:)]) {
     if (![f.pathExtension isEqual:@"png"] || ![wanted containsObject:bareName(f)]) continue;
-    CGImageRef img = readPNG([app stringByAppendingPathComponent:f]);
+    CGImageRef whole = readPNG([app stringByAppendingPathComponent:f]);
+    if (!whole) continue;
+    CGImageRef img = trimmed(whole);
+    CGImageRelease(whole);
     if (better(img, best)) {
       CGImageRelease(best);
       best = CGImageRetain(img);
@@ -450,7 +476,14 @@ static void processApp(NSString *app, NSString *root, NSString *out) {
     CGImageRef loose = looseIcon(app, files ?: @[], &file);
     BOOL useLoose = loose && rank(loose) >= rank(flat);
     if (useLoose || flat) {
-      save(useLoose ? loose : flat, record, out);
+      if (gCalendar < 15 && [bid isEqual:@"com.apple.mobilecal"]) {
+        CGImageRef dated = withDate(useLoose ? loose : flat, gCalendar);
+        save(dated, record, out);
+        CGImageRelease(dated);
+        record[@"dated"] = @YES;
+      } else {
+        save(useLoose ? loose : flat, record, out);
+      }
       record[@"source"] = useLoose ? file : @"assets.car";
       // iOS 18's dark and tinted icons, before they were layers.
       NSDictionary *stored = @{ @"UIAppearanceDark" : @"dark", @"ISAppearanceTintable" : @"tinted" };
@@ -507,10 +540,11 @@ int main(int argc, const char **argv) {
     gFiles = NSFileManager.defaultManager;
     if (argc == 3 && !strcmp(argv[1], "--sheet")) return drawSheet(@(argv[2]));
     if (argc != 5 || strcmp(argv[3], "--ios")) {
-      fprintf(stderr, "usage: extract-icons <systemRoot> <outDir> --ios <major>\n       extract-icons --sheet <outDir> < manifest.jsonl\n");
+      fprintf(stderr, "usage: extract-icons <systemRoot> <outDir> --ios <version>\n       extract-icons --sheet <outDir> < manifest.jsonl\n");
       return 1;
     }
     gMajor = atoi(argv[4]);
+    gCalendar = !strcmp(argv[4], "14.0-beta1") ? 13 : gMajor;
     dlopen("/System/Library/PrivateFrameworks/CoreUI.framework/CoreUI", RTLD_NOW);
     dlopen("/System/Library/PrivateFrameworks/IconServices.framework/IconServices", RTLD_NOW);
     [NSApplication sharedApplication];

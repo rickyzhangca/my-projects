@@ -45,9 +45,20 @@ Take the newest iPhone of the day, as its icons are the largest. Up to iOS 9 it 
 
 | Release | How its system is read | Tried on |
 | --- | --- | --- |
-| iOS 1 to 9 | the whole firmware, decrypted with the key The Apple Wiki publishes | the first release of each |
-| iOS 10 to 17 | the system's disk image only | the first release of each |
+| iOS 1 to 9 | the whole firmware, decrypted with the key The Apple Wiki publishes | the first release of each and its betas, but four of 2.0's |
+| iOS 10 to 17 | the system's disk image only | the first release of each and its betas |
 | iOS 18 on | just the files the icons need, by HTTP range; layered icons are drawn by this Mac | 18.0, 26.0, 27.0 and their betas |
+
+Some betas have no firmware for an iPhone left on Apple's servers without a developer login. `tools/firmware.tsv` has another source for them, which `extract-version.sh` tells by its address:
+
+- A `.zip` is a whole system sent as an over-the-air update, still open there (beta 1 of iOS 10, 11, 12, 14 and 16, and 12 beta 6). `ota-apps.py` keeps the files the icons need, and checks every part against the package's own checksums.
+- One on `archive.org` is a copy of Apple's firmware: 15 beta 1, and 13 beta 1 for an iPad Pro, as no iPhone's was found. The Internet Archive's SHA-1 of each is the one Apple's had.
+
+- A `.rar` there holds the firmware of a beta of iOS 2 to 9, from the collection `Apple_iPhone_Firmware`, whose SHA-1 of the firmware itself is checked. No firmware was found of iPhone OS 2.0's betas 1, 5, 6 and 7.
+
+iOS 4's betas are an iPhone 3GS's, whose icons are at 59 px. 4.0 is an iPhone 4's, but has the small icons as well, and they are beta 4's to the pixel (`SAME_AS` in `web/scripts/rules/releases.ts`).
+
+An iPad lacks some of an iPhone's apps. For 13 beta 1 the site gives those the icon they had both in iOS 12 and in 13 beta 2, where that is the same one: Calculator, Compass, Fitness, Health, Phone, Wallet and Watch. The iPad's icons are smaller, so they are compared with 12 beta 5's, of the same size (`SIZED_AS`), and by hand where those do not help (`SAME_AS` in `web/scripts/rules/records.ts`). Photo Booth, which no iPhone had, is left out.
 
 The site shows a beta's icon only where its release and the beta before it had another. iOS 27 also changed the glass every icon is drawn in, so its betas are compared with iOS 26's icons in the new glass, too, which are never shown. Make those again after any change to how icons are drawn:
 
@@ -72,8 +83,10 @@ In the manifest, `home` marks the apps a person sees, `optional` those that deci
 ## Known gaps
 
 - A few icons since iOS 26 have a layer that only colours what is under it (Playground, Fitness, Siri). On its own it is drawn plainly, so their layers do not add up to the whole icon.
-- Calendar's date was drawn by the system: its icon is an empty page up to iOS 6, and all white from iOS 7 to 14. From iOS 15 on it is the month Apple shows in its place, at 120 px until iOS 17.
-- Clock in 7.0 and 8.0 is only stored at 80 px, and Mail in 8.0 for an iPad, at 144 px; the check notes both.
+- Calendar's date was drawn by the system until iOS 14, on an empty page. `tools/calendar-date.h` draws it on the icons here, always as Friday 29 (June 29, 2007, the first iPhone's release), in the fonts, sizes and places measured on icons as they were on screen. iOS 14 abbreviated the day from beta 2; that iOS 9 and 11 had their new lettering from their first beta is assumed. From iOS 15 on it is the month Apple shows in its place, at 120 px until iOS 17.
+- Clock is only stored at 80 px in iOS 7 and 8 and until 9 beta 3, and Mail for an iPad, at 144 px, from 8.0 until 9 beta 4; the check notes both.
+- Of 12 beta 5 only an iPhone 6s's firmware is left, whose icons are at 120 px. They are taken for beta 4's, which are also beta 6's (`SAME_AS` in `web/scripts/rules/releases.ts`).
+- Phone and FaceTime are a yellowish green in 11 beta 3 alone: Apple's files have them so.
 - iOS 18's tinted icons are left grey, as stored: iOS colours them as the person chose. Where a dark or tinted one has no ground, the one iOS puts there is drawn in.
 - iOS 27's glass is drawn as macOS 27 does by default, not as in the flat pictures Apple ships beside the layers, which still show iOS 26's; the check compares them with a drawing in that style. The ragged highlights on Compass's dial are that glass's own, at any size.
 - A beta's icons are drawn by this Mac's glass, not by that beta's own: what is told apart is the artwork, not how each beta rendered it.

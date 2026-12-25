@@ -8,8 +8,14 @@ interface Release {
   /** Other icons to compare its betas with (first-builds.mjs). */
   first?: string[];
   key: string;
+  /** Read from an iPad, which lacks some of an iPhone's apps (fill-gaps.mjs). */
+  gaps?: true;
   /** A beta's: the key of the release it led to. */
   of?: string;
+  /** The release whose icons these are, only at another size. */
+  sameAs?: string;
+  /** The release whose icons are as small as these, to tell which changed. */
+  sizedAs?: string;
   version: string;
   year: number;
 }
@@ -45,12 +51,35 @@ const comparedWith = (key: string, folders: string[]) => {
   return { betasBy: "look" as const, ...(first.length > 0 && { first }) };
 };
 
+/** What a beta led to: the release of its major version, as iOS 10 came out as 10.0.1. */
+const releaseOf = (beta: string, folders: string[]) =>
+  folders.find(
+    (name) =>
+      /^\d+(?:\.\d+)+$/u.test(name) &&
+      name.split(".", 1)[0] === beta.split(".", 1)[0]
+  ) ?? partsOf(beta).of;
+
+/**
+ * iOS 4's betas are an iPhone 3GS's, with icons at 59 px, and 4.0 an iPhone 4's, at 118. It has the
+ * small ones too, and they are beta 4's to the pixel.
+ *
+ * Of iOS 12 beta 5 Apple only has an iPhone 6s's firmware left, whose icons are for a 2x screen. The
+ * betas before and after it have the same ones as each other.
+ */
+const SAME_AS: Record<string, string> = {
+  "4.0": "4.0-beta4",
+  "12.0-beta5": "12.0-beta4",
+};
+
+/** An iPad's icons are for a 2x screen, too. */
+const SIZED_AS: Record<string, string> = { "13.0-beta1": "12.0-beta5" };
+
 /** The releases `folders` holds, oldest first. */
 export const releasesIn = (folders: string[], firmware: string): Release[] => {
-  const builds = new Map(
+  const read = new Map(
     firmware.split("\n").map((line) => {
-      const [version = "", build = ""] = line.split("\t");
-      return [version, build];
+      const [version = "", build = "", device = ""] = line.split("\t");
+      return [version, { build, device }];
     })
   );
   return folders
@@ -62,10 +91,15 @@ export const releasesIn = (folders: string[], firmware: string): Release[] => {
       return {
         // Its name until iOS 4.
         brand: major < 4 ? "iPhone OS" : "iOS",
-        build: builds.get(key) ?? "",
+        build: read.get(key)?.build ?? "",
         ...comparedWith(key, folders),
         key,
-        ...(beta !== undefined && { of }),
+        ...(read.get(key)?.device.startsWith("iPad") === true && {
+          gaps: true,
+        }),
+        ...(SAME_AS[key] !== undefined && { sameAs: SAME_AS[key] }),
+        ...(SIZED_AS[key] !== undefined && { sizedAs: SIZED_AS[key] }),
+        ...(beta !== undefined && { of: releaseOf(key, folders) }),
         version: beta === undefined ? key : `${of} beta ${beta}`,
         year: yearOf(major),
       };
