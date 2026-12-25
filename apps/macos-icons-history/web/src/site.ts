@@ -2,6 +2,10 @@ import type { Site } from "@my-projects/icon-history/site";
 
 export const site: Site = {
   name: "macOS Icon History",
+  sibling: {
+    name: "iOS Icon History",
+    url: "https://ios-icon-history.rickyzhang.me",
+  },
   homeApp: "com.apple.finder",
   betaOnlyTitle: "Mac app icons only seen in betas",
   kinds: {

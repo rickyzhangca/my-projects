@@ -8,6 +8,7 @@ import type { Section } from "../../lib/tree.ts";
 import { useSite } from "../../lib/use-site.ts";
 import { RoundButton } from "../round-button.tsx";
 import { AppList } from "./app-list.tsx";
+import { SiblingLink } from "./sibling-link.tsx";
 import { useDrawerMotion } from "./use-drawer-motion.ts";
 import { VersionFilter } from "./version-filter.tsx";
 
@@ -152,6 +153,7 @@ export function Sidebar({
           release={release}
           versions={versions}
         />
+        <SiblingLink />
       </aside>
     </>
   );

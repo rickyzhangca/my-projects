@@ -2,6 +2,8 @@
 export interface Site {
   /** The name in the sidebar, titles and link previews. */
   name: string;
+  /** The other archive's site, linked at the foot of the sidebar. */
+  sibling: { name: string; url: string };
   /** The app the home page shows, whose icon also stands for each release: its bundle ID. */
   homeApp: string;
   /** The title of the page of icons only betas had, where the archive has betas. */

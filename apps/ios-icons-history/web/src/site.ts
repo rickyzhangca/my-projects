@@ -7,4 +7,8 @@ export const site: Site = {
   kinds: {},
   name: "iOS Icon History",
   origins: {},
+  sibling: {
+    name: "macOS Icon History",
+    url: "https://macos-icon-history.rickyzhang.me",
+  },
 };
