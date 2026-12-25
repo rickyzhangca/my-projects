@@ -36,5 +36,7 @@ export const settleFirstBuilds = (apps, versions) => {
       a.icons = icons;
       if (!Object.keys(icons).length) apps.delete(id);
     }
-  return versions.filter((v) => !v.hidden).map(({ betasBy: _, ...v }) => v);
+  return versions
+    .filter((v) => !v.hidden)
+    .map(({ betasBy: _, gaps: __, sameAs: ___, sizedAs: ____, ...v }) => v);
 };

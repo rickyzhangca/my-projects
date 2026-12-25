@@ -1,6 +1,11 @@
 // Numbers each app's designs: every icon gets `design`, shared by the icons that look alike
 // (look-alike.mjs), so the site can tell which releases changed an icon and which betas had one
-// of their own (`sameAs`, by hand: app -> version -> the earlier version whose design it is). An icon is checked first against the icon just before it, then against each
+// of their own (`sameAs`, by hand: app -> version -> the earlier version whose design it is). A release in
+// versions.json can have a `sameAs` too, for one whose every icon is that earlier release's, only at
+// another size: a small picture of a fine drawing does not look alike, so later ones are compared
+// with the larger. One
+// whose icons are small, but not all as before, names in `sizedAs` an earlier release with icons of
+// its size, to compare them with first. An icon is checked first against the icon just before it, then against each
 // earlier design (its newest icon), newest first; if none looks alike, it is a new design.
 import { data } from "../config.mjs";
 import { looksSame } from "./look-alike.mjs";
@@ -23,13 +28,18 @@ export async function numberDesigns(apps, versions) {
         prev = undefined;
         continue;
       }
-      let found = a.icons[data.sameAs[a.id]?.[v.key]]?.design;
+      let found = a.icons[data.sameAs[a.id]?.[v.key] ?? v.sameAs]?.design;
+      const twin = a.icons[v.sizedAs];
+      if (found === undefined && twin && (await looksSame(twin, icon)))
+        found = twin.design;
       for (const n of candidates(designs.length, prev?.design)) {
         if (found !== undefined) break;
         if (await looksSame(designs[n], icon)) found = n;
       }
       icon.design = found ?? designs.length;
-      designs[icon.design] = icon;
+      const small = v.sameAs ?? v.sizedAs;
+      const newest = designs[icon.design];
+      if (!small || !newest || icon.px > newest.px) designs[icon.design] = icon;
       if (prev && icon.design !== prev.design) changes++;
       prev = icon;
     }

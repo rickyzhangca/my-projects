@@ -13,7 +13,10 @@
 //   ../icons/versions.json            [{ key, brand, name, version, build, year, of? }], oldest
 //                                     first; a beta's `of` is the key of the release it led to,
 //                                     a release's `first` its first build, or several builds
-//                                     only compared with (first-builds.mjs)
+//                                     only compared with (first-builds.mjs),
+//                                     and any `sameAs` or `sizedAs` the release its icons are, or
+//                                     are as small as (designs.mjs); `gaps` for one that
+//                                     lacks some of the apps (fill-gaps.mjs)
 //   ../icons/<key>/manifest.jsonl     one record per app, written by tools/extract-icons
 //   ../icons/<key>/*.webp             full-resolution lossless originals
 // Writes public/data/icons.json, public/thumbs (512 px, for the grid) and public/mini (64 px, for
@@ -29,6 +32,7 @@ import { data as rules } from "./config.mjs";
 import { dropDuplicateRows } from "./data/dedupe.mjs";
 import { markDefaultLooks } from "./data/default-look.mjs";
 import { numberDesigns } from "./data/designs.mjs";
+import { fillGaps } from "./data/fill-gaps.mjs";
 import { settleFirstBuilds, withFirstBuilds } from "./data/first-builds.mjs";
 import { placeApps } from "./data/groups.mjs";
 import { layerSources, publishLayers } from "./data/layers.mjs";
@@ -117,6 +121,7 @@ for (const id of rules.repeats)
 // betas whose icon was a design of its own.
 const changes = await numberDesigns(apps, shipped);
 console.log(`${changes} icons changed from the one just before`);
+console.log(`${fillGaps(apps, shipped)} icons taken from their neighbours`);
 await markDefaultLooks(apps, shipped);
 const shown = settleFirstBuilds(apps, shipped).map((v) => ({
   ...v,
