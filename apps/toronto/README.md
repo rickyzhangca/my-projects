@@ -10,9 +10,16 @@ Run from the repository root:
 
 - `pnpm dev:toronto`: the dev server, with a developer toolbar (bottom right) to switch between map builds.
 - `pnpm --filter toronto build`: a build in `dist/`.
-- `pnpm --filter toronto run deploy`: builds against the live data and uploads it to Cloudflare Pages by hand.
+- `pnpm --filter toronto run deploy`: builds against the live data and uploads it to Cloudflare Pages by hand. Normally not needed, see below.
 
 Dev and preview serve a locally built map if there is one, in a `toronto` folder next to this repository (`MAP_ROOT`: another folder; `MAP_SITE`: another build in it, by default `out/next/site`). Without one they use the live map's data. `VITE_DATA_BASE` (ending in `/`) sets where the data comes from outright; that host has to allow the site's origin (CORS).
+
+## Publishing
+
+Cloudflare Pages (project `toronto`) builds and publishes the site when a push to `main` changes it. Its settings:
+
+- Build command `pnpm --filter toronto build`, output directory `apps/toronto/dist`, root directory empty (dependencies are installed from the repository root).
+- Build watch paths: `apps/toronto/*`, `packages/tsconfig/*`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`; this README is excluded.
 
 ## How it works
 
