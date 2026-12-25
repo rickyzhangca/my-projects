@@ -4,6 +4,7 @@ import type { Point } from "@/lib/moss/moss-dock-drag";
 import { prefersReducedMotion } from "../moss-world-environment";
 import { createDockCarry } from "./moss-dock-carry";
 import { createDockLayout } from "./moss-dock-layout";
+import { createDockSlide } from "./moss-dock-scroll";
 
 /** Gap between a label's tip and the top of its icon. */
 const LABEL_GAP = 6;
@@ -37,6 +38,7 @@ export const createDockLoop = ({
 }: DockLoopOptions) => {
   const carry = createDockCarry();
   const layout = createDockLayout();
+  const slide = createDockSlide();
   let pointerX: number | null = null;
   /** The icon the label names, as its `data-moss-dock-item`. */
   let labelled: string | null = null;
@@ -45,15 +47,17 @@ export const createDockLoop = ({
   let frame: number | null = null;
   let lastMs: number | null = null;
 
-  const placeLabel = (buttons: HTMLElement[]) => {
+  const placeLabel = (dock: HTMLElement, buttons: HTMLElement[]) => {
     const bubble = getLabel();
     const button = buttons.find(
       ({ dataset }) => dataset.mossDockItem === labelled
     );
     // An icon that is picked up leaves its label behind to fade.
     if (bubble && button && button !== carry.getButton()) {
-      const x = button.offsetLeft + button.offsetWidth / 2;
-      const y = button.offsetTop - LABEL_GAP;
+      const pane = dock.getBoundingClientRect();
+      const slot = button.getBoundingClientRect();
+      const x = slot.left + slot.width / 2 - pane.left;
+      const y = slot.top - pane.top - LABEL_GAP;
       bubble.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) translate(-50%, -100%)`;
     }
   };
@@ -99,6 +103,7 @@ export const createDockLoop = ({
     // Without motion the icons still make room, all at once.
     const carryDt = prefersReducedMotion() ? 1 : dt;
     const isParting = carry.part(carryDt);
+    const isSliding = slide(dock, carry.getHeldX(), dt);
     const { isMoving, shown } = layOut(dock, buttons, dt);
     const icon = carry.follow(shown, pointerX, carryDt, isParting);
     if (icon.landed) {
@@ -106,9 +111,9 @@ export const createDockLoop = ({
       layOut(dock, buttons, 0);
       onLanded();
     }
-    placeLabel(buttons);
+    placeLabel(dock, buttons);
     const isFading = fadeLabel(dt);
-    if (isMoving || isParting || icon.isMoving || isFading) {
+    if (isMoving || isParting || isSliding || icon.isMoving || isFading) {
       wake();
     } else if (frame === null) {
       lastMs = null;

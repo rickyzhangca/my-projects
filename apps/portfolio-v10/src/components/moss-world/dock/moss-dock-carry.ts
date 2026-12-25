@@ -176,6 +176,9 @@ export const createDockCarry = () => {
     /** The icon in the air, which is not laid out with the rest. */
     getButton: () => carry?.button ?? null,
     getGaps: () => gaps,
+    /** Where it is held over the dock, or null. */
+    getHeldX: () =>
+      carry?.held && carry.place !== null ? carry.pointer.x : null,
     /** Held too far off for the dock to answer to it. */
     isClear: () => carry?.held === true && carry.place === null,
     isHeld: () => carry?.held ?? false,

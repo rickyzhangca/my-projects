@@ -1,5 +1,11 @@
+import { clamp } from "@/lib/math";
+
 import { getDockMagnification, getMossDockSlot } from "./moss-dock";
-import { MOSS_DOCK_GAP, MOSS_DOCK_ICON } from "./moss-screen-layout";
+import {
+  MOSS_DOCK_GAP,
+  MOSS_DOCK_ICON,
+  MOSS_DOCK_PAD,
+} from "./moss-screen-layout";
 
 export const MOSS_DOCK_SLOT = MOSS_DOCK_ICON + MOSS_DOCK_GAP;
 
@@ -56,11 +62,15 @@ export const getDockRests = (count: number, openings: readonly number[]) => {
 /** The dock on the screen, in CSS px. */
 export interface DockShown {
   bottom: number;
+  /** The ends of the room it has, past which its icons scroll out of sight. */
+  bounds: readonly [left: number, right: number];
   /** The middle of each gap held open in it. */
   gaps: readonly number[];
   left: number;
-  /** Its middle, which stays put whatever its width. */
+  /** The middle of its row of icons, some of which may be scrolled away. */
   middle: number;
+  /** What the icon under the pointer grows to. */
+  peak: number;
   top: number;
 }
 
@@ -71,13 +81,15 @@ export interface DockShown {
 export const getDockBorders = (
   count: number,
   middle: number,
-  pointerX: number | null
+  pointerX: number | null,
+  peak?: number
 ) => {
   const first = middle - ((count - 1) / 2) * MOSS_DOCK_SLOT;
   const borders = [0];
   for (let index = 0; index < count; index += 1) {
     const away = (pointerX ?? 0) - first - index * MOSS_DOCK_SLOT;
-    const scale = pointerX === null ? 1 : getDockMagnification(Math.abs(away));
+    const scale =
+      pointerX === null ? 1 : getDockMagnification(Math.abs(away), peak);
     borders.push(borders[index] + getMossDockSlot(scale).width);
   }
   const start = middle - (borders.at(-1) ?? 0) / 2;
@@ -104,17 +116,17 @@ interface DockHold {
  */
 export const getDockPlace = (
   { x, y }: Point,
-  { bottom, middle, top }: DockShown,
+  { bottom, bounds, middle, peak, top }: DockShown,
   { count, current, pointerX }: DockHold
 ): number | null => {
-  const borders = getDockBorders(count, middle, pointerX);
+  const borders = getDockBorders(count, middle, pointerX, peak);
   const above = OUT_ABOVE * MOSS_DOCK_SLOT;
   const beside = OUT_BESIDE * MOSS_DOCK_SLOT;
   if (
     y < top - above ||
     y > bottom + above ||
-    x < borders[0] - beside ||
-    x > borders[count] + beside
+    x < Math.max(borders[0], bounds[0]) - beside ||
+    x > Math.min(borders[count], bounds[1]) + beside
   ) {
     return null;
   }
@@ -125,4 +137,24 @@ export const getDockPlace = (
     .slice(1)
     .filter((border, index) => (borders[index] + border) / 2 <= x).length;
   return Math.max(Math.min(current, passed), passed - 1);
+};
+
+/** An icon held this near an end (CSS px) scrolls the dock, at most this fast. */
+const SLIDE_ZONE = MOSS_DOCK_PAD + MOSS_DOCK_ICON / 2;
+const SLIDE_SPEED = 560;
+
+/**
+ * How fast (CSS px a second) a dock from `left` to `right` scrolls under a
+ * pointer at `x` with an icon in hand: faster toward either end, and not at
+ * all from the middle of an icon resting there, so lifting one stays calm.
+ */
+export const getDockSlide = (
+  x: number,
+  left: number,
+  right: number
+): number => {
+  const into = (depth: number) => clamp(depth / SLIDE_ZONE, 0, 1) ** 1.5;
+  return (
+    (into(x - right + SLIDE_ZONE) - into(left + SLIDE_ZONE - x)) * SLIDE_SPEED
+  );
 };

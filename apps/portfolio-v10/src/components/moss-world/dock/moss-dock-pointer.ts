@@ -5,25 +5,12 @@ import type { Point } from "@/lib/moss/moss-dock-drag";
 
 import { prefersReducedMotion } from "../moss-world-environment";
 import { createDockLoop } from "./moss-dock-loop";
+import { createDockPress, getDockItem } from "./moss-dock-press";
+import { isDockScrolling, useDockScroll } from "./moss-dock-scroll";
 import { moveMossStation } from "./moss-order";
 
-/** A press has to travel this far (CSS px) to pick the icon up. */
-const LIFT_PX = { mouse: 4, touch: 8 };
-
-interface Press {
-  button: HTMLElement;
-  grab: Point;
-  id: number;
-  start: Point;
-}
-
-const getItem = (target: EventTarget | null) =>
-  target instanceof Element
-    ? target.closest<HTMLElement>("[data-moss-dock-item]")
-    : null;
-
 const getName = (target: EventTarget | null) =>
-  getItem(target)?.dataset.mossDockItem ?? null;
+  getDockItem(target)?.dataset.mossDockItem ?? null;
 
 const createDockPointer = (
   dockRef: RefObject<HTMLElement | null>,
@@ -31,7 +18,6 @@ const createDockPointer = (
   onLabel: (item: string) => void
 ) => {
   let onLayout: ((now: number) => void) | undefined;
-  let press: Press | null = null;
   /** The mouse while it is over the dock, to pick up where a drag left it. */
   let mouse: Point | null = null;
   /** The click that ends a drag opens nothing. */
@@ -46,13 +32,17 @@ const createDockPointer = (
   const point = () => {
     loop.point(mouse && !prefersReducedMotion() ? mouse.x : null);
   };
+  /** Names what has come to lie under a mouse that did not move. */
+  const hoverAgain = () => {
+    if (mouse && !loop.isCarrying()) {
+      hover(getName(document.elementFromPoint(mouse.x, mouse.y)));
+    }
+  };
   const loop = createDockLoop({
     getDock: () => dockRef.current,
     getLabel: () => labelRef.current,
     onLanded: () => {
-      if (mouse) {
-        hover(getName(document.elementFromPoint(mouse.x, mouse.y)));
-      }
+      hoverAgain();
       point();
     },
     onLayout: (now) => onLayout?.(now),
@@ -60,7 +50,7 @@ const createDockPointer = (
 
   const release = (isCancelled: boolean) => {
     window.removeEventListener("keydown", onKeyDown, true);
-    press = null;
+    press.end();
     const move = loop.drop(isCancelled);
     if (move) {
       isClickSpent = true;
@@ -76,11 +66,14 @@ const createDockPointer = (
     }
   };
 
-  const lift = ({ button, grab }: Press, at: Point) => {
-    window.addEventListener("keydown", onKeyDown, true);
-    hover(null);
-    loop.lift(button, grab, at);
-  };
+  const press = createDockPress(
+    () => isDockScrolling(dockRef.current),
+    ({ button, grab }, at) => {
+      window.addEventListener("keydown", onKeyDown, true);
+      hover(null);
+      loop.lift(button, grab, at);
+    }
+  );
 
   return {
     handlers: {
@@ -97,6 +90,12 @@ const createDockPointer = (
         }
         isClickSpent = false;
       },
+      onContextMenu: (event: MouseEvent<HTMLElement>) => {
+        // A finger resting on an icon picks it up, and opens no menu.
+        if (loop.isHeld()) {
+          event.preventDefault();
+        }
+      },
       onFocus: (event: FocusEvent<HTMLElement>) => {
         if (event.target.matches(":focus-visible")) {
           hover(getName(event.target));
@@ -104,24 +103,12 @@ const createDockPointer = (
       },
       onPointerCancel: () => release(true),
       onPointerDown: (event: PointerEvent<HTMLElement>) => {
-        const button = getItem(event.target);
-        const icon = button?.firstElementChild?.getBoundingClientRect();
         isClickSpent = false;
-        if (!(button && icon) || event.button !== 0 || event.ctrlKey) {
-          return;
-        }
-        const start = { x: event.clientX, y: event.clientY };
-        const grab = {
-          x: (start.x - icon.left) / icon.width - 0.5,
-          y: (start.y - icon.top) / icon.height - 0.5,
-        };
-        // A quick pull leaves the dock before it has gone far enough to lift.
-        button.setPointerCapture(event.pointerId);
-        press = { button, grab, id: event.pointerId, start };
+        press.begin(event);
       },
       onPointerLeave: () => {
         mouse = null;
-        press = null;
+        press.end();
         hover(null);
         loop.point(null);
       },
@@ -135,13 +122,8 @@ const createDockPointer = (
           loop.move(at);
           return;
         }
-        if (press?.id === event.pointerId) {
-          const { start } = press;
-          const far = Math.hypot(at.x - start.x, at.y - start.y);
-          if (far > (isMouse ? LIFT_PX.mouse : LIFT_PX.touch)) {
-            lift(press, at);
-            return;
-          }
+        if (press.travel(event)) {
+          return;
         }
         if (isMouse && !loop.isCarrying()) {
           hover(getName(event.target));
@@ -149,10 +131,16 @@ const createDockPointer = (
       },
       onPointerUp: () => release(false),
     },
+    isHeld: loop.isHeld,
+    onScroll: () => {
+      hoverAgain();
+      loop.wake();
+    },
     setOnLayout: (next: ((now: number) => void) | undefined) => {
       onLayout = next;
     },
     stop: () => {
+      press.end();
       window.removeEventListener("keydown", onKeyDown, true);
       loop.stop();
     },
@@ -168,6 +156,7 @@ const createDockPointer = (
  */
 export const useDockPointer = (
   dockRef: RefObject<HTMLElement | null>,
+  activeIndex: number,
   onLayoutChange?: (now: number) => void
 ) => {
   const labelRef = useRef<HTMLDivElement | null>(null);
@@ -182,5 +171,7 @@ export const useDockPointer = (
     pointer.setOnLayout(onLayoutChange);
   }, [onLayoutChange, pointer]);
   useEffect(() => pointer.stop, [pointer]);
-  return { handlers: pointer.handlers, label, labelRef };
+  const { handlers, isHeld, onScroll, wake } = pointer;
+  useDockScroll({ activeIndex, dockRef, isHeld, wake });
+  return { handlers, label, labelRef, onScroll };
 };

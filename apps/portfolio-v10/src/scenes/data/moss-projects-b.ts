@@ -9,7 +9,7 @@ import paopaoIcon from "@/assets/fun-projects/icons/paopao-light.webp";
 import slidesIcon from "@/assets/fun-projects/icons/slides-light.webp";
 import type { MossProject } from "@/lib/moss/moss-project";
 
-/** Second half of the 10-project catalogue for Moss World. */
+/** Second half of the 11-project catalogue for Moss World. */
 export const mossProjectsB: readonly MossProject[] = [
   {
     glowColor: [0.25, 0.58, 0.96],

@@ -1,14 +1,15 @@
 - dialog "Moss World":
-  - img /macOS Icon History — Finder icons, \d+ to today/
+  - img /iOS Icon History — Music icons, \d+ to today/
   - complementary "Project details":
     - text: 2 0 2 6
-    - heading "macOS Icon History" [level=2]:
-      - link "macOS Icon History":
-        - /url: https://macos-icon-history.rickyzhang.me/
-    - paragraph: /All macOS app icons since \d+\./
+    - heading "iOS Icon History" [level=2]:
+      - link "iOS Icon History":
+        - /url: https://ios-icon-history.rickyzhang.me/
+    - paragraph: /All iOS app icons since \d+\./
   - button "Back to desk":
     - img
   - navigation "Fun projects dock":
+    - button "iOS Icon History"
     - button "macOS Icon History"
     - button "FPSR"
     - button "Fprints"

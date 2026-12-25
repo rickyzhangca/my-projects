@@ -1,19 +1,37 @@
 import figKiwiContent from "@/assets/fun-projects/content/fig-kiwi.webp";
 import fprintsContent from "@/assets/fun-projects/content/fprints.webp";
 import fpsrContent from "@/assets/fun-projects/content/fpsr.webp";
+import iosIconHistoryContent from "@/assets/fun-projects/content/ios-icon-history.webp";
 import macosIconHistoryContent from "@/assets/fun-projects/content/macos-icon-history.webp";
 import summarySlidesContent from "@/assets/fun-projects/content/summary-slides.webp";
 import svgouiContent from "@/assets/fun-projects/content/svgoui.webp";
 import appleIcon from "@/assets/fun-projects/icons/apple-light.webp";
 import fprintsIcon from "@/assets/fun-projects/icons/fprints-light.webp";
 import fpsrIcon from "@/assets/fun-projects/icons/fpsr-light.webp";
+import iosIcon from "@/assets/fun-projects/icons/ios-light.webp";
 import kiwiIcon from "@/assets/fun-projects/icons/kiwi-light.webp";
 import macosIcon from "@/assets/fun-projects/icons/macos-light.webp";
 import svgoIcon from "@/assets/fun-projects/icons/svgo-light.webp";
 import type { MossProject } from "@/lib/moss/moss-project";
 
-/** First half of the 10-project catalogue for Moss World. */
+/** First half of the 11-project catalogue for Moss World. */
 export const mossProjectsA: readonly MossProject[] = [
+  {
+    glowColor: [0.32, 0.8, 0.42],
+    icon: iosIcon,
+    id: "ios-icon-history",
+    slides: [
+      {
+        kind: "image",
+        label: "Music icons, 2007 to today",
+        src: iosIconHistoryContent,
+      },
+    ],
+    summary: "All iOS app icons since 2007.",
+    title: "iOS Icon History",
+    url: "https://ios-icon-history.rickyzhang.me/",
+    year: 2026,
+  },
   {
     glowColor: [0.36, 0.55, 0.95],
     icon: macosIcon,

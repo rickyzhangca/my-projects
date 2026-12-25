@@ -13,7 +13,7 @@ import { mossProjects } from "@/scenes/data/moss-projects";
 const HTTPS_URL = /^https:\/\//u;
 
 describe("mossProjects catalogue", () => {
-  it("fills all ten Moss World stations", () => {
+  it("fills all eleven Moss World stations", () => {
     expect(mossProjects).toHaveLength(MOSS_STATION_COUNT);
   });
 

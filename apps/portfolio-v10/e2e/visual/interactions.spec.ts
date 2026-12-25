@@ -121,7 +121,10 @@ test.describe("inside opened items", () => {
 
     await page.keyboard.press("ArrowRight");
     await freezeVisibleVideosAtStart(mossWorld.locator("video"));
-    await expectVisualSnapshot(page, "moss-next-project.png");
+    await expectVisualSnapshot(page, "moss-next-project.png", {
+      // A picture of Apple's icons, which stay out of git.
+      mask: [mossWorld.getByRole("img", { name: /^macOS Icon History/u })],
+    });
 
     const dock = mossWorld.getByRole("navigation", {
       name: "Fun projects dock",

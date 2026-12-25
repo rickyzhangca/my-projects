@@ -1,13 +1,23 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import {
+  type DockShown,
   getDockBorders,
   getDockPlace,
   getDockRests,
+  getDockSlide,
   stepSpring,
 } from "./moss-dock-drag";
 
-const SHOWN = { bottom: 876, gaps: [], left: 445, middle: 720, top: 812 };
+const SHOWN: DockShown = {
+  bottom: 876,
+  bounds: [Number.NEGATIVE_INFINITY, Number.POSITIVE_INFINITY],
+  gaps: [],
+  left: 445,
+  middle: 720,
+  peak: 2,
+  top: 812,
+};
 const REST = getDockBorders(10, SHOWN.middle, null);
 const getPlace = (x: number, current: number | null, y = 844) =>
   getDockPlace({ x, y }, SHOWN, { count: 10, current, pointerX: null });
@@ -54,6 +64,28 @@ describe("where a held icon would land", () => {
       expect(xs.length).toBeGreaterThan(20);
       expect((xs.at(-1) ?? 0) - xs[0]).toBe(xs.length - 1);
     }
+  });
+});
+
+describe("a dock that scrolls", () => {
+  it("lets go of an icon held clear of its ends, not of its icons'", () => {
+    const scrolled = { ...SHOWN, bounds: [600, 840] as const, peak: 1 };
+    const hold = { count: 10, current: 4, pointerX: null };
+    expect(getDockPlace({ x: 580, y: 844 }, scrolled, hold)).not.toBeNull();
+    expect(getDockPlace({ x: 540, y: 844 }, scrolled, hold)).toBeNull();
+    expect(getDockPlace({ x: 900, y: 844 }, scrolled, hold)).toBeNull();
+  });
+
+  it("moves along under an icon held at either end, faster further out", () => {
+    const at = (x: number) => getDockSlide(x, 16, 484);
+    expect(at(250)).toBe(0);
+    // The middles of the first and last icons at rest.
+    expect(at(48)).toBeCloseTo(0);
+    expect(at(452)).toBeCloseTo(0);
+    expect(at(470)).toBeGreaterThan(0);
+    expect(at(484)).toBeGreaterThan(at(470));
+    expect(at(600)).toBe(at(484));
+    expect(at(16)).toBeCloseTo(-at(484));
   });
 });
 

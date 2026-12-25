@@ -1,4 +1,8 @@
-import { getDockMagnification, getMossDockSlot } from "@/lib/moss/moss-dock";
+import {
+  getDockMagnification,
+  getMossDockPeak,
+  getMossDockSlot,
+} from "@/lib/moss/moss-dock";
 import {
   type DockShown,
   getDockRests,
@@ -12,6 +16,7 @@ import {
 } from "@/lib/moss/moss-screen-layout";
 
 import type { DockGap } from "./moss-dock-carry";
+import { getDockRoom, getDockScroller } from "./moss-dock-scroll";
 
 /** Per-second easing: near 1:1 tracking (~26ms), a softer settle (~45ms). */
 const TRACK_RATE = 38;
@@ -33,7 +38,8 @@ interface DockLayoutInput {
 
 /**
  * Grows the icons around the pointer, pushing their neighbours apart so the
- * dock widens. A gap held open grows as the icon it is for would. Distances
+ * dock widens, as far as the window has room for. Where even the resting icons
+ * do not fit, they keep their size and the dock scrolls. A gap held open grows as the icon it is for would. Distances
  * are taken from resting places, so the growth never chases itself.
  */
 export const createDockLayout = () => {
@@ -44,6 +50,13 @@ export const createDockLayout = () => {
     const box = dock.getBoundingClientRect();
     // The dock stays centred, whatever its width.
     const middle = box.left + box.width / 2;
+    const room = getDockRoom(dock);
+    // An icon in the hand counts: it has a gap in the dock to go back to.
+    const count = gaps.length || icons.length;
+    const peak = getMossDockPeak(count, room);
+    const isScrolling = getMossDockWidth(count) > room;
+    const scrolled = getDockScroller(dock)?.scrollLeft ?? 0;
+    dock.toggleAttribute("data-scrolls", isScrolling);
     const rests = getDockRests(
       icons.length,
       gaps.map(({ open }) => open.value)
@@ -61,7 +74,8 @@ export const createDockLayout = () => {
         pointerX === null
           ? 1
           : getDockMagnification(
-              Math.abs(pointerX - first - place * MOSS_DOCK_SLOT)
+              Math.abs(pointerX - first - place * MOSS_DOCK_SLOT),
+              peak
             );
       if (Math.abs(target - scale) < SETTLED) {
         return target;
@@ -78,10 +92,10 @@ export const createDockLayout = () => {
         return 0;
       }
       gap.scale = grow(gap.scale, rests.gaps[index]);
-      const room = getMossDockSlot(gap.scale).width * gap.open.value;
-      shownGaps.push(width + room / 2);
-      width += room;
-      return room;
+      const opened = getMossDockSlot(gap.scale).width * gap.open.value;
+      shownGaps.push(width + opened / 2);
+      width += opened;
+      return opened;
     };
     icons.forEach((icon, index) => {
       icon.style.marginLeft = `${openGap(index).toFixed(2)}px`;
@@ -98,12 +112,16 @@ export const createDockLayout = () => {
     icons.at(-1)?.style.setProperty("margin-right", `${end.toFixed(2)}px`);
     width += EDGE;
 
-    const left = middle - width / 2;
+    const pane = isScrolling ? Math.min(width, room) : width;
+    const left = middle - pane / 2;
+    const start = left - (isScrolling ? Math.min(scrolled, width - pane) : 0);
     const shown: DockShown = {
       bottom: box.bottom,
-      gaps: shownGaps.map((x) => left + x),
+      bounds: [middle - room / 2, middle + room / 2],
+      gaps: shownGaps.map((x) => start + x),
       left,
-      middle,
+      middle: isScrolling ? start + getMossDockWidth(count) / 2 : middle,
+      peak,
       top: box.top,
     };
     return { isMoving, shown };

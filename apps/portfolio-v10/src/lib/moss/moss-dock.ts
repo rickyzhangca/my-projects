@@ -1,4 +1,10 @@
-import { MOSS_DOCK_GAP, MOSS_DOCK_ICON } from "./moss-screen-layout";
+import { clamp } from "@/lib/math";
+
+import {
+  getMossDockWidth,
+  MOSS_DOCK_GAP,
+  MOSS_DOCK_ICON,
+} from "./moss-screen-layout";
 
 /** The icon under the pointer grows to this many times its size. */
 export const MOSS_DOCK_MAX_SCALE = 2;
@@ -17,12 +23,25 @@ export const getMossDockSlot = (scale: number) => ({
 
 /**
  * macOS dock magnification, fitted to measured macOS docks: a raised cosine
- * of the resting distance to the pointer, back to 1 about 3.4 slots away.
+ * of the resting distance to the pointer, from `peak` under it back to 1 about
+ * 3.4 slots away.
  */
-export const getDockMagnification = (distance: number): number =>
+export const getDockMagnification = (
+  distance: number,
+  peak = MOSS_DOCK_MAX_SCALE
+): number =>
   distance >= MOSS_DOCK_REACH
     ? 1
     : 1 +
-      ((MOSS_DOCK_MAX_SCALE - 1) *
-        (Math.cos((Math.PI * distance) / MOSS_DOCK_REACH) + 1)) /
-        2;
+      ((peak - 1) * (Math.cos((Math.PI * distance) / MOSS_DOCK_REACH) + 1)) / 2;
+
+/**
+ * How far a dock of `count` icons may magnify in `room` px. Wherever the
+ * pointer is, the raised cosine widens it by `peak - 1` times its reach.
+ */
+export const getMossDockPeak = (count: number, room: number): number =>
+  clamp(
+    1 + (room - getMossDockWidth(count)) / MOSS_DOCK_REACH,
+    1,
+    MOSS_DOCK_MAX_SCALE
+  );

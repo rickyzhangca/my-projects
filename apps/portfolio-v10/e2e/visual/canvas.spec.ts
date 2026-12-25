@@ -60,7 +60,7 @@ test("captures Moss World opened from fun projects", async ({ page }) => {
   await freezeVisibleVideosAtStart(mossWorld.locator("video"));
   await expectVisualSnapshot(page, "canvas-moss-world.png", {
     // The first project is a picture of Apple's icons, which stay out of git.
-    mask: [mossWorld.getByRole("img", { name: /^macOS Icon History/u })],
+    mask: [mossWorld.getByRole("img", { name: /^iOS Icon History/u })],
   });
 });
 
