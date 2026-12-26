@@ -4,9 +4,18 @@
 //   pnpm --filter @my-projects/liquid-glass upstream --diff    what we changed from upstream
 //   pnpm --filter @my-projects/liquid-glass upstream [ref]     merge a commit, tag or branch (main)
 //
-// Only the files already here are followed. Conflicts are left marked in them, to settle by hand.
+// The files already here are followed, and those they now import from upstream are added. A file of
+// ours alone keeps its place: one of the same name upstream stops the merge, rename ours first.
+// Conflicts are left marked in them, to settle by hand.
 import { spawnSync } from "node:child_process";
-import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import {
+  mkdir,
+  mkdtemp,
+  readdir,
+  readFile,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -41,12 +50,13 @@ const git = (args) => {
   return run;
 };
 
-const files = (await readdir(path.join(root, "src"))).filter((name) =>
-  /\.tsx?$/u.test(name)
-);
+const files = (await readdir(path.join(root, "src"), { recursive: true }))
+  .map((name) => name.split(path.sep).join("/"))
+  .filter((name) => /\.tsx?$/u.test(name));
 const temp = await mkdtemp(path.join(tmpdir(), "liquid-glass-"));
 const put = async (name, text) => {
   const file = path.join(temp, name);
+  await mkdir(path.dirname(file), { recursive: true });
   await writeFile(file, text);
   return file;
 };
@@ -64,6 +74,29 @@ const showDiff = async () => {
   }
 };
 
+// What upstream's files import that is not here yet, and what that imports in turn.
+const addImported = async (sha, texts) => {
+  const known = new Set(files);
+  const queue = texts.filter(({ now }) => now !== null);
+  for (const { name, now } of queue) {
+    for (const [, from] of now.matchAll(/from '(\.[^']+)'/gu)) {
+      const stem = path.posix.join(path.posix.dirname(name), from);
+      if (known.has(`${stem}.ts`) || known.has(`${stem}.tsx`)) continue;
+      for (const added of [`${stem}.ts`, `${stem}.tsx`]) {
+        // One after the other: most are found at the first.
+        // oxlint-disable-next-line no-await-in-loop -- a file may add more to the queue
+        const text = await fileAt(sha, added);
+        if (text === null) continue;
+        known.add(added);
+        queue.push({ name: added, now: text });
+        // oxlint-disable-next-line no-await-in-loop -- as above
+        await writeFile(path.join(root, "src", added), text);
+        console.log(`${added}: new, add it to "exports" if an app needs it`);
+      }
+    }
+  }
+};
+
 const merge = async () => {
   const next = await shaOf(ref);
   if (next === base) {
@@ -78,6 +111,12 @@ const merge = async () => {
       now: await fileAt(next, name),
     }))
   );
+  const taken = texts.filter(({ was, now }) => was === null && now !== null);
+  if (taken.length > 0) {
+    const names = taken.map(({ name }) => name).join(", ");
+    throw new Error(`Upstream now has files named as ours: ${names}`);
+  }
+  await addImported(next, texts);
   for (const { name, was, now } of texts) {
     if (was === null) continue;
     if (now === null) {
@@ -95,8 +134,8 @@ const merge = async () => {
       "-L",
       "upstream",
       ours,
-      await put(`base-${name}`, was),
-      await put(`next-${name}`, now),
+      await put(`base/${name}`, was),
+      await put(`next/${name}`, now),
     ]);
     console.log(`${name}: ${status ? `${status} conflicts` : "merged"}`);
   }

@@ -11,6 +11,8 @@ import { useRef, type PointerEvent } from 'react'
 import { GlassCounter } from '../glass-counter'
 import { drawTrack, roundRect, scaleOptics } from './glass/draw'
 import { PRESS, pressedLens, sliderOptics, stepSpring, saturate, type Spring } from './glass/physics'
+import { glassTokens } from './glass/tokens'
+import type { Box } from './glass/runtime'
 import { useGlassCanvas } from './glass/useGlassCanvas'
 import { Icon, type IconName } from './Icon'
 import { useElementSize, useSyncedState, type Theme } from './shared'
@@ -68,7 +70,8 @@ const trackHeights = { sm: 8, md: 12, lg: 18, xl: 26 }
  * track simply ends at the gap when the thumb sits at either end. In light glass each pill
  * carries a hairline rim (`rim`).
  */
-function drawPartedTrack(ctx: CanvasRenderingContext2D, x: number, y: number, length: number, height: number, at: number, paint: string | CanvasGradient, rim?: string) {
+function drawPartedTrack(ctx: CanvasRenderingContext2D, o: { x: number; y: number; length: number; height: number; at: number; paint: string | CanvasGradient; rim?: string }): Box {
+  const { x, y, length, height, at, paint, rim } = o
   const gap = height / 2
   const end = x + length
   // A pill, with a hairline inside its edge where `rim` is given: on light glass the scale's
@@ -85,6 +88,7 @@ function drawPartedTrack(ctx: CanvasRenderingContext2D, x: number, y: number, le
   }
   if (at - gap - x >= height) pill(x, at - gap - x)
   if (end - (at + gap) >= height) pill(at + gap, end - (at + gap))
+  return [x, y - height / 2, end, y + height / 2]
 }
 
 export function RangeSlider({
@@ -135,10 +139,12 @@ export function RangeSlider({
     const lens = pressedLens(s.press.x, REST, held, restFrost, optics)
     const pc = saturate(s.press.x)
     const inset = lens.hx * (1 - 0.44 * pc)
+    // The plain CSS thumb has no springs: it stands where the value is.
+    if (failed) return { lens, x: Math.min(length - REST.w / 2, Math.max(REST.w / 2, fraction * length)) }
     return { lens, x: Math.min(length - inset, Math.max(inset, s.value.x * length - PRESS_LEAD * scale * pc)) }
   }
 
-  const { canvasRef } = useGlassCanvas({
+  const { canvasRef, failed } = useGlassCanvas({
     width: areaW + MARGIN.x * 2 * unit,
     height: (MARGIN.top + MARGIN.bottom) * unit,
     unit,
@@ -161,21 +167,29 @@ export function RangeSlider({
       const pressing = stepSpring(s.press, pressTarget, Math.max(pressSpeed, 0.01), zeta, dt)
       return moving || pressing || Math.abs(s.stretch) > 1e-4
     },
-    draw(bg, _fg, tokens, theme) {
+    draw(bg, _fg, tokens, theme, paint = (painter, values) => void painter(bg, values)) {
       const s = sim.current
-      const fillEnd = (MARGIN.x + s.value.x * length) * unit
       const { lens, x } = glassCenter()
       // FORK: a scale track parted under the thumb's middle
       // (`trackColor`). Held, the thumb leads the value (PRESS_LEAD) and stops short of the ends, so
       // the gap follows the glass, not the value.
-      if (trackColor) drawPartedTrack(bg, MARGIN.x * unit, MARGIN.top * unit, areaW, TRACK * unit, (MARGIN.x + x) * unit, trackColor, theme === 'light' ? 'rgb(0 0 0 / 0.12)' : undefined)
-      else
-        drawTrack(bg, {
+      if (trackColor)
+        paint(drawPartedTrack, {
           x: MARGIN.x * unit,
           y: MARGIN.top * unit,
           length: areaW,
           height: TRACK * unit,
-          fillEnd,
+          at: (MARGIN.x + x) * unit,
+          paint: trackColor,
+          rim: theme === 'light' ? 'rgb(0 0 0 / 0.12)' : undefined,
+        })
+      else
+        paint(drawTrack, {
+          x: MARGIN.x * unit,
+          y: MARGIN.top * unit,
+          length: areaW,
+          height: TRACK * unit,
+          fillEnd: (MARGIN.x + s.value.x * length) * unit,
           track: tokens.track,
           accent: color ?? tokens.accent,
         })
@@ -289,8 +303,21 @@ export function RangeSlider({
               top: areaH / 2 - MARGIN.top * unit,
               width: areaW + MARGIN.x * 2 * unit,
               height: (MARGIN.top + MARGIN.bottom) * unit,
+              visibility: failed ? 'hidden' : undefined,
             }}
           />
+          {/* Without WebGL2: the same track and thumb in plain CSS. */}
+          {failed && (
+            <span aria-hidden="true" className="pointer-events-none absolute inset-0">
+              <span className="absolute inset-x-0 top-1/2 -translate-y-1/2 overflow-hidden rounded-full bg-[#c6c5c9] dark:bg-[#34353b]" style={{ height: TRACK * unit }}>
+                <span className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${fraction * 100}%`, background: color ?? glassTokens.light.accent }} />
+              </span>
+              <span
+                className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-black/10 bg-white"
+                style={{ left: `clamp(${(REST.w * unit) / 2}px, ${fraction * 100}%, calc(100% - ${(REST.w * unit) / 2}px))`, width: REST.w * unit, height: REST.h * unit }}
+              />
+            </span>
+          )}
           {/* The thumb carries the input that takes focus; the canvas draws the glass. */}
           <SliderThumb className="pointer-events-none size-px" />
         </SliderTrack>

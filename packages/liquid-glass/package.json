@@ -15,6 +15,7 @@
     "./glass-layer": "./src/glass-layer.tsx",
     "./glass-lens": "./src/glass-lens.tsx",
     "./glass-popup": "./src/glass-popup.tsx",
+    "./glass-surface": "./src/glass-surface.tsx",
     "./glass-tabs": "./src/glass-tabs.tsx",
     "./styles.css": "./src/styles.css",
     "./glass-badge": "./src/glass-badge.tsx",
@@ -48,6 +49,6 @@
   "upstream": {
     "repository": "bilalgursen/liquid-glass",
     "directory": "src/components/liquid-glass",
-    "commit": "eb79ea775ff7f099145a2731c4468dc756337fbf"
+    "commit": "2107a389cc0afecacc98e94c3ebb935123eea4d9"
   }
 }

@@ -73,12 +73,13 @@
 
 import { Children, createContext, useEffect, useMemo, useRef, type CSSProperties, type ReactNode } from 'react'
 
-import { drawAround, drawDom } from './dom-snapshot'
-import { createCast, type GlassCast } from './glass-adapt'
+import { drawAround, drawDom, isSame, noting } from './dom-snapshot'
+import { createCast, type GlassCast } from './glass-cast'
 import { BEZEL, SURFACE_BEZEL, bezelWidth } from './glass-bezel'
 import { curveOf, fitCorner, roundness } from './glass-corner'
-import { GLOW, GLOW_SMALL, GOOEY, HANDED_ON, MENU, MORPH as MORPH_BASE, MORPH_GLOW, MORPH_GLOW_SMALL, QUICK, SPRINGS, TEMPO_CSS, clamp, getGlassEngine, lerp, mixRgb, rgbCss, smooth, stepSpring, surfaceColorOf, tempoOf, type GlassEngine, type GlassTempo, type GlassLens, type GlassView, type Rgb, type Spring } from './engine'
+import { GLOW, GLOW_SMALL, GOOEY, HANDED_ON, MENU, MORPH as MORPH_BASE, MORPH_GLOW, MORPH_GLOW_SMALL, QUICK, SPRINGS, TEMPO_CSS, clamp, getGlassEngine, lerp, mixRgb, rgbCss, smooth, stepSpring, surfaceColorOf, tempoOf, type GlassEngine, type GlassTempo, type GlassLens, type GlassPart, type GlassView, type Rgb, type Spring } from './engine'
 import { GlassStyles, whenSettled, type GlassOptics } from './glass-layer'
+import { DEFAULT_SURFACE, FROSTED, PANEL_DARK, faceOf, frameOf, useGlassSurface, type GlassPanelDark, type GlassSurface } from './glass-surface'
 
 const DESIGN_HEIGHT = 120
 /** The control is GlassButton's glass: its tint, no frost, its light and shadow. */
@@ -86,37 +87,47 @@ const TINT = 0.6
 /**
  * The surface wears the glass of everything that opens over the page (a dialog's pane has the same
  * values, glass-dialog.tsx), from the moment it leaves the control. It is tuned over a page of
- * text: a 60% tint, white on a light page and black on a dark one, a 10.25 px frost that lets
+ * text: a 60% tint, white on a light page and the controls' own grey on a dark one (PANEL_DARK), a 10.25 px frost that lets
  * 11% of the sharp page through and is a little heavier at the rim, what shows through 1.5 times
  * as vivid, and a bend that stays close to the edge.
  */
-const CARD = { tint: 0.6, darkTint: 0.6, dark: [0, 0, 0] as Rgb, blur: 10.25, frostMix: 0.89, frostEdge: 1.15, saturation: 1.5, bendCurve: 12, bendDepth: 0.7 }
+const CARD = { tint: 0.6, blur: 10.25, frostMix: 0.89, frostEdge: 1.15, saturation: 1.5, bendCurve: 12, bendDepth: 0.7 }
+/** FORK: beside `liquid` controls the surface has no frame: this 0.3 px line draws its edge (black at 8% on light glass, white at 79% on dark), as it did before 4.0. `card.frame` has it otherwise. */
+const LINE = { alpha: 0.08, darkAlpha: 0.79, width: 0.3 }
 /** Under a control painted in its own colour, the surface's tint covers this much. */
 const FILLED = 0.92
-/** The surface has no light of its own: this 0.3 px line draws its edge (black at 8% on light glass, white at 79% on dark), a soft CSS shadow lifts it. */
-const LINE = { alpha: 0.08, darkAlpha: 0.79, width: 0.3 }
+/** How far a control's face fades out over the surface coming out of it (CSS px). */
+const FACE_SPREAD = 56
 /**
  * The same glass as a GlassCard's props, for a card that belongs to a surface and lies beside it
- * (a menu's submenu): `<GlassCard {...SURFACE_CARD} />`.
+ * (a menu's submenu): `<GlassCard {...surfaceCard(usePanelDark())} />`.
+ * (FORK: `frame`: with the frame of a Card or with the line, as the surface has it.)
  */
-export const SURFACE_CARD: { tint: number; blur: number; optics: GlassOptics } = {
+export const surfaceCard = (dark: GlassPanelDark, frame = dark !== PANEL_DARK.liquid): { surface: GlassSurface; tint: number; blur: number; optics: GlassOptics } => ({
+  surface: 'liquid',
   tint: CARD.tint,
   blur: CARD.blur,
   optics: {
+    frame,
     borderColor: '#000000',
-    borderAlpha: LINE.alpha,
+    borderAlpha: frame ? 0 : LINE.alpha,
     borderWidth: LINE.width,
     frostMix: CARD.frostMix,
     frostEdge: CARD.frostEdge,
     saturation: CARD.saturation,
     // (FORK: the bend is GlassCard's own: the same bezel, or with `bendMode: 'radial'` the same curve.)
-    dark: { tintColor: '#000000', borderColor: '#ffffff', borderAlpha: LINE.darkAlpha },
+    // (Black has the tint of the light glass, so a `tint` of the card's owner applies to both.)
+    dark: { tintColor: dark.color, ...(dark === PANEL_DARK.liquid ? undefined : { tint: dark.tint }), borderColor: '#ffffff', borderAlpha: frame ? 0 : LINE.darkAlpha },
   },
-}
+})
+/** FORK: that card beside `liquid` controls. */
+export const SURFACE_CARD = surfaceCard(PANEL_DARK.liquid)
 /** Room around the trigger's own canvas, and around the popup's. */
 const TRIGGER_PAD = 16
 /** How far (px) the control's canvas reaches past the seam, under the popup's, so no line shows where they meet. */
 const SEAM_OVERLAP = 1
+/** How much further than its cut that canvas is drawn (px): the browser smooths the cut, and reads the pixels beside it where a canvas does not lie on whole ones. */
+const SEAM_ROOM = 4
 const PAD = 28
 const PAD_BOTTOM = 56
 const TUNE = GOOEY
@@ -243,12 +254,14 @@ type Page = {
   sy: number
   pinned: Element[]
   rigid: boolean
+  /** What the picture was painted with: a new one that is painted the same is not sent to the GPU again. */
+  notes: unknown[]
   /** A scroll of the page asked for the frame being drawn, and the timer of the picture taken once it has ended. */
   scrolled: boolean
   timer: number
 }
 
-const newPage = (): Page => ({ canvas: document.createElement('canvas'), ctx: null, key: '', at: 0, stale: true, fill: '', size: '', left: 0, top: 0, sx: 0, sy: 0, pinned: [], rigid: false, scrolled: false, timer: 0 })
+const newPage = (): Page => ({ canvas: document.createElement('canvas'), ctx: null, key: '', at: 0, stale: true, fill: '', size: '', left: 0, top: 0, sx: 0, sy: 0, pinned: [], rigid: false, notes: [], scrolled: false, timer: 0 })
 
 /**
  * FORK: a morphing popup's own take on MORPH (engine.ts): any of its values, and `cornerStart`, the
@@ -287,7 +300,7 @@ export type GlassMorphTune = Partial<typeof MORPH_BASE> & {
   contentLight?: number
   /** How much of the control's drop shadow its glass draws (× the 0.12 it has otherwise): 0 for a control that sits flush, as a search field's neighbour does. Default 1. */
   controlShadow?: number
-  /** How far the surface's shadow follows what is under it, as GlassOptics.shadowAdapt does (glass-adapt.ts). Default 0: not at all. */
+  /** How far the surface's shadow follows what is under it, as GlassOptics.shadowAdapt does (glass-cast.ts). Default 0: not at all. */
   shadowAdapt?: number
   /** How much of the backdrop the control's glass covers with its tint, in place of TINT (0.6): 0.74 matches a GlassInput beside it. */
   controlTint?: number
@@ -297,6 +310,8 @@ export type GlassMorphTune = Partial<typeof MORPH_BASE> & {
   card?: Partial<Pick<typeof CARD, 'tint' | 'blur' | 'frostMix'>> & {
     /** The surface bends as a rounded bezel does, with GlassOptics' own numbers (`bendMode: 'bezel'`), so a GlassCard beside it can match. Default SURFACE_BEZEL (glass-bezel.ts); `false`: upstream's bend. */
     bezel?: Partial<typeof SURFACE_BEZEL> | false
+    /** Its edge is the light and the line of a frosted Card (true) or one thin line (false). Default: the line beside `liquid` controls, the frame beside any other. */
+    frame?: boolean
   }
   /** The control's glass at rest in place of the kit's: GlassInput's OPTICS (inner, reflection, caustic and rim a quarter or so of the kit's, vivid colour) and its frost, so a control beside a field is the field's material. The surface keeps its own as it grows. */
   controlOptics?: { inner?: number; reflection?: number; caustic?: number; rim?: number; mirror?: number; saturation?: number; blur?: number; outline?: { alpha: number; width: number }; bezel?: (Partial<typeof BEZEL> & { depth?: number }) | false }
@@ -417,6 +432,10 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
   let tint: Rgb = [1, 1, 1]
   /** How much of the tint covers the control: Button's, or all of it on a control painted in its own colour. */
   let cover = TINT
+  /** FORK: whether the surface's edge is the frame of a Card, or the line (LINE). */
+  const framed = () => tune?.card?.frame ?? kind !== 'liquid'
+  /** What the control is made of. (The surface that opens is frosted on every one of them: CARD.) */
+  let kind: GlassSurface = 'liquid'
   /** And how much covers the surface: the card's, or nearly all of it under a painted control, so the list keeps its colour. */
   let cardCover = CARD_.tint
   /** The surface's own tint colour: Card's, or the control's on a control painted in its own colour. */
@@ -629,17 +648,16 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     return a || b || c || d || e || greeting
   }
 
-  /** The surface's glass, whichever way it comes out: Card's tint, frost, colour and bend, and the hairline at its edge. */
+  /** The surface's glass, whichever way it comes out: Card's tint, frost, colour and bend. (Its edge is the frame of a Card, `frame` in lensFor.) */
   const surfaceGlass = () => ({
     frost: cardCover,
     blur: CARD_.blur,
     bendCurve: CARD_.bendCurve,
     bendDepth: CARD_.bendDepth,
-    borderAlpha: lightTone ? LINE.alpha : LINE.darkAlpha,
-    borderWidth: LINE.width,
+    // (FORK: the line, where it has no frame.)
+    ...(framed() ? undefined : { borderAlpha: lightTone ? LINE.alpha : LINE.darkAlpha, borderWidth: LINE.width, borderShade: lightTone ? 0 : 1 }),
     color: cardTint,
     saturation: CARD_.saturation,
-    borderShade: lightTone ? 0 : 1,
   })
 
   /** FORK: the surface's bezel, as wide as GlassLayer makes a card's (0.3 of its shorter side, 36 px at most). */
@@ -670,7 +688,14 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     const r = host.getBoundingClientRect()
     const sc = Math.max(0.5, Number(swScale.x.toFixed(4)))
     const stretch = { x: triggerView?.pulled?.sx ?? 1, y: triggerView?.pulled?.sy ?? 1 }
-    const a = sc === 1 && stretch.x === 1 && stretch.y === 1 ? r : new DOMRect(r.left + (r.width - host.offsetWidth) / 2, r.top + (r.height - host.offsetHeight) / 2, host.offsetWidth, host.offsetHeight)
+    const w = host.offsetWidth
+    const h = host.offsetHeight
+    // A control that measures a px or more off its own size (less is `offsetWidth`'s rounding) is
+    // scaled by what it stands in: a panel on its way in. The canvas is scaled with it, so the
+    // glass is drawn at the control's own size, as GlassLayer's is. Drawn at the size it measures,
+    // it stayed that small once the panel was in: nothing draws a control at rest again.
+    const scaled = Math.abs(r.width - w) >= 1 || Math.abs(r.height - h) >= 1
+    const a = sc === 1 && stretch.x === 1 && stretch.y === 1 && !scaled ? r : new DOMRect(r.left + (r.width - w) / 2, r.top + (r.height - h) / 2, w, h)
     if (a.width < 2 || a.height < 2) return null
     glowSmall = smallness(a.width, a.height)
     const sk = lerp(1, Math.min(PRESS_SCALE, maxScale()), clamp(swPress.x, -0.12, 1.15))
@@ -853,8 +878,11 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
             spill: tune.halo,
           }
         : undefined
-    // Borders, read here with the rest: after this, a frame only writes.
+    // Borders and the page's scroll, read here with the rest: after this, a frame only writes.
+    // (Even a scroll is answered only once the page is laid out: asked for as each canvas was
+    // painted, it had the page laid out again for what had been written since.)
     const edge = { hostLeft: host.clientLeft, hostTop: host.clientTop, left: content?.clientLeft ?? 0, top: content?.clientTop ?? 0 }
+    const scrolled = { x: scrollX, y: scrollY }
     // Once the surface's canvas has drawn, it carries the whole body: the control's own canvas rests.
     const onPanel = !!morph && panelDrawn && (t >= 0.004 || isOpen())
     // Where the two canvases meet: the control's box, on whole device pixels. One draws inside
@@ -866,7 +894,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     // label is still there to lie on the glass. Once the label has gone and the glass is the card's,
     // the surface's canvas draws it whole and the control's rests.
     const whole = !!grown && card >= 0.999 && t >= MENU.labelTo
-    return { a, c, sc, stretch, seam, body, blob, t, card, out, sway, ride, lit, edge, morph, grow: grown, onPanel, parted: grows ? whole : morphs ? !!blob && card >= 0.999 : card > 0 && !joined }
+    return { a, c, sc, stretch, seam, body, blob, t, card, out, sway, ride, lit, edge, scrolled, morph, grow: grown, onPanel, parted: grows ? whole : morphs ? !!blob && card >= 0.999 : card > 0 && !joined }
   }
   // One measurement per frame. Both canvases draw the same shape, and each writes styles as
   // it draws: a second measurement after those writes would lay the page out again.
@@ -1025,7 +1053,21 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     const co = tune?.controlOptics
     // A swollen control's bevel and shadow swell with it, on both canvases alike.
     const unit = (s.a.height * s.sc) / DESIGN_HEIGHT
+    // The control's face, going as the surface's own glass comes. (Painted in its own colour it has none.)
+    const face = kind !== 'liquid' && cover < 1 && card < 1 ? faceOf(kind, s.a.width, s.a.height, !lightTone) : undefined
+    if (face) {
+      face.share = Math.min(1 - card, 0.9999)
+      face.frost = FROSTED.frost
+      // It fades out over what comes out of the control, far enough that no line shows between the
+      // two; by the time the surface lets go the face ends at the control again.
+      face.spread = lerp(FACE_SPREAD, 3, smooth(0.55, 0.95, s.t))
+      if (face.kitLight !== undefined) face.kitLight = cover
+    }
     return {
+      face,
+      // The surface's, from the moment it leaves the control. (Shut, the control is as it always is.)
+      frame: framed() && (s.blob || card > 0) ? frameOf(!lightTone, card) : undefined,
+      ...(framed() || !(card > 0) ? undefined : { border: lightTone ? [0, 0, 0] : [1, 1, 1], borderAlpha: card * (lightTone ? LINE.alpha : LINE.darkAlpha), borderWidth: LINE.width }),
       width: box.W,
       height: box.H,
       unit,
@@ -1059,9 +1101,6 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
         mirror: lerp(co?.mirror ?? 1, 1, card),
       },
       color: card > 0 ? mixRgb(tint, cardTint, card) : tint,
-      border: card > 0 ? (lightTone ? [0, 0, 0] : [1, 1, 1]) : undefined,
-      borderAlpha: card > 0 ? card * (lightTone ? LINE.alpha : LINE.darkAlpha) : undefined,
-      borderWidth: card > 0 ? LINE.width : undefined,
       surface,
       // (FORK: `controlOptics.outline`, GlassInput's dark line on the control's very edge, gone as the surface takes over.)
       outline: co?.outline && card < 1 ? { color: [0, 0, 0], alpha: co.outline.alpha * (1 - card), width: co.outline.width } : undefined,
@@ -1070,14 +1109,14 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
       // The light may spill past the surface's edge, never past the control's.
       glow: s.lit && (s.blob && !s.parted && s.lit.blob ? { ...s.lit, halo: { around: 'blob' as const, amount: s.out * s.lit.spill } } : s.lit),
       refraction: {
-        paint: (back) => {
+        front: false,
+        paint: (back, _front, kept) => {
           const fill = rgbCss(surface)
           const recoloured = fill !== page.fill
           page.fill = fill
-          back.fillStyle = fill
-          back.fillRect(0, 0, box.W, box.H)
           const target = back.canvas
-          const key = `${target.width}:${target.height}:${box.L}:${box.T}:${Math.round(scrollX)}:${Math.round(scrollY)}`
+          const { x: sx, y: sy } = s.scrolled
+          const key = `${target.width}:${target.height}:${box.L}:${box.T}:${Math.round(sx)}:${Math.round(sy)}`
           const now = performance.now()
           if (!page.ctx) page.ctx = page.canvas.getContext('2d')
           const region = { left: box.L, top: box.T, right: box.L + box.W, bottom: box.T + box.H }
@@ -1085,10 +1124,11 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
           // picture it has is still right. Not when something in it moves by itself, or is pinned to
           // the viewport (a sticky header) and touches the glass, now or when it was painted.
           const rides =
+            (key !== page.key || page.scrolled) &&
             page.rigid &&
             page.size === `${target.width}:${target.height}` &&
-            Math.abs(box.L - page.left + scrollX - page.sx) < 0.05 &&
-            Math.abs(box.T - page.top + scrollY - page.sy) < 0.05 &&
+            Math.abs(box.L - page.left + sx - page.sx) < 0.05 &&
+            Math.abs(box.T - page.top + sy - page.sy) < 0.05 &&
             !page.pinned.some((el) => {
               const b = el.getBoundingClientRect()
               return b.width > 0 && b.height > 0 && b.right > region.left && b.left < region.right && b.bottom > region.top && b.top < region.bottom
@@ -1099,6 +1139,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
           const aged = now - page.at > 120
           const carried = rides && page.scrolled
           page.scrolled = false
+          let same = false
           const again = !!page.ctx && (page.stale || (key !== page.key && !rides) || (!moving && aged && !carried))
           clearTimeout(page.timer)
           page.timer = 0
@@ -1122,17 +1163,22 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
             page.size = `${target.width}:${target.height}`
             page.left = box.L
             page.top = box.T
+            // (Read again, for the walk below lays the page out in any case: where the page ends in this
+            // canvas, a smaller one has moved the scroll since all was measured.)
             page.sx = scrollX
             page.sy = scrollY
             if (page.canvas.width !== target.width || page.canvas.height !== target.height) {
               page.canvas.width = target.width
               page.canvas.height = target.height
             }
-            page.ctx.setTransform(1, 0, 0, 1, 0, 0)
-            page.ctx.clearRect(0, 0, target.width, target.height)
-            page.ctx.setTransform(back.getTransform())
-            const found = { pinned: [] as Element[], touched: false, loose: false }
-            drawDom(page.ctx, document.body, {
+            const { a, b, c, d, e, f } = back.getTransform()
+            const pc = noting(page.ctx, page.notes)
+            pc.setTransform(1, 0, 0, 1, 0, 0)
+            pc.clearRect(0, 0, target.width, target.height)
+            pc.setTransform(a, b, c, d, e, f)
+            const at = s.a
+            const found = { pinned: [] as Element[], touched: false, loose: false, text: false, within: { left: at.left, top: at.top, right: at.left + at.width, bottom: at.top + at.height } }
+            drawDom(pc, document.body, {
               origin: { left: box.L, top: box.T },
               region,
               skip: (el) => el === host || el === content || el.hasAttribute('data-glass-skip'),
@@ -1142,6 +1188,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
               },
               found,
             })
+            same = isSame()
             page.pinned = found.pinned
             page.rigid = !found.loose && !found.touched
             // (FORK: what the surface's shadow falls on.)
@@ -1150,13 +1197,17 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
               cast.look({ picture: page.canvas, x: at.e + (s.c.left - box.L) * at.a, y: at.f + (s.c.top - box.T) * at.d, width: s.c.width * at.a, height: s.c.height * at.d, scale: at.a, fill })
             }
           }
+          // The same picture of the page as last time, or a new one that came out the same: the engine
+          // goes on with the one it has, so an opening uploads the page once and not on every frame.
+          const news = recoloured || (again && !same)
+          if (kept && !news) return same && 'same'
+          back.fillStyle = fill
+          back.fillRect(0, 0, box.W, box.H)
           back.save()
           back.setTransform(1, 0, 0, 1, 0, 0)
           back.drawImage(page.canvas, 0, 0)
           back.restore()
-          // The same picture of the page as last time: the engine keeps its texture, so an
-          // opening uploads the page once and not on every frame.
-          return again || recoloured
+          return news || (same && 'same')
         },
         refract: 44,
         magnify: 0,
@@ -1210,8 +1261,9 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     const pageLight = light
     tint = light ? [1, 1, 1] : [0, 0, 0]
     cover = tune?.controlTint ?? TINT
-    cardCover = light ? CARD_.tint : CARD_.darkTint
-    cardTint = light ? [1, 1, 1] : CARD_.dark
+    const dark = kind === 'liquid' ? PANEL_DARK.liquid : PANEL_DARK.controls
+    cardCover = light ? CARD_.tint : dark.tint
+    cardTint = light ? [1, 1, 1] : dark.rgb
     if ('glassFill' in host.dataset) {
       // A control painted in its own CSS background (`data-glass-fill`, as a tinted
       // GlassButtonGroup is): the glass takes that colour whole, and the surface follows it.
@@ -1521,19 +1573,23 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
         // each half drawn where they meet (this canvas is scaled with its swollen control, so its
         // edge seldom lies on whole pixels), and the page showed through between them as a dark line.
         const o = SEAM_OVERLAP
+        const cut = s.c && panelDrawn && !s.parted
         write(
           canvas,
           'clip-path',
-          s.c && panelDrawn && !s.parted
+          cut
             ? `inset(${s.seam.top - box.T - o}px ${box.L + box.W - s.seam.right - o}px ${box.T + box.H - s.seam.bottom - o}px ${s.seam.left - box.L - o}px)`
             : '',
         )
+        // How far past the seam it is drawn. (On a page zoomed out, as many of the screen's pixels: at 25% the four of the page are one of those.)
+        const past = o + SEAM_ROOM / Math.min(window.devicePixelRatio || 1, 1)
         return {
           ...lensFor(box, s, page, dirty, s.grow ? s.card : 0),
           // What the control's rim mirrors while it is clear glass: the page around it. (Painted in its own fill it mirrors nothing, and neither does the surface: it is unlit.)
           reflection: mirrorOf(box, a.height),
           ...(s.parted ? { blob: undefined } : {}),
           ...single(s, box),
+          shows: cut ? [{ x: s.seam.left - past - box.L, y: s.seam.top - past - box.T, w: s.seam.right - s.seam.left + 2 * past, h: s.seam.bottom - s.seam.top + 2 * past }] : undefined,
           left: box.L - a.left - s.edge.hostLeft,
           top: box.T - a.top - s.edge.hostTop,
         }
@@ -1544,6 +1600,8 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
         el.dataset.glassReady = ''
       },
       lost: () => {
+        // (Glass that never came leaves the text in the page's colours.)
+        if (!ready) delete el.dataset.glassTone
         ready = false
         delete el.dataset.glassReady
         view.grow = 1
@@ -1553,6 +1611,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
       },
     }
     triggerView = view
+    view.follows = true
     const off = () => el.matches(":disabled, [aria-disabled='true']")
     const onDown = (ev: PointerEvent) => {
       if (off() || ev.button > 0 || HANDED_ON.has(ev)) return
@@ -1659,7 +1718,16 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
       e.wake()
     }
     addEventListener('scroll', onScroll, { passive: true, capture: true })
+    // (A control painted in its own colour has no face.)
+    const plain = kind === 'liquid' || 'glassFill' in el.dataset
+    view.parts = plain ? ['bend'] : ['face', 'lit', 'bend']
     e.add(view)
+    // The surface by itself shares the control's program (and a menu's submenu, which is a Card, does
+    // with it). As it leaves the control it has one of its own, once the page is drawn.
+    // (FORK: with no frame, and with a bezel both the control's glass and the surface's bend.)
+    const edge: GlassPart[] = framed() ? ['frame', 'bend'] : ['bend']
+    e.prepare([...edge, 'pass'], plain)
+    if (!grows) e.prepare([...edge, 'blob'], true)
     return () => {
       removeEventListener('keydown', onKey, { capture: true })
       removeEventListener('pointerdown', onPointer, { capture: true })
@@ -1677,7 +1745,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
       setLabel('')
       pressed = hovered = false
       e.remove(view)
-      ctx.clearRect(0, 0, canvas.width, canvas.height)
+      for (const o of [canvas, page.canvas]) o.width = o.height = 0
       io.disconnect()
       ro.disconnect()
       removeEventListener('scroll', onScroll, { capture: true })
@@ -1747,6 +1815,8 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
         const x0 = s.seam.left - L
         const y0 = s.seam.top - T
         // (A morphing surface lies over the control and draws it too: nothing is cut out.)
+        // (What is cut out is drawn all the same, with no `shows` for the engine: a Badge that stands in
+        // the surface has this canvas in its own picture, and the hole is not seen there.)
         write(canvas, 'clip-path', s.parted || s.morph ? '' : `path(evenodd,"M0 0H${box.W}V${box.H}H0Z M${x0} ${y0}H${s.seam.right - L}V${s.seam.bottom - T}H${x0}Z")`)
         // (A tuned morph fades its glass in and out at the ends of the way: see GlassMorphTune.edgeFade.)
         const faded = tune?.edgeFade ? smooth(tune.landAt ?? 0, Math.max(tune.edgeFade, (tune.landAt ?? 0) + 0.01), clamp(Math.min(open.x, cross.x))) : 1
@@ -1815,6 +1885,8 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     }
     const onKey = (ev: KeyboardEvent) => {
       if (ev.key !== 'Enter' && ev.key !== ' ') return
+      // A space typed in a search field over the list is text, not a choice.
+      if (ev.key === ' ' && ev.target instanceof HTMLInputElement) return
       const item = document.activeElement?.closest(PICKS) ?? el.querySelector(`${ITEMS}[data-highlighted]`)
       if (!chosen(item) || !el.contains(item)) return
       const r = item.getBoundingClientRect()
@@ -1855,7 +1927,8 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
       e.remove(view)
       el.removeEventListener('pointerdown', onPick)
       el.removeEventListener('keydown', onKey)
-      ctx.clearRect(0, 0, canvas.width, canvas.height)
+      // (Both are made anew by the next opening: their pixels are given back now, not when the browser clears up.)
+      for (const o of [canvas, page.canvas]) o.width = o.height = 0
       mo.disconnect()
       ro.disconnect()
       io.disconnect()
@@ -1875,6 +1948,12 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     }
   }
 
+  /** What the control is made of: a change is drawn at once. */
+  const setSurface = (next: GlassSurface) => {
+    if (kind === next) return
+    kind = next
+    dirty()
+  }
   /** Its own tempo, or `undefined` for the page's. Marked on the control too, for its label's CSS. */
   const setTempo = (next: GlassTempo | undefined) => {
     tempo = next
@@ -1882,7 +1961,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     if (next) host.dataset.glassTempo = next
     else delete host.dataset.glassTempo
   }
-  return { setTrigger, setPanel, setTempo }
+  return { setTrigger, setPanel, setTempo, setSurface }
 }
 
 export type GlassPopup = ReturnType<typeof createMorph>
@@ -1977,10 +2056,11 @@ export function GlassPopupText({ children, delay = 0, className }: { children: s
 export const spellLabel = (children: ReactNode) => Children.map(children, (child) => (typeof child === 'string' && child.trim() ? <GlassPopupText>{child}</GlassPopupText> : child))
 
 /** One gooey popup: hand the result to its GlassPopupAnchor and GlassPopupSurface. `matchWidth` keeps the surface as wide as the anchor; `opening` picks the motion (see GlassPopupOpening) and `from` the way a morphing surface comes in (see GlassPopupFrom). */
-export function useGlassPopup({ matchWidth = false, opening = 'stretch', from = 'top', tempo, morph }: { matchWidth?: boolean; opening?: GlassPopupOpening; from?: GlassPopupFrom; tempo?: GlassTempo; morph?: GlassMorphTune } = {}): GlassPopup {
+export function useGlassPopup({ matchWidth = false, opening = 'stretch', from = 'top', tempo, morph, surface }: { matchWidth?: boolean; opening?: GlassPopupOpening; from?: GlassPopupFrom; tempo?: GlassTempo; morph?: GlassMorphTune; surface?: GlassSurface } = {}): GlassPopup {
   // (`morph` is read once: pass one that does not change, such as a module constant.)
   const popup = useMemo(() => createMorph(matchWidth, opening, from, morph), [matchWidth, opening, from, morph])
   // (Read on every frame: a change takes effect at once, with nothing made again.)
   popup.setTempo(tempo)
+  popup.setSurface(useGlassSurface(surface, DEFAULT_SURFACE))
   return popup
 }

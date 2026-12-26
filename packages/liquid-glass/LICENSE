@@ -22,8 +22,9 @@ SOFTWARE.
 
 ---
 
-src/glass-flex.ts is ported from https://github.com/Glass-HQ/liquid-glass, under
-the same MIT License:
+src/glass-flex.ts is ported from https://github.com/Glass-HQ/liquid-glass, and the
+frosted glass of src/glass-surface.tsx, src/glass-adapt.ts and src/engine.ts from
+https://github.com/unzoid/liquid-glass, under the same MIT License:
 
 Copyright (c) 2026 Glass HQ
 Copyright (c) 2026 unzoid

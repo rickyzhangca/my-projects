@@ -1,140 +1,165 @@
-// glass-adapt — how strong a shadow glass casts for what lies under it: deeper over text and
-// pictures, where its edge would be lost among theirs, fainter over a blank light page, where the
-// same shadow looks like dirt.
+// How a frosted or clear face answers what lies behind it, so what sits on it stays readable.
+// Ported from moerat's Liquid Glass (https://github.com/unzoid/liquid-glass, `core/adapt.ts` and
+// `measure.frag.glsl` at 918891d, MIT: the notice is in glass-surface.tsx), its numbers as they
+// stand. A reading of the page goes in; the face, a little changed, comes out:
 //
-// FORK: not upstream's. After `core/adapt.ts` and `render/shaders/measure.frag.glsl` of Glass HQ's
-// liquid-glass (https://github.com/Glass-HQ/liquid-glass, MIT, Copyright (c) 2026 Glass HQ, unzoid
-// and ktiays (UiUi)): its measures and its numbers for text and blank light. Read here from the
-// picture of the page the glass already has; pictures under the glass (an icon: soft inside, but
-// unlike the page around it) count as well, through the contrast.
+// - `frosted` over text draws its tone towards the label's opposite and casts a deeper shadow;
+//   over flat light it casts a fainter one.
+// - `clear` has no tone of its own. Over bright content it takes a dark layer (up to 35%, more over
+//   text) under light labels; over a flat light page the labels are dark and it needs none.
 
-import { clamp, lerp, smooth } from './engine'
+import type { GlassFace } from './engine'
 
-/** × the shadow over dense text, over pictures, and over a blank light page. */
-const OVER_TEXT = 2.5
-const OVER_PICTURES = 1.9
-const OVER_BLANK = 0.5
-/** The points it looks at are this far apart (CSS px): the strokes of small text differ from one to the next. */
-const STEP = 1.5
-/** The most points it looks at, in whole rows: more would tell nothing new of a large panel. */
-const POINTS = 20000
-/** Not more often than this (ms): reading a picture back makes the page wait for the GPU, and at 160 a scroll on a slow phone lost frames to it. */
-const EVERY = 400
-/** While the glass is busy, how soon it is looked at again (ms). */
-const RETRY = 160
-/** A change of the shadow smaller than this (×) is not acted on. */
-const BAND = 0.06
-/** Seconds for the shadow to settle (an exponential ease's time constant). */
-const SETTLE = 0.29
+/** What lies behind the glass, 0–1 each: its mean light, how much that varies, the bright share, and how much fine detail there is (text). */
+export type GlassLevels = { luma: number; contrast: number; bright: number; detail: number }
 
-/** Part of a picture of the page: the box (in the picture's own px), its px per CSS px, and the colour under what the picture leaves clear. */
-export type Seen = { picture: HTMLCanvasElement; x: number; y: number; width: number; height: number; scale: number; fill: string }
+/** Seconds a reading takes to settle into the glass; how long the page must call for other labels before they change; and how long that takes. */
+const SETTLE = { frosted: 0.29, clear: 0.55, hold: 0.35, fade: 0.5 }
+/** The dark layer of clear glass, what text with bright strokes adds to it, and its frost over text (a deviation, px). */
+const CLEAR = { dim: 0.35, busy: 0.25, frost: 3 }
+const SHADOW = { text: 1.5, light: 0.5 }
+/** The least a reading must change to be acted on: of any of its shares, of clear glass's layer, and of its frost. */
+const STEP = { reading: 0.03, dim: 0.06, frost: 1 }
+const GRID = 16
+/** The picture is read at most this large (px a side). */
+const READ = 384
 
-let ctx: CanvasRenderingContext2D | null | undefined
-/** How strong a shadow is cast over this (× its own), or null where it cannot be read. */
-function shadowOver({ picture, x, y, width, height, scale, fill }: Seen): number | null {
-  const w = Math.round(width / scale / STEP)
-  const h = Math.round(height / scale / STEP)
-  if (w < 2 || h < 2) return null
-  if (ctx === undefined) ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
-  if (!ctx) return null
-  const { canvas } = ctx
-  if (canvas.width < w || canvas.height < h) {
-    canvas.width = Math.max(canvas.width, w)
-    canvas.height = Math.max(canvas.height, h)
+const smooth = (from: number, to: number, x: number) => {
+  const t = Math.min(1, Math.max(0, (x - from) / (to - from)))
+  return t * t * (3 - 2 * t)
+}
+const busyOf = (levels: GlassLevels) => smooth(0.1, 0.4, levels.detail)
+
+let reader: CanvasRenderingContext2D | null | undefined
+/** Reads a box of a picture (px of that picture; `scale`: how many of them make a CSS px) over the colour that shows where it is empty. */
+export function readLevels(picture: HTMLCanvasElement, box: { x: number; y: number; w: number; h: number }, scale: number, fill: string): GlassLevels | null {
+  if (reader === undefined) reader = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
+  // Points 1.5 CSS px apart tell text from colour: the box keeps its CSS size, unless it is huge.
+  const w = Math.max(2, Math.min(READ, Math.round(box.w / scale)))
+  const h = Math.max(2, Math.min(READ, Math.round(box.h / scale)))
+  if (!reader) return null
+  if (reader.canvas.width < w || reader.canvas.height < h) {
+    reader.canvas.width = Math.max(reader.canvas.width, w)
+    reader.canvas.height = Math.max(reader.canvas.height, h)
   }
+  reader.fillStyle = fill
+  reader.fillRect(0, 0, w, h)
+  reader.drawImage(picture, box.x, box.y, box.w, box.h, 0, 0, w, h)
   let data: Uint8ClampedArray
   try {
-    ctx.fillStyle = fill
-    ctx.fillRect(0, 0, w, h)
-    // Points of the picture, not averages of it: averaged, text is an even grey.
-    ctx.imageSmoothingEnabled = false
-    ctx.drawImage(picture, x, y, width, height, 0, 0, w, h)
-    data = ctx.getImageData(0, 0, w, h).data
+    data = reader.getImageData(0, 0, w, h).data
   } catch {
-    // (A picture with something of another origin in it is not to be read.)
-    return null
+    return null // (An image from another site: the page may draw it, not read it.)
   }
-  const lumaAt = (i: number) => (0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2]) / 255
-  const skip = Math.max(1, Math.ceil((w * h) / POINTS))
-  let n = 0
+  const at = (x: number, y: number) => {
+    const i = (Math.min(h - 1, y) * w + Math.min(w - 1, x)) * 4
+    return (0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2]) / 255
+  }
   let sum = 0
   let squares = 0
-  let steps = 0
-  for (let row = 0; row < h - 1; row += skip) {
-    for (let col = 0; col < w - 1; col++) {
-      const i = (row * w + col) * 4
-      const l = lumaAt(i)
-      n++
+  let bright = 0
+  let detail = 0
+  for (let y = 0; y < GRID; y++) {
+    for (let x = 0; x < GRID; x++) {
+      // A fixed jitter in each cell keeps the grid from locking onto lines of text.
+      const a = Math.abs(Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1
+      const b = Math.abs(Math.sin(x * 39.3468 + y * 11.135) * 43758.5453) % 1
+      const px = Math.floor(((x + a) / GRID) * w)
+      const py = Math.floor(((y + b) / GRID) * h)
+      const l = at(px, py)
+      // (1.5 px on: halfway between the next two.)
+      detail += Math.abs((at(px + 1, py) + at(px + 2, py)) / 2 - l) + Math.abs((at(px, py + 1) + at(px, py + 2)) / 2 - l)
       sum += l
       squares += l * l
-      steps += Math.abs(lumaAt(i + 4) - l) + Math.abs(lumaAt(i + 4 * w) - l)
+      bright += l >= 0.6 ? 1 : 0
     }
   }
+  const n = GRID * GRID
+  // Behind frost the page is pictured coarser than it is, and strokes a few px apart have run
+  // together there by about as much.
+  const coarse = Math.min(2, Math.max(1, 1 / scale))
   const luma = sum / n
-  const contrast = Math.min(1, 2 * Math.sqrt(Math.max(0, squares / n - luma * luma)))
-  const detail = Math.min(1, (2 * steps) / n)
-  const text = smooth(0.1, 0.4, detail)
-  const pictures = smooth(0.1, 0.4, contrast)
-  const blank = smooth(0.6, 0.95, luma * (1 - text) * (1 - pictures))
-  return Math.max(lerp(1, OVER_TEXT, text), lerp(1, OVER_PICTURES, pictures)) * lerp(1, OVER_BLANK, blank)
+  return { luma, contrast: Math.min(1, 2 * Math.sqrt(Math.max(0, squares / n - luma * luma))), bright: bright / n, detail: Math.min(1, (2 * detail * coarse) / n) }
 }
 
-export type GlassCast = {
-  /** How strong the shadow is now, × its own, and what it is on its way to. */
-  readonly now: number
-  readonly goal: number
-  readonly moving: boolean
-  /** The glass has a new picture of the page, or lies elsewhere on the one it has. */
-  look: (seen: Seen) => void
-  /** One frame of the way there. Returns true while there is some left. */
-  step: (dt: number, still: boolean) => boolean
-  stop: () => void
+const clearLook = (levels: GlassLevels) => {
+  const busy = busyOf(levels)
+  // (The bright share counts twice: white text on black needs the layer too.)
+  const dim = CLEAR.dim * smooth(0.3, 0.75, Math.max(levels.luma, 2 * levels.bright)) + CLEAR.busy * busy * smooth(0.03, 0.2, levels.bright)
+  return { dim, frost: CLEAR.frost * busy }
 }
 
-/** `changed` is told when the shadow is to change. While `busy` nothing is read: it would make a frame of the motion late. */
-export function createCast(changed: () => void, busy?: () => boolean): GlassCast {
-  let now = 1
-  let goal = 1
-  let first = true
-  let at = -Infinity
-  let seen: Seen | null = null
-  let timer = 0
-  const read = () => {
-    timer = busy?.() ? window.setTimeout(read, RETRY) : 0
-    if (timer) return
-    at = performance.now()
-    const next = seen && shadowOver(seen)
-    seen = null
-    if (next === null || (!first && Math.abs(next - goal) < BAND)) return
-    goal = next
-    // (The first it hears of the page is there at once: there is nothing to fade from.)
-    if (first) now = goal
-    first = false
-    changed()
+/** Dark labels on clear glass over a flat, light page; light ones over anything else. It keeps what it has near the line between the two. */
+const toneOver = (levels: GlassLevels, was: 'light' | 'dark') =>
+  was === 'light' ? (levels.luma < 0.6 || levels.contrast > 0.32 ? 'dark' : 'light') : levels.luma > 0.7 && levels.contrast < 0.22 ? 'light' : 'dark'
+
+/** One glass's answer to its page: it is told what it reads, steps on the engine's frame, and changes a face. */
+export function createAdapting(clear: boolean, dark: boolean) {
+  let target: GlassLevels | null = null
+  let shown: GlassLevels | null = null
+  let tone: 'light' | 'dark' = dark ? 'dark' : 'light'
+  let labels = dark ? 1 : 0
+  let calling = 0
+  const matters = (next: GlassLevels) => {
+    if (!target) return true
+    if (!clear) return (Object.keys(next) as (keyof GlassLevels)[]).some((key) => Math.abs(next[key] - target![key]) > STEP.reading)
+    const [now, then] = [clearLook(target), clearLook(next)]
+    return toneOver(next, tone) !== toneOver(target, tone) || Math.abs(then.dim - now.dim) >= STEP.dim || Math.abs(then.frost - now.frost) >= STEP.frost
   }
   return {
-    get now() {
-      return now
+    /** Takes a reading; whether the glass has something to do about it. */
+    read: (levels: GlassLevels) => {
+      if (!matters(levels)) return false
+      target = levels
+      return true
     },
-    get goal() {
-      return goal
+    /** Whether it still moves. `still`: no motion, it takes what it read at once. */
+    step: (dt: number, still: boolean) => {
+      if (!target) return false
+      const first = !shown
+      let moving = false
+      if (!shown || still) shown = target
+      else if (shown !== target) {
+        const k = 1 - Math.exp(-Math.min(dt, 0.1) / (clear ? SETTLE.clear : SETTLE.frosted))
+        const next = { ...shown }
+        for (const key of Object.keys(next) as (keyof GlassLevels)[]) next[key] += (target[key] - next[key]) * k
+        moving = (Object.keys(next) as (keyof GlassLevels)[]).some((key) => Math.abs(next[key] - target![key]) > 0.004)
+        shown = moving ? next : target
+      }
+      if (clear) {
+        const wanted = toneOver(target, tone)
+        calling = wanted === tone ? 0 : calling + dt
+        // (The first reading decides at once: nothing was shown before it.)
+        if (wanted !== tone && (first || still || calling >= SETTLE.hold)) {
+          tone = wanted
+          calling = 0
+        }
+        const to = tone === 'dark' ? 1 : 0
+        labels = first || still ? to : labels < to ? Math.min(to, labels + dt / SETTLE.fade) : Math.max(to, labels - dt / SETTLE.fade)
+        moving ||= labels !== to || calling > 0
+      }
+      return moving
     },
-    get moving() {
-      return now !== goal
+    /** The labels' tone on clear glass, once it has read the page. (On frosted glass it is the glass's own.) */
+    tone: () => (clear && target ? tone : null),
+    /** `called`: the labels a strong colour of the glass calls for, whatever is behind it (`labelsOn`). */
+    apply: (face: GlassFace, called: 'light' | 'dark' | null = null) => {
+      if (!shown) return
+      const busy = busyOf(shown)
+      if (clear) {
+        const look = clearLook(shown)
+        face.frost = Math.max(face.frost ?? 0, Math.round(look.frost / 1.5) * 1.5)
+        const light = called ? (called === 'light' ? 1 : 0) : labels
+        face.dim = look.dim * light * light * (3 - 2 * light)
+        return
+      }
+      const veil = Math.round(busy * 12) / 64
+      face.lift = face.lift * (1 - veil) + ((called ? called === 'light' : dark) ? 0 : veil)
+      face.gain *= 1 - veil
+      face.curve *= 1 - veil
+      face.saturation *= 1 - veil
+      const flat = shown.luma * (1 - busy) * (1 - smooth(0.1, 0.4, shown.contrast))
+      face.shadow = { ...face.shadow, alpha: Math.min(1, face.shadow.alpha * (1 + SHADOW.text * busy) * (1 - SHADOW.light * smooth(0.6, 0.95, flat))) }
     },
-    look: (next) => {
-      seen = next
-      if (timer) return
-      const left = EVERY - (performance.now() - at)
-      if (left <= 0) read()
-      else timer = window.setTimeout(read, left)
-    },
-    step: (dt, still) => {
-      now = still ? goal : now + (goal - now) * clamp(1 - Math.exp(-dt / SETTLE))
-      if (Math.abs(goal - now) < 0.01) now = goal
-      return now !== goal
-    },
-    stop: () => clearTimeout(timer),
   }
 }

@@ -23,8 +23,8 @@
 //   <GlassButtonGroupItem reveal="Back"><ArrowLeft /></GlassButtonGroupItem>
 //
 // The glass is Button's. It is tinted white unless you colour it with a `bg-*` class of your
-// own (`className="bg-blue-600 text-white"`); `material="clear"` bends the page behind it
-// instead. The items are plain
+// own (`className="bg-blue-600 text-white"`); `material="clear"`, or a `surface`, bends the page
+// behind it instead. (FORK: upstream's is clear by default.) The items are plain
 // buttons with no glass of their own: do not put a GlassButton inside.
 // The group is a toolbar: one tab stop for all of it, the arrow keys (Home and End too) move
 // between its items, and a group nested in it is a `group` of the same toolbar. UI SDK owns
@@ -51,6 +51,7 @@ import {
 
 import type { GlassTempo } from './engine'
 import { GLASS_REVEAL, GlassLayer, GlassReveal, GlassSwap, followGlass, type GlassMaterial } from './glass-layer'
+import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
 
 export type GlassButtonGroupSize = 'sm' | 'md' | 'lg'
@@ -62,8 +63,10 @@ export type GlassButtonGroupProps = {
   orientation?: GlassButtonGroupOrientation
   /** Height of a horizontal group: 32, 40 or 48 px. Its items follow. */
   size?: GlassButtonGroupSize
-  /** Glass look. Default `tinted`: white, or the colour of your own `bg-*` class. `clear` bends the page behind it. */
+  /** Glass look. Default `tinted`: white, or the colour of your own `bg-*` class. `clear`, the default with a `surface` that is not `liquid`, bends the page behind it. */
   material?: GlassMaterial
+  /** Which glass (clear): `hybrid`, the kit's own `liquid` or the milky `frosted` (see glass-surface.tsx). Default: the nearest GlassSurfaceProvider's, else `liquid`. */
+  surface?: GlassSurface
   /** Clear glass: how much tint covers the backdrop (0–1). */
   tint?: number
   /** Stops every item from being used. They stay reachable with the arrow keys, so the group keeps its tab stop. */
@@ -159,7 +162,8 @@ export function GlassButtonGroup({
   children,
   orientation = 'horizontal',
   size = 'md',
-  material = 'tinted',
+  material: ownMaterial,
+  surface,
   tint,
   disabled,
   loop,
@@ -168,8 +172,13 @@ export function GlassButtonGroup({
   ...rest
 }: GlassButtonGroupProps) {
   const vertical = orientation === 'vertical'
+  const coloured = /(^|\s)!?bg-/.test(className)
+  // (FORK: `tinted`, white with no colour of its own; upstream's is `clear` then. A `surface` asks for clear glass.)
+  const material = ownMaterial ?? (surface && surface !== 'liquid' && !coloured ? 'clear' : 'tinted')
   // Under a GlassDropdownMenu the group is the menu's anchor: the list swells out of its body.
   const popup = useContext(GlassPopupContext)
+  // (A tint of yours is that of `liquid`. Under a menu the menu says which glass.)
+  const glass = useGlassSurface(surface, tint === undefined && !className.includes('--glass-tint') ? DEFAULT_SURFACE : 'liquid')
   // A group of groups is only a row (or a stack) with space between them: each inner group
   // is its own body of glass, so some actions sit together and some apart.
   if (Children.toArray(children).some((child) => isValidElement(child) && child.type === GlassButtonGroup)) {
@@ -179,7 +188,7 @@ export function GlassButtonGroup({
       </Frame>
     )
   }
-  const white = material === 'tinted' && !/(^|\s)!?bg-/.test(className) ? WHITE : ''
+  const white = material === 'tinted' && !coloured ? WHITE : ''
   // Any `rounded-*` class of your own replaces the group's corners.
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : vertical ? bodies[size].stacked : 'rounded-full'
   return (
@@ -194,7 +203,7 @@ export function GlassButtonGroup({
       {...rest}
     >
       {/* The glass layer must be the host's first child. */}
-      {popup ? <GlassPopupAnchor popup={popup} /> : <GlassLayer material={material} tint={tint} optics={vertical ? STACKED : undefined} />}
+      {popup ? <GlassPopupAnchor popup={popup} /> : <GlassLayer material={material} surface={glass} tint={tint} optics={vertical ? STACKED : undefined} />}
       <GroupContext.Provider value={{ size, vertical }}>{children}</GroupContext.Provider>
     </Frame>
   )
