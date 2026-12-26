@@ -31,4 +31,4 @@ Betas and icon layers are optional: an archive without them shows neither. So is
 
 ## On slow phones
 
-A blur the size of the screen and WebGL glass, both redrawn as the drawer grows, stalled weak GPUs. So the drawer that fills a phone is plain white, all glass on the page is held still while the drawer moves (`use-drawer-motion.ts`), and inside an Android app's own browser (WebView, `src/lib/web-view.ts`) the glass is plain CSS from the start. It is decided once, by the browser, never by measuring frames.
+A blur the size of the screen and WebGL glass, both redrawn as the drawer grows, stalled weak GPUs. So the drawer that fills a phone is plain white, its content is drawn once and only its edge moves (an `overflow: hidden` box with plain round corners; `clip-path` or `corner-shape` would paint a mask on every frame), all glass on the page is held still while the drawer moves (`use-drawer-motion.ts`), and inside an Android app's own browser (WebView, `src/lib/web-view.ts`) the glass is plain CSS from the start. It is decided once, by the browser, never by measuring frames.

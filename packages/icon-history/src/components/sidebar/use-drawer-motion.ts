@@ -47,30 +47,52 @@ const holdGlass = (held: boolean) => {
   }
 };
 
+/** Takes the shape of a moving drawer off it: as large as its classes say, and nothing cut. */
+const unshape = (...els: HTMLElement[]) => {
+  for (const { firstElementChild, style } of els) {
+    for (const name of [
+      "translate",
+      "width",
+      "height",
+      "border-radius",
+      "corner-shape",
+      "clip-path",
+    ])
+      style.removeProperty(name);
+    if (firstElementChild instanceof HTMLElement)
+      firstElementChild.style.translate = "";
+  }
+};
+
 const settled = (s: Spring, to: number) =>
   Math.abs(s.x - to) < 0.0008 && Math.abs(s.v) < 0.02;
 
 export function useDrawerMotion(narrow: boolean, open: boolean) {
   const panel = useRef<HTMLElement>(null);
+  const column = useRef<HTMLDivElement>(null);
   const plate = useRef<HTMLDivElement>(null);
   const scrim = useRef<HTMLDivElement>(null);
+  const filled = useRef(false);
   const across = useRef<Spring>({ x: 0, v: 0 });
   const down = useRef<Spring>({ x: 0, v: 0 });
 
   useLayoutEffect(() => {
     const box = panel.current;
+    const inner = column.current;
     const glass = plate.current;
     const shade = scrim.current;
     // Beside the page (a wide screen) it is an ordinary column.
-    if (!narrow || !box || !glass || !shade) return;
+    if (!narrow || !box || !inner || !glass || !shade) return;
     const to = open ? 1 : 0;
     const springs = open ? OPEN : CLOSE;
     const [w, h] = [across.current, down.current];
 
     const draw = () => {
-      const { offsetWidth: W, offsetHeight: H } = box;
+      const { offsetWidth: W, offsetHeight: H } = inner;
       const inset = box.offsetLeft;
       const fills = inset === 0;
+      if (fills !== filled.current) unshape(box, glass); // the window was resized meanwhile
+      filled.current = fills;
       const at = (BUTTON.at - inset) * (1 - clamp(w.x));
       const top = (BUTTON.at - inset) * (1 - clamp(h.x));
       const reach = fills ? clamp(w.x) : w.x; // no room to go past its place
@@ -82,6 +104,23 @@ export function useDrawerMotion(narrow: boolean, open: boolean) {
       const hidden = to === 0 && out <= 0;
       for (const el of [box, glass, shade])
         el.style.visibility = hidden ? "hidden" : "visible";
+      glass.style.opacity = `${smooth(0, 0.12, w.x)}`;
+      inner.style.opacity = `${smooth(0.35, 0.85, out)}`;
+      shade.style.opacity = `${clamp(out)}`;
+      // Filling the screen, the two are windows that grow over what stays still in them, which is so
+      // drawn only once. Drawn or masked anew on every frame (as by `clip-path`), a screen of it
+      // came late on a slow phone, its lower half last: that flickered.
+      if (fills) {
+        for (const el of [box, glass]) {
+          el.style.translate = `${at}px ${top}px`;
+          el.style.width = `${width}px`;
+          el.style.height = `${height}px`;
+          el.style.borderRadius = `${r}px`;
+          const still = el.firstElementChild as HTMLElement;
+          still.style.translate = `${-at}px ${-top}px`;
+        }
+        return;
+      }
       glass.style.translate = `${at}px ${top}px`;
       glass.style.width = `${width}px`;
       glass.style.height = `${height}px`;
@@ -94,24 +133,15 @@ export function useDrawerMotion(narrow: boolean, open: boolean) {
       glass.style.borderRadius = `${radius}px`;
       if (SMOOTH.curve > 1)
         glass.style.setProperty("corner-shape", `superellipse(${curve})`);
-      // Filling the screen it has no edge to draw.
-      glass.style.boxShadow = fills && h.x >= 1 ? "none" : "";
-      glass.style.opacity = `${smooth(0, 0.12, w.x)}`;
       box.style.clipPath = `inset(${top}px ${W - at - width}px ${H - top - height}px ${at}px round ${r}px)`;
-      box.style.opacity = `${smooth(0.35, 0.85, out)}`;
-      shade.style.opacity = `${clamp(out)}`;
     };
     const rest = () => {
       Object.assign(w, { x: to, v: 0 });
       Object.assign(h, { x: to, v: 0 });
       draw();
-      // Its height follows the window again, and the fields' glass may swell past its edge.
-      if (!open) return;
-      glass.style.width = "";
-      glass.style.height = "";
-      glass.style.borderRadius = "";
-      glass.style.removeProperty("corner-shape");
-      box.style.clipPath = "";
+      // Its size follows the window again, and the fields' glass may swell past its edge. (Shut, it
+      // stays cut: glass in view is drawn, hidden or not, and would show the page behind it.)
+      if (open) unshape(box, glass);
     };
 
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -149,8 +179,10 @@ export function useDrawerMotion(narrow: boolean, open: boolean) {
   useLayoutEffect(() => {
     const box = panel.current;
     if (narrow || !box) return;
-    Object.assign(box.style, { visibility: "", clipPath: "", opacity: "" });
+    unshape(box);
+    box.style.visibility = "";
+    if (column.current) column.current.style.opacity = "";
   }, [narrow]);
 
-  return { panel, plate, scrim };
+  return { column, panel, plate, scrim };
 }
