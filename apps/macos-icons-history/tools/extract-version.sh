@@ -10,9 +10,10 @@
 #             manifest.jsonl that extract-icons wrote elsewhere)
 #
 # IconServices draws Icon Composer icons (macOS 26 on) in the running system's own style: macOS 27
-# lights macOS 26's glass from above instead of at 45 degrees. So run extract-icons on the major
-# version the icons belong to (a virtual machine will do, a fresh one per build: LaunchServices
-# badges apps it remembers from deleted folders) with --macos 26, and pass its output as <render>.
+# lights macOS 26's glass from above instead of at 45 degrees. On macOS 27, extract-icons asks it
+# for macOS 26's glass; the result was checked against icons drawn by macOS 26 itself in a virtual
+# machine (which is what <render> is for). "26-on-27" is macOS 26's icons in 27's glass, only for
+# the site to compare 27's betas with.
 #
 # Streams the installer's payload (pbz*-compressed Apple Archive chunks inside the update zip
 # inside SharedSupport.dmg) and unpacks only each app's Info.plist, .icns and Assets.car, so the
@@ -30,6 +31,7 @@ PROJECT=${HERE:h}
 # the exporter never needs the installer again.
 WORK=$PROJECT/skeletons/$KEY
 OUT=$PROJECT/icons/$KEY
+GLASS=${KEY##*-on-} GLASS=${GLASS%%[.-]*}   # the major version whose glass the icons are drawn in
 
 if [[ $INSTALLER == --from-skeleton ]]; then
   [[ -d $WORK/root && -f $WORK/all-paths.txt.gz ]] || { echo "no skeleton at $WORK" >&2; exit 1; }
@@ -133,7 +135,7 @@ rm -rf "$EXPORT/icons"
 # One release is drawn at a time, however many are being extracted: LaunchServices knows them all.
 if [[ -n $RENDER ]]; then
   cp -Rc "$RENDER/icons" "$RENDER/manifest.jsonl" "$EXPORT/"
-elif ! lockf -k "$PROJECT/work/drawing.lock" "$HERE/extract-icons" "$EXPORT/root" "$EXPORT/icons" --macos "${KEY%%[.-]*}" > "$EXPORT/manifest.jsonl" 2> "$EXPORT/extract.err"; then
+elif ! lockf -k "$PROJECT/work/drawing.lock" "$HERE/extract-icons" "$EXPORT/root" "$EXPORT/icons" --macos "$GLASS" > "$EXPORT/manifest.jsonl" 2> "$EXPORT/extract.err"; then
   echo "macOS $KEY: extract-icons failed; icons/$KEY left unchanged, details in $EXPORT/extract.err" >&2
   exit 1
 fi

@@ -1,6 +1,6 @@
 #!/bin/zsh
-# Extract a macOS build's app icons from its restore image without downloading it (macOS 27, tried
-# on 27.0.1 to 27.3.1): `ipsw` reads just the icon files out of the system's disk image by HTTP
+# Extract a macOS build's app icons from its restore image without downloading it (tried on 26.0
+# to 27.3.1): `ipsw` reads just the icon files out of the system's disk image by HTTP
 # range, about 2.7 GB of 26. The app cryptex (Safari) is small and fetched whole, and the system's
 # own file list, which comes beside its image, is what audit.py checks the result against.
 #
@@ -46,7 +46,7 @@ cp -Rc "$SYSTEM[1]" "$WORK/root"
 ipsw img4 im4p extract -o "$DL/list.aar" "$LIST[1]" > /dev/null 2>&1
 mkdir -p "$DL/mtree" && aa extract -i "$DL/list.aar" -d "$DL/mtree"
 python3 -I "$HERE/mtree-paths.py" "$DL/mtree/mtree.txt" "$WORK/lists/system.gz" "$WORK/root" "$REGEX" \
-  "$PROJECT/skeletons/27/root"
+  "$PROJECT/skeletons/${KEY%%[.-]*}/root"
 
 mkdir -p "$DL/mnt"
 hdiutil attach -nobrowse -readonly -mountpoint "$DL/mnt" "$CRYPTEX[1]" >/dev/null 2>&1

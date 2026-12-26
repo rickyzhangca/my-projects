@@ -6,7 +6,9 @@
 # usage: add-recovery.sh <versionKey> <installer-pkg-url> [<BaseSystem.dmg-url or one built under work/>
 #                                                                or ipsw-url>]
 #   installer-pkg-url  Apple's InstallAssistant.pkg (11+; its SharedSupport.dmg holds recoveryOS)
-#                      or InstallAssistantAuto.pkg (10.13–10.15, with BaseSystem.dmg on its own)
+#                      or InstallAssistantAuto.pkg (10.13–10.15, with BaseSystem.dmg on its own);
+#                      "-" where Apple no longer serves it, with an ipsw-url: recoveryOS alone, and
+#                      the Install app is left as it is
 #   ipsw-url           the build's restore image: its BaseSystem is 1.3 GB on its own (27), where
 #                      the package's SharedSupport.dmg is 18
 #
@@ -19,7 +21,7 @@ HERE=${0:A:h}
 PROJECT=${HERE:h}
 WORK=$PROJECT/skeletons/$KEY
 [[ -d $WORK/root ]] || { echo "no skeleton for $KEY" >&2; exit 1; }
-[[ $PKG_URL == https://swcdn.apple.com/* ]] || { echo "not an Apple URL: $PKG_URL" >&2; exit 1; }
+[[ $PKG_URL == https://swcdn.apple.com/* || ( $PKG_URL == - && $BS_URL == *.ipsw ) ]] || { echo "not an Apple URL: $PKG_URL" >&2; exit 1; }
 TMP=$PROJECT/work/recovery-$KEY
 rm -rf "$TMP" && mkdir -p "$TMP/mnt-ss" "$TMP/mnt-bs" "$TMP/app"
 cleanup() {
@@ -33,6 +35,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
+if [[ $PKG_URL != - ]]; then
 # The package's head (header, table of contents, signature): its Apple signature covers the table
 # of contents, which holds the SHA-1 of every member, so each member fetched on its own by HTTP
 # range is checked against that.
@@ -69,6 +72,7 @@ unpack "$TMP/Payload" | (cd "$TMP/app" && bsdtar -xf - --include '*.app/Contents
   --include '*.app/Contents/Resources/*.icns' --include '*.app/Contents/Resources/Assets.car' 2>/dev/null || true)
 find "$TMP/app" -name '*.app' -maxdepth 4 | sed 's|^|  payload: |' 
 python3 -I "$HERE/recovery-apps.py" installer "$TMP/app" "$WORK/root" "$WORK/all-paths.txt.gz"
+fi
 
 # 2. recoveryOS: BaseSystem.dmg on its own (10.13–10.15) or inside SharedSupport.dmg's update zip
 #    (11: AssetData/Restore; 12+: a patch in AssetData/payloadv2/basesystem_patches).

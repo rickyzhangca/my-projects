@@ -20,6 +20,7 @@
 
 static NSString *gRoot;
 static int gMajor;  // the release the root holds (11, 12, ...), 0 when not given
+static BOOL gOldGlass;  // have macOS 27 or later draw in macOS 26's glass (see renderISIcon)
 static int gFailed;  // apps whose icon could not be had faithfully (the exit status says so)
 
 static BOOL writePNG(CGImageRef img, NSString *path) {
@@ -206,6 +207,8 @@ static CGImageRef renderWorkspaceIcon(NSString *app, int px) {
   NSImage *icon = [[NSWorkspace sharedWorkspace] iconForFile:app];
   NSBitmapImageRep *rep = [[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL pixelsWide:px pixelsHigh:px
       bitsPerSample:8 samplesPerPixel:4 hasAlpha:YES isPlanar:NO colorSpaceName:NSCalibratedRGBColorSpace bytesPerRow:0 bitsPerPixel:0];
+  // Drawn in sRGB: by way of calibrated RGB, which is narrower, Music's red came out orange.
+  rep = [rep bitmapImageRepByRetaggingWithColorSpace:NSColorSpace.sRGBColorSpace];
   rep.size = NSMakeSize(px, px);
   [NSGraphicsContext saveGraphicsState];
   NSGraphicsContext.currentContext = [NSGraphicsContext graphicsContextWithBitmapImageRep:rep];
@@ -215,6 +218,23 @@ static CGImageRef renderWorkspaceIcon(NSString *app, int px) {
   return CGImageRetain(rep.CGImage);
 }
 
+// The image at another size, its values as they are: read as sRGB and drawn in it, nothing is converted.
+static CGImageRef scaled(CGImageRef img, int px) {
+  CGColorSpaceRef cs = CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
+  CGImageRef same = CGImageCreateCopyWithColorSpace(img, cs);
+  CGContextRef c = CGBitmapContextCreate(NULL, px, px, 8, 0, cs, (CGBitmapInfo)kCGImageAlphaPremultipliedLast);
+  CGColorSpaceRelease(cs);
+  CGImageRef out = NULL;
+  if (same && c) {
+    CGContextSetInterpolationQuality(c, kCGInterpolationHigh);
+    CGContextDrawImage(c, CGRectMake(0, 0, px, px), same);
+    out = CGBitmapContextCreateImage(c);
+  }
+  if (same) CGImageRelease(same);
+  if (c) CGContextRelease(c);
+  return out;
+}
+
 // Mean absolute RGBA difference (0-255) of two images drawn at 64x64, over the central half
 // (16..48 on both axes), where LaunchServices puts its "can't open" badge.
 // ---- Appearance variants -------------------------------------------------------------------
@@ -222,6 +242,7 @@ static CGImageRef renderWorkspaceIcon(NSString *app, int px) {
 // every style macOS offers. ISImageDescriptor's appearance is 0 light / 1 dark, and its
 // appearanceVariant (found by experiment, names are ours): 0 default, 1 an alternative dark look,
 // 2 tinted (uses the tint colour), 3 clear, 4 a subtly different default. Values above 4 repeat 1.
+// From macOS 27 on its designGeneration picks the glass: 1 is macOS 26's, lit at 45 degrees, 2 is 27's.
 typedef struct { const char *name; long appearance, variant; BOOL tinted; } Variant;
 static const Variant kVariants[] = {
   {"dark", 1, 0, NO},          {"clear-light", 0, 3, NO},  {"clear-dark", 1, 3, NO},
@@ -239,6 +260,8 @@ static CGImageRef renderISIcon(NSString *app, long appearance, long variant, BOO
   if (!icon || !d) return NULL;
   ((void (*)(id, SEL, long))objc_msgSend)(d, NSSelectorFromString(@"setAppearance:"), appearance);
   ((void (*)(id, SEL, long))objc_msgSend)(d, NSSelectorFromString(@"setAppearanceVariant:"), variant);
+  if (gOldGlass && [d respondsToSelector:NSSelectorFromString(@"setDesignGeneration:")])
+    ((void (*)(id, SEL, long))objc_msgSend)(d, NSSelectorFromString(@"setDesignGeneration:"), 1);
   [d setValue:@YES forKey:@"ignoreCache"];
   if (tinted) {  // macOS's default accent blue (#007AFF)
     id c = ((id (*)(id, SEL, double, double, double, double))objc_msgSend)([NSClassFromString(@"IFColor") alloc],
@@ -587,6 +610,13 @@ static void processApp(NSString *app, NSString *outDir) {
       gFailed++;
     }
     else {
+      // All above is in the running system's own glass, as NSWorkspace draws. A newer one than the
+      // icon's own is only right for the check: from here on, it draws in macOS 26's.
+      gOldGlass = gMajor == 26 && NSProcessInfo.processInfo.operatingSystemVersion.majorVersion > 26;
+      CGImageRef old = gOldGlass ? renderISIcon(app, 0, 0, NO, px) : NULL;
+      CGImageRef big = old ? scaled(old, px) : NULL;  // it comes at 1024 px, which NSWorkspace scales up too
+      if (old) CGImageRelease(old);
+      if (big) { CGImageRelease(img); img = big; }
       NSMutableArray *kept = [NSMutableArray arrayWithObject:(__bridge id)img];
       for (size_t i = 0; i < sizeof kVariants / sizeof *kVariants; i++) {
         CGImageRef v = renderISIcon(app, kVariants[i].appearance, kVariants[i].variant, kVariants[i].tinted, px);
@@ -596,6 +626,8 @@ static void processApp(NSString *app, NSString *outDir) {
         if (!dup) { [kept addObject:(__bridge id)v]; variantImgs[@(kVariants[i].name)] = (__bridge id)v; }
         CGImageRelease(v);
       }
+      if (gOldGlass && !big) { fprintf(stderr, "extract-icons: %s: not drawn in macOS 26's glass\n", rel.UTF8String); gFailed++; }
+      gOldGlass = NO;
     }
     if (isLight) CGImageRelease(isLight);
     // For reference, how far the render is from the catalog's own flattened fallback bitmap.
