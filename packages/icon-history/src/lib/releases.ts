@@ -141,7 +141,8 @@ export const shownAt = (a: Shipped, versions: Release[], key: string) => {
  * What an app's icon did in the release (or beta) at `i`, against the one before it
  * (releaseBefore): "new", not in it (first shipped, or back after a gap); "updated", unlike its icon
  * there; or nothing. The very first has nothing before it to differ from. A release's first beta that
- * still had an older design, which a later update to that release replaced, changed nothing.
+ * still had an older design, which a later update to that release replaced, changed nothing; nor did
+ * an update, or its beta, whose icon differs in its other styles alone.
  */
 export type Change = "new" | "updated" | undefined;
 export const changeIn = (
@@ -158,6 +159,9 @@ export const changeIn = (
     ...versions.slice(versions.indexOf(before), i).filter((v) => v.apart),
   ].find((v) => a.icons[v.key]);
   if (!had) return "new";
+  const { of = "", updates } = versions[i];
+  const looks = [icon, a.icons[of]].some((o) => o && !o.shipped);
+  if (updates !== undefined && !looks) return undefined;
   const same = (v: Release) => a.icons[v.key]?.design === icon.design;
   const kept =
     versions[i].of !== undefined &&
