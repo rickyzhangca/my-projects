@@ -52,7 +52,9 @@ if (
   process.exit(1);
 }
 
-const releases = `${releaseTitle(versions[0])} (${versions[0].year}) to ${releaseTitle(versions.at(-1))} (${versions.at(-1).year})`;
+// To the last release out, not the beta of the next.
+const newest = versions.findLast((v) => v.of === undefined);
+const releases = `${releaseTitle(versions[0])} (${versions[0].year}) to ${releaseTitle(newest)} (${newest.year})`;
 const sitemap = [];
 
 const sorted = [...apps].sort((a, b) => a.name.localeCompare(b.name));

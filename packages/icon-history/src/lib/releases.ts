@@ -71,12 +71,12 @@ export const showsIn = (a: Shipped, versions: Release[], i: number) => {
   return !same(v.of) && !versions.slice(0, i).some((b) => same(b.key));
 };
 /**
- * Whether the release at `i` is a beta whose icon no release ever had: neither the one it led to,
- * nor one before or since, by its design or its default picture (News in iOS 18.2 beta 1 went back to
- * 18's, but for the tinted one). What the page of such icons (BETA_ONLY) collects.
+ * Whether the release at `i` is a beta whose icon no release ever had: neither the one it led to (which
+ * has come out), nor one before or since, by design or default picture (News in iOS 18.2 beta 1 went
+ * back to 18's, but for the tinted one). What the page of such icons (BETA_ONLY) collects.
  */
 export const isBetaOnly = (a: Shipped, versions: Release[], i: number) =>
-  versions[i].of !== undefined &&
+  versions.some((v) => v.key === versions[i].of) &&
   !a.icons[versions[i].key]?.began &&
   showsIn(a, versions, i) &&
   !versions.some((v) => {

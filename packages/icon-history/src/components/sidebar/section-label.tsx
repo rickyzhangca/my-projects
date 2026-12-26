@@ -14,7 +14,7 @@ export function SectionLabel({
   open: boolean;
   versions: Version[];
 }) {
-  const latest = versions.at(-1)!;
+  const latest = versions.findLast((v) => v.of === undefined)!;
   return (
     <>
       <IconChevronDown
