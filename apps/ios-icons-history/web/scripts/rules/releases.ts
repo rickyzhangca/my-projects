@@ -26,8 +26,8 @@ interface Release {
   year: number;
 }
 
-/** The updates to iOS 26 that came out the year after it, and their betas; 26.3's first was still in 2025. */
-const YEAR_LATER = /^26\.(?:3(?!-beta1$)|[4-7])/u;
+/** The updates to iOS 18 and 26 that came out the year after, and their betas; both 18.3's and 26.3's first was still in the same one. */
+const YEAR_LATER = /^(?:18|26)\.(?:3(?!-beta1$)|[4-7])/u;
 
 /** One a year since 2007; the number jumped from 18 to 26, the year after its release. */
 const yearOf = (key: string) => {
