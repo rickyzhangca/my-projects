@@ -160,14 +160,9 @@ export const renderScenePasses = ({
     const blur = frost.targets;
     const { downsample, horizontal, vertical } = frost.pipelines;
     drawPass(blur.halfView, downsample, blur.down1BindGroup, clip.down1);
-    drawPass(blur.quarterViewA, downsample, blur.down2BindGroup, clip.down2);
-    drawPass(
-      blur.quarterViewB,
-      horizontal,
-      blur.blurHBindGroup,
-      clip.horizontal
-    );
-    drawPass(blur.quarterViewA, vertical, blur.blurVBindGroup, clip.vertical);
+    drawPass(blur.softViewA, downsample, blur.down2BindGroup, clip.down2);
+    drawPass(blur.softViewB, horizontal, blur.blurHBindGroup, clip.horizontal);
+    drawPass(blur.softViewA, vertical, blur.blurVBindGroup, clip.vertical);
     composite = blur.compositeBindGroup;
   }
   const pass = encoder.beginRenderPass({

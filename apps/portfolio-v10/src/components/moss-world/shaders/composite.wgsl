@@ -18,114 +18,104 @@ fn vs_main(@builtin(vertex_index) i: u32) -> VOut {
   return o;
 }
 
-fn sampleChromatic(tex: texture_2d<f32>, uv: vec2f, disp: vec2f) -> vec3f {
-  let uvR = clamp(uv + disp, vec2f(0.001), vec2f(0.999));
-  let uvG = clamp(uv, vec2f(0.001), vec2f(0.999));
-  let uvB = clamp(uv - disp, vec2f(0.001), vec2f(0.999));
-  let r = textureSampleLevel(tex, linSamp, uvR, 0.0).r;
-  let g = textureSampleLevel(tex, linSamp, uvG, 0.0).g;
-  let b = textureSampleLevel(tex, linSamp, uvB, 0.0).b;
-  return vec3f(r, g, b);
+// The site's glass (`src/styles/glass-tokens.css`) drawn here: its shadows and its
+// rim, by day and by night. Change them there and here together.
+
+// A CSS box-shadow's cover at `d` px outside its shape: `blur` is CSS's radius.
+fn cssShadow(d: f32, blur: f32) -> f32 {
+  return 1.0 - smoothstep(-blur, blur, d);
 }
 
-// How much of the frost blur the glass lenses mix in at their middle.
-const LENS_BLUR: f32 = 0.75;
+// `--glass-rim`, premultiplied, `t` of the way along its 135deg line: bright at
+// the lit corner and its echo.
+fn glassRim(t: f32, night: f32) -> vec4f {
+  let a = mix(vec2f(1.0, 0.96), vec2f(1.0, 0.48), night);
+  let b = mix(vec2f(1.0, 0.32), vec2f(1.0, 0.12), night);
+  let c = mix(vec2f(0.0, 0.09), vec2f(1.0, 0.04), night);
+  let e = mix(vec2f(1.0, 0.28), vec2f(1.0, 0.10), night);
+  let f = mix(vec2f(1.0, 0.86), vec2f(1.0, 0.34), night);
+  // (white, alpha) stops: the white is premultiplied before it is mixed.
+  var rim = vec2f(a.x * a.y, a.y);
+  rim = mix(rim, vec2f(b.x * b.y, b.y), clamp(t / 0.30, 0.0, 1.0));
+  rim = mix(rim, vec2f(c.x * c.y, c.y), clamp((t - 0.30) / 0.22, 0.0, 1.0));
+  rim = mix(rim, vec2f(e.x * e.y, e.y), clamp((t - 0.52) / 0.22, 0.0, 1.0));
+  rim = mix(rim, vec2f(f.x * f.y, f.y), clamp((t - 0.74) / 0.26, 0.0, 1.0));
+  return vec4f(vec3f(rim.x), rim.y);
+}
 
 fn applyGlassLens(
   baseColor: vec3f,
   fragCss: vec2f,
-  uv: vec2f,
   viewportCss: vec2f,
+  dpr: f32,
   rect: vec4f,
-  style: vec4f,
-  isClearButton: bool
+  style: vec4f
 ) -> vec3f {
   if (style.w < 0.5 || rect.z <= 1.0 || rect.w <= 1.0) {
     return baseColor;
   }
 
   let halfSize = rect.zw * 0.5;
-  let center = rect.xy + halfSize;
-  let p = fragCss - center;
+  let p = fragCss - rect.xy - halfSize;
   let radius = min(style.x, min(halfSize.x, halfSize.y));
   let d = sdRoundBox(p, halfSize, radius);
-
-  if (d > 64.0) {
+  if (d > 32.0) {
     return baseColor;
   }
 
+  let night = frame.theme.x;
+  let halfPx = 0.5 / dpr;
+
+  // `--glass-shadow`, outside the glass: the soft drop, the contact and a hairline.
+  let drop = mix(vec3f(4.0, 14.0, 0.10), vec3f(6.0, 18.0, 0.45), night);
+  let contact = mix(vec3f(1.0, 3.0, 0.06), vec3f(2.0, 5.0, 0.30), night);
+  let dropD = sdRoundBox(p - vec2f(0.0, drop.x), halfSize - 2.0, max(radius - 2.0, 1.0));
+  let contactD = sdRoundBox(p - vec2f(0.0, contact.x), halfSize, radius);
+  let hairline = 1.0 - smoothstep(0.5 - halfPx, 0.5 + halfPx, d);
   var color = baseColor;
-
-  // Airy, clean daylight drop shadow (no muddy black halo around the glass!).
-  let dShadow = sdRoundBox(p - vec2f(0.0, 10.0), max(halfSize - vec2f(2.0), vec2f(1.0)), max(radius - 2.0, 1.0));
-  let outerMask = smoothstep(-1.0, 1.5, d);
-  let softShadow = 0.13 * exp(-max(dShadow, 0.0) / 22.0) * outerMask;
-  let contactShadow = 0.07 * exp(-max(d, 0.0) / 4.0) * smoothstep(-0.5, 1.0, d);
-  color *= 1.0 - clamp(softShadow + contactShadow, 0.0, 0.20);
-
-  if (d > 1.2) {
+  color *= 1.0 - drop.z * cssShadow(dropD, drop.y);
+  color *= 1.0 - contact.z * cssShadow(contactD, contact.y);
+  color *= 1.0 - mix(0.08, 0.42, night) * hairline;
+  if (d > halfPx) {
     return color;
   }
 
+  // A quarter-circle bevel: flat in the middle, bending inward at the edge. What
+  // it bends is wholly soft: any of the sharp glyphs left in was drawn out by
+  // the bend into rays around the disc.
   let inset = max(0.0, -d);
-  let bevelWidth = max(style.y, 2.0);
-  let refractStrength = style.z;
-  let grad = sdRoundBoxNormal(p, halfSize, radius, 0.75);
-
-  // True Glisse / Liquid Glass quarter-circle meniscus optics (matching liquid-glass/engine.ts):
-  // flat distortion-free interior (x = 1 -> pull = 0), smooth convex refraction right at the bezel!
-  let x = clamp(inset / bevelWidth, 0.0, 1.0);
+  let x = clamp(inset / max(style.y, 2.0), 0.0, 1.0);
   let meniscus = 1.0 - sqrt(max((2.0 - x) * x, 0.0));
-  let bevelPull = -grad * (meniscus * refractStrength);
-  let refractedUv = clamp(uv + bevelPull / viewportCss, vec2f(0.001), vec2f(0.999));
-
-  // Crisp optical RGB chromatic dispersion strictly along the curved bezel meniscus.
-  let disp = -grad * (meniscus * refractStrength * 0.14) / viewportCss;
-  let sharpRgb = sampleChromatic(sceneTex, refractedUv, disp);
-
-  // Both lenses (the dock and Close) soften what they bend: most of the
-  // frost blur in the middle, less toward the refracting rim (small Close is
-  // nearly all rim, so the rim keeps some too). Until the frost targets
-  // exist, frostedTex is the sharp scene.
-  let clearEdge = clamp(pow(meniscus, 0.85), 0.0, 1.0);
-  let frostedRgb = sampleChromatic(frostedTex, refractedUv, disp * 0.35);
-  var glassCol = mix(sharpRgb, frostedRgb, LENS_BLUR * (1.0 - 0.3 * clearEdge));
-
-  // Subtle daylight vibrancy lift (clean, luminous glass never looks grey or muddy).
+  let grad = sdRoundBoxNormal(p, halfSize, radius, 0.75);
+  let bent = (fragCss - grad * meniscus * style.z) / viewportCss;
+  var glassCol = textureSampleLevel(frostedTex, linSamp, clamp(bent, vec2f(0.001), vec2f(0.999)), 0.0).rgb;
   let luma = dot(glassCol, vec3f(0.2126, 0.7152, 0.0722));
   glassCol = clamp(vec3f(luma) + (glassCol - vec3f(luma)) * 1.18, vec3f(0.0), vec3f(1.0));
 
-  // Hover / press luminosity boost encoded cleanly in style.w (> 1.0 = interactive glow, like About GlassButton!).
+  // The fill: thinner than the site's, so the clouds are still seen through it.
   let hoverGlow = clamp(style.w - 1.0, 0.0, 1.0);
+  let down = clamp(p.y / halfSize.y * 0.5 + 0.5, 0.0, 1.0);
+  let veil = mix(mix(0.42, 0.30, night), mix(0.32, 0.20, night), down) + hoverGlow * 0.16;
+  let fill = mix(vec3f(0.985, 0.992, 1.0), vec3f(0.025, 0.04, 0.075), night);
+  glassCol = mix(glassCol, fill, veil * (1.0 - 0.4 * meniscus));
 
-  // Clean luminous white crystal veil (thins out at the curved meniscus rim so refracted sky shines through).
-  let verticalFrac = clamp(p.y / max(halfSize.y, 1.0) * 0.5 + 0.5, 0.0, 1.0);
-  let baseVeil = select(mix(0.24, 0.16, verticalFrac), mix(0.30, 0.20, verticalFrac) + hoverGlow * 0.16, isClearButton);
-  let veilAlpha = baseVeil * (1.0 - 0.62 * meniscus);
-  let whiteCrystal = mix(vec3f(0.985, 0.992, 1.0), vec3f(0.025, 0.04, 0.075), frame.theme.x);
-  glassCol = mix(glassCol, whiteCrystal, clamp(veilAlpha, 0.0, 0.78));
+  // `--glass-shadow`, inside: a light under the top edge, a shade over the bottom one.
+  let top = smoothstep(-1.0, 1.0, sdRoundBox(p - vec2f(0.0, 1.0), halfSize, radius));
+  let bottom = smoothstep(-2.0, 2.0, sdRoundBox(p + vec2f(0.0, 1.0), halfSize, radius));
+  glassCol *= 1.0 - mix(0.06, 0.35, night) * bottom;
+  glassCol = mix(glassCol, vec3f(1.0), mix(0.85, 0.22, night) * top);
 
-  // Crisp directional Fresnel specular rim + upper glass sheen (pure white & cool alpine highlight, ZERO black outline!).
-  let lightDir = normalize(vec2f(-0.70, -0.71));
-  let ndotl = dot(grad, lightDir);
-  let upperSpec = pow(max(0.0, ndotl), 1.6);
-  let lowerBounce = pow(max(0.0, -ndotl), 2.0);
-  let rimBand = smoothstep(2.0, 0.7, inset) * smoothstep(0.0, 0.45, inset);
-  let rimStrength = 0.28 + 0.64 * upperSpec + 0.26 * lowerBounce + hoverGlow * 0.28;
-  let innerGlow = exp(-inset / 12.0) * (upperSpec * 0.14 + hoverGlow * 0.16);
-  glassCol = mix(glassCol, vec3f(1.0), clamp(rimBand * rimStrength + innerGlow, 0.0, 0.96));
+  let along = 0.5 + (p.x + p.y) / (rect.z + rect.w);
+  let ring = smoothstep(-1.0 - halfPx, -1.0 + halfPx, d);
+  let rim = glassRim(along, night) * ring;
+  glassCol = glassCol * (1.0 - rim.a) + rim.rgb;
 
-  // Hairline translucent optical definition (barely-there 6% cool edge instead of dirty 22% black).
-  let hairline = smoothstep(0.9, 0.0, inset) * 0.06;
-  glassCol *= 1.0 - hairline;
-
-  let lensMask = 1.0 - smoothstep(-0.65, 0.65, d);
-  return mix(color, clamp(glassCol, vec3f(0.0), vec3f(1.0)), lensMask);
+  return mix(color, glassCol, 1.0 - smoothstep(-halfPx, halfPx, d));
 }
 
-// The blur (CSS px) of the dock label's glass, and the frost's own at a DPR of 1.
+// The blur (CSS px) of the dock label's glass, and the frost's own (`moss-renderer-blur.ts`).
 const LABEL_SIGMA: f32 = 14.0;
-const FROST_SIGMA: f32 = 16.8;
+const FROST_SIGMA: f32 = 8.4;
 
 // The sky behind the dock's label, softened and brightened as the CSS glass
 // it stands in for (blur 14px, saturate 1.8). The page lays its veil on top.
@@ -149,7 +139,7 @@ fn applyLabel(baseColor: vec3f, sharp: vec3f, fragCss: vec2f, viewportCss: vec2f
     return baseColor;
   }
   // A ring of twelve, a quarter of the weight in its middle, widens the frost to the label's blur.
-  let frost = FROST_SIGMA / dpr;
+  let frost = FROST_SIGMA;
   let reach = sqrt(max(LABEL_SIGMA * LABEL_SIGMA - frost * frost, 0.0) * 2.0 / 0.75);
   // CSS blurs only what is within the glass, so what lies past its edge (the dark
   // iPad above it) must not stain it: the frost is read where it holds none of that.
@@ -181,8 +171,8 @@ fn fs_main(in: VOut) -> @location(0) vec4f {
   let alpha = clamp(sceneSample.a, 0.0, 1.0);
   var color = select(vec3f(0.0), sceneSample.rgb / max(alpha, 1e-4), alpha > 1e-4);
   if (alpha > 0.98) {
-    color = applyGlassLens(color, fragCss, uv, viewportCss, frame.lens0Rect, frame.lens0Style, true);
-    color = applyGlassLens(color, fragCss, uv, viewportCss, frame.lens1Rect, frame.lens1Style, true);
+    color = applyGlassLens(color, fragCss, viewportCss, dpr, frame.lens0Rect, frame.lens0Style);
+    color = applyGlassLens(color, fragCss, viewportCss, dpr, frame.lens1Rect, frame.lens1Style);
     color = applyLabel(color, sceneSample.rgb / alpha, fragCss, viewportCss, dpr);
   }
 

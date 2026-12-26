@@ -84,6 +84,11 @@ export const createMossViewport = (
     if (cssWidth !== widthCss || cssHeight !== heightCss || dpr !== density) {
       onTargetsChanged();
     }
+    if (dpr !== density) {
+      // Its texels are CSS px, and a zoom can keep the canvas's own size.
+      blur?.destroy();
+      blur = null;
+    }
     cssWidth = Math.max(1, widthCss);
     cssHeight = Math.max(1, heightCss);
     dpr = density;
@@ -117,7 +122,8 @@ export const createMossViewport = (
           shared,
           frameBuffer,
           sceneTex,
-          sceneView
+          sceneView,
+          dpr
         );
       } else {
         blur?.destroy();

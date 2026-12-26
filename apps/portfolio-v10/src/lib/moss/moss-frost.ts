@@ -35,10 +35,9 @@ const sourceBounds = (
   };
 };
 
-// applyGlassLens samples up to d = 1.2 CSS px. The normalized meniscus
-// pull can reach full strength, plus the frost's share of RGB dispersion.
+// applyGlassLens samples up to half a device px outside, pulled by at most
+// the lens's full strength.
 const RIM = 1.2;
-const PULL = 1 + 0.14 * 0.35;
 const GAUSSIAN_TAP = 7.39538;
 
 export const createMossFrostScissors =
@@ -62,7 +61,7 @@ export const createMossFrostScissors =
         continue;
       }
       const strength = lens.refractStrength ?? (index === 0 ? 30 : 18);
-      const pull = Math.abs(strength) * PULL;
+      const pull = Math.abs(strength);
       x0 = Math.min(x0, left - pull);
       x1 = Math.max(x1, right + pull);
       y0 = Math.min(y0, top - pull);

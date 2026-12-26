@@ -42,11 +42,11 @@ const measureGlassLenses = (refs: MossWorldRefs) => {
   ) {
     return;
   }
-  // Close bends as the dock does: a 22px bevel on a 28px radius curved the
-  // whole disc, smearing its edge into ripples and swelling it.
-  const back = measureLens(refs.backButtonRef.current, 12, 14);
+  // Close bends as the dock does, and little: a wide bevel or a strong pull
+  // curves its whole disc and makes it look larger.
+  const back = measureLens(refs.backButtonRef.current, 12, 8);
   refs.glassLensesRef.current = [
-    measureLens(refs.dockRef.current, 12, 14),
+    measureLens(refs.dockRef.current, 12, 8),
     back && { ...back, cornerRadius: 28 },
   ];
   refs.labelGlassRef.current = measureLabel(
@@ -111,7 +111,7 @@ const getMossFrameState = (
         cornerRadius: Math.max(nextW, nextH) / 2,
         glow: Math.min(1, Math.max(0, hover * 0.55 + press * 0.45)),
         height: nextH,
-        refractStrength: (rawBackLens.refractStrength ?? 28) + hover * 4,
+        refractStrength: (rawBackLens.refractStrength ?? 28) + hover * 2,
         width: nextW,
         x: rawBackLens.x - swell / 2,
         y: rawBackLens.y - swell / 2,

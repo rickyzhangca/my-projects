@@ -33,8 +33,8 @@ describe("Moss frost scissors", () => {
       vertical.x0,
       vertical.x1,
       w,
-      ((dock.x - 1.2 - 14 * 1.049) * 1.5) / scene.width,
-      ((close.x + close.width + 1.2 + 18 * 1.049) * 1.5) / scene.width,
+      ((dock.x - 1.2 - 14) * 1.5) / scene.width,
+      ((close.x + close.width + 1.2 + 18) * 1.5) / scene.width,
       0
     );
     expectTaps(
