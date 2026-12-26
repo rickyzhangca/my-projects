@@ -131,7 +131,5 @@ if (( MAJOR >= 26 )) && [[ $VERSION != *-on-* ]]; then
 fi
 node "$MAC/web/scripts/to-webp.mjs" "$WORK" >/dev/null
 mkdir -p "${OUT:h}" && rm -rf "$OUT" && mv "$WORK" "$OUT"
-# The site's pictures of this release, made from the old icons.
-rm -rf "$PROJECT/work/images/thumbs/$VERSION" "$PROJECT/work/images/mini/$VERSION"
 [[ -z $FETCH || -n ${KEEP:-} ]] || rm -rf "$DL"
 echo "  -> $OUT (then: pnpm --filter ios-icons-history data)"

@@ -1,8 +1,8 @@
 // The releases in the archive: a folder in icons/ each, by version, with its build in
 // tools/firmware.tsv.
 interface Release {
-  /** For one iPhone alone. */
-  apart?: true;
+  /** For one iPhone alone: which. */
+  apart?: string;
   brand: string;
   /** "look": its betas are told apart by their default look alone (default-look.mjs). */
   betasBy?: "look";
@@ -10,8 +10,8 @@ interface Release {
   /** Other icons to compare its betas with (first-builds.mjs). */
   first?: string[];
   key: string;
-  /** What it says beside its year. */
-  name?: string;
+  /** The apps read from another iPhone, as only it has them: which (tools/other-models.tsv). */
+  devices?: Record<string, string>;
   /** Read from an iPad, which lacks some of an iPhone's apps (fill-gaps.mjs). */
   gaps?: true;
   /** A beta's: the key of the release it led to. */
@@ -101,8 +101,21 @@ const SAME_AS: Record<string, string> = {
 /** An iPad's icons are for a 2x screen, too. */
 const SIZED_AS: Record<string, string> = { "13.0-beta1": "12.0-beta5" };
 
-/** Releases for one iPhone alone, which lacks some of the others' apps. */
-const ONLY_FOR: Record<string, string> = { "27.1": "iPhone Duo" };
+/** Releases for one iPhone alone (the Duo), which lacks some of the others' apps. */
+const APART = new Set(["27.1"]);
+
+/** The apps each release has from another iPhone, and which, as tools/other-models.tsv lists them. */
+const devicesIn = (otherModels: string) => {
+  const devices: Record<string, Record<string, string>> = {};
+  for (const line of otherModels.split("\n")) {
+    const fields = line.split("\t");
+    const [version, , device] = fields;
+    if (fields.length > 5) {
+      devices[version] = { ...devices[version], [fields[5]]: device };
+    }
+  }
+  return devices;
+};
 
 const nameOf = (of: string, beta: number | undefined) => {
   if (beta === undefined) {
@@ -116,7 +129,12 @@ const nameOf = (of: string, beta: number | undefined) => {
  * ("27.3-beta2-24C5049f") and the iPhone Duo's own ("27.2-duo"), whose icons are the first one's and
  * the other iPhones', but for what tools/other-models.tsv adds to those.
  */
-export const releasesIn = (folders: string[], firmware: string): Release[] => {
+export const releasesIn = (
+  folders: string[],
+  firmware: string,
+  otherModels: string
+): Release[] => {
+  const others = devicesIn(otherModels);
   const read = new Map(
     firmware.split("\n").map((line) => {
       const [version = "", build = "", device = ""] = line.split("\t");
@@ -142,10 +160,8 @@ export const releasesIn = (folders: string[], firmware: string): Release[] => {
         ...(SIZED_AS[key] !== undefined && { sizedAs: SIZED_AS[key] }),
         ...(beta !== undefined && { of: releaseOf(key, folders) }),
         ...updatedBy(key, folders),
-        ...(ONLY_FOR[key] !== undefined && {
-          apart: true,
-          name: `${ONLY_FOR[key]} only`,
-        }),
+        ...(APART.has(key) && { apart: read.get(key)?.device }),
+        ...(others[key] !== undefined && { devices: others[key] }),
         version: nameOf(of, beta),
         year: yearOf(major),
       };

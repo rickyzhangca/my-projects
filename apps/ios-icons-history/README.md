@@ -80,7 +80,7 @@ Drawing the icons of iOS 26 and 27 takes macOS 26 or later, and was only tried o
 - `skeletons/<version>/`: each app's `Info.plist`, icon files and asset catalog, kept for good.
 - `icons/<version>/`: the icons as lossless WebP, the layers of those since iOS 26 in `layers/`, `manifest.jsonl` with a record per app, `check.txt`, and `sheet.png` with every home screen icon. Look at the sheet after each new release: the check cannot tell a wrong picture of the right size.
 - `icons/versions.json`: the releases, written by `data`.
-- `installers/` and `work/`: downloads, unfinished runs, and the site's pictures by release (`work/images/`).
+- `installers/` and `work/`: downloads, unfinished runs, and the site's pictures (`work/pictures/`, a cache).
 - `web/public/`: what the site shows, made by `data`.
 
 Of all this only `web/public/data/` can go in git: the icons are Apple's.
