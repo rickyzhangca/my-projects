@@ -1,7 +1,6 @@
-// Release pages: one for each release and beta, at /<slug>/, with every app that shipped in it,
-// and which of them an app's history shows. Plain
-// TypeScript importing only names.ts, like it, so the prerender (Node, which strips the types)
-// writes the same addresses, titles and notes the site shows.
+// Release pages: one for each release and beta, at /<slug>/, with every app that shipped in it, and
+// which of them an app's history shows. Plain TypeScript importing only names.ts, like it, so the
+// prerender (Node, which strips the types) writes the addresses, titles and notes the site shows.
 import { releaseNote, releaseTitle, short } from "./names.ts";
 
 type Release = {
@@ -14,9 +13,13 @@ type Release = {
   updates?: string;
   apart?: string;
 };
-type Shipped = {
-  icons: Record<string, { design: number; shipped?: boolean; began?: boolean }>;
+type Shown = {
+  design: number;
+  thumb?: string;
+  shipped?: boolean;
+  began?: boolean;
 };
+type Shipped = { icons: Record<string, Shown> };
 
 const slugPart = (s: string) =>
   s
@@ -69,17 +72,18 @@ export const showsIn = (a: Shipped, versions: Release[], i: number) => {
 };
 /**
  * Whether the release at `i` is a beta whose icon no release ever had: neither the one it led to,
- * nor one before or since. What the page of such icons (BETA_ONLY) collects.
+ * nor one before or since, by its design or its default picture (News in iOS 18.2 beta 1 went back to
+ * 18's, but for the tinted one). What the page of such icons (BETA_ONLY) collects.
  */
 export const isBetaOnly = (a: Shipped, versions: Release[], i: number) =>
   versions[i].of !== undefined &&
   !a.icons[versions[i].key]?.began &&
   showsIn(a, versions, i) &&
-  !versions.some(
-    (v) =>
-      v.of === undefined &&
-      a.icons[v.key]?.design === a.icons[versions[i].key].design
-  );
+  !versions.some((v) => {
+    const { design, thumb } = a.icons[versions[i].key];
+    const icon = v.of === undefined ? a.icons[v.key] : undefined;
+    return !!icon && (icon.design === design || icon.thumb === thumb);
+  });
 /** That page: its address (and its value in the release filter) and its name. */
 export const BETA_ONLY = {
   slug: "only-in-betas",
