@@ -153,13 +153,23 @@ export const changeIn = (
   const icon = a.icons[versions[i].key],
     before = releaseBefore(versions, i);
   if (!icon || !before) return undefined;
-  // An app one device alone had by then (`apart`) is not new either.
+  const { of = "", updates } = versions[i];
+  // An app one device alone had by then (`apart`) is not new either, nor in an update one the release
+  // had, or an update since: not every update's recoveryOS was read.
   const had = [
     before,
-    ...versions.slice(versions.indexOf(before), i).filter((v) => v.apart),
+    ...versions
+      .slice(0, i)
+      .filter(
+        (v, n) =>
+          (v.apart && n >= versions.indexOf(before)) ||
+          (updates !== undefined &&
+            v.of === undefined &&
+            [v.key, v.updates].includes(updates))
+      )
+      .toReversed(),
   ].find((v) => a.icons[v.key]);
   if (!had) return "new";
-  const { of = "", updates } = versions[i];
   const looks = [icon, a.icons[of]].some((o) => o && !o.shipped);
   if (updates !== undefined && !looks) return undefined;
   const same = (v: Release) => a.icons[v.key]?.design === icon.design;
