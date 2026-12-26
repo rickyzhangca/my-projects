@@ -1,6 +1,7 @@
 // extract-icons: export the highest-fidelity app icon for every .app under a macOS system root.
 //
-// usage: extract-icons <systemRoot> <outDir> [--macos <major>]   (the release the root holds: 11, 12, ...)
+// usage: extract-icons <systemRoot> <outDir> [--macos <major> [--skip <file>]]
+//   <major> is the release the root holds (11, 12, ...); <file> lists apps to leave out, by path
 //
 // Strategy per app:
 //   * Icon Composer icons (Assets.car has an IconImageStack, macOS 26+): rendered by IconServices
@@ -714,7 +715,7 @@ static void scan(NSString *dir, NSMutableArray *apps) {
 
 int main(int argc, const char **argv) {
   @autoreleasepool {
-    if (argc < 3) { fprintf(stderr, "usage: extract-icons <systemRoot> <outDir> [--macos <major>]\n"); return 1; }
+    if (argc < 3) { fprintf(stderr, "usage: extract-icons <systemRoot> <outDir> [--macos <major> [--skip <list of app paths>]]\n"); return 1; }
     dlopen("/System/Library/PrivateFrameworks/CoreUI.framework/CoreUI", RTLD_NOW);
     [NSApplication sharedApplication];
     gRoot = [@(argv[1]) stringByStandardizingPath];
@@ -727,13 +728,22 @@ int main(int argc, const char **argv) {
     }
     NSString *outDir = @(argv[2]);
     if (argc > 4 && !strcmp(argv[3], "--macos")) gMajor = atoi(argv[4]);
+    // Apps whose icon is known from an earlier release (reuse.py), as their records give the path.
+    NSSet *skip = nil;
+    if (argc > 6 && !strcmp(argv[5], "--skip")) {
+      NSString *list = [NSString stringWithContentsOfFile:@(argv[6]) encoding:NSUTF8StringEncoding error:nil];
+      if (!list) { fprintf(stderr, "extract-icons: cannot read %s\n", argv[6]); return 1; }
+      skip = [NSSet setWithArray:[list componentsSeparatedByString:@"\n"]];
+    }
     [[NSFileManager defaultManager] createDirectoryAtPath:outDir withIntermediateDirectories:YES attributes:nil error:nil];
     NSMutableArray *apps = [NSMutableArray array];
     // An extracted skeleton holds only app bundles, so walk all of it. On the live system (root "/")
     // walk the places system apps live instead of the whole disk.
     NSArray *subs = gRoot.length ? @[ @"" ] : @[ @"/Applications", @"/System", @"/Library" ];
     for (NSString *sub in subs) scan([gRoot stringByAppendingString:sub], apps);
-    for (NSString *app in apps) @autoreleasepool { processApp(app, outDir); }
+    for (NSString *app in apps) @autoreleasepool {
+      if (![skip containsObject:[app substringFromIndex:gRoot.length]]) processApp(app, outDir);
+    }
     if (gFailed) {
       fprintf(stderr, "extract-icons: %d app(s) without a faithful icon (\"error\" in their records)\n", gFailed);
       return 2;

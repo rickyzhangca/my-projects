@@ -2,7 +2,8 @@
 # Extract a macOS build's app icons from its restore image without downloading it (tried on 26.0
 # to 27.3.1): `ipsw` reads just the icon files out of the system's disk image by HTTP
 # range, about 2.7 GB of 26. The app cryptex (Safari) is small and fetched whole, and the system's
-# own file list, which comes beside its image, is what audit.py checks the result against.
+# own file list, which comes beside its image, is what audit.py checks the result against. The apps
+# only recoveryOS has are read too (add-recovery.sh, 1.3 GB more), or they would seem to be gone.
 #
 # usage: extract-ranged.sh <versionKey> <ipsw-url> [<device>]
 #   ipsw-url  a UniversalMac_…_Restore.ipsw
@@ -67,5 +68,5 @@ rm -rf "$WORK/lists"
 python3 -I "$HERE/icon-refs.py" "$WORK/root" "$WORK/all-paths.txt.gz" "$WORK/icon-refs.txt"
 [[ ! -s $WORK/icon-refs.txt ]] || { echo "macOS $KEY: fetch the files in $WORK/icon-refs.txt too" >&2; exit 1; }
 
-"$HERE/extract-version.sh" --from-skeleton "$KEY"
+"$HERE/add-recovery.sh" "$KEY" - "$URL"   # and draws them all
 rm -rf "$DL"

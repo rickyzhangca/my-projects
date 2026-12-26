@@ -34,6 +34,12 @@ cleanup() {
   rm -rf "$TMP"
 }
 trap cleanup EXIT
+# What is drawn already stays: signed before the skeleton changes, only the apps added are drawn.
+# (Pictures older than the skeleton are of another build, or another try at it.)
+ICONS=$PROJECT/icons/$KEY
+if [[ ! -f $ICONS/signatures.json && $ICONS/manifest.jsonl -nt $WORK/all-paths.txt.gz ]]; then
+  python3 -I "$HERE/reuse.py" sign "$KEY"
+fi
 
 if [[ $PKG_URL != - ]]; then
 # The package's head (header, table of contents, signature): its Apple signature covers the table
@@ -130,4 +136,4 @@ echo "  recoveryOS $(plutil -extract ProductVersion raw "$SV") ($(plutil -extrac
 python3 -I "$HERE/recovery-apps.py" --verify recovery "$BS" "$WORK/root" "$WORK/all-paths.txt.gz"
 for v in "$TMP"/mnt-bs/*(N/); do hdiutil detach "$v" >/dev/null 2>&1 || true; done
 
-"$HERE/extract-version.sh" --from-skeleton "$KEY"   # not exec: the EXIT trap cleans up
+REUSE=1 "$HERE/extract-version.sh" --from-skeleton "$KEY"   # not exec: the EXIT trap cleans up

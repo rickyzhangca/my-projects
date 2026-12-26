@@ -9,6 +9,10 @@
 #            (re-run from skeletons/<key>, no installer; <render> is a folder holding the icons/ and
 #             manifest.jsonl that extract-icons wrote elsewhere)
 #
+# An icon the same as in a release of that major already drawn is not drawn again but copied from
+# there (reuse.py): most are, and drawing takes minutes. --from-skeleton draws every icon, as after a
+# change to extract-icons, unless REUSE=1; REUSE=0 draws every one of a new release too.
+#
 # IconServices draws Icon Composer icons (macOS 26 on) in the running system's own style: macOS 27
 # lights macOS 26's glass from above instead of at 45 degrees. On macOS 27, extract-icons asks it
 # for macOS 26's glass; the result was checked against icons drawn by macOS 26 itself in a virtual
@@ -32,6 +36,8 @@ PROJECT=${HERE:h}
 WORK=$PROJECT/skeletons/$KEY
 OUT=$PROJECT/icons/$KEY
 GLASS=${KEY##*-on-} GLASS=${GLASS%%[.-]*}   # the major version whose glass the icons are drawn in
+
+REUSE=${REUSE:-$([[ $INSTALLER == --from-skeleton ]] && echo 0 || echo 1)}
 
 if [[ $INSTALLER == --from-skeleton ]]; then
   [[ -d $WORK/root && -f $WORK/all-paths.txt.gz ]] || { echo "no skeleton at $WORK" >&2; exit 1; }
@@ -132,27 +138,35 @@ fi
 EXPORT=$PROJECT/work/$KEY
 rm -rf "$EXPORT" && mkdir -p "$EXPORT" && cp -Rc "$WORK/root" "$EXPORT/root"
 rm -rf "$EXPORT/icons"
+: > "$EXPORT/skip.txt" > "$EXPORT/reused.jsonl"
+[[ $REUSE == 0 || -n $RENDER ]] || python3 -I "$HERE/reuse.py" plan "$KEY" "$EXPORT"
 # One release is drawn at a time, however many are being extracted: LaunchServices knows them all.
 if [[ -n $RENDER ]]; then
   cp -Rc "$RENDER/icons" "$RENDER/manifest.jsonl" "$EXPORT/"
-elif ! lockf -k "$PROJECT/work/drawing.lock" "$HERE/extract-icons" "$EXPORT/root" "$EXPORT/icons" --macos "$GLASS" > "$EXPORT/manifest.jsonl" 2> "$EXPORT/extract.err"; then
+elif ! lockf -k "$PROJECT/work/drawing.lock" "$HERE/extract-icons" "$EXPORT/root" "$EXPORT/icons" --macos "$GLASS" --skip "$EXPORT/skip.txt" > "$EXPORT/manifest.jsonl" 2> "$EXPORT/extract.err"; then
   echo "macOS $KEY: extract-icons failed; icons/$KEY left unchanged, details in $EXPORT/extract.err" >&2
   exit 1
 fi
-if ! python3 -I "$HERE/audit.py" "$WORK/all-paths.txt.gz" "$WORK/root" "$EXPORT/manifest.jsonl" | tee "$EXPORT/audit.txt"; then
+cat "$EXPORT/manifest.jsonl" "$EXPORT/reused.jsonl" > "$EXPORT/all.jsonl"
+if ! python3 -I "$HERE/audit.py" "$WORK/all-paths.txt.gz" "$WORK/root" "$EXPORT/all.jsonl" | tee "$EXPORT/audit.txt"; then
   echo "macOS $KEY: audit failed; icons/$KEY left unchanged, details in $EXPORT/audit.txt" >&2
   exit 1
 fi
 
-rm -rf "$OUT" && mv "$EXPORT/icons" "$OUT" && mv "$EXPORT/manifest.jsonl" "$OUT/manifest.jsonl"
-cp "$EXPORT/audit.txt" "$OUT/audit.txt"
+NEW=$EXPORT/icons
+mv "$EXPORT/manifest.jsonl" "$EXPORT/audit.txt" "$NEW/"
 # The layers of the Icon Composer icons, which macOS has had since 26.
 if (( ${KEY%%[.-]*} >= 26 )); then
-  "$HERE/extract-layers" "$WORK/root" "$OUT" --macos "${KEY%%[.-]*}" ||
-    echo "macOS $KEY: some icons have no layers in $OUT/layers" >&2
+  "$HERE/extract-layers" "$WORK/root" "$NEW" --macos "${KEY%%[.-]*}" ||
+    echo "macOS $KEY: some icons have no layers" >&2
 fi
 # Full native size, lossless (pixel-identical, verified) WebP.
-python3 -I "$HERE/special-icons.py" "$WORK/root" "$OUT"   # the Trash and other non-app icons
-node "$PROJECT/web/scripts/to-webp.mjs" "$OUT"
+node "$PROJECT/web/scripts/to-webp.mjs" "$NEW"
+python3 -I "$HERE/reuse.py" join "$KEY" "$EXPORT"
+python3 -I "$HERE/special-icons.py" "$WORK/root" "$NEW"   # the Trash and other non-app icons
+node "$PROJECT/web/scripts/to-webp.mjs" "$NEW" > /dev/null
+rm -rf "$OUT" && mv "$NEW" "$OUT"
 rm -rf "$EXPORT"
+# Icons drawn elsewhere (<render>) differ from this Mac's by a hair, so none are copied from there.
+[[ -n $RENDER ]] || python3 -I "$HERE/reuse.py" sign "$KEY"
 echo "macOS $KEY: $(grep -c '"icon":"' "$OUT/manifest.jsonl") icons from $(wc -l < "$OUT/manifest.jsonl" | tr -d ' ') apps -> $OUT"
