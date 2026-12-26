@@ -80,10 +80,14 @@ const majorOf = (key: string, folders: string[]) =>
     )
     .toSorted(byAge)[0];
 
-/** What a beta led to: its own release, or the first of its major version. */
+/**
+ * What a beta led to: its own release, also one still to come (27.4), or for a major version's the
+ * first of it (10.0.1).
+ */
 const releaseOf = (beta: string, folders: string[]) => {
   const { of } = partsOf(beta);
-  return folders.includes(of) ? of : (majorOf(beta, folders) ?? of);
+  const isMajor = of.endsWith(".0") && !folders.includes(of);
+  return isMajor ? (majorOf(beta, folders) ?? of) : of;
 };
 
 /** The release an update, or its beta, came after. */
