@@ -27,6 +27,9 @@ ALWAYS = {
 IPAD_LACKS = {f"com.apple.{app}" for app in ("calculator", "mobilephone", "stocks", "weather")}
 HOME_SIZES = {57, 59, 60, 114, 118, 120, 167, 180, 1024}
 FLAT_DIFF = 15  # of 255; the furthest of iOS 26.0's is Find My, at about 10
+# Looked at, and right: in 26.6.2 Apple's flat picture of Find My is a lighter green, though its layers
+# are 26.0's. An app -> how far its picture may be.
+SEEN = {"com.apple.findmy": 20}
 
 with open(sys.argv[1], encoding="utf-8") as f:
     records = [json.loads(line) for line in f if line.strip()]
@@ -39,7 +42,7 @@ errors = [f"{i}: missing" for i in sorted(always - set(ids))]
 errors += [f"{i}: {n} apps on the home screen" for i, n in ids.items() if n > 1]
 unlike = [
     f"{r['bundleId']}: render differs from Apple's picture by {r['flatDiff']}"
-    for r in home if r.get("flatDiff", 0) > FLAT_DIFF
+    for r in home if r.get("flatDiff", 0) > SEEN.get(r["bundleId"], FLAT_DIFF)
 ]
 BETA = "--beta" in sys.argv[2:]
 if not BETA:

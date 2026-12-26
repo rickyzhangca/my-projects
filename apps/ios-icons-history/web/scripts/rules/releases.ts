@@ -26,8 +26,15 @@ interface Release {
   year: number;
 }
 
+/** The updates to iOS 26 that came out the year after it, and their betas; 26.3's first was still in 2025. */
+const YEAR_LATER = /^26\.(?:3(?!-beta1$)|[4-7])/u;
+
 /** One a year since 2007; the number jumped from 18 to 26, the year after its release. */
-const yearOf = (major: number) => (major < 26 ? 2006 + major : 1999 + major);
+const yearOf = (key: string) => {
+  const major = Number(key.split(".", 1)[0]);
+  const year = major < 26 ? 2006 + major : 1999 + major;
+  return YEAR_LATER.test(key) ? year + 1 : year;
+};
 
 /** After any beta. */
 const RC = 100;
@@ -163,7 +170,7 @@ export const releasesIn = (
         ...(APART.has(key) && { apart: read.get(key)?.device }),
         ...(others[key] !== undefined && { devices: others[key] }),
         version: nameOf(of, beta),
-        year: yearOf(major),
+        year: yearOf(key),
       };
     });
 };

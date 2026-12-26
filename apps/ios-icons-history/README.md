@@ -48,7 +48,7 @@ Take the newest iPhone of the day, as its icons are the largest. Up to iOS 9 it 
 | --- | --- | --- |
 | iOS 1 to 9 | the whole firmware, decrypted with the key The Apple Wiki publishes | the first release of each and its betas, but four of 2.0's |
 | iOS 10 to 17 | the system's disk image only | the first release of each and its betas |
-| iOS 18 on | just the files the icons need, by HTTP range; layered icons are drawn by this Mac | 18.0, 26.0, 27.0 and their betas, and 27's updates up to 27.3.1 with theirs |
+| iOS 18 on | just the files the icons need, by HTTP range; layered icons are drawn by this Mac | 18.0, 26.0, 27.0 and their betas, 27's updates up to 27.3.1 with theirs, and those of 26 that changed an icon |
 
 Some betas have no firmware for an iPhone left on Apple's servers without a developer login. `tools/firmware.tsv` has another source for them, which `extract-version.sh` tells by its address:
 
@@ -61,7 +61,9 @@ iOS 4's betas are an iPhone 3GS's, whose icons are at 59 px. 4.0 is an iPhone 4'
 
 An iPad lacks some of an iPhone's apps. For 13 beta 1 the site gives those the icon they had both in iOS 12 and in 13 beta 2, where that is the same one: Calculator, Compass, Fitness, Health, Phone, Wallet and Watch. The iPad's icons are smaller, so they are compared with 12 beta 5's, of the same size (`SIZED_AS`), and by hand where those do not help (`SAME_AS` in `web/scripts/rules/records.ts`). Photo Booth, which no iPhone had, is left out.
 
-Of iOS 27 every build AppleDB lists firmware of is here, up to 27.3.1: its updates (27.0.1, 27.2...), their betas and release candidates. An update's icon is shown only where it looks different from the one before, with the beta that had it first in its popover (`packages/icon-history/build/data/updates.mjs`). Of earlier versions only the first release and its betas are here, so an icon an update changed shows from the next version on. 27.1 was the iPhone Duo's alone.
+Of iOS 26 only the updates that changed an icon are here (26.1, 26.3, 26.4), each with the betas that had a changed icon first, and two late ones (26.6 and 26.6.2, the last with iPhone firmware) that changed none. To find them, the icons that differ between 26.0 and 26.6.2 were read out of 26.1 to 26.6 and their betas (26.5's release candidate alone), drawn, and compared. An icon that changed and changed back, or changed in 26.2 or 26.5 only, would have been missed.
+
+Of iOS 27 every build AppleDB lists firmware of is here, up to 27.3.1: its updates (27.0.1, 27.2...), their betas and release candidates. An update's icon is shown only where it looks different from the one before, with the beta that had it first in its popover (`packages/icon-history/build/data/updates.mjs`). Of the versions before 26 only the first release and its betas are here, so an icon an update changed shows from the next version on. 27.1 was the iPhone Duo's alone.
 
 A few apps go with the hardware, so one iPhone's firmware does not have them all. The app lists of all 31 firmwares of 27.3.1 were compared: two apps with an icon were missing, DockKit and Pencil Pairing. `tools/other-models.sh` adds them from an iPhone that has them, listed in `tools/other-models.tsv`. Earlier versions were not compared so.
 
