@@ -13,12 +13,7 @@ import { createPortal } from "react-dom";
 import { fitSpan } from "@/lib/canvas/fit-span";
 import type { Position } from "@/types/canvas";
 
-import {
-  POP_TRANSITION,
-  TIP_BLUR,
-  TIP_OPTICS,
-  TIP_TINT,
-} from "./swag-label-style";
+import { POP_TRANSITION } from "./swag-label-style";
 
 export interface SwagLabelProps {
   anchor: HTMLElement;
@@ -184,10 +179,8 @@ export const SwagLabel = ({
       >
         {/* Text follows the glass's tone, light or dark behind it. */}
         <GlassCard
-          blur={TIP_BLUR}
           className="relative rounded-[20px] px-4 py-2.5 text-center text-balance"
-          optics={TIP_OPTICS}
-          tint={TIP_TINT}
+          surface="frosted"
         >
           <p>{label}</p>
           {caption ? <p className="text-sm opacity-65">{caption}</p> : null}
