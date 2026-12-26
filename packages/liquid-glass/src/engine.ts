@@ -21,7 +21,8 @@
 // frame its squircle.
 // `live` surroundings are never read back to the CPU, and glass under `data-glass-still` is not drawn
 // anew. Surroundings are not read back either while the page turns its colours, nor the first time.
-// `prepareGlassEngine` makes the shader ready ahead of the first glass. The rim of frosted glass gathers
+// `prepareGlassEngine` makes the shader ready ahead of the first glass, and `refuseGlassEngine` leaves a
+// page with the plain CSS look. The rim of frosted glass gathers
 // colour in a fan (`faceRim`'s `nearby`).
 
 import { fitCorner } from './glass-corner'
@@ -5271,6 +5272,16 @@ export const settled = (canvas: HTMLCanvasElement) => {
  */
 export async function prepareGlassEngine(parts?: readonly GlassPart[]) {
   await getGlassEngine()?.ready(parts)
+}
+
+/**
+ * FORK: every glass on this page keeps its plain CSS look, as without WebGL2, for a browser known to be
+ * too slow for the engine. Call it before the first glass comes in: an engine there already is left.
+ */
+export function refuseGlassEngine() {
+  if (engine) return
+  engine = null
+  announced.length = 0
 }
 
 /** The shared engine (created on first use, client only). `null` = no WebGL2: use the CSS look. */
