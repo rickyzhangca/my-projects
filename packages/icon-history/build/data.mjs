@@ -18,15 +18,19 @@
 //                                     release it is to (updates.mjs),
 //                                     and any `sameAs` or `sizedAs` the release its icons are, or
 //                                     are as small as (designs.mjs); `gaps` for one that
-//                                     lacks some of the apps (fill-gaps.mjs)
+//                                     lacks some of the apps (fill-gaps.mjs); `also` the builds of
+//                                     it for one device alone, [{ key, device }], whose own apps
+//                                     are added to it, and `devices` those already in its folder
+//                                     ({ "<app>.app": device }): their icons say so (`device`), in
+//                                     the data alone
 //   ../icons/<key>/manifest.jsonl     one record per app, written by tools/extract-icons
 //   ../icons/<key>/*.webp             full-resolution lossless originals
 // Writes public/data/icons.json, public/thumbs (512 px, for the grid) and public/mini (64 px, for
-// the sidebar's 24–32 px icons at 2×), each picture once (publish-images.mjs), from a cache of every
-// release's in ../work/images/<thumbs|mini>/<key>/<file>.webp.
+// the sidebar's 24–32 px icons at 2×), each picture once (publish-images.mjs), from a cache in
+// ../work/pictures (pictures.mjs, memo.mjs): only what is new in the archive is read and drawn.
 // The lossless originals stay in ../icons, the archive: the site is built from its thumbnails.
 // Each app gets its display name and URL slug here (displayName, and slugsFor in src/lib/names.ts), as the site shows them.
-import { readFile, mkdir, writeFile, access, rm } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import { releaseTitle, slugsFor } from "../src/lib/names.ts";
@@ -38,82 +42,18 @@ import { fillGaps } from "./data/fill-gaps.mjs";
 import { settleFirstBuilds, withFirstBuilds } from "./data/first-builds.mjs";
 import { placeApps } from "./data/groups.mjs";
 import { layerSources, publishLayers } from "./data/layers.mjs";
+import { saveMemo } from "./data/memo.mjs";
 import { mergeRenamedRows } from "./data/merge.mjs";
 import { iconsDir, pub } from "./data/paths.mjs";
-import { picturesOf } from "./data/pictures.mjs";
 import { publishImages } from "./data/publish-images.mjs";
+import { readArchive } from "./data/read.mjs";
+import { changesBetween } from "./data/report.mjs";
 import { markUpdates } from "./data/updates.mjs";
-
-const exists = (p) =>
-  access(p).then(
-    () => true,
-    () => false
-  );
 
 const versions = withFirstBuilds(
   JSON.parse(await readFile(path.join(iconsDir, "versions.json"), "utf8"))
 );
-const apps = new Map(); // bundleId -> { bundleId, name, icons: { [versionKey]: {...} } }
-const shipped = [];
-
-for (const v of versions) {
-  const manifest = path.join(iconsDir, v.key, "manifest.jsonl");
-  if (!(await exists(manifest))) continue;
-  shipped.push(v);
-  const records = (await readFile(manifest, "utf8"))
-    .split("\n")
-    .filter(Boolean)
-    .map((l) => JSON.parse(l))
-    .filter((r) => rules.keep(r, v))
-    .map((r) => rules.recordOf(r));
-  // A bundle id normally names one app, but a few appear twice in one release (e.g. two
-  // "iCloud Drive" bundles); those rows are told apart by path.
-  const idCount = new Map();
-  for (const r of records)
-    if (r.icon) idCount.set(r.bundleId, (idCount.get(r.bundleId) ?? 0) + 1);
-  const pictures = picturesOf(v.key);
-  for (const r of records) {
-    if (!r.icon) continue;
-    const variants = {};
-    for (const [name, file] of Object.entries(r.variants ?? {}))
-      variants[name] = { thumb: await pictures.thumbFor(file, r) };
-    const key =
-      idCount.get(r.bundleId) > 1 ? `${r.bundleId} @ ${r.path}` : r.bundleId;
-    const app = apps.get(key) ?? {
-      id: key,
-      bundleId: r.bundleId,
-      name: r.name,
-      icons: {},
-    };
-    app.name = r.name; // newest name and location win (versions are listed oldest first)
-    (app.names ??= new Set()).add(r.name.toLowerCase());
-    app.path = r.path;
-    // Not an .app: "system" (the Trash) or "widget" (Dashboard); the newest release tells, as
-    // Launchpad was a part of the Dock before it was an app.
-    if (r.special) app.kind = r.kind ?? "system";
-    else delete app.kind;
-    app.icons[v.key] = {
-      thumb: await pictures.thumbFor(r.icon, r),
-      mini: await pictures.miniFor(r.icon, r),
-      variants,
-      px: r.px,
-      source: r.source,
-      path: r.path,
-      appVersion: r.version,
-      ...(r.origin && { origin: r.origin }), // only on the installer's own system: "recovery" or "installer"
-      ...(r.note && { note: r.note }),
-      ...(r.place && { place: r.place }), // until its app is in its section (groups.mjs)
-      ...(r.from && { from: r.from }), // merged columns: the build this icon came from
-    };
-    apps.set(key, app);
-  }
-  console.log(
-    `${v.key}: ${records.filter((r) => r.icon).length} icons (${pictures.made} new thumbnails)`
-  );
-}
-
-// The site used to link the originals in as public/full; a build would copy all of them.
-await rm(path.join(pub, "full"), { force: true });
+const { apps, shipped } = await readArchive(versions);
 
 mergeRenamedRows(apps, shipped, rules.apart);
 await dropDuplicateRows(apps);
@@ -148,8 +88,21 @@ const layered = layerSources(sorted, shown); // read before the pictures get the
 await publishImages(sorted);
 await mkdir(path.join(pub, "data"), { recursive: true });
 await publishLayers(layered);
-await writeFile(
-  path.join(pub, "data", "icons.json"),
-  JSON.stringify({ versions: shown, groups: rules.groups, apps: sorted })
-);
+const file = path.join(pub, "data", "icons.json");
+const was = await readFile(file, "utf8").catch(() => undefined);
+const now = JSON.stringify({
+  versions: shown,
+  groups: rules.groups,
+  apps: sorted,
+});
+await writeFile(file, now);
+await saveMemo();
 console.log(`${sorted.length} apps across ${shown.length} versions`);
+if (was) {
+  const differences = changesBetween(JSON.parse(was), JSON.parse(now));
+  console.log(
+    differences.length
+      ? `since the last build:\n${differences.join("\n")}`
+      : "the same as the last build's"
+  );
+}

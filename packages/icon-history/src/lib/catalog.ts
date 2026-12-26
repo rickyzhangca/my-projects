@@ -17,8 +17,8 @@ export type Version = {
   // An update to a release (27.2), or a beta of one: that release's key. An app's history shows it
   // only where it changed the icon (build/data/updates.mjs).
   updates?: string;
-  // For one device alone, so later releases are not measured against it.
-  apart?: true;
+  // For one device alone (its identifier), so later releases are not measured against it.
+  apart?: string;
 };
 type Image = { thumb: string };
 export type Icon = Image & {
@@ -29,6 +29,7 @@ export type Icon = Image & {
   appVersion: string;
   variants: Record<string, Image>;
   from?: { version: string; build: string }; // set in columns merged from several builds
+  device?: string; // the only kind of device that had it, by identifier; the pages do not say so
   origin?: string; // where it was found, when not on the installed system (Site.origins)
   group?: number; // its section in that release, where not its app's `groupThen`
   note?: string; // what its card adds about it

@@ -5,5 +5,5 @@ import { web } from "../config.mjs";
 
 export const iconsDir = path.resolve(web, "../icons");
 export const pub = path.join(web, "public");
-/** Every release's pictures at the site's sizes, <thumbs|mini>/<key>/<file>: a cache. */
-export const imagesDir = path.resolve(web, "../work/images");
+/** The originals' pictures at the site's sizes, <thumbs|mini>/<hash>.webp: a cache (pictures.mjs). */
+export const picturesDir = path.resolve(web, "../work/pictures");

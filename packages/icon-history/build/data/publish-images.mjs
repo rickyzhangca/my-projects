@@ -6,7 +6,7 @@ import { createHash } from "node:crypto";
 import { copyFile, mkdir, readdir, readFile, rm } from "node:fs/promises";
 import path from "node:path";
 
-import { imagesDir, pub } from "./paths.mjs";
+import { picturesDir, pub } from "./paths.mjs";
 
 const FOLDERS = ["thumbs", "mini"];
 
@@ -18,16 +18,16 @@ export const publishImages = async (apps) => {
     for (const name of await readdir(path.join(pub, folder)))
       present.add(`${folder}/${name}`);
   }
-  const addresses = new Map(); // a picture in work/images -> its address
+  const addresses = new Map(); // a picture in work/pictures -> its address
   const used = new Set();
   const publish = async (file) => {
     if (!addresses.has(file)) {
       const hash = createHash("sha256")
-        .update(await readFile(path.join(imagesDir, file)))
+        .update(await readFile(path.join(picturesDir, file)))
         .digest("hex");
       const address = `${file.split("/")[0]}/${hash.slice(0, 10)}.webp`;
       if (!present.has(address) && !used.has(address))
-        await copyFile(path.join(imagesDir, file), path.join(pub, address));
+        await copyFile(path.join(picturesDir, file), path.join(pub, address));
       used.add(address);
       addresses.set(file, address);
     }

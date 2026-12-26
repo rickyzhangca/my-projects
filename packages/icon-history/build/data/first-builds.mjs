@@ -5,6 +5,17 @@
 // which is numbered along with the others (designs.mjs) and then left out of the site's data.
 // It can name several: 27 also lists 26-on-27, macOS 26's icons drawn on macOS 27, so that a beta
 // whose artwork was still 26's, only under 27's new glass, does not pass for a design either.
+
+// What versions.json says for the build alone.
+const BUILD_ONLY = new Set([
+  "also",
+  "betasBy",
+  "devices",
+  "gaps",
+  "sameAs",
+  "sizedAs",
+]);
+
 /** The versions to read, each first build just before its release. */
 export const withFirstBuilds = (versions) =>
   versions.flatMap(({ first, ...v }) => [
@@ -38,5 +49,7 @@ export const settleFirstBuilds = (apps, versions) => {
     }
   return versions
     .filter((v) => !v.hidden)
-    .map(({ betasBy: _, gaps: __, sameAs: ___, sizedAs: ____, ...v }) => v);
+    .map((v) =>
+      Object.fromEntries(Object.entries(v).filter(([k]) => !BUILD_ONLY.has(k)))
+    );
 };

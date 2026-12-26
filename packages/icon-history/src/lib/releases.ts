@@ -12,7 +12,7 @@ type Release = {
   label?: string;
   of?: string;
   updates?: string;
-  apart?: true;
+  apart?: string;
 };
 type Shipped = {
   icons: Record<string, { design: number; shipped?: boolean }>;
