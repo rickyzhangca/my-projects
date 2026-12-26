@@ -10,6 +10,7 @@ import { useState } from "react";
 import { pictureAt } from "@/backdrops/pictures";
 import { group, pick } from "@/lab/controls";
 import type { Values } from "@/lab/controls";
+import { surfaceField } from "@/scenes/surface";
 import type { Scene } from "@/scenes/types";
 
 interface Options {
@@ -50,9 +51,7 @@ const TabsScene = ({ values }: { values: Values }) => {
           <img src={pictureAt(i * 3)} alt="" className="size-8" />
         ) : undefined,
       }))}
-      highlightClassName={
-        dark ? "bg-neutral-600" : "bg-white dark:bg-neutral-700"
-      }
+      highlightClassName={dark ? "bg-neutral-600" : undefined}
       className={`${pictures ? PICTURED : ""} ${dark ? "!bg-neutral-800" : ""}`}
     />
   );
@@ -113,6 +112,12 @@ export const tabs: Scene = {
       },
     }),
     group<GlassTabsProps<string>>("Tabs", "", {
+      surface: surfaceField(),
+      coverText: {
+        kind: "switch",
+        usual: false,
+        hint: "Liquid: covers more over text of the page.",
+      },
       size: { kind: "select", options: ["sm", "md", "lg"], usual: "lg" },
       orientation: {
         kind: "select",

@@ -9,6 +9,7 @@ import { Field, FieldLabel } from "@ui-sdk/react/field";
 import { group, pick } from "@/lab/controls";
 import type { Values } from "@/lab/controls";
 import { opticsGroups } from "@/scenes/optics";
+import { surfaceField } from "@/scenes/surface";
 import type { Scene } from "@/scenes/types";
 
 const InputScene = ({ values }: { values: Values }) => (
@@ -46,6 +47,7 @@ export const input: Scene = {
   backdrop: "lines",
   groups: [
     group<GlassInputProps>("Glass", "", {
+      surface: surfaceField(),
       size: { kind: "select", options: ["sm", "md", "lg"], usual: "md" },
       clearable: { kind: "switch", usual: true },
       shake: { kind: "switch", usual: true },

@@ -33,6 +33,26 @@ const looks: Record<string, Ask> = {
   "site-tabs-rest": SITE.tabs,
   "input-text": { scene: "input" },
   "site-field": SITE.field,
+  "hybrid-layer": {
+    scene: "layer",
+    values: { surface: "hybrid", "box.count": 3, "box.gap": 4 },
+  },
+  "frosted-card": {
+    scene: "card",
+    backdrop: "pictures",
+    values: { surface: "frosted" },
+  },
+  "frosted-card-dark": {
+    scene: "card",
+    backdrop: "pictures",
+    theme: "dark",
+    values: { surface: "frosted" },
+  },
+  "clear-card": {
+    scene: "card",
+    backdrop: "pictures",
+    values: { surface: "clear" },
+  },
   "corners-shapes": {
     scene: "corners",
     values: { "check.size": 120, "check.edge": false },

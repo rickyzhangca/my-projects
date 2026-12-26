@@ -12,6 +12,7 @@ opens it at <http://localhost:5180>. For a phone on the same network, `pnpm dev:
 
 - **Scene, backdrop, preset.** A preset is a look an app uses. The icons site's are copies of the values in its code: change them in `src/scenes/` when the site's change.
 - **Controls.** A name in blue is set; click it to give it back to the package. What is not set is not passed, so the package's own default shows.
+- **Surface.** What the glass is made of: `liquid` (what the apps have), or `hybrid`, `frosted` and, for a card or a layer, `clear`. **Compare** puts `liquid` beside it.
 - **Clock.** Plays all motion at 1×, 0.25× or 0.1×, or one frame at a time: press "+1" with a popup half open. Under it: whether the glass is drawing (at rest it must not be) and how strong a shadow that adapts is.
 - **Compare** puts the package's defaults beside what you have set. **No WebGL** shows what a browser without WebGL2 gets.
 - **Copy props** gives what you have set as code. **Copy link** gives the address of exactly what you see: everything is in it.

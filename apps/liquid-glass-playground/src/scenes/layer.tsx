@@ -9,6 +9,7 @@ import type { Values } from "@/lab/controls";
 import { cornerGroup, cornerStyle } from "@/scenes/corner";
 import type { Corner } from "@/scenes/corner";
 import { opticsGroups } from "@/scenes/optics";
+import { surfaceField } from "@/scenes/surface";
 import type { Scene } from "@/scenes/types";
 
 interface Box {
@@ -59,12 +60,18 @@ export const layer: Scene = {
         options: ["clear", "tinted"],
         usual: "clear",
       },
+      surface: surfaceField("clear"),
       tint: { kind: "number", min: 0, max: 1, step: 0.01, usual: 0.6 },
       blur: { kind: "number", min: 0, max: 30, step: 0.5, usual: 0 },
       live: {
         kind: "switch",
         usual: false,
         hint: "Draws every frame: for the moving backdrop.",
+      },
+      coverText: {
+        kind: "switch",
+        usual: false,
+        hint: "Covers more over text, while tint and blur are not set.",
       },
       swell: { kind: "switch", usual: true },
       pull: { kind: "switch", usual: true },

@@ -14,6 +14,7 @@ import type { Corner } from "@/scenes/corner";
 import { morphGroups, openingGroup, tuneOf } from "@/scenes/morph";
 import type { Popup as Opening } from "@/scenes/morph";
 import { place } from "@/scenes/place";
+import { surfaceField } from "@/scenes/surface";
 import type { Scene } from "@/scenes/types";
 
 interface Control {
@@ -27,8 +28,8 @@ const PopupDemo = ({ values }: { values: Values }) => {
   // (Made once: PopupScene mounts another when a value changes.)
   // oxlint-disable-next-line react/hook-use-state -- never set
   const [morph] = useState(() => tuneOf(values));
-  const { opening, from, tempo } = pick<Opening>(values, "popup");
-  const popup = useGlassPopup({ opening, from, tempo, morph });
+  const { opening, from, tempo, surface } = pick<Opening>(values, "popup");
+  const popup = useGlassPopup({ opening, from, tempo, morph, surface });
   const { icon = false, filled = false } = pick<Control>(values, "control");
   const corner = { radius: 26, curve: 1, ...pick<Corner>(values, "corner") };
   const height = icon ? 96 : 40;
@@ -93,6 +94,7 @@ export const popup: Scene = {
   backdrop: "pictures",
   groups: [
     group<Opening>("Opening", "popup", {
+      surface: surfaceField(),
       opening: {
         kind: "select",
         options: ["stretch", "morph", "grow"],

@@ -4,6 +4,7 @@ import type {
   GlassPopupFrom,
   GlassPopupOpening,
 } from "@my-projects/liquid-glass/glass-popup";
+import type { GlassSurface } from "@my-projects/liquid-glass/glass-surface";
 
 import { group, pick } from "@/lab/controls";
 import type { Field, Values } from "@/lab/controls";
@@ -12,6 +13,7 @@ export interface Popup {
   opening: GlassPopupOpening;
   from: GlassPopupFrom;
   tempo: "default" | "quick";
+  surface: GlassSurface;
 }
 
 type Pace = NonNullable<GlassMorphTune["pace"]>;
@@ -42,6 +44,11 @@ export const morphGroups = [
     tint: number(0, 1, 0.6),
     blur: number(0, 30, 10.25),
     frostMix: number(0, 1, 0.89),
+    frame: {
+      kind: "switch",
+      usual: false,
+      hint: "The rim and line of a frosted card. On by itself with a surface other than liquid.",
+    },
   }),
   group<Bezel>("Surface bezel", "morph.card.bezel", {
     on: { kind: "switch", usual: true },

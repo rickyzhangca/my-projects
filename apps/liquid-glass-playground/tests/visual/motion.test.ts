@@ -43,6 +43,11 @@ const popups: Record<string, Ask> = {
   "site-card": SITE.card,
   frosted: { ...SITE.card, values: { "morph.frost": true } },
   "site-filter": SITE.filter,
+  "hybrid-popup": {
+    scene: "popup",
+    backdrop: "pictures",
+    values: { "popup.surface": "hybrid" },
+  },
 };
 
 for (const [name, look] of Object.entries(popups)) {
@@ -56,12 +61,16 @@ for (const [name, look] of Object.entries(popups)) {
   });
 }
 
-for (const [name, look] of Object.entries({
+const rows: Record<string, Ask> = {
   tabs: { scene: "tabs" },
   "upstream-tabs": { scene: "tabs", values: { "lens.bezel.on": false } },
   "site-tabs": SITE.tabs,
+  "hybrid-tabs": { scene: "tabs", values: { surface: "hybrid" } },
+  "frosted-tabs": { scene: "tabs", values: { surface: "frosted" } },
   "site-tabs-dark": SITE.darkTabs,
-})) {
+};
+
+for (const [name, look] of Object.entries(rows)) {
   test(`moves as it did: ${name}`, async ({ lab }) => {
     await lab.open(look);
     const { page } = lab;

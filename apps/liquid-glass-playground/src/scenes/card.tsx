@@ -8,6 +8,7 @@ import type { Values } from "@/lab/controls";
 import { cornerGroup, cornerStyle, SMOOTH } from "@/scenes/corner";
 import type { Corner } from "@/scenes/corner";
 import { opticsGroups } from "@/scenes/optics";
+import { surfaceField } from "@/scenes/surface";
 import type { Scene } from "@/scenes/types";
 
 interface Box {
@@ -40,6 +41,27 @@ export const card: Scene = {
     "GlassCard: a frosted surface whose shadow is CSS. With shadowAdapt it follows what lies under the card.",
   backdrop: "halves",
   groups: [
+    group<GlassCardProps>("Surface", "", {
+      surface: surfaceField("clear"),
+      tintAmount: {
+        kind: "number",
+        min: 0,
+        max: 1,
+        step: 0.05,
+        usual: 0.5,
+        hint: "Frosted: from clear to tinted.",
+      },
+      tintColor: {
+        kind: "color",
+        usual: "#ffffff",
+        hint: "Frosted and clear: coloured glass.",
+      },
+      adaptive: {
+        kind: "switch",
+        usual: true,
+        hint: "Frosted and clear: answers what is behind it.",
+      },
+    }),
     group<GlassCardProps>("Glass", "", {
       tint: { kind: "number", min: 0, max: 1, step: 0.01, usual: 0.85 },
       blur: { kind: "number", min: 0, max: 30, step: 0.5, usual: 3 },

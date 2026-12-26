@@ -3,6 +3,7 @@ import {
   GlassPopupSurface,
   useGlassPopup,
 } from "@my-projects/liquid-glass/glass-popup";
+import { GlassSurfaceProvider } from "@my-projects/liquid-glass/glass-surface";
 import { Menu, MenuContent, MenuTrigger } from "@ui-sdk/react/menu";
 import { useState } from "react";
 
@@ -14,14 +15,15 @@ import { MenuRows } from "@/scenes/menu-rows";
 import { morphGroups, tuneOf } from "@/scenes/morph";
 import type { Popup } from "@/scenes/morph";
 import { place } from "@/scenes/place";
+import { surfaceField } from "@/scenes/surface";
 import type { Scene } from "@/scenes/types";
 
 const MenuDemo = ({ values }: { values: Values }) => {
   // (Made once: MenuScene mounts another when a value changes.)
   // oxlint-disable-next-line react/hook-use-state -- never set
   const [morph] = useState(() => tuneOf(values));
-  const { tempo } = pick<Popup>(values, "popup");
-  const popup = useGlassPopup({ tempo, morph });
+  const { tempo, surface = "liquid" } = pick<Popup>(values, "popup");
+  const popup = useGlassPopup({ tempo, morph, surface });
   const corner = { radius: 16, curve: 1, ...pick<Corner>(values, "corner") };
   return (
     <Menu>
@@ -52,7 +54,13 @@ const MenuDemo = ({ values }: { values: Values }) => {
       >
         <GlassPopupSurface popup={popup} />
         <div data-glass-list="">
-          <MenuRows place={place} corner={corner} />
+          <GlassSurfaceProvider surface={surface}>
+            <MenuRows
+              place={place}
+              corner={corner}
+              frame={morph?.card?.frame}
+            />
+          </GlassSurfaceProvider>
         </div>
       </MenuContent>
     </Menu>
@@ -71,6 +79,7 @@ export const menu: Scene = {
   backdrop: "pictures",
   groups: [
     group<Popup>("Opening", "popup", {
+      surface: surfaceField(),
       tempo: {
         kind: "select",
         options: ["default", "quick"],
