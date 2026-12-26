@@ -130,9 +130,10 @@ fi
 EXPORT=$PROJECT/work/$KEY
 rm -rf "$EXPORT" && mkdir -p "$EXPORT" && cp -Rc "$WORK/root" "$EXPORT/root"
 rm -rf "$EXPORT/icons"
+# One release is drawn at a time, however many are being extracted: LaunchServices knows them all.
 if [[ -n $RENDER ]]; then
   cp -Rc "$RENDER/icons" "$RENDER/manifest.jsonl" "$EXPORT/"
-elif ! "$HERE/extract-icons" "$EXPORT/root" "$EXPORT/icons" --macos "${KEY%%[.-]*}" > "$EXPORT/manifest.jsonl" 2> "$EXPORT/extract.err"; then
+elif ! lockf -k "$PROJECT/work/drawing.lock" "$HERE/extract-icons" "$EXPORT/root" "$EXPORT/icons" --macos "${KEY%%[.-]*}" > "$EXPORT/manifest.jsonl" 2> "$EXPORT/extract.err"; then
   echo "macOS $KEY: extract-icons failed; icons/$KEY left unchanged, details in $EXPORT/extract.err" >&2
   exit 1
 fi

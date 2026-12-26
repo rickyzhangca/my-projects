@@ -12,9 +12,11 @@ pnpm build          # typecheck, build, then prerender the static pages into dis
 pnpm preview        # serve dist/ to check the built site
 ```
 
-`pnpm data` reads the extracted archive in `../icons` (see `../tools`). It keeps every release's thumbnails in `../work/images` and reuses them: after extracting a release again, delete its folders there. The site gets each different picture once, named after its contents, so an icon kept for ten releases is one file.
+`pnpm data` reads the extracted archive in `../icons` (see `../tools`). It keeps what it makes in `../work/pictures`, by the contents of each original, so it only reads and draws what is new, and says at the end what changed since the last build. It also lists the folders in `../icons` that no release names. The site gets each different picture once, named after its contents, so an icon kept for ten releases is one file.
 
 An Icon Composer icon's layers, which its card spreads out, come from `../tools/extract-layers` (macOS 26 and later), which `extract-version.sh` runs.
+
+A release's builds for one Mac alone are its `also` in `../icons/versions.json`: an app only they have is added to the release, with the Mac's identifier in the data (`device`), which the site does not show.
 
 After adding a release, `../tools/share-copies.py` lets the archive's identical files share their disk space.
 

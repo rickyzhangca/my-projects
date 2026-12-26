@@ -3,9 +3,12 @@
 # recoveryOS / the BaseSystem (Startup Disk, Reset Password, the installer's utilities…) and the
 # "Install macOS" app itself, then re-export the version from its skeleton.
 #
-# usage: add-recovery.sh <versionKey> <installer-pkg-url> [<BaseSystem.dmg-url or one built under work/>]
+# usage: add-recovery.sh <versionKey> <installer-pkg-url> [<BaseSystem.dmg-url or one built under work/>
+#                                                                or ipsw-url>]
 #   installer-pkg-url  Apple's InstallAssistant.pkg (11+; its SharedSupport.dmg holds recoveryOS)
 #                      or InstallAssistantAuto.pkg (10.13–10.15, with BaseSystem.dmg on its own)
+#   ipsw-url           the build's restore image: its BaseSystem is 1.3 GB on its own (27), where
+#                      the package's SharedSupport.dmg is 18
 #
 # Only Apple's servers (swcdn.apple.com). Members of the package are checked against its signed
 # table of contents; every app taken from recoveryOS passes codesign where it stands. Nothing is
@@ -72,6 +75,20 @@ python3 -I "$HERE/recovery-apps.py" installer "$TMP/app" "$WORK/root" "$WORK/all
 echo "macOS $KEY: recoveryOS"
 if [[ -f $BS_URL && ${BS_URL:A} == $PROJECT/work/* ]]; then   # one this script already built
   cp "$BS_URL" "$TMP/BaseSystem.dmg"
+elif [[ $BS_URL == https://updates.cdn-apple.com/*.ipsw ]]; then
+  ipsw extract --remote --pattern '^BuildManifest\.plist$' -o "$TMP/ipsw" "$BS_URL" >/dev/null 2>&1
+  BSNAME=$(python3 -I - "$TMP"/ipsw/**/BuildManifest.plist <<'EOF'
+import plistlib, sys
+with open(sys.argv[1], "rb") as f:
+    builds = plistlib.load(f)["BuildIdentities"]
+(path,) = {b["Manifest"]["BaseSystem"]["Info"]["Path"] for b in builds if "BaseSystem" in b["Manifest"]}
+print(path)
+EOF
+)
+  echo "  $BSNAME"
+  ipsw extract --remote --pattern "^${BSNAME//./\\.}\$" -o "$TMP/ipsw" "$BS_URL" >/dev/null 2>&1
+  ipsw fw aea -o "$TMP/ipsw" "$TMP"/ipsw/**/"$BSNAME" >/dev/null 2>&1
+  mv "$TMP"/ipsw/**/"${BSNAME%.aea}" "$TMP/BaseSystem.dmg"
 elif [[ -n $BS_URL ]]; then
   [[ $BS_URL == https://swcdn.apple.com/* ]] || { echo "not an Apple URL: $BS_URL" >&2; exit 1; }
   curl -fsS --retry 5 -o "$TMP/BaseSystem.dmg" "$BS_URL"

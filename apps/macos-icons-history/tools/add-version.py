@@ -2,8 +2,14 @@
 """Add or update a release, or a beta, in icons/versions.json, kept in the order they came out.
 
 usage: add-version.py <key> <name> <version> <build> <year> [<source>] [--of <release> --label <label>]
+                      [--updates <release>]
   e.g. add-version.py 10.15 Catalina 10.15.7 19H15 2019
        add-version.py 26-beta1 "" "26.0 beta 1" 25A5279m 2025 --of 26 --label "26 beta 1"
+
+An update (27.2, and its betas) names with --updates the release it came after; the site shows its
+icon only where it changed (packages/icon-history/build/data/updates.mjs).
+  e.g. add-version.py 27.2-beta4 "" "27.2 beta 4" 26B5112a 2026 --of 27.2 --label "27.2 beta 4" --updates 27
+       add-version.py 27.2 "" 27.2 26B123 2026 --updates 27
 
 source says where the installer came from, when not from Apple's own servers:
   verified    a copy from elsewhere whose apps all carry Apple's intact code signature
@@ -25,7 +31,7 @@ import sys
 
 args = sys.argv[1:]
 opts = {}
-for flag in ("--of", "--label"):
+for flag in ("--of", "--label", "--updates"):
     if flag in args:
         i = args.index(flag)
         opts[flag[2:]] = args[i + 1]
@@ -42,8 +48,8 @@ brand = ("Mac OS X Server" if release.startswith("server-") else "macOS" if majo
          else "OS X" if major >= (10, 8) else "Mac OS X")
 
 versions = [v for v in json.load(open(path)) if v["key"] != key]
-assert name or "of" in opts, "a release needs its name"
-entry = {"key": key, **({"of": opts["of"]} if "of" in opts else {}), "brand": brand,
+assert name or "of" in opts or "updates" in opts, "a release needs its name"
+entry = {"key": key, **({"of": opts["of"]} if "of" in opts else {}), **({"updates": opts["updates"]} if "updates" in opts else {}), "brand": brand,
          **({"name": name} if name else {}), "version": version, "build": build, "year": int(year)}
 if "label" in opts:
     entry["label"] = opts["label"]
