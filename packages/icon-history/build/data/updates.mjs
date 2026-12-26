@@ -1,0 +1,45 @@
+// A release's updates (27.0.1, 27.2 and their betas: `updates` in versions.json, the key of the
+// release) are there for the icons they changed: an app's history shows one only where its icon has
+// another default look. The rest are marked as `shipped` with it, which leaves them out (showsIn).
+// An update's beta shows only if the update dropped its icon again; one it kept is the update's, and
+// `since` names the beta that had it first (by `titleFor`).
+import { sameDefaultLook } from "./look-alike.mjs";
+
+export const markUpdates = async (apps, versions, titleFor) => {
+  const changed = [];
+  for (const a of apps.values()) {
+    // The look the last release or update left it with, and the betas' since then.
+    let base, tried;
+    const among = async (list, icon) => {
+      for (const o of list) if (await sameDefaultLook(o.icon, icon)) return o;
+      return undefined;
+    };
+    for (const v of versions) {
+      if (v.hidden) continue;
+      const icon = a.icons[v.key];
+      if (!v.updates) {
+        if (v.of === undefined) [base, tried] = [icon, []];
+        continue;
+      }
+      if (!icon) continue;
+      const known = base && (await sameDefaultLook(base, icon));
+      const first = known ? undefined : await among(tried, icon);
+      if (v.of !== undefined) {
+        const kept =
+          a.icons[v.of] && (await sameDefaultLook(a.icons[v.of], icon));
+        if (known || first || kept) icon.shipped = true;
+        if (!known && !first) tried.push({ icon, title: titleFor(v) });
+      } else if (known) icon.shipped = true;
+      else {
+        if (first) icon.since = first.title;
+        base = icon;
+        tried = [];
+      }
+      if (!icon.shipped)
+        changed.push(
+          `${a.name} (${v.key}${icon.since ? `, since ${icon.since}` : ""})`
+        );
+    }
+  }
+  return changed;
+};

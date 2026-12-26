@@ -11,6 +11,8 @@ type Release = {
   year: number;
   label?: string;
   of?: string;
+  updates?: string;
+  apart?: true;
 };
 type Shipped = {
   icons: Record<string, { design: number; shipped?: boolean }>;
@@ -33,12 +35,13 @@ export const releasePageTitle = (v: Release) =>
 
 /**
  * What the release or beta at `i` is measured against: for a beta, the one before it of the same
- * release; for a release, or its first beta, the release before, betas skipped.
+ * release; for a release, or its first beta, the release before, betas skipped, and
+ * any for one device alone (`apart`), which may lack some of the apps.
  */
 export const releaseBefore = <V extends Release>(versions: V[], i: number) => {
   const { of } = versions[i],
     earlier = versions.slice(0, i),
-    release = earlier.findLast((v) => v.of === undefined);
+    release = earlier.findLast((v) => v.of === undefined && !v.apart);
   if (of === undefined) return release;
   return earlier.findLast((v) => v.of === of) ?? release;
 };
@@ -52,12 +55,14 @@ export const latestRelease = <V extends Release>(versions: V[]) =>
  * (`of`) and any before it: a design tried out and dropped, or a new app's first. One the release
  * first came with (`shipped`) is not, even if a later update changed it. Nor is an old design a beta
  * still had after an update to the release before replaced it (Remote Desktop Message in 27 beta 1).
- * A design several betas kept shows only in the first of them.
+ * A design several betas kept shows only in the first of them. An update to a release, and its
+ * betas, show only where they changed the icon (build/data/updates.mjs).
  */
 export const showsIn = (a: Shipped, versions: Release[], i: number) => {
   const v = versions[i];
-  if (v.of === undefined) return true;
   const icon = a.icons[v.key];
+  if (v.updates !== undefined) return !!icon && !icon.shipped;
+  if (v.of === undefined) return true;
   if (!icon || icon.shipped) return false;
   const same = (k: string) => a.icons[k]?.design === icon.design;
   return !same(v.of) && !versions.slice(0, i).some((b) => same(b.key));
@@ -104,6 +109,8 @@ export const betaOnlyIcons = <
         ),
     }))
     .filter((g) => g.icons.length);
+/** "macOS 27 updates": what came after a release, together. */
+export const updatesTitle = (v: Release) => `${releaseTitle(v)} updates`;
 /** "macOS 27 betas": a release's betas together. */
 export const betasTitle = (v: Release) => `${releaseTitle(v)} betas`;
 
@@ -113,7 +120,8 @@ export const columnsOf = <V extends Release>(a: Shipped, versions: V[]) =>
 
 /**
  * Where an app's history shows its icon of the release `key`: there, or for a beta left out of it,
- * at the nearest release before with that design, else the one after, else the one it led to.
+ * at the nearest release before with that design, else the one after, else the one it led to; for
+ * an update that changed nothing, at the last one before.
  */
 export const shownAt = (a: Shipped, versions: Release[], key: string) => {
   const at = versions.findIndex((v) => v.key === key);
@@ -122,7 +130,11 @@ export const shownAt = (a: Shipped, versions: Release[], key: string) => {
     showsIn(a, versions, i) && a.icons[v.key]?.design === a.icons[key]?.design;
   const before = versions.findLast((v, i) => i < at && same(v, i));
   const after = versions.find((v, i) => i > at && same(v, i));
-  return (before ?? after)?.key ?? versions[at].of;
+  if (before ?? after) return (before ?? after)?.key;
+  if (versions[at].updates === undefined) return versions[at].of;
+  return versions.findLast(
+    (v, i) => i < at && v.of === undefined && showsIn(a, versions, i)
+  )?.key;
 };
 
 /**
@@ -140,14 +152,18 @@ export const changeIn = (
   const icon = a.icons[versions[i].key],
     before = releaseBefore(versions, i);
   if (!icon || !before) return undefined;
-  const then = a.icons[before.key];
-  if (!then) return "new";
+  // An app one device alone had by then (`apart`) is not new either.
+  const had = [
+    before,
+    ...versions.slice(versions.indexOf(before), i).filter((v) => v.apart),
+  ].find((v) => a.icons[v.key]);
+  if (!had) return "new";
   const same = (v: Release) => a.icons[v.key]?.design === icon.design;
   const kept =
     versions[i].of !== undefined &&
     before.of === undefined &&
     versions.slice(0, versions.indexOf(before)).some(same);
-  return kept || same(before) ? undefined : "updated";
+  return kept || same(had) ? undefined : "updated";
 };
 
 /** A release's icons in words: "157 icons, 12 new and 11 updated". */

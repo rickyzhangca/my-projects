@@ -14,11 +14,11 @@ import { type CSSProperties, useState } from "react";
 import type { Version } from "../../lib/catalog.ts";
 import { GLASS } from "../../lib/glass.ts";
 import { releaseTitle } from "../../lib/names.ts";
-import { BETA_ONLY, betasTitle } from "../../lib/releases.ts";
+import { BETA_ONLY, betasTitle, updatesTitle } from "../../lib/releases.ts";
 
 // The release filter's rows: every app, the icons only betas had, then the releases, the newest
 // first, each a row of its own. A release's betas are
-// under it, in one row ("macOS 27 betas") that opens a submenu of them beside the menu; where there
+// under it, and its updates above it, each in one row ("macOS 27 betas") that opens a submenu of them beside the menu; where there
 // is no room beside it (`inline`, on a phone) they unfold in the list, under the row, rather than
 // cover it.
 export const ALL = "all";
@@ -66,6 +66,12 @@ function Option({
   );
 }
 
+/** A release; or, with a `title`, the `group` of its updates or betas. */
+type Row = { v: Version; title?: string; group?: Version[] };
+
+const under = (title: string, v: Version, group: Version[]): Row[] =>
+  group.length ? [{ v, title, group }] : [];
+
 export function VersionOptions({
   versions,
   value,
@@ -80,44 +86,58 @@ export function VersionOptions({
   className: string;
 }) {
   const newest = [...versions].reverse();
-  // The rows: a release, then its betas' if it has any.
-  const rows = newest
-    .filter((v) => v.of === undefined)
-    .flatMap((v) => {
-      const betas = newest.filter((b) => b.of === v.key);
-      return betas.length ? [{ v }, { v, betas }] : [{ v }];
-    });
+  // The rows: a release, between its updates' and its betas' if it has any.
+  const rows = newest.flatMap((v): Row[] =>
+    v.of !== undefined || v.updates !== undefined
+      ? []
+      : [
+          ...under(
+            updatesTitle(v),
+            v,
+            newest.filter((u) => u.updates === v.key)
+          ),
+          { v },
+          ...under(
+            betasTitle(v),
+            v,
+            newest.filter((b) => b.of === v.key)
+          ),
+        ]
+  );
   const chosen = versions.find((v) => v.key === value);
-  const [unfolded, setUnfolded] = useState(chosen?.of); // (`inline`)
+  const [unfolded, setUnfolded] = useState(
+    () => rows.find((r) => chosen && r.group?.includes(chosen))?.title
+  ); // (`inline`)
   return (
     <MenuRadioGroup value={value} onValueChange={onPick} className={className}>
       <Option i={0} />
-      {rows.some((r) => r.betas) && <Option other={BETA_ONLY} i={1} />}
-      {rows.map(({ v, betas }: { v: Version; betas?: Version[] }, n) => {
+      {versions.some((v) => v.of !== undefined) && (
+        <Option other={BETA_ONLY} i={1} />
+      )}
+      {rows.map(({ v, title, group }, n) => {
         const i = n + 2;
-        if (!betas) return <Option key={v.key} version={v} i={i} />;
-        const key = `${v.key} betas`;
-        const holds = chosen?.of === v.key;
-        const open = inline && unfolded === v.key;
+        if (!group) return <Option key={v.key} version={v} i={i} />;
+        const holds = !!chosen && group.includes(chosen);
+        const open = inline && unfolded === title;
         const row = {
           "data-glass-item": "",
           "data-chosen": holds && !open ? "" : undefined,
           style: place(i),
           className: ROW,
         };
-        const name = <span className="truncate">{betasTitle(v)}</span>;
+        const name = <span className="truncate">{title}</span>;
         const options = (indent = "") =>
-          betas.map((b) => (
+          group.map((b) => (
             <Option key={b.key} version={b} i={i} className={indent} />
           ));
         if (inline)
           return (
-            <div key={key} className="contents">
+            <div key={title} className="contents">
               <MenuItem
                 {...row}
                 closeOnSelect={false}
                 aria-expanded={open}
-                onSelect={() => setUnfolded(open ? undefined : v.key)}
+                onSelect={() => setUnfolded(open ? undefined : title)}
               >
                 {name}
                 <IconChevronRight
@@ -128,7 +148,7 @@ export function VersionOptions({
             </div>
           );
         return (
-          <MenuSub key={key}>
+          <MenuSub key={title}>
             <MenuSubTrigger {...row}>
               {name}
               <IconChevronRight className="size-3.5 shrink-0 text-neutral-500" />

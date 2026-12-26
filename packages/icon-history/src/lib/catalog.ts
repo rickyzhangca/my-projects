@@ -14,6 +14,11 @@ export type Version = {
   // A beta (a developer release or preview, a seed, a public beta): the key of the release it led
   // to. An app's history shows a beta only where its icon was a design of its own (releases.ts).
   of?: string;
+  // An update to a release (27.2), or a beta of one: that release's key. An app's history shows it
+  // only where it changed the icon (build/data/updates.mjs).
+  updates?: string;
+  // For one device alone, so later releases are not measured against it.
+  apart?: true;
 };
 type Image = { thumb: string };
 export type Icon = Image & {
@@ -31,6 +36,8 @@ export type Icon = Image & {
   bundleId?: string; // when it differs from its row's: the id the app had in that version
   design: number; // which of the app's designs it is; icons that look alike share one
   shipped?: true; // a beta's icon that its release first came with, though the latest update may not
+  // (or an update's, where it is still the icon from before)
+  since?: string; // the beta an update's icon was first in ("iOS 27.2 beta 4")
 };
 export type App = {
   id: string;

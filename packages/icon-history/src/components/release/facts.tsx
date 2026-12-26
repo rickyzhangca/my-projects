@@ -74,6 +74,12 @@ export function Facts({
           </dd>
         </>
       )}
+      {icon.since && (
+        <>
+          <dt className="opacity-60">First in</dt>
+          <dd>{icon.since}</dd>
+        </>
+      )}
       <dt className="opacity-60">App version</dt>
       <dd>
         {was(

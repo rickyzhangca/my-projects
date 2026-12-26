@@ -27,6 +27,8 @@ The two builds run in the app's web folder and read its `icon-history.config.mjs
 
 What differs between archives is settled when the data is built, so the app reads one format and has no rules of its own: an app's name, its section in the sidebar and the app it goes under are all in `icons.json`. A rule about particular apps or releases belongs in the archive's `scripts/rules/`, not here.
 
+An update to a release (27.2, to 27) has `updates` in `versions.json`, the key of that release, and so have its betas. It is shown only for the icons it changed (`build/data/updates.mjs`); one for a single device, which lacks some apps, is `apart`, and later releases are not measured against it.
+
 Betas and icon layers are optional: an archive without them shows neither. So is `pages`, which only the prerender reads. Icons the manifest marks `square` get their corners as the data is built (`build/data/corners.mjs`).
 
 ## On slow phones

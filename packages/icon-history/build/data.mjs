@@ -14,6 +14,8 @@
 //                                     first; a beta's `of` is the key of the release it led to,
 //                                     a release's `first` its first build, or several builds
 //                                     only compared with (first-builds.mjs),
+//                                     an update's (and its betas') `updates` the key of the
+//                                     release it is to (updates.mjs),
 //                                     and any `sameAs` or `sizedAs` the release its icons are, or
 //                                     are as small as (designs.mjs); `gaps` for one that
 //                                     lacks some of the apps (fill-gaps.mjs)
@@ -27,7 +29,7 @@
 import { readFile, mkdir, writeFile, access, rm } from "node:fs/promises";
 import path from "node:path";
 
-import { slugsFor } from "../src/lib/names.ts";
+import { releaseTitle, slugsFor } from "../src/lib/names.ts";
 import { data as rules } from "./config.mjs";
 import { dropDuplicateRows } from "./data/dedupe.mjs";
 import { markDefaultLooks } from "./data/default-look.mjs";
@@ -40,6 +42,7 @@ import { mergeRenamedRows } from "./data/merge.mjs";
 import { iconsDir, pub } from "./data/paths.mjs";
 import { picturesOf } from "./data/pictures.mjs";
 import { publishImages } from "./data/publish-images.mjs";
+import { markUpdates } from "./data/updates.mjs";
 
 const exists = (p) =>
   access(p).then(
@@ -123,6 +126,10 @@ const changes = await numberDesigns(apps, shipped);
 console.log(`${changes} icons changed from the one just before`);
 console.log(`${fillGaps(apps, shipped)} icons taken from their neighbours`);
 await markDefaultLooks(apps, shipped);
+const updated = await markUpdates(apps, shipped, (v) =>
+  releaseTitle({ ...v, ...rules.titleOf(v) })
+);
+if (updated.length) console.log(`changed by an update: ${updated.join(", ")}`);
 const shown = settleFirstBuilds(apps, shipped).map((v) => ({
   ...v,
   ...rules.titleOf(v),
