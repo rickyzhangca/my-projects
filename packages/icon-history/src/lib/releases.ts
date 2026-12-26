@@ -15,7 +15,7 @@ type Release = {
   apart?: string;
 };
 type Shipped = {
-  icons: Record<string, { design: number; shipped?: boolean }>;
+  icons: Record<string, { design: number; shipped?: boolean; began?: boolean }>;
 };
 
 const slugPart = (s: string) =>
@@ -51,16 +51,16 @@ export const latestRelease = <V extends Release>(versions: V[]) =>
 
 /**
  * Whether an app's history shows the release at `i`. Every release has its place, shipped or not;
- * a beta only where the app's icon there was a design of its own, unlike the one the beta led to
- * (`of`) and any before it: a design tried out and dropped, or a new app's first. One the release
- * first came with (`shipped`) is not, even if a later update changed it. Nor is an old design a beta
- * still had after an update to the release before replaced it (Remote Desktop Message in 27 beta 1).
- * A design several betas kept shows only in the first of them. An update to a release, and its
- * betas, show only where they changed the icon (build/data/updates.mjs).
+ * a beta only where the app's icon was new: the first with the icon it led to (`began`,
+ * build/data/first-betas.mjs), or with a design tried out and dropped, unlike the one it led to
+ * (`of`) and any before it. Not an old design a beta still had after an update to the release before
+ * replaced it (Remote Desktop Message in 27 beta 1). An update to a release, and its betas, show only
+ * where they changed the icon (build/data/updates.mjs).
  */
 export const showsIn = (a: Shipped, versions: Release[], i: number) => {
   const v = versions[i];
   const icon = a.icons[v.key];
+  if (icon?.began) return true;
   if (v.updates !== undefined) return !!icon && !icon.shipped;
   if (v.of === undefined) return true;
   if (!icon || icon.shipped) return false;
@@ -73,6 +73,7 @@ export const showsIn = (a: Shipped, versions: Release[], i: number) => {
  */
 export const isBetaOnly = (a: Shipped, versions: Release[], i: number) =>
   versions[i].of !== undefined &&
+  !a.icons[versions[i].key]?.began &&
   showsIn(a, versions, i) &&
   !versions.some(
     (v) =>

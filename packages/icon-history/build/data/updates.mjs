@@ -1,8 +1,8 @@
 // A release's updates (27.0.1, 27.2 and their betas: `updates` in versions.json, the key of the
 // release) are there for the icons they changed: an app's history shows one only where its icon has
 // another default look. The rest are marked as `shipped` with it, which leaves them out (showsIn).
-// An update's beta shows only if the update dropped its icon again; one it kept is the update's, and
-// `since` names the beta that had it first (by `titleFor`).
+// An update's beta shows if the update dropped its icon again, or as the first with one it kept
+// (first-betas.mjs); `since` names that beta on the update's own icon (by `titleFor`).
 import { sameDefaultLook } from "./look-alike.mjs";
 
 export const markUpdates = async (apps, versions, titleFor) => {

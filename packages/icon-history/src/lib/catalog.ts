@@ -38,6 +38,7 @@ export type Icon = Image & {
   design: number; // which of the app's designs it is; icons that look alike share one
   shipped?: true; // a beta's icon that its release first came with, though the latest update may not
   // (or an update's, where it is still the icon from before)
+  began?: true; // a beta's icon that its release kept, and the first beta to have it
   since?: string; // the beta an update's icon was first in ("iOS 27.2 beta 4")
 };
 export type App = {

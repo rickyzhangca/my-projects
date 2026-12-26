@@ -5,7 +5,15 @@ import type { Version } from "../../lib/catalog.ts";
 // A beta's columns in a cell are hatched, as a technical drawing marks what isn't final: one
 // stretch for each run of them, so the lines carry on across merged columns. Laid under the
 // cell's contents (the cell isolates it) and clipped to its rounded corners. Each stretch's tiles
-// start from the grid's corner, so the lines of neighbouring cells meet.
+// start from the grid's corner, so the lines of neighbouring cells meet. Beside a release in the same
+// cell, with no border between them, the lines fade out over half a column.
+const FADE = 0.5;
+const fadeOf = (span: number, before: boolean, after: boolean) => {
+  if (!before && !after) return undefined;
+  const share = (FADE / span) * 100;
+  return `linear-gradient(to right, ${before ? "transparent" : "#000"}, #000 ${share}%, #000 ${100 - share}%, ${after ? "transparent" : "#000"})`;
+};
+
 export function BetaHatch({ versions }: { versions: Version[] }) {
   const stretches: { from: number; span: number }[] = [];
   versions.forEach((v, i) => {
@@ -45,7 +53,14 @@ export function BetaHatch({ versions }: { versions: Version[] }) {
         <div
           key={s.from}
           className="hatch"
-          style={{ gridColumn: `${s.from + 1} / span ${s.span}` }}
+          style={{
+            gridColumn: `${s.from + 1} / span ${s.span}`,
+            maskImage: fadeOf(
+              s.span,
+              s.from > 0,
+              s.from + s.span < versions.length
+            ),
+          }}
         />
       ))}
     </div>

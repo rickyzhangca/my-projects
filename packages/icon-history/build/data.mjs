@@ -39,6 +39,7 @@ import { dropDuplicateRows } from "./data/dedupe.mjs";
 import { markDefaultLooks } from "./data/default-look.mjs";
 import { numberDesigns } from "./data/designs.mjs";
 import { fillGaps } from "./data/fill-gaps.mjs";
+import { markFirstBetas } from "./data/first-betas.mjs";
 import { settleFirstBuilds, withFirstBuilds } from "./data/first-builds.mjs";
 import { placeApps } from "./data/groups.mjs";
 import { layerSources, publishLayers } from "./data/layers.mjs";
@@ -69,6 +70,7 @@ await markDefaultLooks(apps, shipped);
 const updated = await markUpdates(apps, shipped, (v) =>
   releaseTitle({ ...v, ...rules.titleOf(v) })
 );
+await markFirstBetas(apps, shipped);
 if (updated.length) console.log(`changed by an update: ${updated.join(", ")}`);
 const shown = settleFirstBuilds(apps, shipped).map((v) => ({
   ...v,
