@@ -2,6 +2,7 @@ import {
   clamp,
   lerp,
   smooth,
+  getGlassEngine,
   type Spring,
   stepSpring,
 } from "@my-projects/liquid-glass/engine";
@@ -31,6 +32,20 @@ const SMOOTH = CSS.supports("corner-shape: superellipse(1.72)")
   : { curve: 1, reach: 1 };
 /** The longest step, s: the first frame is a long one, and would skip the start. */
 const STEP = 1 / 40;
+
+/**
+ * Holds every glass on the page as it is while the drawer moves: each new picture of one is a walk
+ * of the page and a wait for the GPU, on the frames that have the least time for it. What changed
+ * meanwhile is drawn once, when it has come to rest.
+ */
+const holdGlass = (held: boolean) => {
+  const { dataset } = document.documentElement;
+  if (held) dataset.glassStill = "";
+  else if (dataset.glassStill !== undefined) {
+    delete dataset.glassStill;
+    getGlassEngine()?.wake();
+  }
+};
 
 const settled = (s: Spring, to: number) =>
   Math.abs(s.x - to) < 0.0008 && Math.abs(s.v) < 0.02;
@@ -112,6 +127,7 @@ export function useDrawerMotion(narrow: boolean, open: boolean) {
       stepSpring(h, to, springs.down, dt);
       if (settled(w, to) && settled(h, to)) {
         rest();
+        holdGlass(false);
         return;
       }
       draw();
@@ -119,10 +135,14 @@ export function useDrawerMotion(narrow: boolean, open: boolean) {
     };
     if (settled(w, to) && settled(h, to)) rest();
     else {
+      holdGlass(true);
       draw();
       frame = requestAnimationFrame(tick);
     }
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(frame);
+      holdGlass(false);
+    };
   }, [narrow, open]);
 
   // Back beside the page, nothing of the drawer's shape stays on the column.

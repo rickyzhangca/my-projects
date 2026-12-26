@@ -28,3 +28,7 @@ The two builds run in the app's web folder and read its `icon-history.config.mjs
 What differs between archives is settled when the data is built, so the app reads one format and has no rules of its own: an app's name, its section in the sidebar and the app it goes under are all in `icons.json`. A rule about particular apps or releases belongs in the archive's `scripts/rules/`, not here.
 
 Betas and icon layers are optional: an archive without them shows neither. So is `pages`, which only the prerender reads. Icons the manifest marks `square` get their corners as the data is built (`build/data/corners.mjs`).
+
+## On slow phones
+
+A blur the size of the screen and WebGL glass, both redrawn as the drawer grows, stalled weak GPUs. So the drawer that fills a phone is plain white, all glass on the page is held still while the drawer moves (`use-drawer-motion.ts`), and inside an Android app's own browser (WebView, `src/lib/web-view.ts`) the glass is plain CSS from the start. It is decided once, by the browser, never by measuring frames.

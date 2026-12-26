@@ -63,7 +63,9 @@ export function Sidebar({
   return (
     <>
       {/* As a drawer it is frosted glass that grows out of its button (useDrawerMotion): the scrim
-          and the plate are its own, and the column over them is clipped to the plate's shape. */}
+          and the plate are its own, and the column over them is clipped to the plate's shape. Where
+          it fills the screen the plate is plain white: a blur that size, made anew on every frame
+          as it grows, stalls a phone. */}
       {narrow && (
         <>
           <div
@@ -77,7 +79,7 @@ export function Sidebar({
             ref={plate}
             data-drawer=""
             aria-hidden
-            className={`${DRAWER} invisible bg-white/88 shadow-[inset_0_0_0_0.5px_rgb(0_0_0/0.08),inset_0_0.5px_0_rgb(255_255_255/0.9),0_16px_48px_rgb(0_0_0/0.16)] backdrop-blur-[40px] backdrop-saturate-150`}
+            className={`${DRAWER} invisible bg-white/88 shadow-[inset_0_0_0_0.5px_rgb(0_0_0/0.08),inset_0_0.5px_0_rgb(255_255_255/0.9),0_16px_48px_rgb(0_0_0/0.16)] backdrop-blur-[40px] backdrop-saturate-150 max-[28rem]:bg-white max-[28rem]:backdrop-filter-none`}
           />
         </>
       )}
