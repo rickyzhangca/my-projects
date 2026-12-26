@@ -2,6 +2,9 @@
 # Extract the app icons of an iOS release from its iPhone restore image.
 #
 # usage: extract-version.sh <version>                   a version listed in firmware.tsv, or a beta: 27.0-beta1
+#                                                       (27.3-rc its release candidate, and
+#                                                       27.3-beta2-24C5049f a beta's second build,
+#                                                       27.2-duo the iPhone Duo's own)
 #        extract-version.sh --from-skeleton <version>   again from skeletons/<version>, no download
 #        extract-version.sh --from-skeleton 26.0-on-27  iOS 26's icons in iOS 27's glass, only for the
 #                                                       site to compare 27's betas with
@@ -31,7 +34,7 @@ MAC=$PROJECT/../macos-icons-history   # its ipsw-fetch.py, extract-layers and to
 FETCH=1
 [[ ${1:-} == --from-skeleton ]] && { FETCH=; shift; }
 VERSION=${1:-}
-[[ $VERSION =~ '^[0-9]+(\.[0-9]+)+(-beta[0-9]+|-on-[0-9]+)?$' ]] || { sed -n '4,5s/^# //p' "$0" >&2; exit 1; }
+[[ $VERSION =~ '^[0-9]+(\.[0-9]+)+(-beta[0-9]+(-[0-9A-Za-z]+)?|-rc|-duo|-on-[0-9]+)?$' ]] || { sed -n '4,8s/^# //p' "$0" >&2; exit 1; }
 MAJOR=${VERSION%%.*}
 [[ $VERSION == *-on-* ]] && MAJOR=${VERSION##*-on-}
 SKELETON=$PROJECT/skeletons/${VERSION%-on-*} DL=$PROJECT/installers/$VERSION
@@ -104,6 +107,7 @@ if [[ -n $FETCH ]]; then
     [[ ${#SYSTEMS} == 1 ]] || fail "expected one system in $DL/files, found ${#SYSTEMS}"
     python3 -I "$HERE/collect-apps.py" "${SYSTEMS[1]}" "$SKELETON.new"
   fi
+  "$HERE/other-models.sh" "$VERSION" "$SKELETON.new"
   rm -rf "$SKELETON" && mv "$SKELETON.new" "$SKELETON"
 fi
 [[ -d $SKELETON/Applications ]] || fail "no skeleton at $SKELETON"

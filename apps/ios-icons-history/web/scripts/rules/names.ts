@@ -15,6 +15,7 @@ const NAMES: Partial<Record<string, string>> = {
   "com.apple.CarTrip": "CarPlay Trip",
   "com.apple.ClarityCamera": "Camera (Assistive Access)",
   "com.apple.ClarityPhotos": "Photos (Assistive Access)",
+  "com.apple.ClockAngel": "Clock Angel",
   "com.apple.CloudKit.ShareBear": "iCloud Sharing",
   "com.apple.EventViewService": "Events",
   "com.apple.FCAuthenticationUI": "Family Controls Authentication",
@@ -35,6 +36,7 @@ const NAMES: Partial<Record<string, string>> = {
   "com.apple.findmy.FindingUIAngel": "Find My Finding UI",
   "com.apple.gamecenter.widgets": "Game Center Widgets",
   "com.apple.ios.StoreKitUIService": "StoreKit UI Service",
+  "com.apple.pencil.pairing.app": "Pencil Pairing",
   "com.apple.siri": "Siri (System)",
   "com.apple.uikit.PrintStatus": "Print Status",
 };
