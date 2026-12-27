@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Extract a macOS build's app icons from its restore image without downloading it (tried on 14.0
+# Extract a macOS build's app icons from its restore image without downloading it (tried on 13.0
 # to 27.3.1): `ipsw` reads just the icon files out of the system's disk image by HTTP
 # range, about 2.7 GB of 26. The app cryptex (Safari) is small and fetched whole, and the system's
 # own file list, which comes beside its image, is what audit.py checks the result against. The apps
@@ -66,9 +66,17 @@ trap - EXIT
 { gzcat "$WORK/lists/system.gz"; cat "$WORK/lists/cryptex.txt"; } | gzip -9 > "$WORK/all-paths.txt.gz"
 rm -rf "$WORK/lists"
 
-# Icon files that apps point at by absolute path elsewhere in the system; none so far.
-python3 -I "$HERE/icon-refs.py" "$WORK/root" "$WORK/all-paths.txt.gz" "$WORK/icon-refs.txt"
-[[ ! -s $WORK/icon-refs.txt ]] || { echo "macOS $KEY: fetch the files in $WORK/icon-refs.txt too" >&2; exit 1; }
+# Icon files that apps point at by absolute path elsewhere in the system (macOS 13 has one).
+refs() { python3 -I "$HERE/icon-refs.py" "$WORK/root" "$WORK/all-paths.txt.gz" "$WORK/icon-refs.txt" }
+refs
+if [[ -s $WORK/icon-refs.txt ]]; then
+  REFS=$(python3 -I -c 'import re, sys; print("|".join(re.escape(l.strip("/\n")) for l in sys.stdin))' < "$WORK/icon-refs.txt")
+  fetch refs --files --ranged --device $DEVICE --pattern "^/?($REFS)\$"
+  FOUND=("$DL"/refs/*(/))
+  cp -Rc "$FOUND[1]/" "$WORK/root/"
+  refs
+  [[ ! -s $WORK/icon-refs.txt ]] || { echo "macOS $KEY: still without the files in $WORK/icon-refs.txt" >&2; exit 1; }
+fi
 
 "$HERE/add-recovery.sh" "$KEY" - "$URL"   # and draws them all
 rm -rf "$DL"
