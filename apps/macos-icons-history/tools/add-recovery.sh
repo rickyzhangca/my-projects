@@ -97,7 +97,8 @@ EOF
 )
   echo "  $BSNAME"
   ipsw extract --remote --pattern "^${BSNAME//./\\.}\$" -o "$TMP/ipsw" "$BS_URL" >/dev/null 2>&1
-  ipsw fw aea -o "$TMP/ipsw" "$TMP"/ipsw/**/"$BSNAME" >/dev/null 2>&1
+  # Not encrypted before macOS 15.
+  [[ $BSNAME != *.aea ]] || ipsw fw aea -o "$TMP/ipsw" "$TMP"/ipsw/**/"$BSNAME" >/dev/null 2>&1
   mv "$TMP"/ipsw/**/"${BSNAME%.aea}" "$TMP/BaseSystem.dmg"
 elif [[ -n $BS_URL ]]; then
   [[ $BS_URL == https://swcdn.apple.com/* ]] || { echo "not an Apple URL: $BS_URL" >&2; exit 1; }

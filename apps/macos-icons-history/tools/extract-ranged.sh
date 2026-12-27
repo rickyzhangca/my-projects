@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Extract a macOS build's app icons from its restore image without downloading it (tried on 26.0
+# Extract a macOS build's app icons from its restore image without downloading it (tried on 14.0
 # to 27.3.1): `ipsw` reads just the icon files out of the system's disk image by HTTP
 # range, about 2.7 GB of 26. The app cryptex (Safari) is small and fetched whole, and the system's
 # own file list, which comes beside its image, is what audit.py checks the result against. The apps
@@ -8,6 +8,8 @@
 # usage: extract-ranged.sh <versionKey> <ipsw-url> [<device>]
 #   ipsw-url  a UniversalMac_…_Restore.ipsw
 #   device    one of the Macs it is for, where it is for new ones alone (default: Mac14,2)
+#
+# The app files are deleted once the icons are drawn (drop-originals.py); KEEP=1 keeps them.
 set -euo pipefail
 KEY=$1 URL=$2
 HERE=${0:A:h}
@@ -35,7 +37,7 @@ fetch() {   # fetch <folder> <what ipsw extracts...>: kept if a later step fails
   exit 1
 }
 echo "macOS $KEY: reading ${URL:t}"
-fetch list --pattern '^Firmware/.*\.dmg\.aea\.mtree$'
+fetch list --pattern '^Firmware/.*\.dmg(\.aea)?\.mtree$'
 fetch cryptex --dmg app --device $DEVICE
 fetch files --files --ranged --device $DEVICE --pattern "$REGEX"
 SYSTEM=("$DL"/files/*(/)) LIST=("$DL"/list/**/*.mtree) CRYPTEX=("$DL"/cryptex/**/*.dmg)
@@ -44,10 +46,10 @@ SYSTEM=("$DL"/files/*(/)) LIST=("$DL"/list/**/*.mtree) CRYPTEX=("$DL"/cryptex/**
 
 rm -rf "$WORK" && mkdir -p "$WORK/lists"
 cp -Rc "$SYSTEM[1]" "$WORK/root"
-ipsw img4 im4p extract -o "$DL/list.aar" "$LIST[1]" > /dev/null 2>&1
+ipsw img4 im4p extract -o "$DL/list.aar" "$LIST[1]" > /dev/null 2>&1 || cp "$LIST[1]" "$DL/list.aar"
 mkdir -p "$DL/mtree" && aa extract -i "$DL/list.aar" -d "$DL/mtree"
 python3 -I "$HERE/mtree-paths.py" "$DL/mtree/mtree.txt" "$WORK/lists/system.gz" "$WORK/root" "$REGEX" \
-  "$PROJECT/skeletons/${KEY%%[.-]*}/root"
+  "$PROJECT/skeletons/${KEY%%[.-]*}"/(links|root)(N[1])
 
 mkdir -p "$DL/mnt"
 hdiutil attach -nobrowse -readonly -mountpoint "$DL/mnt" "$CRYPTEX[1]" >/dev/null 2>&1
@@ -70,3 +72,4 @@ python3 -I "$HERE/icon-refs.py" "$WORK/root" "$WORK/all-paths.txt.gz" "$WORK/ico
 
 "$HERE/add-recovery.sh" "$KEY" - "$URL"   # and draws them all
 rm -rf "$DL"
+[[ -n ${KEEP:-} ]] || python3 -I "$HERE/drop-originals.py" "$WORK"

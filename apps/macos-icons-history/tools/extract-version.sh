@@ -31,8 +31,9 @@ KEY=$2
 RENDER=${3:-}
 HERE=${0:A:h}
 PROJECT=${HERE:h}
-# The skeleton (Info.plists + icon files, a few hundred MB) is kept for good, so a later change to
-# the exporter never needs the installer again.
+# The skeleton (Info.plists + icon files, a few hundred MB) is kept, so a later change to the
+# exporter does not need the installer again. From macOS 14 on, delete it with drop-originals.py once
+# the icons are checked (and add-recovery.sh has run): Apple still serves those.
 WORK=$PROJECT/skeletons/$KEY
 OUT=$PROJECT/icons/$KEY
 GLASS=${KEY##*-on-} GLASS=${GLASS%%[.-]*}   # the major version whose glass the icons are drawn in
