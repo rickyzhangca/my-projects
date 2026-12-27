@@ -26,9 +26,9 @@ interface Release {
   year: number;
 }
 
-/** The updates to iOS 13 to 18 and 26 that came out the year after, and their betas; the first of each x.3 (iOS 13's of 13.3.1, 14's of 14.4) was still in the same one. */
+/** The updates to iOS 12 to 18 and 26 that came out the year after, and their betas; the first of each x.3 (iOS 12's first two of 12.1.3, 13's first of 13.3.1, 14's of 14.4) was still in the same one. */
 const YEAR_LATER =
-  /^(?:13\.(?:3\.1(?!-beta1$)|[4-7])|14\.(?:4(?!-beta1$)|[5-8])|(?:15|16|17|18|26)\.(?:3(?!-beta1$)|[4-7]))/u;
+  /^(?:12\.(?:1\.(?:3(?!-beta[12]$)|4)|[2-4])|13\.(?:3\.1(?!-beta1$)|[4-7])|14\.(?:4(?!-beta1$)|[5-8])|(?:15|16|17|18|26)\.(?:3(?!-beta1$)|[4-7]))/u;
 
 /** One a year since 2007; the number jumped from 18 to 26, the year after its release. */
 const yearOf = (key: string) => {
