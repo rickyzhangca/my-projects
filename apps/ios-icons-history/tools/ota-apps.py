@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Take the files the icons need out of a full over-the-air update (.zip) on Apple's CDN.
 
-usage: ota-apps.py <update url> <system root to make>
+usage: ota-apps.py <update url> <system root to make> [<regex> [<member> ...]]
+  regex   the files to take, by path, in place of the ones an iPhone's icons need (the Mac's
+          extract-ranged.sh)
+  member  a pattern of other files of the update to keep whole, in <system root>.members
 
 For the betas whose restore image Apple keeps behind a developer login: the update that brought the
 whole system to a phone (one without a prerequisite build) is open. Its files are packed, in the
@@ -33,11 +36,14 @@ import zipfile
 from concurrent.futures import ThreadPoolExecutor
 
 URL, ROOT = sys.argv[1:3]
+MEMBERS = sys.argv[4:]
 HERE = os.path.dirname(os.path.abspath(__file__))
 PBZX = os.path.join(HERE, "../../macos-icons-history/tools/pbzx.py")
 STAGED = "private/var/staged_system_apps"
 FILES = r"(Info\.plist|Assets\.car|InfoPlist\.loctable|(en|English)\.lproj/InfoPlist\.strings|[^/]+\.png)$"
 WANTED = rf"^(Applications|{STAGED}|System/Library/CoreServices)/[^/]+\.app/{FILES}"
+if len(sys.argv) > 3:
+    WANTED = sys.argv[3]
 APP = re.compile(r"^AssetData/payloadv2/app_patches/([^/]+\.app)$")
 PART = re.compile(r"^AssetData/payloadv2/payload(\.\d+)?$")
 HEADER = struct.Struct(">IHIHQHHHHH")
@@ -169,6 +175,11 @@ first = Remote()
 with zipfile.ZipFile(io.BufferedReader(first, 1 << 20)) as update:
     LINKS = "AssetData/payloadv2/links.txt"
     copies = shared(update.read(LINKS).decode()) if LINKS in update.namelist() else {}
+    for info in update.infolist():
+        if any(re.search(pattern, info.filename) for pattern in MEMBERS):
+            os.makedirs(f"{ROOT}.members", exist_ok=True)
+            with update.open(info) as f, open(f"{ROOT}.members/{os.path.basename(info.filename)}", "wb") as out:
+                shutil.copyfileobj(f, out, 16 << 20)
     parts = [i for i in update.infolist() if PART.match(i.filename) or APP.match(i.filename)]
 if not any(PART.match(i.filename) for i in parts):
     raise SystemExit(f"no payload in {URL}")

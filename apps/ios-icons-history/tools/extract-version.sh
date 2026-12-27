@@ -13,13 +13,13 @@
 #   iOS 1 to 9    encrypted: the whole firmware is downloaded, checked against its checksum and
 #                 decrypted with the published key (rootfs-key.py, decrypt-rootfs.py)
 #   (a .rar       the same, packed: their betas, on the Internet Archive)
-#   iOS 10 to 15  open, but compressed: only the system image is downloaded (ipsw-fetch.py)
+#   iOS 10 to 14  open, but compressed: only the system image is downloaded (ipsw-fetch.py)
 #   (a .zip       an over-the-air update, for a beta whose firmware needs a developer login: only
 #                 the files the icons need are kept, ota-apps.py)
 #   (archive.org  a copy of firmware Apple no longer serves openly, whose checksum there is
-#                 Apple's: from iOS 15 read as iOS 16 on, for that server is slow; ipsw cannot
+#                 Apple's: from iOS 15 read as below, for that server is slow; ipsw cannot
 #                 read iOS 13's image so)
-#   iOS 16 on     only the files the icons need are read, by HTTP range (ipsw --ranged)
+#   iOS 15 on     only the files the icons need are read, by HTTP range (ipsw --ranged)
 #
 # skeletons/<version> keeps those files, so a change to the exporter does not need the firmware
 # again; but from iOS 14 on, where Apple still serves it, they are deleted once the icons are checked
@@ -89,7 +89,7 @@ if [[ -n $FETCH ]]; then
     rm -rf "$DL/files"
     python3 -I "$HERE/ota-apps.py" "$URL" "$DL/files"
     python3 -I "$HERE/collect-apps.py" "$DL/files" "$SKELETON.new"
-  elif (( MAJOR < 15 )) || [[ $MAJOR -lt 16 && $URL != https://archive.org/* ]]; then
+  elif (( MAJOR < 15 )); then
     python3 -I "$MAC/tools/ipsw-fetch.py" "$URL" "$DL/system.dmg"
     collect_image "$DL/system.dmg"
   else
