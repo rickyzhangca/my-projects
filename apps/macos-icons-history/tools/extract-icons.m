@@ -104,8 +104,13 @@ static CGImageRef largestCarImageFor(NSString *car, NSString *name, NSString *wa
     if (!im) continue;
     int px = (int)CGImageGetWidth(im);
     if ((size_t)px != CGImageGetHeight(im)) continue;  // app icons are square; atlases are not
-    if (px > bestPx) { if (best) CGImageRelease(best); best = CGImageRetain(im); bestPx = px;
-      gIdiom = [ni respondsToSelector:NSSelectorFromString(@"idiom")] ? ((long (*)(id, SEL))objc_msgSend)(ni, NSSelectorFromString(@"idiom")) : 0; }
+    // A Catalyst app can hold the iPad's icon and the App Store's square one beside the Mac's: the
+    // Mac's wins whatever its size (Podcasts and Find My in 10.15's first betas).
+    long idiom = [ni respondsToSelector:NSSelectorFromString(@"idiom")] ? ((long (*)(id, SEL))objc_msgSend)(ni, NSSelectorFromString(@"idiom")) : 0;
+    if (!best || (!idiom && gIdiom) || (!idiom == !gIdiom && px > bestPx)) {
+      if (best) CGImageRelease(best);
+      best = CGImageRetain(im); bestPx = px; gIdiom = idiom;
+    }
   }
   *outPx = bestPx;
   return best;
@@ -642,7 +647,8 @@ static void processApp(NSString *app, NSString *outDir) {
   } else {
     int carPx = 0, icnsPx = 0;
     CGImageRef carImg = hasCar ? largestCarImage(car, iconName, &carPx) : NULL;
-    BOOL tile = carImg && gIdiom && gMajor >= 11 && gMajor <= 15;
+    BOOL forPad = carImg && gIdiom;
+    BOOL tile = forPad && gMajor >= 11 && gMajor <= 15;
     CGImageRef icnsImg = NULL;
     if (iconFile) {
       // Usually a name in Resources ("AppIcon" means AppIcon.icns), but it can be another image
@@ -668,6 +674,9 @@ static void processApp(NSString *app, NSString *outDir) {
     }
     if (carImg && isBlank(carImg)) { CGImageRelease(carImg); carImg = NULL; carPx = 0; rec[@"skippedBlank"] = @"assets.car"; }
     if (icnsImg && isBlank(icnsImg)) { CGImageRelease(icnsImg); icnsImg = NULL; icnsPx = 0; rec[@"skippedBlank"] = @"icns"; }
+    // Before macOS 11, which draws the iPad's icon, one only for it yields to the .icns the app names
+    // for the Mac (News in 10.15 beta 2).
+    if (forPad && icnsImg && gMajor < 11) { CGImageRelease(carImg); carImg = NULL; carPx = 0; }
     if (carImg && carPx >= icnsPx) { img = carImg; px = carPx; source = @"assets.car"; if (icnsImg) CGImageRelease(icnsImg); }
     else if (icnsImg) { img = icnsImg; px = icnsPx; source = @"icns"; if (carImg) CGImageRelease(carImg); }
     if (tile && img == carImg) { img = tiledIcon(carImg, px); CGImageRelease(carImg); rec[@"tiled"] = @YES; }

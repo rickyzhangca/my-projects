@@ -12,6 +12,11 @@ import ctypes
 import lzma
 import struct
 import sys
+from collections import deque
+from concurrent.futures import ThreadPoolExecutor
+
+WORKERS = 4
+AHEAD = 2 * WORKERS
 
 
 def read_exact(f, n):
@@ -35,12 +40,8 @@ def lzraven(data, usize):
     return out.raw
 
 
-def decode(f, out):
-    magic = read_exact(f, 4)
-    if magic not in (b"pbzx", b"pbzm"):
-        raise ValueError("not a pbzx stream")
-    unpack = lzma.decompress if magic == b"pbzx" else None
-    read_exact(f, 8)  # flags
+def chunks(f):
+    """Each chunk as (stored bytes, size once decoded)."""
     while True:
         head = f.read(16)
         if not head:
@@ -48,8 +49,30 @@ def decode(f, out):
         if len(head) < 16:
             head += read_exact(f, 16 - len(head))
         usize, csize = struct.unpack(">QQ", head)
-        data = read_exact(f, csize)
-        out.write(data if csize == usize else unpack(data) if unpack else lzraven(data, usize))
+        yield read_exact(f, csize), usize
+
+
+def decode(f, out):
+    magic = read_exact(f, 4)
+    if magic not in (b"pbzx", b"pbzm"):
+        raise ValueError("not a pbzx stream")
+    read_exact(f, 8)  # flags
+
+    def unpack(data, usize):
+        if len(data) == usize:
+            return data
+        return lzma.decompress(data) if magic == b"pbzx" else lzraven(data, usize)
+
+    # Chunks stand alone, and both decoders let other threads run: decode a few at once, and write
+    # them in order. No more than AHEAD wait in memory.
+    with ThreadPoolExecutor(WORKERS) as pool:
+        waiting = deque()
+        for data, usize in chunks(f):
+            waiting.append(pool.submit(unpack, data, usize))
+            if len(waiting) >= AHEAD:
+                out.write(waiting.popleft().result())
+        while waiting:
+            out.write(waiting.popleft().result())
 
 
 def main():
