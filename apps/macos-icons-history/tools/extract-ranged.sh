@@ -1,12 +1,13 @@
 #!/bin/zsh
-# Extract a macOS build's app icons from its restore image without downloading it (tried on 13.0
+# Extract a macOS build's app icons from its restore image without downloading it (tried on 12.0.1
 # to 27.3.1): `ipsw` reads just the icon files out of the system's disk image by HTTP
-# range, about 2.7 GB of 26. The app cryptex (Safari) is small and fetched whole, and the system's
+# range, about 2.7 GB of 26. The app cryptex (Safari, from 13 on) is small and fetched whole, and the system's
 # own file list, which comes beside its image, is what audit.py checks the result against. The apps
 # only recoveryOS has are read too (add-recovery.sh, 1.3 GB more), or they would seem to be gone.
 #
 # usage: extract-ranged.sh <versionKey> <ipsw-url> [<device>]
-#   ipsw-url  a UniversalMac_…_Restore.ipsw
+#   ipsw-url  a UniversalMac_…_Restore.ipsw; or, for a beta before macOS 13 whose image is not open, the
+#             .zip of its full over-the-air update, read whole but kept only as far as needed
 #   device    one of the Macs it is for, where it is for new ones alone (default: Mac14,2)
 #
 # The app files are deleted once the icons are drawn (drop-originals.py); KEEP=1 keeps them.
@@ -37,12 +38,24 @@ fetch() {   # fetch <folder> <what ipsw extracts...>: kept if a later step fails
   exit 1
 }
 echo "macOS $KEY: reading ${URL:t}"
+if [[ $URL == *.zip ]]; then
+  # (The icon in Image Capture is one that an app points at, see below.)
+  rm -rf "$DL/ota" "$DL/files" "$DL/list"
+  python3 -I "$PROJECT/../ios-icons-history/tools/ota-apps.py" "$URL" "$DL/ota/system" \
+    "$REGEX|Image Capture/Support/Icons/[^/]*\.icns\$" \
+    'Firmware/[^/]*[0-9]\.dmg\.mtree$' 'basesystem_patches/x86_64BaseSystem\.dmg$'
+  mkdir -p "$DL/files" "$DL/list" "$PROJECT/work"
+  mv "$DL/ota/system" "$DL/files/"
+  mv "$DL"/ota/system.members/*.mtree "$DL/list/"
+  RECOVERY=$PROJECT/work/recovery-$KEY.dmg
+  python3 -I "$HERE/bxdiff-full.py" "$DL/ota/system.members/x86_64BaseSystem.dmg" "$RECOVERY"
+fi
 fetch list --pattern '^Firmware/.*\.dmg(\.aea)?\.mtree$'
-fetch cryptex --dmg app --device $DEVICE
+(( ${KEY%%[.-]*} < 13 )) || fetch cryptex --dmg app --device $DEVICE
 fetch files --files --ranged --device $DEVICE --pattern "$REGEX"
-SYSTEM=("$DL"/files/*(/)) LIST=("$DL"/list/**/*.mtree) CRYPTEX=("$DL"/cryptex/**/*.dmg)
-(( ${#SYSTEM} == 1 && ${#LIST} == 1 && ${#CRYPTEX} == 1 )) ||
-  { echo "expected one system, list and cryptex in $DL" >&2; exit 1; }
+SYSTEM=("$DL"/files/*(/)) LIST=("$DL"/list/**/*.mtree) CRYPTEX=("$DL"/cryptex/**/*.dmg(N))
+(( ${#SYSTEM} == 1 && ${#LIST} == 1 && ${#CRYPTEX} == (${KEY%%[.-]*} < 13 ? 0 : 1) )) ||
+  { echo "expected one system and list, and from 13 on a cryptex, in $DL" >&2; exit 1; }
 
 rm -rf "$WORK" && mkdir -p "$WORK/lists"
 cp -Rc "$SYSTEM[1]" "$WORK/root"
@@ -51,6 +64,7 @@ mkdir -p "$DL/mtree" && aa extract -i "$DL/list.aar" -d "$DL/mtree"
 python3 -I "$HERE/mtree-paths.py" "$DL/mtree/mtree.txt" "$WORK/lists/system.gz" "$WORK/root" "$REGEX" \
   "$PROJECT/skeletons/${KEY%%[.-]*}"/(links|root)(N[1])
 
+if (( ${#CRYPTEX} )); then
 mkdir -p "$DL/mnt"
 hdiutil attach -nobrowse -readonly -mountpoint "$DL/mnt" "$CRYPTEX[1]" >/dev/null 2>&1
 trap 'hdiutil detach "$DL/mnt" >/dev/null 2>&1 || true' EXIT
@@ -63,7 +77,8 @@ trap 'hdiutil detach "$DL/mnt" >/dev/null 2>&1 || true' EXIT
   done
 hdiutil detach "$DL/mnt" >/dev/null 2>&1
 trap - EXIT
-{ gzcat "$WORK/lists/system.gz"; cat "$WORK/lists/cryptex.txt"; } | gzip -9 > "$WORK/all-paths.txt.gz"
+fi
+{ gzcat "$WORK/lists/system.gz"; cat "$WORK"/lists/cryptex.txt(N) /dev/null; } | gzip -9 > "$WORK/all-paths.txt.gz"
 rm -rf "$WORK/lists"
 
 # Icon files that apps point at by absolute path elsewhere in the system (macOS 13 has one).
@@ -78,6 +93,7 @@ if [[ -s $WORK/icon-refs.txt ]]; then
   [[ ! -s $WORK/icon-refs.txt ]] || { echo "macOS $KEY: still without the files in $WORK/icon-refs.txt" >&2; exit 1; }
 fi
 
-"$HERE/add-recovery.sh" "$KEY" - "$URL"   # and draws them all
+"$HERE/add-recovery.sh" "$KEY" - "${RECOVERY:-$URL}"   # and draws them all
+[[ -z ${RECOVERY:-} ]] || rm -f "$RECOVERY"
 rm -rf "$DL"
 [[ -n ${KEEP:-} ]] || python3 -I "$HERE/drop-originals.py" "$WORK"
