@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import type { App, Version } from "../../lib/catalog.ts";
 import { releaseTitle } from "../../lib/names.ts";
+import { useIconSize } from "../../lib/use-icon-size.ts";
 import { Detail } from "./detail.tsx";
 import { IconImage } from "./icon-image.tsx";
 import { ReleasePopover } from "./release-popover.tsx";
@@ -25,6 +26,7 @@ export function IconCell({
   before?: Version;
   children?: ReactNode;
 }) {
+  const size = useIconSize();
   return (
     <li
       className={`relative border-r border-b border-black/10 px-3 pt-8 pb-5 hover:bg-white max-md:px-2 max-md:pb-3 ${edges}`}
@@ -33,7 +35,7 @@ export function IconCell({
         <IconImage
           icon={app.icons[version.key]}
           name={`${app.name} icon in ${releaseTitle(version)}`}
-          className="size-24 max-md:size-20"
+          className={size}
         />
         <span className="flex flex-col items-center text-xs">
           <span className="line-clamp-2 font-medium">{app.name}</span>

@@ -12,6 +12,12 @@ type Release = {
 };
 export const short = (v: Release) => v.label ?? v.key;
 export const brandOf = (v: Release) => v.shortBrand ?? v.brand;
+// The same in two parts, for a beta: the release it led to and its stage. "27.2 beta 1" → 27.2 and
+// Beta 1; "DP1" → the stage alone.
+export function stageOf(v: Release): { release: string; stage: string } {
+  const [, release = "", stage] = /^(?:(\d[\d.]*) )?(.*)$/.exec(short(v)) ?? [];
+  return { release, stage: stage[0].toUpperCase() + stage.slice(1) };
+}
 // "Mac OS X 10.3", "Rhapsody DR1", "macOS 27".
 export const releaseTitle = (v: Release) => `${brandOf(v)} ${short(v)}`;
 // A release's codename and year ("Cheetah, 2001"); the year alone for a beta without a codename of

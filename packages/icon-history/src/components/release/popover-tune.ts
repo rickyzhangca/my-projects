@@ -40,5 +40,7 @@ export const GLASS_MORPH: GlassMorphTune = {
   edgeFade: 0.22,
   keyMotion: true, // from the keyboard too it opens and closes with its motion, not at once
 };
+/** The same out of an icon that fills its picture, drawn at 77 px (useIconSize). */
+export const EDGE_MORPH: GlassMorphTune = { ...GLASS_MORPH, cornerStart: 17.6 };
 // The slide between a merged cell's icons: a critically damped spring (rad/s), about 300 ms.
 export const SLIDE = 22;

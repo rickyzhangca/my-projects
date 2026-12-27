@@ -8,7 +8,14 @@ import { type ReactNode, useRef, useState } from "react";
 
 import type { Version, App } from "../../lib/catalog.ts";
 import { rangeLabel } from "../../lib/runs.ts";
-import { EDGE, GLASS_MORPH, panelWidth, SLIDE } from "./popover-tune.ts";
+import { useSite } from "../../lib/use-site.ts";
+import {
+  EDGE,
+  EDGE_MORPH,
+  GLASS_MORPH,
+  panelWidth,
+  SLIDE,
+} from "./popover-tune.ts";
 import { ReleaseCard } from "./release-card.tsx";
 
 // A run's details (`children`), in a glass popover that the clicked icon becomes.
@@ -40,7 +47,7 @@ export function ReleasePopover({
     opening: "morph",
     from: "top",
     tempo: "quick",
-    morph: GLASS_MORPH,
+    morph: useSite().edgeToEdge ? EDGE_MORPH : GLASS_MORPH,
   });
   // The glass is there only while the cell is pointed at, focused or open: the engine goes over
   // every glass on the page at each move of the mouse, and a release's page has close to 200 cells.
@@ -137,6 +144,7 @@ export function ReleasePopover({
     h.style.top = `${i.top - r.top}px`;
     h.style.width = `${i.width}px`;
     h.style.height = `${i.height}px`;
+    h.style.borderRadius = `${(i.width * 22) / 96}px`;
   };
 
   return (

@@ -116,10 +116,11 @@ body {
   }
 }
 
-/* Hatching, as on a technical drawing: thin light lines at 45°, about 5 px apart. A square tile
-   rather than a gradient, whose lines start from each box's own corner: tiles laid from one
-   origin (BetaHatch sets it to the grid's) line up across neighbouring boxes. */
-.hatch {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='7'%3E%3Cpath d='M-1 1l2-2M0 7l7-7M6 8l2-2' stroke='%23000' stroke-opacity='.08'/%3E%3C/svg%3E");
-  background-size: 7px 7px;
+/* Behind a beta's icon: hatching, as a technical drawing marks what isn't final, in a rounded square
+   like the icon's own, that fades out all the way round before it reaches the edges of its box. */
+.beta-halo {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='5' height='5'%3E%3Cpath d='M-1 1l2-2M0 5l5-5M4 6l2-2' stroke='%23000' stroke-opacity='.16'/%3E%3C/svg%3E")
+    center / 5px 5px;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cfilter id='b' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='5.5'/%3E%3C/filter%3E%3Crect x='11' y='11' width='98' height='98' rx='26' filter='url(%23b)'/%3E%3C/svg%3E")
+    center / 100% 100%;
 }

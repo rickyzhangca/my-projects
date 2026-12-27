@@ -2,13 +2,14 @@ import { IconForbidFilled } from "@tabler/icons-react";
 import { memo, useMemo, useRef, useState } from "react";
 
 import type { Version, App } from "../../lib/catalog.ts";
-import { brandOf, releaseNote, releaseTitle, short } from "../../lib/names.ts";
+import { releaseTitle } from "../../lib/names.ts";
 import { ROUND, runsOf, piecesOf } from "../../lib/runs.ts";
 import { useCols } from "../../lib/use-cols.ts";
+import { useIconSize } from "../../lib/use-icon-size.ts";
 import { useOrigin } from "../../lib/use-origin.ts";
-import { BetaHatch } from "./beta-hatch.tsx";
 import { Detail } from "./detail.tsx";
 import { IconImage } from "./icon-image.tsx";
+import { ReleaseLabel } from "./release-label.tsx";
 import { ReleasePopover } from "./release-popover.tsx";
 
 // Memoised: a sidebar fold or a search leaves the main column alone.
@@ -25,6 +26,7 @@ export const History = memo(function History({
 function ReleaseGrid({ app, versions }: { app: App; versions: Version[] }) {
   const ref = useRef<HTMLUListElement>(null);
   const cols = useCols(ref);
+  const size = useIconSize();
   const origin = useOrigin(ref, app, versions);
   const [hover, setHover] = useState<number | null>(null);
   const pieces = useMemo(
@@ -57,18 +59,24 @@ function ReleaseGrid({ app, versions }: { app: App; versions: Version[] }) {
             }}
             className={`relative isolate flex flex-col justify-center gap-3 border-r border-b border-black/10 p-3 max-md:gap-2 max-md:p-2 ${p.seam ? "border-b-transparent" : ""} ${p.row === 0 ? "border-t" : ""} ${p.col === 0 ? "border-l" : ""} ${p.corners.map((c) => ROUND[c]).join(" ")} ${on ? "bg-white" : ""}`}
           >
-            <BetaHatch versions={vs} />
             <div
               className={`pointer-events-none -mx-3 grid h-24 max-md:-mx-2 max-md:h-20 ${ic ? "" : "opacity-50"}`}
               style={columns}
             >
               {vs.map((v) => (
-                <div key={v.key} className="grid place-items-center">
+                <div key={v.key} className="relative grid place-items-center">
+                  {ic && v.of !== undefined && (
+                    // As far as the cell's edge above and the name below, never over them.
+                    <span
+                      aria-hidden
+                      className="beta-halo absolute -inset-y-3 left-1/2 -z-10 aspect-square -translate-x-1/2 max-md:-inset-y-2"
+                    />
+                  )}
                   {ic ? (
                     <IconImage
                       icon={app.icons[v.key]}
                       name={`${app.name} icon in ${releaseTitle(v)}`}
-                      className="relative size-24 max-md:size-20"
+                      className={`relative ${size}`}
                     />
                   ) : (
                     <IconForbidFilled
@@ -84,17 +92,7 @@ function ReleaseGrid({ app, versions }: { app: App; versions: Version[] }) {
               style={columns}
             >
               {vs.map((v) => (
-                <span
-                  key={v.key}
-                  className="flex flex-col items-center px-3 text-center max-md:px-1"
-                >
-                  <span className="text-xs font-medium">
-                    {brandOf(v)} {short(v)}
-                  </span>
-                  <span className="text-[11px] text-neutral-500">
-                    {releaseNote(v)}
-                  </span>
-                </span>
+                <ReleaseLabel key={v.key} version={v} />
               ))}
             </div>
             {p.seam !== undefined && p.seam < 1 && (
