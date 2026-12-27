@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Extract a macOS build's app icons from its restore image without downloading it (tried on 12.0.1
+# Extract a macOS build's app icons from its restore image without downloading it (tried on 11.1
 # to 27.3.1): `ipsw` reads just the icon files out of the system's disk image by HTTP
 # range, about 2.7 GB of 26. The app cryptex (Safari, from 13 on) is small and fetched whole, and the system's
 # own file list, which comes beside its image, is what audit.py checks the result against. The apps
@@ -43,12 +43,16 @@ if [[ $URL == *.zip ]]; then
   rm -rf "$DL/ota" "$DL/files" "$DL/list"
   python3 -I "$PROJECT/../ios-icons-history/tools/ota-apps.py" "$URL" "$DL/ota/system" \
     "$REGEX|Image Capture/Support/Icons/[^/]*\.icns\$" \
-    'Firmware/[^/]*[0-9]\.dmg\.mtree$' 'basesystem_patches/x86_64BaseSystem\.dmg$'
+    'Firmware/[^/]*[0-9]\.dmg\.mtree$' '(basesystem_patches/x86_64|Restore/)BaseSystem\.dmg$'
   mkdir -p "$DL/files" "$DL/list" "$PROJECT/work"
   mv "$DL/ota/system" "$DL/files/"
   mv "$DL"/ota/system.members/*.mtree "$DL/list/"
   RECOVERY=$PROJECT/work/recovery-$KEY.dmg
-  python3 -I "$HERE/bxdiff-full.py" "$DL/ota/system.members/x86_64BaseSystem.dmg" "$RECOVERY"
+  if [[ -f $DL/ota/system.members/BaseSystem.dmg ]]; then   # whole in macOS 11's
+    mv "$DL/ota/system.members/BaseSystem.dmg" "$RECOVERY"
+  else
+    python3 -I "$HERE/bxdiff-full.py" "$DL/ota/system.members/x86_64BaseSystem.dmg" "$RECOVERY"
+  fi
 fi
 fetch list --pattern '^Firmware/.*\.dmg(\.aea)?\.mtree$'
 (( ${KEY%%[.-]*} < 13 )) || fetch cryptex --dmg app --device $DEVICE
