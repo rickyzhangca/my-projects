@@ -13,17 +13,18 @@
 #   iOS 1 to 9    encrypted: the whole firmware is downloaded, checked against its checksum and
 #                 decrypted with the published key (rootfs-key.py, decrypt-rootfs.py)
 #   (a .rar       the same, packed: their betas, on the Internet Archive)
-#   iOS 10 to 17  open, but compressed: only the system image is downloaded (ipsw-fetch.py)
+#   iOS 10 to 16  open, but compressed: only the system image is downloaded (ipsw-fetch.py)
 #   (a .zip       an over-the-air update, for a beta whose firmware needs a developer login: only
 #                 the files the icons need are kept, ota-apps.py)
 #   (archive.org  a copy of firmware Apple no longer serves openly, whose checksum there is
-#                 Apple's: from iOS 15 read as iOS 18 on, for that server is slow; ipsw cannot
+#                 Apple's: from iOS 15 read as iOS 17 on, for that server is slow; ipsw cannot
 #                 read iOS 13's image so)
-#   iOS 18 on     only the files the icons need are read, by HTTP range (ipsw --ranged)
+#   iOS 17 on     only the files the icons need are read, by HTTP range (ipsw --ranged)
 #
-# skeletons/<version> keeps those files for good, so a change to the exporter never needs the
-# firmware again. The download, in installers/<version>, is deleted once the icons are checked;
-# KEEP=1 keeps it, and one already there is used instead of fetching it again.
+# skeletons/<version> keeps those files, so a change to the exporter does not need the firmware
+# again; but from iOS 14 on, where Apple still serves it, they are deleted once the icons are checked
+# (the Mac's drop-originals.py), as they take many times the icons' space. So is the download, in
+# installers/<version>. KEEP=1 keeps both, and a download already there is used instead of fetching it.
 # icons/<version> is replaced only by a set that passes check-icons.py.
 #
 # Needs Xcode's command line tools, ipsw (brew install ipsw) and the workspace's node modules.
@@ -88,15 +89,17 @@ if [[ -n $FETCH ]]; then
     rm -rf "$DL/files"
     python3 -I "$HERE/ota-apps.py" "$URL" "$DL/files"
     python3 -I "$HERE/collect-apps.py" "$DL/files" "$SKELETON.new"
-  elif (( MAJOR < 15 )) || [[ $MAJOR -lt 18 && $URL != https://archive.org/* ]]; then
+  elif (( MAJOR < 15 )) || [[ $MAJOR -lt 17 && $URL != https://archive.org/* ]]; then
     python3 -I "$MAC/tools/ipsw-fetch.py" "$URL" "$DL/system.dmg"
     collect_image "$DL/system.dmg"
   else
+    # iOS 17 still has a few icons by other names (family_29@2x.png).
+    (( MAJOR < 18 )) && PNG= || PNG="[Ii]con|CalendarMonth"
     if [[ ! -d $DL/files ]]; then
       for TRY in 1 2 3 4 5; do   # the Internet Archive drops connections
         rm -rf "$DL/files.part"
         ipsw extract --remote --files --ranged -o "$DL/files.part" "$URL" --pattern \
-          '^/?(Applications|private/var/staged_system_apps|System/Library/CoreServices)/[^/]+\.app/(Info\.plist|Assets\.car|InfoPlist\.loctable|(en|English)\.lproj/InfoPlist\.strings|[^/]*([Ii]con|CalendarMonth)[^/]*\.png)$' \
+          '^/?(Applications|private/var/staged_system_apps|System/Library/CoreServices)/[^/]+\.app/(Info\.plist|Assets\.car|InfoPlist\.loctable|(en|English)\.lproj/InfoPlist\.strings|[^/]*('"$PNG"')[^/]*\.png)$' \
           > "$DL/files.log" 2>&1 && break
         (( TRY < 5 )) || fail "could not read the firmware, see $DL/files.log"
         sleep 5
@@ -131,5 +134,10 @@ if (( MAJOR >= 26 )) && [[ $VERSION != *-on-* ]]; then
 fi
 node "$MAC/web/scripts/to-webp.mjs" "$WORK" >/dev/null
 mkdir -p "${OUT:h}" && rm -rf "$OUT" && mv "$WORK" "$OUT"
-[[ -z $FETCH || -n ${KEEP:-} ]] || rm -rf "$DL"
+if [[ -n $FETCH && -z ${KEEP:-} ]]; then
+  rm -rf "$DL"
+  if (( MAJOR >= 14 )) && [[ $URL == https://updates.cdn-apple.com/* ]]; then
+    python3 -I "$MAC/tools/drop-originals.py" "$SKELETON"
+  fi
+fi
 echo "  -> $OUT (then: pnpm --filter ios-icons-history data)"
