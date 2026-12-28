@@ -42,6 +42,7 @@ export const NOT_FROM_BETAS = {
   "10.10": [
     "com.apple.AmbientDisplayUI",
     "com.apple.InstallAssistant.OSX10Seed1",
+    "com.apple.storeuid", // the App Store's icon, a file the release's installer came without
   ],
   10.12: [
     // recoveryOS's: beta 8 came without one, so its is the release's
