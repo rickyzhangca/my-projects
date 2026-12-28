@@ -65,7 +65,7 @@ Of iOS 26 only the updates that changed an icon are here (26.1, 26.3, 26.4), eac
 
 Of iOS 27 every build AppleDB lists firmware of is here, up to 27.3.1: its updates (27.0.1, 27.2...), their betas and release candidates. An update's icon is shown only where it looks different from the one before, with the beta that had it first in its popover (`packages/icon-history/build/data/updates.mjs`). Of the versions before 26 only the first release and its betas are here, so an icon an update changed shows from the next version on. 27.1 was the iPhone Duo's alone.
 
-A few apps go with the hardware, so one iPhone's firmware does not have them all. The app lists of all 31 firmwares of 27.3.1 were compared: two apps with an icon were missing, DockKit and Pencil Pairing. `tools/other-models.sh` adds them from an iPhone that has them, listed in `tools/other-models.tsv`. Earlier versions were not compared so.
+A few apps go with the hardware, so one iPhone's firmware does not have them all. The app lists of all 31 firmwares of 27.3.1 were compared: two apps with an icon were missing, DockKit and Pencil Pairing. `tools/other-models.sh` adds them from an iPhone that has them, listed in `tools/other-models.tsv`. iOS 8 and 9 are read from an iPhone 4s, which works with no Apple Watch, so from 8.2 it lacks Watch and Activity; they come from an iPhone 5 (9.0 beta 1 is an iPhone 5's altogether). The app lists of 8.4.1 (four iPhones) and 9.3.5 (five) showed no other app with an icon missing. 8.3 beta 2 had neither on any iPhone. The other versions were not compared so.
 
 Two folders are kept in the archive but not on the site, as their icons look the same: a beta's second build (`27.3-beta2-24C5049f`) and the iPhone Duo's own builds (`27.2-duo`, `27.2.1-duo`).
 

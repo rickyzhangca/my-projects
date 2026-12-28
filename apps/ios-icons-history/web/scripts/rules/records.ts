@@ -25,7 +25,9 @@ export const keep = (record: { bundleId: string }) =>
  * are 180, and a fine drawing does not look alike at both.
  */
 const KEPT_IN_10 = [
+  "com.apple.Bridge",
   "com.apple.Diagnostics",
+  "com.apple.Fitness",
   "com.apple.Music",
   "com.apple.Passbook",
   "com.apple.Preferences",
