@@ -43,6 +43,11 @@ export const NOT_FROM_BETAS = {
     "com.apple.AmbientDisplayUI",
     "com.apple.InstallAssistant.OSX10Seed1",
   ],
+  10.12: [
+    // recoveryOS's: beta 8 came without one, so its is the release's
+    "com.apple.macOS-Installer",
+    "com.apple.macOS-Utilities",
+  ],
   10.15: [
     "com.apple.icloud.drive.StorageManagement", // its panel in Storage Management, not an app
     "com.apple.icloud.drive.app", // iCloud Drive's icon, under another identifier until beta 7
