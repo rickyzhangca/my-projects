@@ -59,8 +59,12 @@ export const SAME_AS = {
   "com.apple.BarcodeScanner": { "13.0-beta2": "13.0-beta1" },
   "com.apple.appleseed.FeedbackAssistant": { "13.0-beta2": "13.0-beta1" },
   "com.apple.findmy": { "13.0-beta2": "13.0-beta1" },
-  // Drawn the same (tools/calendar-date.h), at 120 px and then at 180.
-  "com.apple.mobilecal": { "10.0-beta1": "9.0" },
+  // Drawn the same (tools/calendar-date.h), at 120 px and then at 180, as in one beta of 9.3.
+  "com.apple.mobilecal": {
+    "10.0-beta1": "9.0",
+    "9.3-beta4": "9.0",
+    "9.3-beta5": "9.0",
+  },
   "com.apple.measure": { "13.0-beta1": "12.0" },
   // An iPad's until then, at 144 px; the smaller sizes both have are the same.
   "com.apple.mobilemail": {

@@ -14,8 +14,8 @@
 #                 decrypted with the published key (rootfs-key.py, decrypt-rootfs.py)
 #   (a .rar       the same, packed: their betas, on the Internet Archive)
 #   iOS 10 to 13  open, but compressed: only the system image is downloaded (ipsw-fetch.py)
-#   (a .zip       an over-the-air update, for a beta whose firmware needs a developer login: only
-#                 the files the icons need are kept, ota-apps.py)
+#   (a .zip       an over-the-air update, never encrypted, for a beta whose firmware needs a
+#                 developer login: only the files the icons need are kept, ota-apps.py)
 #   (archive.org  a copy of firmware Apple no longer serves openly, whose checksum there is
 #                 Apple's: from iOS 14 read as below, for that server is slow; ipsw cannot
 #                 read iOS 13's image so)
@@ -61,7 +61,11 @@ if [[ -n $FETCH ]]; then
   mkdir -p "$DL"
   rm -rf "$SKELETON.new" && mkdir -p "$SKELETON.new"
 
-  if (( MAJOR < 10 )); then
+  if [[ $URL == *.zip ]]; then
+    rm -rf "$DL/files"
+    python3 -I "$HERE/ota-apps.py" "$URL" "$DL/files"
+    python3 -I "$HERE/collect-apps.py" "$DL/files" "$SKELETON.new"
+  elif (( MAJOR < 10 )); then
     if [[ ! -f $DL/firmware.ipsw ]]; then
       for TRY in {1..20}; do   # the Internet Archive drops connections
         curl -fsSL --speed-limit 1000 --speed-time 60 -C - -o "$DL/firmware.part" "$URL" && break
@@ -85,10 +89,6 @@ if [[ -n $FETCH ]]; then
       rm "$DL/${ROOTFS% *}"
     fi
     collect_image "$DL/system.dmg"
-  elif [[ $URL == *.zip ]]; then
-    rm -rf "$DL/files"
-    python3 -I "$HERE/ota-apps.py" "$URL" "$DL/files"
-    python3 -I "$HERE/collect-apps.py" "$DL/files" "$SKELETON.new"
   elif (( MAJOR < 14 )); then
     python3 -I "$MAC/tools/ipsw-fetch.py" "$URL" "$DL/system.dmg"
     collect_image "$DL/system.dmg"
