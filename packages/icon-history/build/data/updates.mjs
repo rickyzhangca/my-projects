@@ -6,13 +6,17 @@
 // (Install macOS Sequoia Beta); `since` names that beta on the update's own icon (by `titleFor`).
 import { sameDefaultLook } from "./look-alike.mjs";
 
+// One design is one look, also where only a rule by hand (sameAs, designs.mjs) says it is one.
+const sameLook = async (a, b) =>
+  a.design === b.design || (await sameDefaultLook(a, b));
+
 export const markUpdates = async (apps, versions, titleFor) => {
   const changed = [];
   for (const a of apps.values()) {
     // The look the last release or update left it with, and the betas' since then.
     let base, tried, last;
     const among = async (list, icon) => {
-      for (const o of list) if (await sameDefaultLook(o.icon, icon)) return o;
+      for (const o of list) if (await sameLook(o.icon, icon)) return o;
       return undefined;
     };
     for (const v of versions) {
@@ -25,14 +29,13 @@ export const markUpdates = async (apps, versions, titleFor) => {
         continue;
       }
       if (!icon) continue;
-      const known = base && (await sameDefaultLook(base, icon));
+      const known = base && (await sameLook(base, icon));
       const first = known ? undefined : await among(tried, icon);
       if (v.of !== undefined) {
-        const kept =
-          a.icons[v.of] && (await sameDefaultLook(a.icons[v.of], icon));
+        const kept = a.icons[v.of] && (await sameLook(a.icons[v.of], icon));
         const again =
           !base && !a.icons[v.of] && before
-            ? await sameDefaultLook(before, icon)
+            ? await sameLook(before, icon)
             : false;
         if (known || first || kept || again) icon.shipped = true;
         if (!known && !first) tried.push({ icon, title: titleFor(v) });
