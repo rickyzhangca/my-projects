@@ -65,6 +65,7 @@ for pkg in "${(@f)$(find "$MNT" -maxdepth 2 -name .Trashes -prune -o -name '*.pk
   for member in "${(@f)$(xar -tf "$pkg" | grep -E '(^|/)Payload$')}"; do
     n=$((n + 1)); mkdir -p "$TMP/flat/$n"
     (cd "$TMP/flat/$n" && xar -xf "$pkg" "$member")
+    (cd "$TMP/flat/$n" && xar -xf "$pkg" "${member%Payload}PackageInfo" && mv "${member%Payload}PackageInfo" info.xml) 2>/dev/null || true
     mv "$TMP/flat/$n/$member" "$TMP/flat/$n/Payload.pax.gz"
     # Yosemite's updates are pbzx-compressed, which bsdtar can't read.
     if [[ $(head -c 4 "$TMP/flat/$n/Payload.pax.gz") == pbzx ]]; then
@@ -82,6 +83,12 @@ for pkg in "${(@f)$(find "$MNT" -maxdepth 2 -name .Trashes -prune -o -name '*.pk
     [[ -n $member ]] || continue
     s=$TMP/scripts/${pkg:t}/${member:h}; mkdir -p "$s"
     (cd "$s" && xar -xf "$pkg" "$member" && bsdtar -xf "$member" 'Tools/cleanList*' './Tools/cleanList*' 2>/dev/null) || true
+  done
+  # High Sierra's and later ones carry the list beside the Payload instead.
+  for member in "${(@f)$(xar -tf "$pkg" | grep -E '(^|/)cleanList[^/]*$')}"; do
+    [[ -n $member ]] || continue
+    s=$TMP/scripts/${pkg:t}/beside; mkdir -p "$s"
+    (cd "$s" && xar -xf "$pkg" "$member")
   done
 done
 (( ${#ARCHIVES} )) || { echo "no package archives in $INPUT" >&2; exit 1; }
@@ -102,8 +109,13 @@ decode() { bsdtar -cf - --format pax @"$1" | python3 -I "$HERE/writable.py"; }  
 gzcat "$PROJECT/skeletons/$BASE/all-paths.txt.gz" > "$TMP/paths.txt"
 for a in $ARCHIVES; do
   echo "  ${${a#$MNT/}#$TMP/}"
-  decode "$a" | bsdtar -tf - 2> "$TMP/list.err" | sed 's|^\./||' >> "$TMP/paths.txt" ||
+  decode "$a" | bsdtar -tf - 2> "$TMP/list.err" | sed 's|^\./||' > "$TMP/list.txt" ||
     { echo "failed listing $a:" >&2; head "$TMP/list.err" >&2; exit 1; }
+  if [[ -f ${a:h}/info.xml ]]; then   # the bundles it replaces whole, before its own are laid down
+    python3 -I "$HERE/replaced-bundles.py" "${a:h}/info.xml" "$TMP/list.txt" "$WORK/root" "$TMP/paths.txt" > "$TMP/replaced.txt"
+    [[ ! -s $TMP/replaced.txt ]] || python3 -I "$HERE/clean-list.py" "$WORK/root" "$TMP/paths.txt" "$TMP/replaced.txt"
+  fi
+  cat "$TMP/list.txt" >> "$TMP/paths.txt"
   decode "$a" | bsdtar -xf - -C "$WORK/root" "${PATTERNS[@]}" 2> "$TMP/x.err" || true
   if grep -vE "$benign" "$TMP/x.err" | grep -q .; then
     echo "failed extracting $a:" >&2; grep -vE "$benign" "$TMP/x.err" | head >&2; exit 1
