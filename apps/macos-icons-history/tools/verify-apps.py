@@ -34,10 +34,13 @@ full, skel, leave_out = sys.argv[1], sys.argv[2], sys.argv[3:]
 # matches; so the chain is also named explicitly. --no-strict accepts their version 1 resource
 # envelopes, whose seal still covers Info.plist and every resource file (an edited icon or
 # Info.plist still fails).
+# The installer app in the base system of 10.11's first beta is signed as Apple handed it in to the Mac
+# App Store: with a developer's certificate, of Apple's own team (K36BKF7T3D).
 APPLE = ('=anchor apple or (anchor apple generic'
          ' and certificate root = H"611e5b662c593a08ff58d14ae22452d198df6c60"'
          ' and certificate leaf[subject.CN] = "Software Signing"'
-         ' and certificate leaf[subject.OU] = "Apple Software")')
+         ' and certificate leaf[subject.OU] = "Apple Software")'
+         ' or (anchor apple generic and certificate leaf[subject.OU] = K36BKF7T3D)')
 # 10.5's betas: signed by "Generic Fake Apple Code Signer" under a self-signed CoreOS test root.
 TEST = '=certificate root = H"e98f5cc5094d831d6f7dde25c0d6222126c864bf"'
 BUNDLE_EXT = ('.app', '.bundle', '.framework', '.appex', '.plugin', '.prefPane')

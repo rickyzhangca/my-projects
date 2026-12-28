@@ -103,6 +103,7 @@ PKGS=("${(@f)$( { for d in $PKGDIR $EXTRA; do
 echo "macOS $KEY: ${#PKGS} packages in ${PKGDIR#$E/}"
 # Installers from outside Apple (VERIFY=1): keep every app bundle whole, then check below that
 # each one carries Apple's code signature, which seals its Info.plist and every Resources file.
+# (And CommerceKit whole: 10.11 has the icon of its storeuid.app in the framework's own resources.)
 VERIFY=${VERIFY:-0}
 (( VERIFY )) && mkdir -p "$TMP/full"
 
@@ -165,7 +166,7 @@ for p in $PKGS; do
     echo; echo "failed extracting ${p:t}:" >&2; grep -vE "$ok" "$TMP/x.err" | head >&2; exit 1
   fi
   if (( VERIFY )); then
-    decode | bsdtar -xf - -C "$TMP/full" '*.app/*' '*CoreTypes.bundle/*' 2> "$TMP/x.err" || true
+    decode | bsdtar -xf - -C "$TMP/full" '*.app/*' '*CoreTypes.bundle/*' '*CommerceKit.framework/*' 2> "$TMP/x.err" || true
     if grep -vE "$ok" "$TMP/x.err" | grep -q .; then
       echo; echo "failed extracting apps from ${p:t}:" >&2; grep -vE "$ok" "$TMP/x.err" | head >&2; exit 1
     fi

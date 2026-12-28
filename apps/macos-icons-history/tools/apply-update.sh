@@ -109,7 +109,8 @@ decode() { bsdtar -cf - --format pax @"$1" | python3 -I "$HERE/writable.py"; }  
 gzcat "$PROJECT/skeletons/$BASE/all-paths.txt.gz" > "$TMP/paths.txt"
 for a in $ARCHIVES; do
   echo "  ${${a#$MNT/}#$TMP/}"
-  decode "$a" | bsdtar -tf - 2> "$TMP/list.err" | sed 's|^\./||' > "$TMP/list.txt" ||
+  # (bsdtar stops at the archive's end mark: the padding after it is read too, or its writer fails.)
+  decode "$a" | { bsdtar -tf - 2> "$TMP/list.err" && cat > /dev/null; } | sed 's|^\./||' > "$TMP/list.txt" ||
     { echo "failed listing $a:" >&2; head "$TMP/list.err" >&2; exit 1; }
   if [[ -f ${a:h}/info.xml ]]; then   # the bundles it replaces whole, before its own are laid down
     python3 -I "$HERE/replaced-bundles.py" "${a:h}/info.xml" "$TMP/list.txt" "$WORK/root" "$TMP/paths.txt" > "$TMP/replaced.txt"
