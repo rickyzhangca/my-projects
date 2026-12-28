@@ -14,8 +14,15 @@ const WIDGET_HOSTS = new Set(
   ].map((n) => `/System/Library/CoreServices/${n}.app`)
 );
 
+// Until 10.9's sixth preview the app that Switch Control Panel Editor took over from was still
+// there beside it, with its identifier: once both are, the newer one is the app.
+const isOldPanelEditor = (record, version) =>
+  /^10\.9-dp[3-5]$/.test(version.key) &&
+  record.path.endsWith("/Switch Control Editor.app");
+
 export const keep = (record, version) =>
   !WIDGET_HOSTS.has(record.path) &&
+  !isOldPanelEditor(record, version) &&
   !NOT_FROM_BETAS[version.of]?.includes(record.bundleId);
 
 /** Files under /System/Library/Templates/Data are copied to / when macOS installs; that path is shown. */
