@@ -25,6 +25,8 @@
 //                                     the data alone
 //   ../icons/<key>/manifest.jsonl     one record per app, written by tools/extract-icons
 //   ../icons/<key>/*.webp             full-resolution lossless originals
+//   ../icons/<key>/untagged/*.webp    thumbnails without their color profile, of those that have
+//                                     one other than sRGB: only to compare (look-alike.mjs)
 // Writes public/data/icons.json, public/thumbs (512 px, for the grid) and public/mini (64 px, for
 // the sidebar's 24–32 px icons at 2×), each picture once (publish-images.mjs), from a cache in
 // ../work/pictures (pictures.mjs, memo.mjs): only what is new in the archive is read and drawn.

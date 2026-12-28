@@ -46,6 +46,10 @@ const recordsOf = async (v) => {
     .filter((r) => r.icon);
 };
 
+/** The icons of a build that have a copy without their color profile, to compare (look-alike.mjs). */
+const untaggedIn = async (key) =>
+  new Set(await readdir(path.join(iconsDir, key, "untagged")).catch(() => []));
+
 const fileOf = (r, name) => `${r.key}/${name}`;
 
 /** Every picture the records call for. */
@@ -74,6 +78,7 @@ const iconOf = (r, pictureOf) => ({
   path: r.path,
   appVersion: r.version,
   original: fileOf(r, r.icon), // until its layers are found (layers.mjs)
+  ...(r.untagged && { untagged: r.untagged }), // likewise
   ...(r.device && { device: r.device }), // the only kind that has the app
   ...(r.origin && { origin: r.origin }), // only on the installer's own system: "recovery" or "installer"
   ...(r.note && { note: r.note }),
@@ -124,8 +129,13 @@ export const readArchive = async (versions) => {
   const read = [];
   for (const v of versions) {
     const records = await recordsOf(v);
-    if (records) read.push([v, records]);
-    else console.warn(`${v.key}: listed, but not extracted`);
+    if (records) {
+      const untagged = await untaggedIn(v.key);
+      for (const r of records)
+        if (r.key === v.key && untagged.has(r.icon))
+          r.untagged = path.join(iconsDir, r.key, "untagged", r.icon);
+      read.push([v, records]);
+    } else console.warn(`${v.key}: listed, but not extracted`);
   }
   const { made, pictureOf } = await makePictures(
     read.flatMap(([, records]) => wantedBy(records))

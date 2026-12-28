@@ -14,7 +14,7 @@ const fingerprint = (thumb) => {
   if (!fingerprints.has(thumb))
     fingerprints.set(
       thumb,
-      sharp(path.join(picturesDir, thumb))
+      sharp(path.resolve(picturesDir, thumb))
         .resize(FP, FP, {
           fit: "contain",
           background: { r: 0, g: 0, b: 0, alpha: 0 },
@@ -61,10 +61,16 @@ const alike = async (p, q) => {
   );
   return mean < 1.25 && block < 5;
 };
-/** Whether the icons' default appearances look the same, whatever the others do. */
-export const sameDefaultLook = (x, y) => alike(x.thumb, y.thumb);
+/**
+ * Whether the icons' default appearances look the same, whatever the others do: as drawn, or with the
+ * color profiles they are tagged with ignored (`untagged`), which Apple changed on the same pixels.
+ */
+export const sameDefaultLook = async (x, y) =>
+  (await alike(x.thumb, y.thumb)) ||
+  ((x.untagged ?? y.untagged) !== undefined &&
+    (await alike(x.untagged ?? x.thumb, y.untagged ?? y.thumb)));
 export const looksSame = async (x, y) => {
-  const images = [[x.thumb, y.thumb]];
+  const images = [];
   const names = new Set([
     ...Object.keys(x.variants ?? {}),
     ...Object.keys(y.variants ?? {}),
@@ -75,5 +81,5 @@ export const looksSame = async (x, y) => {
     images.push(pair);
   }
   for (const [p, q] of images) if (!(await alike(p, q))) return false;
-  return true;
+  return sameDefaultLook(x, y);
 };

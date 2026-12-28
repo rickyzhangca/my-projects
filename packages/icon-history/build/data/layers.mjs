@@ -33,7 +33,10 @@ export const layerSources = (apps, versions) => {
       })
   );
   for (const a of apps)
-    for (const icon of Object.values(a.icons)) delete icon.original;
+    for (const icon of Object.values(a.icons)) {
+      delete icon.original;
+      delete icon.untagged;
+    }
   return sources;
 };
 
