@@ -62,6 +62,7 @@ const CURRENT: Family[] = [
   ["com.apple.games", ["com.apple.GameTrampoline"]],
   ["com.apple.PodcastCapture", ["com.apple.PodcastPublisher"]],
   ["com.apple.FirmwarePasswordUtility", ["com.apple.OpenFirmwarePassword"]],
+  ["com.apple.StartupSecurityUtility", ["com.apple.BootSecurityUtility"]],
   [
     "com.apple.macOS-Utilities",
     ["com.apple.OS-X-Utilities", "com.apple.Mac-OS-X-Utilities"],

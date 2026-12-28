@@ -30,7 +30,13 @@ export const titleOf = (version) =>
     ? { label: version.key.replace(/^server-/, ""), shortBrand: "Server" }
     : {};
 
-/** The same artwork, but placed a hair differently, which the comparison takes for a change. */
+/** The same artwork, but placed or scaled a hair differently, which the comparison takes for a change. */
 export const SAME_AS = {
+  // The full installers' lack the sizes over 256 px that the updates' have.
+  "com.apple.macOS-Utilities": {
+    "10.13.5-beta4": "10.13",
+    "10.13.5": "10.13",
+    "10.13.6": "10.13",
+  },
   "com.apple.launchpad.launcher": { "10.7-dp3": "10.7-dp1" }, // 2 px lower
 };
