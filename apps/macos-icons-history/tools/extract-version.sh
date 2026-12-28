@@ -170,4 +170,5 @@ rm -rf "$OUT" && mv "$NEW" "$OUT"
 rm -rf "$EXPORT"
 # Icons drawn elsewhere (<render>) differ from this Mac's by a hair, so none are copied from there.
 [[ -n $RENDER ]] || python3 -I "$HERE/reuse.py" sign "$KEY"
+python3 -I "$HERE/untagged.py" "$KEY"
 echo "macOS $KEY: $(grep -c '"icon":"' "$OUT/manifest.jsonl") icons from $(wc -l < "$OUT/manifest.jsonl" | tr -d ' ') apps -> $OUT"

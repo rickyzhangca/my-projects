@@ -30,31 +30,8 @@ export const titleOf = (version) =>
     ? { label: version.key.replace(/^server-/, ""), shortBrand: "Server" }
     : {};
 
-// 10.12's updates carry these with the very same pixels, only tagged sRGB, not Generic RGB, at the
-// Retina sizes, which draws them a little darker. 10.13 went back to the first files of some.
-const RETAGGED = ["AddressBook", "Maps", "trash", "trash.full"];
-const RETAGGED_UNTIL_10_13 = [
-  "ARDForcedViewer",
-  "DirectoryUtility",
-  "PhotoBooth",
-  "RemoteDesktopAgent",
-  "ScriptEditor2",
-  "Terminal",
-  "TextEdit",
-];
-const updates = ["2", "3", "4", "5", "6"].map((n) => `10.12.${n}`);
-const as10_12 = (ids, keys) =>
-  ids.map((id) => [
-    `com.apple.${id}`,
-    Object.fromEntries(keys.map((key) => [key, "10.12"])),
-  ]);
-
 /** The same artwork, but placed or scaled a hair differently, which the comparison takes for a change. */
 export const SAME_AS = {
-  ...Object.fromEntries([
-    ...as10_12(RETAGGED, updates),
-    ...as10_12(RETAGGED_UNTIL_10_13, [...updates, "10.13-beta9"]),
-  ]),
   // The full installers' lack the sizes over 256 px that the updates' have.
   "com.apple.macOS-Utilities": {
     "10.13.5-beta4": "10.13",
