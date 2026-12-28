@@ -25,7 +25,6 @@ export const keep = (record: { bundleId: string }) =>
  * are 180, and a fine drawing does not look alike at both.
  */
 const KEPT_IN_10 = [
-  "com.apple.AppStore",
   "com.apple.Diagnostics",
   "com.apple.Music",
   "com.apple.Passbook",
@@ -54,8 +53,10 @@ const KEPT_IN_10 = [
  */
 export const SAME_AS = {
   ...Object.fromEntries(KEPT_IN_10.map((id) => [id, { "10.0-beta1": "9.0" }])),
-  // At 120 px, which both have, it is the same to the pixel.
-  "com.apple.Maps": { "9.0-beta1": "8.0" },
+  // At 120 px, which both have, Maps is the same to the pixel and the two stores but for their edges.
+  "com.apple.Maps": { "8.3-beta2": "8.0" },
+  "com.apple.AppStore": { "10.0-beta1": "9.0", "8.3-beta2": "8.0" },
+  "com.apple.MobileStore": { "8.3-beta2": "8.0" },
   "com.apple.BarcodeScanner": { "13.0-beta2": "13.0-beta1" },
   "com.apple.appleseed.FeedbackAssistant": { "13.0-beta2": "13.0-beta1" },
   "com.apple.findmy": { "13.0-beta2": "13.0-beta1" },
