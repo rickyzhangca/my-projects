@@ -38,6 +38,8 @@ ICONISH = re.compile(r"^Contents/(Info(-macos)?\.plist|Resources/[^/]*\.(icns|ca
 added, done = [], 0
 for b in incomplete:
     src = os.path.join(bs, b)
+    if os.path.islink(src):
+        continue   # another name for a bundle inside a framework, which is listed itself
     if not any(os.path.isfile(src + s) for s in INFO):
         continue
     for dirpath, dirnames, filenames in os.walk(src):
