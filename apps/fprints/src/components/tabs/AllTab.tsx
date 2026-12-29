@@ -1,8 +1,8 @@
 import { parseAsInteger, useQueryState } from "nuqs";
-import Masonry from "react-responsive-masonry";
 import { Outlet } from "react-router";
 
 import { BlueprintCard, Paginate } from "@/components";
+import { Masonry } from "@/components/masonry";
 import { useGetAllBlueprints, useGetBlueprintCardsCount } from "@/hooks";
 import { useBearStore } from "@/store";
 
@@ -14,7 +14,7 @@ export const AllTab = () => {
 
   return (
     <>
-      <Masonry columnsCount={columns} sequential gutter="16px">
+      <Masonry columns={columns}>
         {getAllBlueprints.data?.map((b) => (
           <BlueprintCard key={b.id} blueprint={b} />
         ))}

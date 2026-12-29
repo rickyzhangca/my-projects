@@ -1,13 +1,14 @@
 import { CopyIcon, FolderIcon, HeartIcon } from "lucide-react";
-import { Helmet } from "react-helmet-async";
-import Masonry from "react-responsive-masonry";
 import { Outlet } from "react-router";
 
 import { BlueprintCard, CreateBlueprintButton } from "@/components";
+import { Masonry } from "@/components/masonry";
 import { useGetMyBlueprints, useRPCStats } from "@/hooks";
+import { useHead } from "@/lib/head";
 import { useBearStore } from "@/store";
 
 export const MyPrintsTab = () => {
+  useHead({ title: "My prints" });
   const session = useBearStore((state) => state.session);
   const getMyBlueprints = useGetMyBlueprints();
   const columns = useBearStore((state) => state.columns);
@@ -22,10 +23,7 @@ export const MyPrintsTab = () => {
 
   return (
     <>
-      <Helmet>
-        <title>My prints</title>
-      </Helmet>
-      <Masonry columnsCount={columns} sequential gutter="16px">
+      <Masonry columns={columns}>
         {getMyBlueprints.data &&
           (onlyHasPrivateBlueprints || getMyBlueprints.data.length === 0) && (
             <div className="bg-steel-950 flex h-full w-full flex-col justify-between gap-4 rounded-lg p-4">

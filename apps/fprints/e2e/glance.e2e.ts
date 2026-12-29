@@ -1,21 +1,13 @@
 import type { Page } from "@playwright/test";
 
 import { ada } from "./support/accounts.ts";
-import { expect, signIn, test } from "./support/app.ts";
+import { expect, paste, signIn, test } from "./support/app.ts";
 import { blueprintString, bookString } from "./support/fixtures.ts";
 
 const openForm = async (page: Page) => {
   await signIn(page, ada);
   await page.getByRole("button", { name: "Create" }).click();
   return page.getByPlaceholder("Paste blueprint string here");
-};
-
-const paste = async (page: Page, text: string) => {
-  await page.evaluate(async (value) => {
-    await navigator.clipboard.writeText(value);
-  }, text);
-  await page.keyboard.press("ControlOrMeta+A");
-  await page.keyboard.press("ControlOrMeta+V");
 };
 
 test.use({ permissions: ["clipboard-read", "clipboard-write"] });

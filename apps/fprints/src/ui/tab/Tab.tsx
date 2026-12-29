@@ -1,50 +1,36 @@
-import * as TabsPrimitive from "@radix-ui/react-tabs";
-import * as React from "react";
+import { Tabs as Base } from "@base-ui/react/tabs";
 
-import { ScrollArea } from "@/ui";
 import { tw } from "@/utils";
 
-const Tabs = TabsPrimitive.Root;
+import type { PartProps } from "../popup";
+import { ScrollArea } from "../scroll-area";
 
-const TabsList = React.forwardRef<
-  React.ElementRef<typeof TabsPrimitive.List>,
-  React.ComponentPropsWithoutRef<typeof TabsPrimitive.List>
->(({ className, ...props }, ref) => (
-  <ScrollArea orientation="horizontal">
-    <TabsPrimitive.List
-      ref={ref}
+const Tabs = Base.Root;
+
+const TabsList = ({ className, ...props }: PartProps<typeof Base.List>) => (
+  <ScrollArea>
+    <Base.List
       className={tw("flex h-10 w-full items-center", className)}
       {...props}
     />
   </ScrollArea>
-));
-TabsList.displayName = TabsPrimitive.List.displayName;
+);
 
-const TabsTrigger = React.forwardRef<
-  React.ElementRef<typeof TabsPrimitive.Trigger>,
-  React.ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger>
->(({ className, ...props }, ref) => (
-  <TabsPrimitive.Trigger
-    ref={ref}
+const TabsTrigger = ({ className, ...props }: PartProps<typeof Base.Tab>) => (
+  <Base.Tab
     className={tw(
-      "text-steel-300 data-[state=active]:bg-steel-950 data-[state=active]:text-steel-50 data-[state=inactive]:hover:text-steel-200 flex h-full items-center justify-center gap-1.5 rounded-full px-4 text-sm font-medium whitespace-nowrap transition-all duration-75 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 data-[state=inactive]:hover:bg-white/5",
+      "text-steel-300 data-active:bg-steel-950 data-active:text-steel-50 not-data-active:hover:text-steel-200 flex h-full items-center justify-center gap-1.5 rounded-full px-4 text-sm font-medium whitespace-nowrap transition-all duration-75 not-data-active:hover:bg-white/5 focus-visible:outline-none data-disabled:pointer-events-none data-disabled:opacity-50",
       className
     )}
     {...props}
   />
-));
-TabsTrigger.displayName = TabsPrimitive.Trigger.displayName;
+);
 
-const TabsContent = React.forwardRef<
-  React.ElementRef<typeof TabsPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof TabsPrimitive.Content>
->(({ className, ...props }, ref) => (
-  <TabsPrimitive.Content
-    ref={ref}
+const TabsContent = ({ className, ...props }: PartProps<typeof Base.Panel>) => (
+  <Base.Panel
     className={tw("focus-visible:outline-none", className)}
     {...props}
   />
-));
-TabsContent.displayName = TabsPrimitive.Content.displayName;
+);
 
 export { Tabs, TabsContent, TabsList, TabsTrigger };

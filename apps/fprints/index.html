@@ -4,32 +4,25 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/fav.svg" />
-    <!-- static defaults for crawlers that don't run js; functions/blueprint/[id].ts swaps them per blueprint;
-         data-rh lets react-helmet-async replace them instead of duplicating -->
+    <!-- static defaults for crawlers that don't run js; functions/blueprint/[id].ts swaps them per blueprint, and
+         src/lib/head updates them as the page changes -->
     <title>Fprints | Factorio Blueprints</title>
     <meta
-      data-rh="true"
       name="description"
       content="Fprints - Share, discover, and search Factorio blueprints. Browse community blueprints for factories, layouts, and automation designs. Factory must grow!"
     />
+    <meta property="og:title" content="Fprints | Factorio Blueprints" />
     <meta
-      data-rh="true"
-      property="og:title"
-      content="Fprints | Factorio Blueprints"
-    />
-    <meta
-      data-rh="true"
       property="og:description"
       content="Share, discover, and search Factorio blueprints from the community"
     />
     <meta
-      data-rh="true"
       property="og:image"
       content="https://fprints-asset.b-cdn.net/og/og.webp"
     />
-    <meta data-rh="true" property="og:site_name" content="Fprints" />
-    <meta data-rh="true" property="og:type" content="website" />
-    <meta data-rh="true" name="twitter:card" content="summary_large_image" />
+    <meta property="og:site_name" content="Fprints" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

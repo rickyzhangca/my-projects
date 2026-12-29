@@ -15,7 +15,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/ui";
-import type { IBlueprintBook, IBlueprintWrapper } from "@/utils";
+import type { IBlueprintWrapper } from "@/utils";
 import { BlueprintUtils, tw } from "@/utils";
 
 import { CopyButton } from "../copy-button";
@@ -31,13 +31,8 @@ const FpsrSelectButton = ({ path }: { path: string }) => {
   const selected = selectedFpsrPath === path;
 
   return (
-    <Tooltip delayDuration={750}>
-      <TooltipTrigger
-        type="button"
-        onClick={(e) => {
-          e.preventDefault();
-        }}
-      >
+    <Tooltip>
+      <TooltipTrigger delay={750} type="button" closeOnClick={false}>
         <Button
           type="button"
           variant="headless"
@@ -68,13 +63,7 @@ const FpsrSelectButton = ({ path }: { path: string }) => {
           )}
         </Button>
       </TooltipTrigger>
-      <TooltipContent
-        onPointerDownOutside={(e) => {
-          e.preventDefault();
-        }}
-      >
-        Use for screenshot
-      </TooltipContent>
+      <TooltipContent>Use for screenshot</TooltipContent>
     </Tooltip>
   );
 };
@@ -91,7 +80,7 @@ const _BlueprintGlance = ({
     BlueprintUtils.Analysis.getBlueprintType(blueprintData) || "blueprint";
 
   const { label } = BlueprintUtils.Analysis.cleanUpLabel(
-    blueprintData[type].label ?? ""
+    blueprintData[type]?.label ?? ""
   );
 
   const leafPath =
@@ -163,7 +152,7 @@ export const BlueprintGlance = ({
   if (
     BlueprintUtils.Analysis.getBlueprintType(blueprintData) === "blueprint_book"
   ) {
-    const book = blueprintData.blueprint_book as IBlueprintBook;
+    const book = blueprintData.blueprint_book!;
     const { label } = BlueprintUtils.Analysis.cleanUpLabel(
       book.label ?? "Untitled"
     );
@@ -171,7 +160,7 @@ export const BlueprintGlance = ({
     const currentPath = path ? `${path}/book` : "book";
 
     return (
-      <Accordion type="single" collapsible className={isChild ? "ml-6" : ""}>
+      <Accordion className={isChild ? "ml-6" : ""}>
         <AccordionItem value={book.label ?? "Untitled"}>
           <AccordionTrigger className="text-steel-50 py-2 pr-3 pl-2">
             <div className="flex w-full items-center justify-between gap-2">

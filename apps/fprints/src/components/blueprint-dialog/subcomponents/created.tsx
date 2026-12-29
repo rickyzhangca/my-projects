@@ -1,8 +1,8 @@
-import fromnow from "fromnow";
 import { CirclePlusIcon } from "lucide-react";
 
 import type { IBlueprintDetails } from "@/supabase";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/ui";
+import { relativeTime } from "@/utils/relative-time";
 
 export const Created = ({
   created_at,
@@ -11,17 +11,11 @@ export const Created = ({
     return null;
   }
   return (
-    <Tooltip delayDuration={1000}>
-      <TooltipTrigger>
+    <Tooltip>
+      <TooltipTrigger delay={1000}>
         <div className="text-steel-500 flex items-center gap-1.5">
           <CirclePlusIcon className="size-4 shrink-0" />
-          <p className="break-all">
-            Created{" "}
-            {fromnow(new Date(created_at), {
-              max: 1,
-              suffix: true,
-            })}
-          </p>
+          <p className="break-all">Created {relativeTime(created_at)}</p>
         </div>
       </TooltipTrigger>
       <TooltipContent>

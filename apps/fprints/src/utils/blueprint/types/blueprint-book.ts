@@ -30,7 +30,6 @@ export type IBlueprintBook = z.infer<typeof baseBlueprintBookSchema> & {
 };
 
 // https://github.com/colinhacks/zod#recursive-types
-// @ts-expect-error should work
 export const blueprintBookSchema: ZodType<IBlueprintBook> =
   baseBlueprintBookSchema.extend({
     blueprints: z.array(

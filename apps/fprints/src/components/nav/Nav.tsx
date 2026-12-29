@@ -149,7 +149,7 @@ export const Nav = () => {
                 {sortOptions.map((option) => (
                   <DropdownMenuItem
                     key={option}
-                    onSelect={() => {
+                    onClick={() => {
                       setSort(option);
                     }}
                     data-umami-event={`sort-by-${option}`}

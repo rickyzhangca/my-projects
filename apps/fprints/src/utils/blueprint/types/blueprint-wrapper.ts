@@ -7,7 +7,7 @@ import { upgradePlannerSchema } from "@/utils/blueprint/types/upgrade-planner";
 
 export const blueprintWrapperSchema = z.object({
   blueprint: blueprintSchema.optional(),
-  blueprint_book: z.lazy((): z.ZodType => blueprintBookSchema).optional(),
+  blueprint_book: z.lazy(() => blueprintBookSchema).optional(),
   upgrade_planner: upgradePlannerSchema.optional(),
   deconstruction_planner: deconstructionPlannerSchema.optional(),
 });

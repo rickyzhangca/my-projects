@@ -30,10 +30,8 @@ export const ComponentIcon = ({
   );
 
   return (
-    <Tooltip delayDuration={500}>
-      <TooltipTrigger type="button" asChild className="shrink-0">
-        {button}
-      </TooltipTrigger>
+    <Tooltip>
+      <TooltipTrigger delay={500} className="shrink-0" render={button} />
       <TooltipContent>{component}</TooltipContent>
     </Tooltip>
   );

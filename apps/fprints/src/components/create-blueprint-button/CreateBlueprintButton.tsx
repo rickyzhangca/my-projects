@@ -62,7 +62,7 @@ export const CreateBlueprintButton = ({
       {/* overlay has a bug of not restoring scrolling after dialog closed */}
       {/* so doing it manually */}
       {!!formType && (
-        <div className="animate-in fade-in-0 fixed inset-0 z-40 h-dvh w-screen bg-black/10 backdrop-blur-sm duration-200" />
+        <div className="fixed inset-0 z-40 h-dvh w-screen bg-black/10 opacity-100 backdrop-blur-sm transition-opacity duration-200 starting:opacity-0" />
       )}
       <Dialog
         open={!!formType}

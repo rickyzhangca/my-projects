@@ -72,9 +72,10 @@ export const swap = (
 
   if (type === "blueprint_book" && blueprint.blueprint_book) {
     blueprint.blueprint_book.blueprints =
-      blueprint.blueprint_book.blueprints.map((item: IBlueprintWrapper) =>
-        swap(item, swappable)
-      );
+      blueprint.blueprint_book.blueprints.map((item) => ({
+        ...swap(item, swappable),
+        index: item.index,
+      }));
   }
 
   if (

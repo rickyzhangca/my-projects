@@ -227,9 +227,14 @@ describe("string utils", () => {
     expect(result).toEqual(decoded);
   });
 
-  it("should encode blueprint object correctly", () => {
+  it("should encode to the game's format: 0, then base64 of zlib", async () => {
     const result = encodeBase64String(decoded);
-    expect(result).toBe(encoded);
+    expect(result[0]).toBe("0");
+    const zlib = Uint8Array.from(atob(result.slice(1)), (c) => c.charCodeAt(0));
+    const json = new Blob([zlib])
+      .stream()
+      .pipeThrough(new DecompressionStream("deflate"));
+    await expect(new Response(json).json()).resolves.toEqual(decoded);
   });
 
   it("should encode and decode back to original", () => {

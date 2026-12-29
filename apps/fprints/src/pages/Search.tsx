@@ -6,13 +6,13 @@ import {
   useQueryState,
 } from "nuqs";
 import { useEffect, useState } from "react";
-import { Helmet } from "react-helmet-async";
-import Masonry from "react-responsive-masonry";
 import { Outlet } from "react-router";
 
 import { BlueprintCard, Paginate } from "@/components";
+import { Masonry } from "@/components/masonry";
 import type { SearchResults } from "@/hooks/search";
 import { useSearchBlueprints } from "@/hooks/search";
+import { useHead } from "@/lib/head";
 import { useBearStore } from "@/store";
 
 export const Search = () => {
@@ -62,19 +62,17 @@ export const Search = () => {
     sort,
   ]);
 
+  useHead({
+    title: searchString
+      ? `${searchString} - Fprints`
+      : "Search Factorio Blueprints - Fprints",
+    meta: {
+      description: `Search Factorio blueprints ${searchString ? `for ${searchString}` : ""}.`,
+    },
+  });
+
   return (
     <>
-      <Helmet>
-        <title>
-          {searchString
-            ? `${searchString} - Fprints`
-            : "Search Factorio Blueprints - Fprints"}
-        </title>
-        <meta
-          name="description"
-          content={`Search Factorio blueprints ${searchString ? `for ${searchString}` : ""}.`}
-        />
-      </Helmet>
       {searchResults?.totalCount && searchResults?.totalCount > 0 && (
         <p className="text-fern-400 mb-8 flex items-center gap-2">
           <CheckIcon size={16} absoluteStrokeWidth />
@@ -87,7 +85,7 @@ export const Search = () => {
           No results found, try something else?
         </div>
       )}
-      <Masonry columnsCount={columns} sequential gutter="16px">
+      <Masonry columns={columns}>
         {searchResults?.blueprints?.map((b) => (
           <BlueprintCard key={b.id} blueprint={b} />
         ))}

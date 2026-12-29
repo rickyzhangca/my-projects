@@ -19,7 +19,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/ui";
-import { tw } from "@/utils";
+import { matchesSearch, tw } from "@/utils";
 
 export type ITag = Database["public"]["Tables"]["tags"]["Row"];
 
@@ -39,6 +39,7 @@ export const TagCombobox = ({
   placeholder,
 }: TagComboboxProps) => {
   const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState("");
   const [opened, setOpened] = useState(false);
   const [sortedTags, setSortedTags] = useState<
     {
@@ -77,6 +78,13 @@ export const TagCombobox = ({
     }
   }, [getTags.data]);
 
+  const groups = sortedTags
+    .map(({ group, tags }) => ({
+      group,
+      tags: tags.filter((tag) => matchesSearch(tag.name, search)),
+    }))
+    .filter(({ tags }) => tags.length > 0);
+
   const tags =
     value.length > 0 ? (
       value.map((id, i) => (
@@ -84,8 +92,8 @@ export const TagCombobox = ({
           <div className="flex items-center gap-1 select-none">
             {getTags.data?.find((tag) => tag.id === id)?.name}
             {i > 0 && (
-              <Tooltip delayDuration={500}>
-                <TooltipTrigger type="button">
+              <Tooltip>
+                <TooltipTrigger delay={500} type="button">
                   <ChevronsLeftIcon
                     className="ml-0.5 size-4 shrink-0 hover:cursor-pointer"
                     onClick={(e) => {
@@ -97,8 +105,8 @@ export const TagCombobox = ({
                 <TooltipContent>Move to front</TooltipContent>
               </Tooltip>
             )}
-            <Tooltip delayDuration={500}>
-              <TooltipTrigger>
+            <Tooltip>
+              <TooltipTrigger delay={500}>
                 <XIcon
                   className="size-4 shrink-0 hover:cursor-pointer"
                   onClick={(e) => {
@@ -119,63 +127,55 @@ export const TagCombobox = ({
     );
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        setSearch("");
+      }}
+    >
       <PopoverTrigger
-        asChild
+        nativeButton={false}
+        render={<div />}
         className={tw(
-          "bg-steel-200 active:bg-steel-100 flex items-center justify-between rounded-lg px-3 transition-colors duration-100 hover:cursor-pointer",
+          "bg-steel-200 active:bg-steel-100 flex min-w-0 items-center justify-between gap-1 rounded-lg px-3 transition-colors duration-100 hover:cursor-pointer",
           multiline ? "min-h-[42px] py-2" : "h-[42px]",
           className
         )}
       >
-        <div className="flex min-w-0 items-center gap-1">
-          {multiline ? (
-            <div className="flex flex-wrap gap-1">{tags}</div>
-          ) : (
-            <ScrollArea orientation="horizontal" type="auto">
-              <div className="flex gap-1">{tags}</div>
-            </ScrollArea>
-          )}
-          <ChevronsUpDownIcon
-            absoluteStrokeWidth
-            strokeWidth={2.5}
-            className="text-steel-500 ml-2 size-4 shrink-0"
-          />
-        </div>
+        {multiline ? (
+          <div className="flex flex-wrap gap-1">{tags}</div>
+        ) : (
+          <ScrollArea alwaysShowBar>
+            <div className="flex gap-1">{tags}</div>
+          </ScrollArea>
+        )}
+        <ChevronsUpDownIcon
+          absoluteStrokeWidth
+          strokeWidth={2.5}
+          className="text-steel-500 ml-2 size-4 shrink-0"
+        />
       </PopoverTrigger>
-      <PopoverContent
-        className="p-0"
-        side="top"
-        style={{
-          width: "var(--radix-popover-trigger-width)",
-        }}
-        // solves https://github.com/radix-ui/primitives/issues/1159
-        onWheel={(e) => {
-          e.stopPropagation();
-        }}
-      >
-        <Command>
-          <CommandInput
-            wrapperClassName="border-none"
-            placeholder="Search tags..."
-          />
-          <CommandList className="scrollbar scrollbar-track-steel-700 scrollbar-thumb-steel-400">
-            <CommandEmpty>No tags found</CommandEmpty>
-            {sortedTags.map(({ group, tags }) => (
+      <PopoverContent className="w-(--anchor-width) p-0" side="top">
+        <Command search={search} onSearchChange={setSearch}>
+          <CommandInput placeholder="Search tags..." />
+          <CommandList>
+            {groups.length === 0 && <CommandEmpty>No tags found</CommandEmpty>}
+            {groups.map(({ group, tags }) => (
               <CommandGroup
                 key={group}
                 heading={group}
-                className="border-steel-700 border-t [&_[cmdk-group-items]]:flex [&_[cmdk-group-items]]:flex-wrap [&_[cmdk-group-items]]:gap-2 [&_[cmdk-group-items]]:px-2 [&_[cmdk-group-items]]:py-1 [&_[cmdk-group-items]]:pb-2"
+                className="flex-wrap gap-2"
               >
                 {tags.map((tag) => (
                   <CommandItem
                     key={tag.id}
                     className={tw(
-                      "rounded-full border border-transparent bg-transparent p-0 transition-colors duration-100 hover:bg-transparent",
+                      "rounded-full",
                       value.some((id) => id === tag.id) && "border-steel-50"
                     )}
                     value={tag.name}
-                    onSelect={() => {
+                    onClick={() => {
                       onChange(
                         value.some((id) => id === tag.id)
                           ? value.filter((id) => id !== tag.id)

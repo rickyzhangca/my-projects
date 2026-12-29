@@ -69,8 +69,9 @@ export const Tags = ({
                   <Tag key={tag.id} truncate={false} className="shrink-0">
                     <div className="flex items-center gap-1 select-none">
                       {tag.name}
-                      <Tooltip delayDuration={500}>
+                      <Tooltip>
                         <TooltipTrigger
+                          delay={500}
                           type="button"
                           data-umami-event="add-suggested-tag"
                         >

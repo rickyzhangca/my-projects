@@ -95,7 +95,7 @@ const renderHead = (blueprint: Blueprint) => {
   };
 
   const meta = (attribute: string, key: string, content: string) =>
-    `<meta data-rh="true" ${attribute}="${key}" content="${escapeHtml(content)}" />`;
+    `<meta ${attribute}="${key}" content="${escapeHtml(content)}" />`;
 
   return [
     `<title>${escapeHtml(title)}</title>`,
@@ -107,8 +107,8 @@ const renderHead = (blueprint: Blueprint) => {
     meta("property", "og:site_name", "Fprints"),
     meta("property", "og:type", "article"),
     meta("name", "twitter:card", "summary_large_image"),
-    `<link data-rh="true" rel="canonical" href="${url}" />`,
-    `<script data-rh="true" type="application/ld+json">${JSON.stringify(structuredData).replaceAll("<", "\\u003c")}</script>`,
+    `<link rel="canonical" href="${url}" />`,
+    `<script id="page-data" type="application/ld+json">${JSON.stringify(structuredData).replaceAll("<", "\\u003c")}</script>`,
   ].join("\n");
 };
 

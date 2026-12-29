@@ -1,5 +1,4 @@
 import { useCallback, useEffect } from "react";
-import { Helmet } from "react-helmet-async";
 import {
   Outlet,
   useLocation,
@@ -9,6 +8,7 @@ import {
 
 import { Footer, Header, Nav, NewFeature, SignUpDialog } from "@/components";
 import { useGetCollections, useGetProfile } from "@/hooks";
+import { useHead } from "@/lib/head";
 import { useBearStore } from "@/store";
 
 const App = () => {
@@ -73,14 +73,27 @@ const App = () => {
     }
   }, [session, getProfile.isError, navigate]);
 
+  // Pages inside (a blueprint, a user) replace the parts they know better.
+  // Without a page's own canonical, Google would see the home page's.
+  useHead({
+    title: "Fprints | Factorio Blueprints",
+    meta: {
+      description:
+        "Fprints - Share, discover, and search Factorio blueprints. Browse community blueprints for factories, layouts, and automation designs. Factory must grow!",
+      keywords:
+        "factorio, blueprints, blueprint books, design, layout, automation, gaming, reddit",
+      "og:title": "Fprints | Factorio Blueprints",
+      "og:description":
+        "Share, discover, and search Factorio blueprints from the community",
+      "og:image": "https://fprints-asset.b-cdn.net/og/og.webp",
+      "og:type": "website",
+      "og:url": `https://fprints.xyz${pathname}`,
+    },
+    canonical: `https://fprints.xyz${pathname}`,
+  });
+
   return (
     <div className="mx-auto max-w-[2180px] px-4 pb-20 md:px-8">
-      {/* self-referencing until a page (e.g. BlueprintDialog) sets a more specific one,
-          so google never sees a blueprint page pointing its canonical at the home page */}
-      <Helmet>
-        <link rel="canonical" href={`https://fprints.xyz${pathname}`} />
-        <meta property="og:url" content={`https://fprints.xyz${pathname}`} />
-      </Helmet>
       <Header />
       <Nav />
       <NewFeature />

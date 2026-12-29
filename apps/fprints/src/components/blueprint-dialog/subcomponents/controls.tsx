@@ -23,8 +23,11 @@ export const Controls = ({ blueprint }: { blueprint: IBlueprintDetails }) => {
         <CollectButton blueprint={blueprint} />
         <LikeButton blueprint={blueprint} />
       </div>
-      <Tooltip delayDuration={80}>
-        <TooltipTrigger className="shrink-0 transition-all duration-75 hover:scale-150 hover:rotate-6 active:scale-100 active:rotate-0">
+      <Tooltip>
+        <TooltipTrigger
+          delay={80}
+          className="shrink-0 transition-all duration-75 hover:scale-150 hover:rotate-6 active:scale-100 active:rotate-0"
+        >
           <Link
             to={`https://www.reddit.com/r/factorio/submit?url=${getPermalink(
               blueprint.id ?? ""

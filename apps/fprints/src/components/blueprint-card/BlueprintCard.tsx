@@ -1,8 +1,8 @@
-import { useMeasure } from "@uidotdev/usehooks";
 import { ImageOffIcon } from "lucide-react";
 import { Link } from "react-router";
 
 import { ProfilePic } from "@/components/profile-pic";
+import { useWidth } from "@/hooks/use-width";
 import { isFpsrTagged } from "@/lib/fpsr";
 import { useBearStore } from "@/store/states";
 import type { IBlueprintCard } from "@/supabase";
@@ -26,7 +26,7 @@ export const BlueprintCard = ({
     return;
   }
   const view = useBearStore((state) => state.view);
-  const [previewRef, { width: previewWidth }] = useMeasure();
+  const [previewRef, previewWidth] = useWidth();
   const showCssBackground =
     !isFpsrTagged(blueprint.meta) &&
     !!blueprint.background &&

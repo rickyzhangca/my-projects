@@ -1,137 +1,55 @@
-import * as SheetPrimitive from "@radix-ui/react-dialog";
-import { cva } from "class-variance-authority";
-import type { VariantProps } from "class-variance-authority";
+import { Dialog as Base } from "@base-ui/react/dialog";
 import { XIcon } from "lucide-react";
-import * as React from "react";
+import type { ComponentProps } from "react";
 
 import { tw } from "@/utils";
 
-const Sheet = SheetPrimitive.Root;
+import { fade } from "../popup";
+import type { PartProps } from "../popup";
 
-const SheetTrigger = SheetPrimitive.Trigger;
+const Sheet = Base.Root;
 
-const SheetClose = SheetPrimitive.Close;
+const SheetTrigger = Base.Trigger;
 
-const SheetPortal = SheetPrimitive.Portal;
-
-const SheetOverlay = React.forwardRef<
-  React.ElementRef<typeof SheetPrimitive.Overlay>,
-  React.ComponentPropsWithoutRef<typeof SheetPrimitive.Overlay>
->(({ className, ...props }, ref) => (
-  <SheetPrimitive.Overlay
-    className={tw(
-      "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-40 bg-black/60",
-      className
-    )}
-    {...props}
-    onClick={(e) => {
-      e.stopPropagation();
-    }}
-    ref={ref}
-  />
-));
-SheetOverlay.displayName = SheetPrimitive.Overlay.displayName;
-
-const sheetVariants = cva(
-  "bg-steel-950 data-[state=open]:animate-in data-[state=closed]:animate-out border-steel-950 fixed z-40 gap-4 p-6 shadow-lg transition ease-in-out data-[state=closed]:duration-200 data-[state=open]:duration-300",
-  {
-    variants: {
-      side: {
-        top: "data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top inset-x-0 top-0 border-b",
-        bottom:
-          "data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom inset-x-0 bottom-0 border-t",
-        left: "data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left inset-y-0 left-0 h-full w-3/4 border-r sm:max-w-sm",
-        right:
-          "data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right inset-y-0 right-0 h-full w-3/4 border-l sm:max-w-sm",
-      },
-    },
-    defaultVariants: {
-      side: "right",
-    },
-  }
-);
-
-interface SheetContentProps
-  extends
-    React.ComponentPropsWithoutRef<typeof SheetPrimitive.Content>,
-    VariantProps<typeof sheetVariants> {}
-
-const SheetContent = React.forwardRef<
-  React.ElementRef<typeof SheetPrimitive.Content>,
-  SheetContentProps
->(({ side = "right", className, children, ...props }, ref) => (
-  <SheetPortal>
-    <SheetOverlay />
-    <SheetPrimitive.Content
-      ref={ref}
-      className={tw(sheetVariants({ side }), className)}
+/** A dialog that slides in from the right edge. */
+const SheetContent = ({
+  className,
+  children,
+  ...props
+}: PartProps<typeof Base.Popup>) => (
+  <Base.Portal>
+    <Base.Backdrop
+      forceRender
+      className={tw("fixed inset-0 z-40 bg-black/60 duration-200", fade)}
+      onClick={(event) => {
+        event.stopPropagation();
+      }}
+    />
+    <Base.Popup
+      className={tw(
+        "bg-steel-950 border-steel-950 fixed inset-y-0 right-0 z-40 h-full w-3/4 gap-4 border-l p-6 shadow-lg transition-transform duration-300 ease-in-out outline-none data-ending-style:translate-x-full data-ending-style:duration-200 data-starting-style:translate-x-full sm:max-w-sm",
+        className
+      )}
       {...props}
     >
       {children}
-      <SheetPrimitive.Close className="data-[state=open]:bg-steel-950 absolute top-4 right-4 rounded-sm opacity-70 transition-opacity outline-none hover:opacity-100 disabled:pointer-events-none">
+      <Base.Close className="absolute top-4 right-4 rounded-sm opacity-70 transition-opacity outline-none hover:opacity-100">
         <XIcon className="text-steel-50 size-6" />
         <span className="sr-only">Close</span>
-      </SheetPrimitive.Close>
-    </SheetPrimitive.Content>
-  </SheetPortal>
-));
-SheetContent.displayName = SheetPrimitive.Content.displayName;
+      </Base.Close>
+    </Base.Popup>
+  </Base.Portal>
+);
 
-const SheetHeader = ({
-  className,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement>) => (
+const SheetHeader = ({ className, ...props }: ComponentProps<"div">) => (
   <div className={tw("flex flex-col", className)} {...props} />
 );
-SheetHeader.displayName = "SheetHeader";
 
-const SheetFooter = ({
-  className,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement>) => (
-  <div
-    className={tw(
-      "flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2",
-      className
-    )}
-    {...props}
-  />
-);
-SheetFooter.displayName = "SheetFooter";
-
-const SheetTitle = React.forwardRef<
-  React.ElementRef<typeof SheetPrimitive.Title>,
-  React.ComponentPropsWithoutRef<typeof SheetPrimitive.Title>
->(({ className, ...props }, ref) => (
-  <SheetPrimitive.Title
-    ref={ref}
+const SheetTitle = ({ className, ...props }: PartProps<typeof Base.Title>) => (
+  <Base.Title
     className={tw("text-steel-50 text-lg font-semibold", className)}
     {...props}
   />
-));
-SheetTitle.displayName = SheetPrimitive.Title.displayName;
+);
 
-const SheetDescription = React.forwardRef<
-  React.ElementRef<typeof SheetPrimitive.Description>,
-  React.ComponentPropsWithoutRef<typeof SheetPrimitive.Description>
->(({ className, ...props }, ref) => (
-  <SheetPrimitive.Description
-    ref={ref}
-    className={tw("text-steel-500 text-sm", className)}
-    {...props}
-  />
-));
-SheetDescription.displayName = SheetPrimitive.Description.displayName;
-
-export {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetOverlay,
-  SheetPortal,
-  SheetTitle,
-  SheetTrigger,
-};
+export { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger };

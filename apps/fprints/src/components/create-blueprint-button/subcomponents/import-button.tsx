@@ -29,7 +29,7 @@ export const ImportButton = ({
       </DropdownMenuTrigger>
       <DropdownMenuContent>
         <DropdownMenuItem
-          onSelect={() => {
+          onClick={() => {
             onSubmit("import-factorio-prints");
           }}
         >
@@ -37,7 +37,7 @@ export const ImportButton = ({
           Import from Factorio Prints
         </DropdownMenuItem>
         <DropdownMenuItem
-          onSelect={() => {
+          onClick={() => {
             onSubmit("import-factorio-school");
           }}
         >
@@ -45,7 +45,7 @@ export const ImportButton = ({
           Import from Factorio School
         </DropdownMenuItem>
         <DropdownMenuItem
-          onSelect={() => {
+          onClick={() => {
             onSubmit("import-factorio-bin");
           }}
         >

@@ -1,7 +1,7 @@
-import { useMeasure } from "@uidotdev/usehooks";
 import { useEffect, useState } from "react";
 
 import { Background } from "@/components";
+import { useWidth } from "@/hooks/use-width";
 import type { IBlueprint } from "@/supabase";
 import { getImageWidthFromFile, getImageWidthFromUrl } from "@/utils";
 
@@ -20,7 +20,7 @@ export const ImagePreview = ({
 }: ImagePreviewProps) => {
   const [imageFileWidth, setImageFileWidth] = useState<number>();
   const [objectUrl, setObjectUrl] = useState<string>();
-  const [previewRef, { width: previewWidth }] = useMeasure();
+  const [previewRef, previewWidth] = useWidth();
 
   useEffect(() => {
     if (file) {

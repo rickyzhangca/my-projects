@@ -1,4 +1,3 @@
-import { useMeasure } from "@uidotdev/usehooks";
 import { Link2Icon, RadiationIcon, XIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router";
@@ -10,7 +9,7 @@ import {
   Controls,
   Created,
   GameVersion,
-  Helmet,
+  BlueprintHead,
   Tags,
   Updated,
 } from "@/components/blueprint-dialog/subcomponents";
@@ -21,6 +20,7 @@ import {
   useParseBlueprintString,
   useRPCCopy,
 } from "@/hooks";
+import { useWidth } from "@/hooks/use-width";
 import { isFpsrTagged, parseFpsrBackground } from "@/lib/fpsr";
 import { useBearStore } from "@/store";
 import {
@@ -50,7 +50,7 @@ export const BlueprintDialog = () => {
   const [isEditing, setIsEditing] = useState(false);
   const deleteBlueprint = useDeleteBlueprint();
   const rpcCopy = useRPCCopy();
-  const [previewRef, { width: measuredPreviewWidth }] = useMeasure();
+  const [previewRef, measuredPreviewWidth] = useWidth();
   const [fpsrPreviewWidth, setFpsrPreviewWidth] = useState<number | null>(null);
   const useFpsr = isFpsrTagged(blueprint?.meta);
   const previewWidth = useFpsr ? fpsrPreviewWidth : measuredPreviewWidth;
@@ -106,7 +106,7 @@ export const BlueprintDialog = () => {
         }
       }}
     >
-      <Helmet blueprint={blueprint} />
+      <BlueprintHead blueprint={blueprint} />
       <DialogContent
         className={tw(
           "bg-steel-950 3xl:w-[calc(100vw-16rem)] flex h-dvh max-h-dvh w-screen max-w-[1920px] flex-col gap-0 overflow-hidden rounded-none p-0 shadow-2xl sm:h-[calc(100dvh-2rem)] sm:max-h-[calc(100dvh-4rem)] sm:w-[calc(100vw-2rem)] sm:rounded-xl md:h-[calc(100dvh-6rem)] md:rounded-3xl xl:w-[calc(100vw-8rem)] 2xl:w-[calc(100vw-12rem)]",
@@ -118,7 +118,7 @@ export const BlueprintDialog = () => {
         <DialogTitle id="blueprint-title" className="sr-only">
           {blueprint.title}
         </DialogTitle>
-        <div className="scrollbar scrollbar-track-steel-900 scrollbar-thumb-steel-500 flex h-full flex-col overflow-auto md:flex-row md:overflow-hidden">
+        <div className="scrollbar-track-steel-900 scrollbar-thumb-steel-500 flex h-full flex-col overflow-auto md:flex-row md:overflow-hidden">
           <div className="relative flex h-[50vh] min-h-[50vh] w-full items-center justify-center bg-gray-950 md:h-full md:min-h-0">
             <button
               onClick={handleClose}
@@ -161,7 +161,7 @@ export const BlueprintDialog = () => {
             )}
           </div>
           <article className="flex min-w-[320px] flex-col md:max-w-[50%] md:min-w-[360px] lg:max-w-[40%] xl:min-w-[480px]">
-            <div className="scrollbar scrollbar-track-steel-950 scrollbar-thumb-steel-500 flex flex-1 flex-col items-start gap-6 overflow-hidden p-6 md:overflow-auto lg:px-8 lg:pt-8">
+            <div className="scrollbar-track-steel-950 scrollbar-thumb-steel-500 flex flex-1 flex-col items-start gap-6 overflow-hidden p-6 md:overflow-auto lg:px-8 lg:pt-8">
               <h2 className="group text-steel-50 relative text-2xl font-bold 2xl:text-2xl">
                 {blueprint.title}
                 <button
@@ -231,12 +231,7 @@ export const BlueprintDialog = () => {
                   />
                   <DropdownMenu>
                     <DropdownMenuTrigger variant="headless">
-                      <Button
-                        variant="secondary"
-                        onClick={() => {
-                          setIsEditing(true);
-                        }}
-                      >
+                      <Button variant="secondary">
                         <RadiationIcon
                           size={16}
                           absoluteStrokeWidth
@@ -246,8 +241,8 @@ export const BlueprintDialog = () => {
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="bg-steel-900">
                       <DropdownMenuItem
-                        className="focus:text-steel-950 text-red-500 focus:bg-red-500"
-                        onSelect={handleDelete}
+                        className="data-highlighted:text-steel-950 text-red-500 data-highlighted:bg-red-500"
+                        onClick={handleDelete}
                         data-umami-event="delete-blueprint"
                       >
                         <RadiationIcon

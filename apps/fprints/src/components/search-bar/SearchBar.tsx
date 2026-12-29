@@ -1,4 +1,3 @@
-import { PopoverTrigger } from "@radix-ui/react-popover";
 import { ListFilterIcon, SearchIcon, SparkleIcon } from "lucide-react";
 import { parseAsArrayOf, parseAsString, useQueryState } from "nuqs";
 import { useState } from "react";
@@ -22,6 +21,7 @@ import {
   AccordionTrigger,
   Popover,
   PopoverContent,
+  PopoverTrigger,
 } from "@/ui";
 import { Button } from "@/ui/button";
 import { Input } from "@/ui/input";
@@ -200,7 +200,11 @@ export const SearchBar = () => {
 
   return (
     <Popover modal={false} open={open} onOpenChange={setOpen}>
-      <PopoverTrigger className="w-full overflow-hidden rounded-lg">
+      <PopoverTrigger
+        nativeButton={false}
+        render={<div />}
+        className="w-full overflow-hidden rounded-lg"
+      >
         <Input
           type="text"
           value={string}
@@ -223,10 +227,9 @@ export const SearchBar = () => {
         />
       </PopoverTrigger>
       <PopoverContent
-        className="bg-steel-950 relative flex w-[calc(var(--radix-popover-content-available-width)_-_2rem)] flex-col gap-2 rounded-xl p-0 sm:w-[--radix-popover-trigger-width]"
-        onOpenAutoFocus={(e) => {
-          e.preventDefault();
-        }}
+        className="bg-steel-950 relative flex w-[calc(var(--available-width)-2rem)] flex-col gap-2 rounded-xl p-0 sm:w-(--anchor-width)"
+        // Typing goes on in the search box.
+        initialFocus={false}
       >
         <div className="flex flex-col gap-4 px-4 pt-4">
           <p className="text-steel-300 inline-flex items-center gap-1.5 text-sm">
@@ -245,15 +248,9 @@ export const SearchBar = () => {
           />
         </div>
         <Accordion
-          type="single"
-          collapsible
-          defaultValue={showAdvancedFilters ? "advanced-filters" : ""}
+          value={showAdvancedFilters ? ["advanced-filters"] : []}
           onValueChange={(value) => {
-            if (value === "advanced-filters") {
-              setShowAdvancedFilters(true);
-            } else {
-              setShowAdvancedFilters(false);
-            }
+            setShowAdvancedFilters(value.includes("advanced-filters"));
           }}
         >
           <AccordionItem value="advanced-filters">

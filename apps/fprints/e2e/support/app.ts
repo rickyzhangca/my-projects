@@ -104,3 +104,12 @@ export const create = async (
   await expect(page).toHaveURL(/\/my-blueprints\/blueprint\//u);
   await expect(page.getByRole("heading", { name: title })).not.toHaveCount(0);
 };
+
+/** Pastes over what the focused field holds; needs clipboard permissions. */
+export const paste = async (page: Page, text: string) => {
+  await page.evaluate(async (value) => {
+    await navigator.clipboard.writeText(value);
+  }, text);
+  await page.keyboard.press("ControlOrMeta+A");
+  await page.keyboard.press("ControlOrMeta+V");
+};

@@ -26,12 +26,7 @@ export const QuickFilters = ({
   onChange,
   options,
 }: QuickFiltersProps) => (
-  <ToggleGroup
-    type="single"
-    className="justify-start"
-    value={value}
-    onValueChange={onChange}
-  >
+  <ToggleGroup className="justify-start" value={value} onValueChange={onChange}>
     {Object.entries(options).map(([value, option]) => (
       <Tooltip key={value}>
         <TooltipTrigger

@@ -35,7 +35,7 @@ export const Swappables = ({
               ?.map((component) => (
                 <DropdownMenuItem
                   key={component}
-                  onSelect={() => {
+                  onClick={() => {
                     setMappedSwappables(
                       mappedSwappables.map((item) => {
                         if (item.from === from) {

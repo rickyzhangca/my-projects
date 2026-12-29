@@ -1,5 +1,4 @@
 import type { Session, SupabaseClient, User } from "@supabase/supabase-js";
-import isMobile from "is-mobile";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
@@ -56,7 +55,7 @@ const getOptimalCardsPerPage = () => {
   if (typeof window === "undefined") {
     return 30;
   }
-  if (isMobile({ tablet: false })) {
+  if (/Mobi/u.test(navigator.userAgent)) {
     return 10;
   }
   return 30;

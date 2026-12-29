@@ -1,5 +1,4 @@
 import type { IBlueprintCard } from "@/supabase";
-import { Avatar, AvatarFallback, AvatarImage } from "@/ui";
 import { getForeground, tw } from "@/utils";
 
 export const ProfilePic = ({
@@ -11,9 +10,9 @@ export const ProfilePic = ({
   color?: IBlueprintCard["user_color"];
   name?: IBlueprintCard["user_handle"];
 }) => (
-  <Avatar
+  <span
     className={tw(
-      "size-7",
+      "relative flex size-7 shrink-0 overflow-hidden rounded-full",
       size === "lg" && "size-10",
       size === "sm" && "size-5"
     )}
@@ -22,9 +21,13 @@ export const ProfilePic = ({
       color: getForeground(color ?? "#fff"),
     }}
   >
-    <AvatarImage src="placeholder" />
-    <AvatarFallback className={tw(size === "lg" && "text-xl")}>
+    <span
+      className={tw(
+        "flex h-full w-full items-center justify-center rounded-full font-medium opacity-80 select-none",
+        size === "lg" && "text-xl"
+      )}
+    >
       {name ? name.slice(0, 1).toUpperCase() : "F"}
-    </AvatarFallback>
-  </Avatar>
+    </span>
+  </span>
 );

@@ -96,8 +96,8 @@ export const CommentTextarea = ({
                   !isExpanded && "bg-steel-300"
                 )}
               >
-                <FormControl>
-                  {isExpanded && (
+                {isExpanded && (
+                  <FormControl>
                     <Textarea
                       autoFocus
                       className="text-steel-950 min-h-16 border-none bg-transparent focus:bg-transparent"
@@ -107,8 +107,8 @@ export const CommentTextarea = ({
                         e.target.scrollIntoView({ behavior: "smooth" });
                       }}
                     />
-                  )}
-                </FormControl>
+                  </FormControl>
+                )}
                 <div
                   className={tw(
                     "flex gap-2 p-2",

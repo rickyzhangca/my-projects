@@ -15,7 +15,7 @@ import {
   PopoverTrigger,
   ScrollArea,
 } from "@/ui";
-import { tw } from "@/utils";
+import { matchesSearch, tw } from "@/utils";
 
 interface ComponentComboboxProps {
   value: string[];
@@ -35,6 +35,18 @@ export const ComponentCombobox = ({
   mode,
 }: ComponentComboboxProps) => {
   const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState("");
+
+  const pickedVariant = mode === "include" ? "positive" : "negative";
+
+  const groups = Object.entries(componentsData)
+    .map(([group, rows]) => ({
+      group,
+      rows: rows
+        .map((row) => row.filter((name) => matchesSearch(name, search)))
+        .filter((row) => row.length > 0),
+    }))
+    .filter(({ rows }) => rows.length > 0);
 
   const components =
     value.length > 0 ? (
@@ -48,89 +60,74 @@ export const ComponentCombobox = ({
     );
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        setSearch("");
+      }}
+    >
       <PopoverTrigger
-        asChild
+        nativeButton={false}
+        render={<div />}
         className={tw(
-          "bg-steel-200 active:bg-steel-100 flex items-center justify-between rounded-lg px-3 transition-colors duration-100 hover:cursor-pointer",
+          "bg-steel-200 active:bg-steel-100 flex min-w-0 items-center justify-between gap-1 rounded-lg px-3 transition-colors duration-100 hover:cursor-pointer",
           multiline ? "min-h-14 py-2" : "h-14",
           className
         )}
       >
-        <div className="flex min-w-0 items-center gap-1">
-          {multiline ? (
-            <div className="flex flex-wrap gap-1">{components}</div>
-          ) : (
-            <ScrollArea orientation="horizontal" type="auto">
-              <div className="flex gap-1">{components}</div>
-            </ScrollArea>
-          )}
-          <ChevronsUpDownIcon
-            absoluteStrokeWidth
-            strokeWidth={2.5}
-            className="text-steel-500 ml-2 size-4 shrink-0"
-          />
-        </div>
+        {multiline ? (
+          <div className="flex flex-wrap gap-1">{components}</div>
+        ) : (
+          <ScrollArea alwaysShowBar>
+            <div className="flex gap-1">{components}</div>
+          </ScrollArea>
+        )}
+        <ChevronsUpDownIcon
+          absoluteStrokeWidth
+          strokeWidth={2.5}
+          className="text-steel-500 ml-2 size-4 shrink-0"
+        />
       </PopoverTrigger>
-      <PopoverContent
-        className="p-0"
-        side="top"
-        style={{
-          width: "var(--radix-popover-trigger-width)",
-        }}
-        // solves https://github.com/radix-ui/primitives/issues/1159
-        onWheel={(e) => {
-          e.stopPropagation();
-        }}
-      >
-        <Command>
-          <CommandInput
-            wrapperClassName="border-none"
-            placeholder="Search components..."
-          />
-          <CommandList className="scrollbar scrollbar-track-steel-700 scrollbar-thumb-steel-400">
-            <CommandEmpty>No components found</CommandEmpty>
-            {Object.entries(componentsData).map(
-              ([group, componentsRows], i) => (
-                <>
-                  <CommandGroup
-                    key={i}
-                    heading={group}
-                    className="border-steel-700 border-t [&_[cmdk-group-items]]:flex [&_[cmdk-group-items]]:flex-col [&_[cmdk-group-items]]:px-2 [&_[cmdk-group-items]]:py-1 [&_[cmdk-group-items]]:pb-2"
-                  >
-                    {componentsRows.map((components, i) => (
-                      <div key={i} className="flex flex-wrap gap-0.5">
-                        {components.map((component) => (
-                          <CommandItem
-                            className="rounded-md border border-transparent bg-transparent p-0 hover:bg-transparent"
-                            key={component}
-                            value={component}
-                            onSelect={() => {
-                              onChange(
-                                value.some((c) => c === component)
-                                  ? value.filter((c) => c !== component)
-                                  : [...value, component]
-                              );
-                            }}
-                          >
-                            <ComponentIcon
-                              component={component}
-                              variant={
-                                value.some((c) => c === component)
-                                  ? mode === "include"
-                                    ? "positive"
-                                    : "negative"
-                                  : "default"
-                              }
-                            />
-                          </CommandItem>
-                        ))}
-                      </div>
-                    ))}
-                  </CommandGroup>
-                </>
-              )
+      <PopoverContent className="w-(--anchor-width) p-0" side="top">
+        <Command search={search} onSearchChange={setSearch}>
+          <CommandInput placeholder="Search components..." />
+          <CommandList>
+            {groups.length === 0 && (
+              <CommandEmpty>No components found</CommandEmpty>
             )}
+            {groups.map(({ group, rows }) => (
+              <CommandGroup key={group} heading={group} className="flex-col">
+                {rows.map((row) => (
+                  <div key={row[0]} className="flex flex-wrap gap-0.5">
+                    {row.map((component) => (
+                      <CommandItem
+                        className="rounded-md"
+                        key={component}
+                        value={component}
+                        aria-label={component}
+                        onClick={() => {
+                          onChange(
+                            value.includes(component)
+                              ? value.filter((c) => c !== component)
+                              : [...value, component]
+                          );
+                        }}
+                      >
+                        <ComponentIcon
+                          component={component}
+                          variant={
+                            value.includes(component)
+                              ? pickedVariant
+                              : "default"
+                          }
+                        />
+                      </CommandItem>
+                    ))}
+                  </div>
+                ))}
+              </CommandGroup>
+            ))}
           </CommandList>
         </Command>
       </PopoverContent>

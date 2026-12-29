@@ -1,61 +1,45 @@
-"use client";
+import { Toggle } from "@base-ui/react/toggle";
+import { ToggleGroup as Base } from "@base-ui/react/toggle-group";
+import type { ReactNode } from "react";
 
-import * as ToggleGroupPrimitive from "@radix-ui/react-toggle-group";
-import type { VariantProps } from "class-variance-authority";
-import * as React from "react";
-
-import { toggleVariants } from "@/ui/toggle";
 import { tw } from "@/utils";
 
-const ToggleGroupContext = React.createContext<
-  VariantProps<typeof toggleVariants>
->({
-  size: "default",
-  variant: "default",
-});
+import type { PartProps } from "../popup";
 
-const ToggleGroup = React.forwardRef<
-  React.ElementRef<typeof ToggleGroupPrimitive.Root>,
-  React.ComponentPropsWithoutRef<typeof ToggleGroupPrimitive.Root> &
-    VariantProps<typeof toggleVariants>
->(({ className, variant, size, children, ...props }, ref) => (
-  <ToggleGroupPrimitive.Root
-    ref={ref}
+interface ToggleGroupProps {
+  /** The pressed item, or "" for none. */
+  value: string;
+  onValueChange: (value: string) => void;
+  className?: string;
+  children: ReactNode;
+}
+
+/** Buttons of which one at most is pressed. */
+const ToggleGroup = ({
+  value,
+  onValueChange,
+  className,
+  children,
+}: ToggleGroupProps) => (
+  <Base
+    value={value ? [value] : []}
+    onValueChange={([pressed]) => {
+      onValueChange(pressed ?? "");
+    }}
     className={tw("flex items-center justify-center gap-1", className)}
-    {...props}
   >
-    <ToggleGroupContext.Provider value={{ variant, size }}>
-      {children}
-    </ToggleGroupContext.Provider>
-  </ToggleGroupPrimitive.Root>
-));
+    {children}
+  </Base>
+);
 
-ToggleGroup.displayName = ToggleGroupPrimitive.Root.displayName;
-
-const ToggleGroupItem = React.forwardRef<
-  React.ElementRef<typeof ToggleGroupPrimitive.Item>,
-  React.ComponentPropsWithoutRef<typeof ToggleGroupPrimitive.Item> &
-    VariantProps<typeof toggleVariants>
->(({ className, children, variant, size, ...props }, ref) => {
-  const context = React.useContext(ToggleGroupContext);
-
-  return (
-    <ToggleGroupPrimitive.Item
-      ref={ref}
-      className={tw(
-        toggleVariants({
-          variant: context.variant || variant,
-          size: context.size || size,
-        }),
-        className
-      )}
-      {...props}
-    >
-      {children}
-    </ToggleGroupPrimitive.Item>
-  );
-});
-
-ToggleGroupItem.displayName = ToggleGroupPrimitive.Item.displayName;
+const ToggleGroupItem = ({ className, ...props }: PartProps<typeof Toggle>) => (
+  <Toggle
+    className={tw(
+      "data-pressed:bg-fern-400 data-pressed:hover:bg-fern-500 text-steel-50 data-pressed:text-steel-950 inline-flex h-[42px] min-w-[42px] items-center justify-center gap-2 rounded-md bg-white/15 transition-colors duration-50 outline-none hover:bg-white/20 active:bg-white/30",
+      className
+    )}
+    {...props}
+  />
+);
 
 export { ToggleGroup, ToggleGroupItem };

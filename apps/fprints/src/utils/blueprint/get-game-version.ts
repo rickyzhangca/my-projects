@@ -1,7 +1,7 @@
 import type { IBlueprintWrapper } from "@/utils";
 import { BlueprintUtils } from "@/utils";
 
-export const decodeVersion = (version: string) => {
+export const decodeVersion = (version: number | string) => {
   const versionBits = BigInt(version);
   const major = Number((versionBits >> 48n) & 0xff_ffn);
   const minor = Number((versionBits >> 32n) & 0xff_ffn);

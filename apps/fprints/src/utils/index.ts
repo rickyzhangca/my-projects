@@ -5,6 +5,7 @@ export * from "./factorio-prints";
 export * from "./image";
 export * from "./imgur";
 export * from "./like";
+export * from "./search";
 export * from "./share";
 export * from "./string";
 export * from "./tw";

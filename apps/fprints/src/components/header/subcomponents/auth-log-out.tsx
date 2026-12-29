@@ -22,7 +22,7 @@ export const AuthLogOut = () => {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem
-          onSelect={() => {
+          onClick={() => {
             signOut.mutate();
           }}
         >

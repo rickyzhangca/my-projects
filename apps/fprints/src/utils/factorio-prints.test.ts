@@ -36,7 +36,9 @@ describe("parseFactorioPrints", () => {
   });
 
   test("rejects data without a blueprint string", () => {
-    expect(() => parseFactorioPrints({ title: "Empty" })).toThrow(/Required/u);
+    expect(() => parseFactorioPrints({ title: "Empty" })).toThrow(
+      /expected string/u
+    );
   });
 });
 

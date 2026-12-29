@@ -1,128 +1,84 @@
-import * as ScrollAreaPrimitive from "@radix-ui/react-scroll-area";
-import * as React from "react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { ScrollArea as Base } from "@base-ui/react/scroll-area";
+import { useEffect, useRef, useState } from "react";
 
 import { tw } from "@/utils";
 
-const ScrollArea = React.forwardRef<
-  React.ElementRef<typeof ScrollAreaPrimitive.Root>,
-  React.ComponentPropsWithoutRef<typeof ScrollAreaPrimitive.Root> & {
-    orientation?: ScrollAreaPrimitive.ScrollAreaScrollbarProps["orientation"];
-    redirectHorizontalWheel?: boolean;
-  }
->(
-  (
-    {
-      className,
-      children,
-      orientation = "vertical",
-      redirectHorizontalWheel = true,
-      ...props
-    },
-    ref
-  ) => {
-    const viewportRef = useRef<HTMLDivElement | null>(null);
-    const [isOverflowing, setIsOverflowing] = useState(false);
+import type { PartProps } from "../popup";
 
-    const onWheel = useCallback((e: React.WheelEvent<HTMLDivElement>) => {
+/** Scrolls sideways, with the mouse wheel too. */
+export const ScrollArea = ({
+  className,
+  children,
+  alwaysShowBar = false,
+  ...props
+}: PartProps<typeof Base.Root> & {
+  /** Shows the bar without hovering when there is more to see. */
+  alwaysShowBar?: boolean;
+}) => {
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const [isOverflowing, setIsOverflowing] = useState(false);
+
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    if (!viewport) {
+      return;
+    }
+    const checkOverflow = () => {
+      setIsOverflowing(viewport.scrollWidth > viewport.clientWidth);
+    };
+    const onWheel = (event: WheelEvent) => {
       if (
-        !redirectHorizontalWheel ||
-        !viewportRef.current ||
-        e.deltaY === 0 ||
-        e.deltaX !== 0
+        event.deltaY === 0 ||
+        event.deltaX !== 0 ||
+        viewport.scrollWidth <= viewport.clientWidth
       ) {
         return;
       }
-      e.preventDefault();
-      e.stopPropagation();
+      event.preventDefault();
+      event.stopPropagation();
+      viewport.scrollLeft += event.deltaY;
+    };
 
-      const delta = e.deltaY;
-      const currPos = viewportRef.current.scrollLeft;
-      const { scrollWidth } = viewportRef.current;
+    const observer = new ResizeObserver(checkOverflow);
+    observer.observe(viewport);
+    for (const child of viewport.children) {
+      observer.observe(child);
+    }
+    viewport.addEventListener("wheel", onWheel, { passive: false });
+    return () => {
+      observer.disconnect();
+      viewport.removeEventListener("wheel", onWheel);
+    };
+  }, []);
 
-      const newPos = Math.max(0, Math.min(scrollWidth, currPos + delta));
-
-      viewportRef.current.scrollLeft = newPos;
-    }, []);
-
-    useEffect(() => {
-      const checkOverflow = () => {
-        if (viewportRef.current) {
-          const hasOverflow =
-            viewportRef.current.scrollWidth > viewportRef.current.clientWidth;
-          setIsOverflowing(hasOverflow);
-        }
-      };
-
-      if (redirectHorizontalWheel) {
-        checkOverflow();
-        window.addEventListener("resize", checkOverflow);
-        return () => {
-          window.removeEventListener("resize", checkOverflow);
-        };
-      }
-      return;
-    }, [
-      viewportRef.current?.clientWidth,
-      viewportRef.current?.scrollWidth,
-      redirectHorizontalWheel,
-    ]);
-
-    useEffect(() => {
-      viewportRef.current?.addEventListener("wheel", (e: WheelEvent) => {
-        onWheel(e as unknown as React.WheelEvent<HTMLDivElement>);
-      });
-    }, [onWheel]);
-
-    return (
-      <ScrollAreaPrimitive.Root
-        ref={ref}
-        className={tw(
-          "relative overflow-hidden",
-          isOverflowing && "h-full pt-2",
-          className
-        )}
-        {...props}
+  return (
+    <Base.Root
+      className={tw(
+        "relative overflow-hidden",
+        isOverflowing && "h-full pt-2",
+        className
+      )}
+      {...props}
+    >
+      <Base.Viewport
+        ref={viewportRef}
+        className="h-full w-full rounded-[inherit] outline-none"
       >
-        <ScrollAreaPrimitive.Viewport
-          ref={viewportRef}
-          className="h-full w-full rounded-[inherit]"
-        >
-          {children}
-        </ScrollAreaPrimitive.Viewport>
-        <ScrollBar
-          orientation={orientation}
-          onClick={(e) => {
-            e.stopPropagation();
-          }}
-        />
-        <ScrollAreaPrimitive.Corner />
-      </ScrollAreaPrimitive.Root>
-    );
-  }
-);
-ScrollArea.displayName = ScrollAreaPrimitive.Root.displayName;
-
-const ScrollBar = React.forwardRef<
-  React.ElementRef<typeof ScrollAreaPrimitive.ScrollAreaScrollbar>,
-  React.ComponentPropsWithoutRef<typeof ScrollAreaPrimitive.ScrollAreaScrollbar>
->(({ className, orientation = "vertical", ...props }, ref) => (
-  <ScrollAreaPrimitive.ScrollAreaScrollbar
-    ref={ref}
-    orientation={orientation}
-    className={tw(
-      "flex touch-none transition-colors select-none",
-      orientation === "vertical" &&
-        "h-full w-2.5 border-l border-l-transparent p-[1px]",
-      orientation === "horizontal" &&
-        "h-2.5 flex-col border-t border-t-transparent p-[1px]",
-      className
-    )}
-    {...props}
-  >
-    <ScrollAreaPrimitive.ScrollAreaThumb className="bg-steel-400 relative flex-1 rounded-full" />
-  </ScrollAreaPrimitive.ScrollAreaScrollbar>
-));
-ScrollBar.displayName = ScrollAreaPrimitive.ScrollAreaScrollbar.displayName;
-
-export { ScrollArea, ScrollBar };
+        <Base.Content>{children}</Base.Content>
+      </Base.Viewport>
+      <Base.Scrollbar
+        orientation="horizontal"
+        className={tw(
+          "flex h-2.5 touch-none flex-col border-t border-t-transparent p-px select-none",
+          !alwaysShowBar &&
+            "opacity-0 transition-opacity data-hovering:opacity-100 data-scrolling:opacity-100"
+        )}
+        onClick={(event) => {
+          event.stopPropagation();
+        }}
+      >
+        <Base.Thumb className="bg-steel-400 relative flex-1 rounded-full" />
+      </Base.Scrollbar>
+    </Base.Root>
+  );
+};

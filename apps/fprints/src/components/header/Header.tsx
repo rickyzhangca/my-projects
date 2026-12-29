@@ -60,18 +60,10 @@ export const Header = () => {
                 <UserIcon size={16} absoluteStrokeWidth strokeWidth={2} />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuItem
-                  onClick={(e) => {
-                    e.preventDefault();
-                  }}
-                >
+                <DropdownMenuItem closeOnClick={false}>
                   <AuthSignUp />
                 </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={(e) => {
-                    e.preventDefault();
-                  }}
-                >
+                <DropdownMenuItem closeOnClick={false}>
                   <AuthLogin />
                 </DropdownMenuItem>
               </DropdownMenuContent>

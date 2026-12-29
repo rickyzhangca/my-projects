@@ -1,22 +1,20 @@
-import { Helmet } from "react-helmet-async";
-import Masonry from "react-responsive-masonry";
 import { Outlet, useParams } from "react-router";
 
 import { BlueprintCard } from "@/components";
+import { Masonry } from "@/components/masonry";
 import { useGetBlueprintsByCollection } from "@/hooks";
+import { useHead } from "@/lib/head";
 import { useBearStore } from "@/store";
 
 export const CollectionTab = () => {
+  useHead({ title: "My collection" });
   const { collectionId } = useParams();
   const getBlueprintsByCollection = useGetBlueprintsByCollection(collectionId!);
   const columns = useBearStore((state) => state.columns);
 
   return (
     <>
-      <Helmet>
-        <title>My collection</title>
-      </Helmet>
-      <Masonry columnsCount={columns} gutter="16px">
+      <Masonry columns={columns}>
         {getBlueprintsByCollection.data?.map((b) => (
           <BlueprintCard
             key={b.blueprint_id}

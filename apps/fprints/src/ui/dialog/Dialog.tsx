@@ -1,65 +1,51 @@
-import * as DialogPrimitive from "@radix-ui/react-dialog";
-import * as React from "react";
+import { Dialog as Base } from "@base-ui/react/dialog";
+import type { ComponentProps } from "react";
 
 import { tw } from "@/utils";
 
-const Dialog = DialogPrimitive.Root;
+import { fade, fadeAndScale } from "../popup";
+import type { PartProps } from "../popup";
 
-const DialogTrigger = DialogPrimitive.Trigger;
+const Dialog = Base.Root;
 
-const DialogPortal = DialogPrimitive.Portal;
+const DialogTrigger = Base.Trigger;
 
-const DialogClose = DialogPrimitive.Close;
-
-const DialogOverlay = React.forwardRef<
-  React.ElementRef<typeof DialogPrimitive.Overlay>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Overlay>
->(({ className, ...props }, ref) => (
-  <DialogPrimitive.Overlay
-    ref={ref}
-    className={tw(
-      "data-[state=closed]:blur-0 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-40 bg-black/10 backdrop-blur-sm",
-      className
-    )}
-    {...props}
-  />
-));
-DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
-
-const DialogContent = React.forwardRef<
-  React.ElementRef<typeof DialogPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & {
-    withOverlay?: boolean;
-  }
->(({ className, children, withOverlay = true, ...props }, ref) => (
-  <DialogPortal>
-    {withOverlay && <DialogOverlay />}
-    <DialogPrimitive.Content
-      ref={ref}
+const DialogContent = ({
+  className,
+  ...props
+}: PartProps<typeof Base.Popup>) => (
+  <Base.Portal>
+    <Base.Backdrop
+      // Dialogs over another dialog blur it too.
+      forceRender
       className={tw(
-        "border-steel-800 bg-steel-950 scrollbar scrollbar-track-steel-900 scrollbar-thumb-steel-400 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] fixed top-1/2 left-1/2 z-40 flex max-h-[calc(100dvh-4rem)] w-full max-w-lg -translate-x-1/2 -translate-y-1/2 flex-col gap-5 overflow-y-auto rounded-xl p-6 shadow-2xl duration-100 outline-none",
+        "fixed inset-0 z-40 bg-black/10 backdrop-blur-sm duration-100",
+        fade
+      )}
+    />
+    <Base.Popup
+      className={tw(
+        "bg-steel-950 scrollbar-track-steel-900 scrollbar-thumb-steel-400 fixed top-1/2 left-1/2 z-40 flex max-h-[calc(100dvh-4rem)] w-full max-w-lg -translate-x-1/2 -translate-y-1/2 flex-col gap-5 overflow-y-auto rounded-xl p-6 shadow-2xl duration-100 outline-none",
+        fadeAndScale,
         className
       )}
+      onKeyDown={(event) => {
+        // A menu the dialog was opened from would take typing as a search of
+        // its items. Escape goes on, to close the dialog.
+        if (event.key !== "Escape") {
+          event.stopPropagation();
+        }
+      }}
       {...props}
-    >
-      {children}
-    </DialogPrimitive.Content>
-  </DialogPortal>
-));
-DialogContent.displayName = DialogPrimitive.Content.displayName;
+    />
+  </Base.Portal>
+);
 
-const DialogHeader = ({
-  className,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement>) => (
+const DialogHeader = ({ className, ...props }: ComponentProps<"div">) => (
   <div className={tw("flex flex-col", className)} {...props} />
 );
-DialogHeader.displayName = "DialogHeader";
 
-const DialogFooter = ({
-  className,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement>) => (
+const DialogFooter = ({ className, ...props }: ComponentProps<"div">) => (
   <div
     className={tw(
       "flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2",
@@ -68,41 +54,19 @@ const DialogFooter = ({
     {...props}
   />
 );
-DialogFooter.displayName = "DialogFooter";
 
-const DialogTitle = React.forwardRef<
-  React.ElementRef<typeof DialogPrimitive.Title>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Title>
->(({ className, ...props }, ref) => (
-  <DialogPrimitive.Title
-    ref={ref}
+const DialogTitle = ({ className, ...props }: PartProps<typeof Base.Title>) => (
+  <Base.Title
     className={tw("text-steel-50 text-lg font-semibold", className)}
     {...props}
   />
-));
-DialogTitle.displayName = DialogPrimitive.Title.displayName;
-
-const DialogDescription = React.forwardRef<
-  React.ElementRef<typeof DialogPrimitive.Description>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Description>
->(({ className, ...props }, ref) => (
-  <DialogPrimitive.Description
-    ref={ref}
-    className={tw("text-steel-50", className)}
-    {...props}
-  />
-));
-DialogDescription.displayName = DialogPrimitive.Description.displayName;
+);
 
 export {
   Dialog,
-  DialogClose,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
-  DialogOverlay,
-  DialogPortal,
   DialogTitle,
   DialogTrigger,
 };

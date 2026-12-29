@@ -1,17 +1,11 @@
-import fromnow from "fromnow";
-
 import type { IComment } from "@/supabase";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/ui";
+import { relativeTime } from "@/utils/relative-time";
 
 export const Timestamp = ({ created_at }: Pick<IComment, "created_at">) => (
-  <Tooltip delayDuration={1000}>
-    <TooltipTrigger className="w-fit">
-      <span className="text-steel-400 text-sm">
-        {fromnow(new Date(created_at), {
-          max: 1,
-          suffix: true,
-        })}
-      </span>
+  <Tooltip>
+    <TooltipTrigger delay={1000} className="w-fit">
+      <span className="text-steel-400 text-sm">{relativeTime(created_at)}</span>
     </TooltipTrigger>
     <TooltipContent>
       <p>{new Date(created_at).toLocaleString()}</p>

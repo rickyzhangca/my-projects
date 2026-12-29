@@ -92,20 +92,11 @@ export const CopyButton = ({
 
   if (hideText) {
     return (
-      <Tooltip delayDuration={750}>
-        <TooltipTrigger
-          type="button"
-          onClick={(e) => {
-            e.preventDefault();
-          }}
-        >
+      <Tooltip>
+        <TooltipTrigger delay={750} type="button" closeOnClick={false}>
           {button}
         </TooltipTrigger>
-        <TooltipContent
-          onPointerDownOutside={(e) => {
-            e.preventDefault();
-          }}
-        >
+        <TooltipContent>
           {copied ? "Copied!" : "Copy to clipboard"}
         </TooltipContent>
       </Tooltip>
