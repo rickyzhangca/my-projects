@@ -8,6 +8,7 @@
     "dev": "vp dev",
     "preview": "vp preview",
     "sitemap": "node scripts/generate-sitemap.ts",
+    "sprites": "node scripts/generate-sprites.ts",
     "supa-deploy": "pnpm dlx supabase@3 functions deploy --project-ref tutpmokznoxsgodpklag",
     "supa-dev": "pnpm dlx supabase@3 functions serve --no-verify-jwt",
     "supa-type": "pnpm dlx supabase@3 gen types typescript --project-id tutpmokznoxsgodpklag > src/supabase/types.ts",

@@ -1,4 +1,4 @@
-import { useCdnStore } from "@/store";
+import { GameIcon } from "@/components/game-icon";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/ui/tooltip/Tooltip";
 import { tw } from "@/utils/tw";
 
@@ -11,10 +11,6 @@ export const ComponentIcon = ({
   component,
   variant = "default",
 }: ComponentIconProps) => {
-  const getCdnUrl = useCdnStore((state) => state.getCdnUrl);
-
-  const url = getCdnUrl(component);
-
   const button = (
     <button
       key={component}
@@ -29,19 +25,16 @@ export const ComponentIcon = ({
           "border-red-400 bg-red-400 p-1 hover:bg-red-500 active:bg-red-600"
       )}
     >
-      {url && <img src={url} alt={component} className="size-8" />}
+      <GameIcon name={component} className="size-8" />
     </button>
   );
 
-  if (url) {
-    return (
-      <Tooltip delayDuration={500}>
-        <TooltipTrigger type="button" asChild className="shrink-0">
-          {button}
-        </TooltipTrigger>
-        <TooltipContent>{component}</TooltipContent>
-      </Tooltip>
-    );
-  }
-  return button;
+  return (
+    <Tooltip delayDuration={500}>
+      <TooltipTrigger type="button" asChild className="shrink-0">
+        {button}
+      </TooltipTrigger>
+      <TooltipContent>{component}</TooltipContent>
+    </Tooltip>
+  );
 };

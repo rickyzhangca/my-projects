@@ -1,26 +1,7 @@
-import { FileQuestion, XIcon } from "lucide-react";
+import { XIcon } from "lucide-react";
 
-import { useCdnStore } from "@/store";
+import { GameIcon } from "@/components/game-icon";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/ui";
-
-const ComponentIconImage = ({ component }: { component: string }) => {
-  const getCdnUrl = useCdnStore((state) => state.getCdnUrl);
-
-  const url = getCdnUrl(component);
-
-  if (!url) {
-    return (
-      <FileQuestion
-        className="text-steel-600 size-5"
-        absoluteStrokeWidth
-        strokeWidth={1.5}
-        aria-label={component}
-      />
-    );
-  }
-
-  return <img src={url} alt={component} className="size-full" />;
-};
 
 export const DeconstructionPlannerComponentIcon = ({
   name,
@@ -30,7 +11,7 @@ export const DeconstructionPlannerComponentIcon = ({
   <Tooltip>
     <TooltipTrigger type="button">
       <div className="relative size-[44px] rounded-md bg-black/60 p-1">
-        <ComponentIconImage component={name} />
+        <GameIcon name={name} className="size-full" />
         <XIcon
           absoluteStrokeWidth
           className="absolute right-0.5 bottom-px text-red-500 shadow-sm"

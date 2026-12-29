@@ -1,3 +1,4 @@
+import { GameIcon } from "@/components/game-icon";
 import { useCdnStore } from "@/store";
 import type { IBlueprintWrapper } from "@/utils";
 import { BlueprintUtils, iconSchema, tw } from "@/utils";
@@ -33,9 +34,8 @@ export const BlueprintWrapperIcon = ({ data }: { data: IBlueprintWrapper }) => {
   return (
     <div className="relative size-10">
       {signals.length === 1 && (
-        <img
-          src={getCdnUrl(signals[0]) ?? ""}
-          alt={signals[0]}
+        <GameIcon
+          name={signals[0]}
           className={tw(
             "absolute inset-1 z-10 size-8",
             type === "blueprint_book" && "top-[7px] left-[11px] size-5"
@@ -50,10 +50,9 @@ export const BlueprintWrapperIcon = ({ data }: { data: IBlueprintWrapper }) => {
           )}
         >
           {signals.map((signal, i) => (
-            <img
+            <GameIcon
               key={`${signal}-${i}`}
-              src={getCdnUrl(signal) ?? ""}
-              alt={signal}
+              name={signal}
               className={tw("size-4", type === "blueprint_book" && "size-3")}
             />
           ))}
