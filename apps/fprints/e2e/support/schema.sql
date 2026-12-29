@@ -497,4 +497,17 @@ create index collection_blueprints_collection_id_idx on public.collection_bluepr
 create index collection_blueprints_blueprint_id_idx on public.collection_blueprints (blueprint_id);
 create index collection_blueprints_user_id_idx on public.collection_blueprints (user_id);
 
+create function public.clear_deleted_comment() returns trigger
+  language plpgsql set search_path = '' as $$
+begin
+  new.content := '';
+  return new;
+end;
+$$;
+
+create trigger clear_deleted_comment
+  before insert or update on public.comments
+  for each row when (new.is_deleted)
+  execute function public.clear_deleted_comment();
+
 grant select, insert, update, delete on all tables in schema public to anon, authenticated, service_role;
