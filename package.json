@@ -5,6 +5,7 @@
   "scripts": {
     "build": "pnpm -r --parallel build",
     "check": "vp check",
+    "dev:fprints": "pnpm --filter fprints dev",
     "dev:glass": "pnpm --filter liquid-glass-playground dev",
     "dev:icons": "pnpm --filter macos-icons-history dev",
     "dev:ios-icons": "pnpm --filter ios-icons-history dev",

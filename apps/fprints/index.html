@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/fav.svg" />
+    <!-- static defaults for crawlers that don't run js; functions/blueprint/[id].ts swaps them per blueprint;
+         data-rh lets react-helmet-async replace them instead of duplicating -->
+    <title>Fprints | Factorio Blueprints</title>
+    <meta
+      data-rh="true"
+      name="description"
+      content="Fprints - Share, discover, and search Factorio blueprints. Browse community blueprints for factories, layouts, and automation designs. Factory must grow!"
+    />
+    <meta
+      data-rh="true"
+      property="og:title"
+      content="Fprints | Factorio Blueprints"
+    />
+    <meta
+      data-rh="true"
+      property="og:description"
+      content="Share, discover, and search Factorio blueprints from the community"
+    />
+    <meta
+      data-rh="true"
+      property="og:image"
+      content="https://fprints-asset.b-cdn.net/og/og.webp"
+    />
+    <meta data-rh="true" property="og:site_name" content="Fprints" />
+    <meta data-rh="true" property="og:type" content="website" />
+    <meta data-rh="true" name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "Fprints",
+        "url": "https://fprints.xyz",
+        "description": "Fprints - Share, discover, and search blueprints for the video game Factorio."
+      }
+    </script>
+    <script
+      defer
+      src="https://fprints-umami.haoyuzhangca2973.workers.dev/script.js"
+      data-website-id="588a5cbe-e446-40dd-862b-eeca6f81f301"
+      data-domains="fprints.xyz"
+    ></script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

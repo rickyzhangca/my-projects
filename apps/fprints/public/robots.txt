@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /new-profile
+Disallow: /reset-password
+Disallow: /lab
+Disallow: /collection
+Disallow: /liked
+Disallow: /my-blueprints
+Sitemap: https://fprints.xyz/sitemap.xml

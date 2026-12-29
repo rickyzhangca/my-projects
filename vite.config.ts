@@ -9,6 +9,7 @@ import {
 } from "@my-projects/vp-config";
 import { defineConfig } from "vite-plus";
 
+import { fprintsBaseline } from "./apps/fprints/lint-baseline.mjs";
 import { iconsBaseline } from "./apps/macos-icons-history/lint-baseline.mjs";
 import { portfolioBaseline } from "./apps/portfolio-v10/lint-baseline.mjs";
 import { iconHistoryBaseline } from "./packages/icon-history/lint-baseline.mjs";
@@ -22,6 +23,7 @@ const apps = [
   { dir: "apps/apple-summary-slides", baseline: [] },
   { dir: "apps/liquid-glass-playground", baseline: [] },
   { dir: "apps/toronto", baseline: [] },
+  { dir: "apps/fprints", baseline: fprintsBaseline },
 ];
 
 // Not linted or formatted: vendored code, generated files and snapshots.
@@ -37,6 +39,10 @@ const generated = [
   "apps/apple-summary-slides/public/analytics.js",
   // Written by `pnpm slides`.
   "apps/apple-summary-slides/src/data/slides.json",
+  // Written by `pnpm supa-type`.
+  "apps/fprints/src/supabase/types.ts",
+  // Edge functions run on Deno: its globals and URL imports don't resolve here.
+  "apps/fprints/supabase/functions/**",
 ];
 
 const presets = await ultracite("core", "react", "vitest", "playwright");

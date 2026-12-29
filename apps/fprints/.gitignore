@@ -1,0 +1,5 @@
+.env
+supabase/functions/.env
+.wrangler
+# Written by `pnpm build` from the live blueprints.
+public/sitemap.xml
