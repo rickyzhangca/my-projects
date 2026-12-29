@@ -48,7 +48,6 @@
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",
     "babel-plugin-react-compiler": "catalog:",
-    "deno": "^2.9.10",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",

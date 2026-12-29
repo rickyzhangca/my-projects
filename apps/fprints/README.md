@@ -12,7 +12,7 @@
 
 ## Browser tests
 
-`pnpm --filter fprints test:e2e` signs in, then creates, imports, edits, likes and deletes blueprints in Chrome. It needs no account and no Docker, and never touches the live project: `e2e/support/` runs the live schema and access rules on PGlite, the real edge functions on Deno, and small stand-ins for Supabase's API and sign-in, Bunny, and the sites blueprints are imported from. The stand-in API knows only the queries the app makes; add an operator to `rest-query.ts` when the app starts using one. Social sign-in, sign-up and Bunny itself are not covered.
+`pnpm --filter fprints test:e2e` signs in, then creates, imports, edits, likes and deletes blueprints in Chrome. It needs no account and no Docker, and never touches the live project: `e2e/support/` runs the live schema and access rules on PGlite, the real edge functions on Node (live, they run on Deno), and small stand-ins for Supabase's API and sign-in, Bunny, and the sites blueprints are imported from. The stand-in API knows only the queries the app makes; add an operator to `rest-query.ts` when the app starts using one. Social sign-in, sign-up and Bunny itself are not covered.
 
 After a migration, make the same change in `e2e/support/schema.sql`.
 

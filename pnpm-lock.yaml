@@ -410,9 +410,6 @@ importers:
       babel-plugin-react-compiler:
         specifier: 'catalog:'
         version: 1.0.0
-      deno:
-        specifier: ^2.9.10
-        version: 2.9.10
       tailwindcss:
         specifier: 'catalog:'
         version: 4.3.5
@@ -1070,38 +1067,6 @@ packages:
   '@clack/prompts@1.9.0':
     resolution: {integrity: sha512-tEj8X2No2A1c9NDnZECxiiJ8TP3vmFlN9tLlLeSaMqVW4tUmVG2R4qpv/eP4zymWxnymYLkLcIYVV0VcWj3RCQ==}
     engines: {node: '>= 20.12.0'}
-
-  '@deno/darwin-arm64@2.9.10':
-    resolution: {integrity: sha512-5yrWbeU6xIyhSiQuq2X5+BobKlv2cey35fZ2qxf/rCCXZRz0nnriQ23OE+2odN96egMhxZmtxW9VhNq0AIEybg==}
-    cpu: [arm64]
-    os: [darwin]
-
-  '@deno/darwin-x64@2.9.10':
-    resolution: {integrity: sha512-bhMwyXqArSKtWkpSD7eCa2gUFF5n+4Ih1+v03PzVDNxFd+thoppZ6QwGoxHJkbYlAt1jpCI2S5VEiP1pd4/TmQ==}
-    cpu: [x64]
-    os: [darwin]
-
-  '@deno/linux-arm64-glibc@2.9.10':
-    resolution: {integrity: sha512-FVksZNspfenOxc2eOI8vq/ncg3mdcrh7/0MHU/rS5dCDmesVCgQJdiRoV6dVfvLAka1Qv0RYxG8ss3bLCEX1bQ==}
-    cpu: [arm64]
-    os: [linux]
-    libc: [glibc]
-
-  '@deno/linux-x64-glibc@2.9.10':
-    resolution: {integrity: sha512-Tb1+MxuGrPT3T7E+tiG0C9W/hbgakzvbkJHI9xPEWlmafODo8S+3FSHxpAQcrXG67/MCpTpB2TR6Lye1xT9S/w==}
-    cpu: [x64]
-    os: [linux]
-    libc: [glibc]
-
-  '@deno/win32-arm64@2.9.10':
-    resolution: {integrity: sha512-iJxWFoaezZWK6GuLse2vPPYHXX1TovyChdb33LQRMX8QXqdNcihUhF4jE5wOo5johndV8nshNezzl80H/CpOgw==}
-    cpu: [arm64]
-    os: [win32]
-
-  '@deno/win32-x64@2.9.10':
-    resolution: {integrity: sha512-MNLQPWNm4DgeMOUIswIfBT5oyIhQJsMvlvYR6ARQ7t6Bv9EQXLc8X9iFTJ14fP13zbeTrMntCAHm0CebMZRF9w==}
-    cpu: [x64]
-    os: [win32]
 
   '@electric-sql/pglite@0.6.4':
     resolution: {integrity: sha512-iRuBmkwJ0/vjJ9YQDJC1kk5s1eZI+hiNE9bvLXF7FaO0nvLyYc31l4sek+oDmBkBYz8rJp/XK6gg3SnTdNs0vQ==}
@@ -3033,10 +2998,6 @@ packages:
     resolution: {integrity: sha512-3sUqbMEc77XqpdNO7FRyRog+eW3ph+GYCbj+rK+uYyRMuwsVy0rMiVtPn+QJlKFvWP/1PYpapqYn0Me2knFn+A==}
     engines: {node: '>=0.10.0'}
 
-  deno@2.9.10:
-    resolution: {integrity: sha512-veZiwFnf3Segk/wq2CossWA/u1sB836Wklh4bljjAiV4is4/7hOLs9TWw/AFmLCctGMHa6Daep8AuWb5qwJVfQ==}
-    hasBin: true
-
   dequal@2.0.3:
     resolution: {integrity: sha512-0je+qPKHEMohvfRTCEo3CrPG6cAzAYgmzKyxRiYSSDkS6eGJdyVJm7WaYA5ECaAD9wLB2T4EEeymA5aFVcYXCA==}
     engines: {node: '>=6'}
@@ -4709,24 +4670,6 @@ snapshots:
       fast-wrap-ansi: 0.2.4
       sisteransi: 2.0.1
 
-  '@deno/darwin-arm64@2.9.10':
-    optional: true
-
-  '@deno/darwin-x64@2.9.10':
-    optional: true
-
-  '@deno/linux-arm64-glibc@2.9.10':
-    optional: true
-
-  '@deno/linux-x64-glibc@2.9.10':
-    optional: true
-
-  '@deno/win32-arm64@2.9.10':
-    optional: true
-
-  '@deno/win32-x64@2.9.10':
-    optional: true
-
   '@electric-sql/pglite@0.6.4': {}
 
   '@emnapi/runtime@1.11.3':
@@ -6163,15 +6106,6 @@ snapshots:
   dedent@1.7.2: {}
 
   deepmerge@4.3.1: {}
-
-  deno@2.9.10:
-    optionalDependencies:
-      '@deno/darwin-arm64': 2.9.10
-      '@deno/darwin-x64': 2.9.10
-      '@deno/linux-arm64-glibc': 2.9.10
-      '@deno/linux-x64-glibc': 2.9.10
-      '@deno/win32-arm64': 2.9.10
-      '@deno/win32-x64': 2.9.10
 
   dequal@2.0.3: {}
 

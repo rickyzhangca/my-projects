@@ -36,7 +36,6 @@ catalog:
 
 allowBuilds:
   "@vgpu/adapter-node": false
-  deno: false
   webgpu: false
 
 # Vite+ core stands in for vite; plugins that peer on vite accept it.

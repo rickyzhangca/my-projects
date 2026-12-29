@@ -1,8 +1,6 @@
 // The test backend: what the app and the edge functions expect of Supabase, of
 // Bunny's storage and of the sites blueprints are imported from.
 import { spawn } from "node:child_process";
-import { createServer } from "node:http";
-import { buffer } from "node:stream/consumers";
 
 import {
   BACKEND_PORT,
@@ -15,6 +13,7 @@ import { auth, callerOf } from "./auth.ts";
 import { openDatabase } from "./database.ts";
 import { outside } from "./fixtures.ts";
 import { rest } from "./rest.ts";
+import { listen } from "./server.ts";
 
 const FUNCTIONS = [
   "fprints-api",
@@ -31,17 +30,10 @@ const BUNNY = "test.storage.bunnycdn.com/test-zone/uploads/";
 const db = await openDatabase();
 const images = new Map<string, Uint8Array<ArrayBuffer>>();
 
-const deno = spawn(
-  "deno",
+const edge = spawn(
+  process.execPath,
   [
-    "run",
-    "--allow-env",
-    "--allow-net",
-    "--allow-read",
-    "--node-modules-dir=none",
-    "--no-lock",
-    "--no-config",
-    new URL("functions.js", import.meta.url).pathname,
+    new URL("functions.ts", import.meta.url).pathname,
     String(FUNCTIONS_PORT),
     BACKEND_URL,
     ...FUNCTIONS,
@@ -61,7 +53,7 @@ const deno = spawn(
     },
   }
 );
-process.on("exit", () => deno.kill());
+process.on("exit", () => edge.kill());
 for (const signal of ["SIGINT", "SIGTERM"]) {
   process.on(signal, () => process.exit());
 }
@@ -122,27 +114,15 @@ const route = async (request: Request): Promise<Response> => {
   return await fetch(`http://127.0.0.1:${last}`, { method: "OPTIONS" });
 };
 
-createServer(async (incoming, outgoing) => {
-  const body = await buffer(incoming);
-  const request = new Request(`${BACKEND_URL}${incoming.url}`, {
-    method: incoming.method,
-    headers: incoming.headers as Record<string, string>,
-    body: body.length > 0 ? new Uint8Array(body) : undefined,
-  });
-  const response = await route(request).catch(
-    (error: unknown) => new Response(String(error), { status: 502 })
+listen(BACKEND_PORT, async (request) => {
+  const response = await route(request);
+  const headers = new Headers(response.headers);
+  headers.set("access-control-allow-origin", "*");
+  headers.set(
+    "access-control-allow-headers",
+    request.headers.get("access-control-request-headers") ?? "*"
   );
-  const headers = Object.fromEntries(response.headers);
-  // fetch has already unpacked the body these describe.
-  delete headers["content-encoding"];
-  delete headers["content-length"];
-  outgoing.writeHead(response.status, {
-    ...headers,
-    "access-control-allow-origin": "*",
-    "access-control-allow-headers":
-      incoming.headers["access-control-request-headers"] ?? "*",
-    "access-control-allow-methods": "*",
-    "access-control-expose-headers": "Content-Range, X-Image-Type",
-  });
-  outgoing.end(Buffer.from(await response.arrayBuffer()));
-}).listen(BACKEND_PORT, "127.0.0.1");
+  headers.set("access-control-allow-methods", "*");
+  headers.set("access-control-expose-headers", "Content-Range, X-Image-Type");
+  return new Response(response.body, { status: response.status, headers });
+});
