@@ -10,8 +10,10 @@
 #                                                       site to compare 27's betas with
 #
 # How the system is read depends on its age:
-#   iOS 1 to 9    encrypted: the whole firmware is downloaded, checked against its checksum and
-#                 decrypted with the published key (rootfs-key.py, decrypt-rootfs.py)
+#   iOS 1 to 9    encrypted, with a published key (rootfs-key.py): only the files the icons need are
+#                 read, by HTTP range (ranged-apps.py). Where that fails, or with WHOLE=1, the whole
+#                 firmware is downloaded, checked against its checksum and decrypted
+#                 (decrypt-rootfs.py)
 #   (a .rar       the same, packed: their betas, on the Internet Archive)
 #   iOS 10 to 13  open, but compressed: only the system image is downloaded (ipsw-fetch.py)
 #   (a .zip       an over-the-air update, never encrypted, for a beta whose firmware needs a
@@ -54,6 +56,15 @@ collect_image() {
   trap - EXIT
 }
 
+# Read an encrypted firmware's apps into $DL/files, without downloading it.
+by_range() {
+  local key
+  rm -rf "$DL/files"
+  key=$(python3 -I "$HERE/rootfs-key.py" "$BUILD" "$DEVICE") &&
+    python3 -I "$HERE/ranged-apps.py" "$URL" "${key% *}" "${key#* }" "$DL/files" ||
+    { echo "  downloading the whole firmware instead" >&2; return 1; }
+}
+
 IFS=$'\t' read -r _ BUILD DEVICE SHA URL < <(grep "^$VERSION"$'\t' "$HERE/firmware.tsv") ||
   [[ -z $FETCH ]] || fail "not in firmware.tsv (find-firmware.py makes its line)"
 if [[ -n $FETCH ]]; then
@@ -64,6 +75,8 @@ if [[ -n $FETCH ]]; then
   if [[ $URL == *.zip ]]; then
     rm -rf "$DL/files"
     python3 -I "$HERE/ota-apps.py" "$URL" "$DL/files"
+    python3 -I "$HERE/collect-apps.py" "$DL/files" "$SKELETON.new"
+  elif (( MAJOR < 10 )) && [[ -z ${WHOLE:-} && ! -f $DL/firmware.ipsw ]] && by_range; then
     python3 -I "$HERE/collect-apps.py" "$DL/files" "$SKELETON.new"
   elif (( MAJOR < 10 )); then
     if [[ ! -f $DL/firmware.ipsw ]]; then
