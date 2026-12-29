@@ -8,6 +8,9 @@
 #
 # An updater carries only the files it changes, so an app it touches may come with a new
 # Info.plist but not its (unchanged) icon: the base skeleton supplies the rest, as on a real Mac.
+# Leopard's updaters up to 10.5.7 were never signed: MD5=<the disk image's checksum, as AppleDB lists
+# it> takes one that has no signature at all, if the image is the one listed.
+#
 # Every path the update installs is added to the base's list, so the audit covers both.
 set -euo pipefail
 export LC_ALL=en_US.UTF-8   # bsdtar lists names byte for byte only in a UTF-8 locale
@@ -19,6 +22,11 @@ HERE=${0:A:h}
 PROJECT=${HERE:h}
 WORK=$PROJECT/skeletons/$KEY
 TMP=$PROJECT/work/update-$KEY
+UNSIGNED_OK=0
+if [[ -n ${MD5:-} ]]; then
+  [[ -f $INPUT && $(md5 -q "$INPUT") == "$MD5" ]] || { echo "not the file with that MD5: $INPUT" >&2; exit 1; }
+  UNSIGNED_OK=1
+fi
 MNT=""
 cleanup() { [[ -n $MNT && $MNT != $INPUT ]] && hdiutil detach "$MNT" >/dev/null 2>&1 || true; }
 trap cleanup EXIT
@@ -27,7 +35,9 @@ trap cleanup EXIT
 chmod -R u+w "$TMP" "$WORK" 2>/dev/null || true
 rm -rf "$TMP" "$WORK" && mkdir -p "$TMP" "$WORK"
 ditto "$PROJECT/skeletons/$BASE/root" "$WORK/root"
-[[ -f $PROJECT/skeletons/$BASE/extra-apps.tsv ]] && cp "$PROJECT/skeletons/$BASE/extra-apps.tsv" "$WORK/"
+for list in extra-apps.tsv unverified.txt; do   # the apps from elsewhere, and those left out for their signature
+  [[ ! -f $PROJECT/skeletons/$BASE/$list ]] || cp "$PROJECT/skeletons/$BASE/$list" "$WORK/"
+done
 
 if [[ -d $INPUT ]]; then MNT=$INPUT; else
   MNT=$(mktemp -d /tmp/update-mnt.XXXX)
@@ -51,7 +61,8 @@ for pkg in "${(@f)$(find "$MNT" -maxdepth 2 -name .Trashes -prune -o -name '*.pk
   if ! grep -q 'Status: signed Apple Software' <<< "$sig" &&
      ! { grep -q 'Status: signed by a certificate that has since expired' <<< "$sig" &&
          grep -q 'Apple Software Update Certification Authority' <<< "$sig" &&
-         grep -q 'Apple Root CA' <<< "$sig"; }; then
+         grep -q 'Apple Root CA' <<< "$sig"; } &&
+     ! { (( UNSIGNED_OK )) && grep -q 'Status: no signature' <<< "$sig"; }; then
     echo "update package is not signed by Apple: $pkg" >&2; exit 1
   fi
   # Mavericks's updates came twice: whole files, and the same files as binary patches to the build
@@ -61,7 +72,8 @@ for pkg in "${(@f)$(find "$MNT" -maxdepth 2 -name .Trashes -prune -o -name '*.pk
   if grep -qsE ' identifier="[^"]*\.patch"' "$TMP/info/${pkg:t}/PackageInfo"; then
     echo "  left out, patches only: ${pkg:t}"; continue
   fi
-  echo "  signed by Apple: ${pkg:t}"
+  if grep -q 'Status: no signature' <<< "$sig"; then echo "  not signed, but the image's MD5 is the one listed: ${pkg:t}"
+  else echo "  signed by Apple: ${pkg:t}"; fi
   for member in "${(@f)$(xar -tf "$pkg" | grep -E '(^|/)Payload$')}"; do
     n=$((n + 1)); mkdir -p "$TMP/flat/$n"
     (cd "$TMP/flat/$n" && xar -xf "$pkg" "$member")

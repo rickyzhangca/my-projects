@@ -138,6 +138,8 @@ for app in apps:
             available.append(next(l for l in localized(d) if l in paths or os.path.exists(os.path.join(root, l))))
         elif res.rstrip("/") in paths and not any(p.startswith(res) for p in paths):
             link = os.path.join(root, res.rstrip("/"))
+            if os.path.isdir(link) and not os.path.islink(link):
+                continue   # a folder whose every file an update deleted (10.7.4's AddressBookManager)
             errors.append(f"Contents/Resources is a link that does not resolve in the skeleton "
                           f"({os.readlink(link) if os.path.islink(link) else 'not extracted as a link'}): /{app}")
 
