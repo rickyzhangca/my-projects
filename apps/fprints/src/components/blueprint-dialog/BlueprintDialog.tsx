@@ -261,6 +261,11 @@ export const BlueprintDialog = () => {
                   </DropdownMenu>
                 </div>
               )}
+              {deleteBlueprint.isError && (
+                <p role="alert" className="text-sm font-medium text-red-500">
+                  The blueprint could not be deleted. Please try again.
+                </p>
+              )}
               <footer className="flex flex-col items-start gap-1">
                 <GameVersion game_version={blueprint.game_version} />
                 <Created created_at={blueprint.created_at} />

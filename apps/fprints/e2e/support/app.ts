@@ -76,12 +76,8 @@ export const pickTag = async (page: Page, tag: string) => {
   await page.keyboard.press("Escape");
 };
 
-/** Creates a blueprint through the form and waits for its page. */
-export const create = async (
-  page: Page,
-  title: string,
-  { isPrivate = false } = {}
-) => {
+/** Opens the form and fills it in, without sending it. */
+export const fillForm = async (page: Page, title: string) => {
   await page.getByRole("button", { name: "Create" }).click();
   await page
     .getByPlaceholder("Paste blueprint string here")
@@ -92,6 +88,15 @@ export const create = async (
     .locator('input[type="file"]')
     .setInputFiles({ name: "a.png", mimeType: "image/png", buffer: image });
   await pickTag(page, "belts");
+};
+
+/** Creates a blueprint through the form and waits for its page. */
+export const create = async (
+  page: Page,
+  title: string,
+  { isPrivate = false } = {}
+) => {
+  await fillForm(page, title);
   if (isPrivate) {
     await page.getByRole("checkbox").click();
   }

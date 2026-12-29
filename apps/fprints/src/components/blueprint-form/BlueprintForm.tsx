@@ -1,6 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { RenderBackground } from "@rickyzhangca/fpsr";
-import { useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -11,28 +10,15 @@ import { Description } from "@/components/blueprint-form/subcomponents/descripti
 import { IsPrivate } from "@/components/blueprint-form/subcomponents/is-private";
 import { Tags } from "@/components/blueprint-form/subcomponents/tags";
 import { Title } from "@/components/blueprint-form/subcomponents/title";
-import {
-  useBunnyUpload,
-  useCreateBlueprint,
-  useUpdateBlueprint,
-} from "@/hooks";
-import {
-  buildFpsrMeta,
-  DEFAULT_FPSR_BACKGROUND,
-  isFpsrTagged,
-  parseFpsrPathFromMeta,
-} from "@/lib/fpsr";
+import { isFpsrTagged, parseFpsrPathFromMeta } from "@/lib/fpsr";
 import type { IBlueprint, IBlueprintDetails } from "@/supabase";
 import { Button, DialogFooter, Form } from "@/ui";
 import type { IBlueprintWrapper } from "@/utils";
-import {
-  BlueprintUtils,
-  getImageWidthFromFile,
-  getImageWidthFromUrl,
-} from "@/utils";
+import { BlueprintUtils } from "@/utils";
 
 import { Image } from "./subcomponents/image";
 import { Remix } from "./subcomponents/remix";
+import { useSaveBlueprint } from "./use-save-blueprint";
 
 const blueprintFormSchema = z
   .object({
@@ -126,11 +112,6 @@ export const BlueprintForm = ({
   onCancel,
   initialValues,
 }: CreateBlueprintFormProps) => {
-  const createBlueprint = useCreateBlueprint();
-  const updateBlueprint = useUpdateBlueprint();
-  const queryClient = useQueryClient();
-  const bunnyUpload = useBunnyUpload();
-
   const blueprintData = useBlueprintFormStore((state) => state.blueprintData);
   const setBlueprintData = useBlueprintFormStore(
     (state) => state.setBlueprintData
@@ -144,10 +125,6 @@ export const BlueprintForm = ({
   useEffect(() => {
     form.reset(initialValues);
   }, [initialValues]);
-
-  const imageType = useBlueprintFormStore((state) => state.imageType);
-  const fpsrPath = useBlueprintFormStore((state) => state.fpsrPath);
-  const fpsrTagged = useBlueprintFormStore((state) => state.isFpsrTagged);
 
   const setImageType = useBlueprintFormStore((state) => state.setImageType);
   const setFpsrPath = useBlueprintFormStore((state) => state.setFpsrPath);
@@ -174,103 +151,16 @@ export const BlueprintForm = ({
     }
   }, []);
 
-  const isPending =
-    bunnyUpload.isPending ||
-    createBlueprint.isPending ||
-    updateBlueprint.isPending;
+  const { saveBlueprint, isPending, error } = useSaveBlueprint(
+    mode,
+    initialValues
+  );
 
   const onSubmit = async (values: ICreateBlueprintFormValues) => {
-    let url = "";
-    if (imageType === "url" && values.image_url) {
-      const u = /imgur\.com\/([a-zA-Z0-9]+)/.exec(values.image_url)?.[1];
-      if (u) {
-        url = `https://i.imgur.com/${u}.webp`;
-      } else {
-        url = values.image_url;
-      }
-    } else if (
-      (imageType === "file" || imageType === "fpsr") &&
-      values.image_file
-    ) {
-      const { url: uploadedUrl } = await bunnyUpload.mutateAsync(
-        values.image_file
-      );
-      url = uploadedUrl;
-    } else if (imageType === "fpsr" && !values.image_file && values.image_url) {
-      // Edit: keep existing Bunny URL when fpsr-tagged without re-render
-      url = values.image_url;
-    }
-
-    if (!url) {
-      form.setError("image_file", {
-        message: "Please provide a valid image URL or file",
-      });
-      return;
-    }
-
-    const meta = buildFpsrMeta(initialValues.meta, {
-      tagged: fpsrTagged,
-      path: fpsrPath,
-    });
-
-    const blueprintProps = {
-      title: values.title,
-      description: values.description,
-      blueprint_string: values.blueprint_string,
-      image_url: url,
-      type:
-        BlueprintUtils.Analysis.getBlueprintType(blueprintData) || "blueprint",
-      game_version: BlueprintUtils.Analysis.getGameVersion(
-        "patch",
-        blueprintData
-      ),
-      components: BlueprintUtils.Analysis.getComponents(blueprintData),
-      is_public: values.is_public,
-      image_original_width: values.image_file
-        ? await getImageWidthFromFile(values.image_file)
-        : await getImageWidthFromUrl(url),
-      remixed_from_url: values.remixed_from_url || null,
-      remixed_from_title: values.remixed_from_title || null,
-      background: fpsrTagged ? null : values.background || "minimal",
-      fpsr_background: fpsrTagged
-        ? (values.fpsr_background ?? DEFAULT_FPSR_BACKGROUND)
-        : null,
-      meta,
-    };
-
-    if (mode === "create") {
-      createBlueprint.mutate(
-        {
-          blueprintProps,
-          tags: values.tag_ids,
-        },
-        {
-          onSuccess: (data) => {
-            void queryClient.invalidateQueries({
-              queryKey: ["get-my-blueprints"],
-            });
-            void queryClient.invalidateQueries({
-              queryKey: ["get-all-blueprints"],
-            });
-            form.reset();
-            onSuccess(data.id);
-          },
-        }
-      );
-    } else if (mode === "edit") {
-      updateBlueprint.mutate(
-        {
-          blueprintId: initialValues.id!,
-          blueprintProps,
-          tags: values.tag_ids,
-        },
-        {
-          onSuccess: (data) => {
-            form.reset();
-            onSuccess(data.id);
-          },
-        }
-      );
+    const id = await saveBlueprint(values);
+    if (id) {
+      form.reset();
+      onSuccess(id);
     }
   };
 
@@ -311,6 +201,11 @@ export const BlueprintForm = ({
           <Remix form={form} />
           <IsPrivate />
         </div>
+        {error && (
+          <p role="alert" className="text-sm font-medium text-red-500">
+            {error}
+          </p>
+        )}
         <DialogFooter>
           {mode === "edit" && (
             <Button type="button" variant="secondary" onClick={onCancel}>

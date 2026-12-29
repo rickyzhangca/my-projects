@@ -96,6 +96,8 @@ export const useCreateBlueprint = () => {
       );
 
       if (insertBlueprintTags.error) {
+        // Or trying again would leave a second copy.
+        await supabase.from("blueprints").delete().eq("id", blueprintId);
         throw new Error(
           insertBlueprintTags.error?.message ?? "Error creating blueprint tags"
         );
