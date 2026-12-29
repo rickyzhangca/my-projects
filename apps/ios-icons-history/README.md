@@ -46,7 +46,7 @@ Take the newest iPhone of the day, as its icons are the largest. Up to iOS 9 it 
 
 | Release | How its system is read | Tried on |
 | --- | --- | --- |
-| iOS 1 to 9 | the whole firmware, decrypted with the key The Apple Wiki publishes | the first release of each and its betas, but four of 2.0's; from 6.0 the updates and theirs too |
+| iOS 1 to 9 | the whole firmware, decrypted with the key The Apple Wiki publishes | the first release of each and its betas, but four of 2.0's; from 5.0 the updates and theirs too |
 | iOS 10 to 17 | the system's disk image only | every release found and its betas |
 | iOS 18 on | just the files the icons need, by HTTP range; layered icons are drawn by this Mac | the same, up to 27.3.1 |
 
@@ -61,7 +61,7 @@ iOS 4's betas are an iPhone 3GS's, whose icons are at 59 px. 4.0 is an iPhone 4'
 
 An iPad lacks some of an iPhone's apps. For 13 beta 1 the site gives those the icon they had both in iOS 12 and in 13 beta 2, where that is the same one: Calculator, Compass, Fitness, Health, Phone, Wallet and Watch. The iPad's icons are smaller, so they are compared with 12 beta 5's, of the same size (`SIZED_AS`), and by hand where those do not help (`SAME_AS` in `web/scripts/rules/records.ts`). Photo Booth, which no iPhone had, is left out.
 
-Of iOS 27 every build AppleDB lists firmware of is here, up to 27.3.1: its updates (27.0.1, 27.2...), their betas and release candidates. An update's icon is shown only where it looks different from the one before, with the beta that had it first in its popover (`packages/icon-history/build/data/updates.mjs`). So it is with every version back to 6.0. Of the versions before it only the first release and its betas are here, so an icon an update changed shows from the next version on. 7.0.1 was the iPhone 5s's and 5c's alone, and 7.0.5 was not for the iPhone 4s; neither is here. 27.1 was the iPhone Duo's alone.
+Of iOS 27 every build AppleDB lists firmware of is here, up to 27.3.1: its updates (27.0.1, 27.2...), their betas and release candidates. An update's icon is shown only where it looks different from the one before, with the beta that had it first in its popover (`packages/icon-history/build/data/updates.mjs`). So it is with every version back to 5.0. Of the versions before it only the first release and its betas are here, so an icon an update changed shows from the next version on. 5.0.1 came twice, the second time (9A406) for the iPhone 4s alone, with the same app files; only the first is here. 7.0.1 was the iPhone 5s's and 5c's alone, and 7.0.5 was not for the iPhone 4s; neither is here. 27.1 was the iPhone Duo's alone.
 
 A few apps go with the hardware, so one iPhone's firmware does not have them all. The app lists of all 31 firmwares of 27.3.1 were compared: two apps with an icon were missing, DockKit and Pencil Pairing. `tools/other-models.sh` adds them from an iPhone that has them, listed in `tools/other-models.tsv`. iOS 5.0 to 9 are read from an iPhone 4s, which works with no Apple Watch, so from 8.2 it lacks Watch and Activity; they come from an iPhone 5 (9.0 beta 1 is an iPhone 5's altogether). The app lists of 6.1.4 (an iPhone 5's, for which alone it was), 7.1.2 (an iPhone 5s's), 8.4.1 (four iPhones) and 9.3.5 (five) showed no other app with an icon missing. 8.3 beta 2 had neither on any iPhone. 5.0's betas are an iPhone 4's, as there were none for the iPhone 4s; the iPhone 4's 5.0 and 6.0 have the same icons as its. The other versions were not compared so.
 

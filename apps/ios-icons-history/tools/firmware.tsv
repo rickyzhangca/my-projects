@@ -23,6 +23,14 @@
 5.0-beta6	9A5302b	iPhone3,1	329d9c2c23a4c46fdcc84e3758235cc51132f5aa	https://archive.org/download/Apple_iPhone_Firmware/Apple%20iPhone%203.1%20Firmware%205.0%20%285.0.9A5302b%29%20%28beta6%29/media_ipsw.rar
 5.0-beta7	9A5313e	iPhone3,1	9612e0b0e9b30b48db6b46821ed401cd724f2ecd	https://archive.org/download/Apple_iPhone_Firmware/Apple%20iPhone%203.1%20Firmware%205.0%20%285.0.9A5313e%29%20%28beta7%29/media_ipsw.rar
 5.0	9A334	iPhone4,1	71d1f75821518dcd4cb0bcd7ad7efa183169b7c6014bd236668e7bfb2ff29da4	https://secure-appldnld.apple.com/iPhone4/041-1317.20111012.UVTgr/iPhone4,1_5.0_9A334_Restore.ipsw
+5.0.1-beta1	9A402	iPhone4,1	cf03fc8fa0e1406544d5c0ad2631de31f1583e9d	https://archive.org/download/Apple_iPhone_Firmware/Apple%20iPhone%204.1%20Firmware%205.0.1%20%285.0.1.9A402%29%20%28beta%29/media_ipsw.rar
+5.0.1-beta2	9A404	iPhone4,1	a2e5a96e7ab6d78f057481aa8f80a07817a8338f	https://archive.org/download/Apple_iPhone_Firmware/Apple%20iPhone%204.1%20Firmware%205.0.1%20%285.0.1.9A404%29%20%28beta2%29/media_ipsw.rar
+5.0.1	9A405	iPhone4,1	593139a19b3e0dda6c29f50f2e3d94965a2bc31b4b523311ba1409caed5e0c00	https://secure-appldnld.apple.com/iPhone4/041-3305.20111109.Bghy6/iPhone4,1_5.0.1_9A405_Restore.ipsw
+5.1-beta1	9B5117b	iPhone4,1	faab45da628fd46c1117af741325119df58b9787	https://archive.org/download/Apple_iPhone_Firmware/Apple%20iPhone%204.1%20Firmware%205.1%20%285.1.9B5117b%29%20%28beta1%29/media_ipsw.rar
+5.1-beta2	9B5127c	iPhone4,1	64d38750458f2a8a8ebf6206aea49d96911a263f	https://archive.org/download/Apple_iPhone_Firmware/Apple%20iPhone%204.1%20Firmware%205.1%20%285.1.9B5127c%29%20%28beta2%29/media_ipsw.rar
+5.1-beta3	9B5141a	iPhone4,1	e1d0d78359675535da1dcf5da9cb76037d359c93	https://archive.org/download/Apple_iPhone_Firmware/Apple%20iPhone%204.1%20Firmware%205.1%20%285.1.9B5141a%29%20%28beta3%29/media_ipsw.rar
+5.1	9B179	iPhone4,1	3808f294b47ac4a945fcca9ea7c12c2fa1020ca836e715b63a3f446dc3ab4eda	https://secure-appldnld.apple.com/iOS5/041-1530.20120307.LDDac/iPhone4,1_5.1_9B179_Restore.ipsw
+5.1.1	9B206	iPhone4,1	b6870acf127a58e2775f93b9314cc678ac39caed7f0cbd13699f5f3a09c6f277	https://secure-appldnld.apple.com/iOS5.1.1/041-4346.20120427.1RuDG/iPhone4,1_5.1.1_9B206_Restore.ipsw
 6.0-beta1	10A5316k	iPhone4,1	f6090d19f03225326ef864a40a0401ad6ef18065	https://archive.org/download/Apple_iPhone_Firmware/Apple%20iPhone%204.1%20Firmware%206.0%20%286.0.10A5316k%29%20%28beta%29/media_ipsw.rar
 6.0-beta2	10A5338d	iPhone4,1	8a7b13c6f76b02e5f65d2749179149b80fed9fd1	https://archive.org/download/Apple_iPhone_Firmware/Apple%20iPhone%204.1%20Firmware%206.0%20%286.0.10A5338d%29%20%28beta2%29/media_ipsw.rar
 6.0-beta3	10A5355d	iPhone4,1	771c065e05de9089b3454bf2566793ae28eaa622	https://archive.org/download/Apple_iPhone_Firmware/Apple%20iPhone%204.1%20Firmware%206.0%20%286.0.10A5355d%29%20%28beta3%29/media_ipsw.rar
