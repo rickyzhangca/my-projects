@@ -18,6 +18,8 @@ An Icon Composer icon's layers, which its card spreads out, come from `../tools/
 
 A release's builds for one Mac alone are its `also` in `../icons/versions.json`: an app only they have is added to the release, with the Mac's identifier in the data (`device`), which the site does not show.
 
+The updates to 10.0 to 10.7 are laid over the release's install disc one after another (`../tools/apply-update.sh`), as on a real Mac. Apple still serves them, at the addresses AppleDB lists; the oldest need `../tools/old-dmg.py` first, and 10.0.3 to 10.1.3, which are UFS, `../tools/ufs-read.py`. The discs are copies from archive.org, checked against the archive's own SHA-1. Missing are 10.0.1 and 10.0.2, which Apple serves no more, and 10.2.7, which was for new Macs alone. The last update of a release, and those of new Macs' own discs (10.3.7 and 10.4.6 on), also have the apps those Macs came with, such as iLife. Developer tools are those of one disc a release, shown in all its updates.
+
 After adding a release, `../tools/share-copies.py` lets the archive's identical files share their disk space.
 
 The icons are Apple's and are not in git: `public/thumbs`, `public/mini` and `public/layers` exist only where `pnpm data` has run, so build and deploy from that machine.

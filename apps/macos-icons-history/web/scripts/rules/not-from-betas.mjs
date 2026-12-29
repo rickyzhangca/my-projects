@@ -10,6 +10,11 @@ export const NOT_FROM_BETAS = {
     "com.apple.widget.ServerWidget",
     "com.apple.widget.serverstatus",
   ],
+  10.6: [
+    "com.apple.ABNG", // Address Book's icon, under another identifier
+    "com.apple.DeveloperPreviewInformation", // a PDF's icon
+    "com.apple.installassistant", // the disc's "Install Mac OS X"
+  ],
   10.7: [
     "com.apple.InstallAssistant.LionSeed3",
     "com.apple.installassistant.LionSeed",
