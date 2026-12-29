@@ -15,6 +15,7 @@ import type { Version } from "../../lib/catalog.ts";
 import { GLASS } from "../../lib/glass.ts";
 import { releaseTitle } from "../../lib/names.ts";
 import { BETA_ONLY, betasTitle, updatesTitle } from "../../lib/releases.ts";
+import { useSubmenu } from "./use-submenu.ts";
 
 // The release filter's rows: every app, the icons only betas had, then the releases, the newest
 // first, each a row of its own. A release's betas are
@@ -108,8 +109,14 @@ export function VersionOptions({
   const [unfolded, setUnfolded] = useState(
     () => rows.find((r) => chosen && r.group?.includes(chosen))?.title
   ); // (`inline`)
+  const { submenu, onOpenChange, list } = useSubmenu();
   return (
-    <MenuRadioGroup value={value} onValueChange={onPick} className={className}>
+    <MenuRadioGroup
+      ref={list}
+      value={value}
+      onValueChange={onPick}
+      className={className}
+    >
       <Option i={0} />
       {versions.some((v) => v.of !== undefined) && (
         <Option other={BETA_ONLY} i={1} />
@@ -148,7 +155,11 @@ export function VersionOptions({
             </div>
           );
         return (
-          <MenuSub key={title}>
+          <MenuSub
+            key={title}
+            open={submenu === title}
+            onOpenChange={(o) => onOpenChange(title ?? "", o)}
+          >
             <MenuSubTrigger {...row}>
               {name}
               <IconChevronRight className="size-3.5 shrink-0 text-neutral-500" />
@@ -167,7 +178,8 @@ export function VersionOptions({
                     frostMix: GLASS.frostMix,
                     shadowAdapt: 1,
                   }}
-                  className={SUBMENU}
+                  // Scrolled away from: gone at once, not carried along as it fades.
+                  className={`${SUBMENU} ${submenu === null ? "transition-none!" : ""}`}
                 />
               }
             >
