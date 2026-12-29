@@ -5,7 +5,8 @@ import { Button, Tooltip, TooltipContent, TooltipTrigger } from "@/ui";
 import type { ButtonProps } from "@/ui";
 
 interface CopyButtonProps {
-  content: string;
+  /** A function for text that takes work to make: it runs on copying. */
+  content: string | (() => string);
   hideText?: boolean;
   variant?: ButtonProps["variant"];
   beforeCopy?: (content: string) => string;
@@ -28,11 +29,8 @@ export const CopyButton = ({
   const handleCopy = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
     try {
-      if (beforeCopy) {
-        navigator.clipboard.writeText(beforeCopy(content));
-      } else {
-        navigator.clipboard.writeText(content);
-      }
+      const text = typeof content === "function" ? content() : content;
+      navigator.clipboard.writeText(beforeCopy ? beforeCopy(text) : text);
       onCopy?.();
       setCopied(true);
       setTimeout(() => {

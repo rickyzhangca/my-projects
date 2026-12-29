@@ -1,5 +1,4 @@
 import { CheckSquareIcon, SquareIcon } from "lucide-react";
-import { useCallback, useMemo } from "react";
 
 import { useBlueprintFormStore } from "@/components/blueprint-form/BlueprintForm";
 import { BlueprintComponents } from "@/components/blueprint-glance/subcomponents/blueprint-components";
@@ -95,17 +94,6 @@ const _BlueprintGlance = ({
     blueprintData[type].label ?? ""
   );
 
-  const handleEncode = useCallback(() => {
-    try {
-      return BlueprintUtils.Conversion.encodeBase64String(blueprintData);
-    } catch (error) {
-      console.error("Failed to encode blueprint:", error);
-      return "";
-    }
-  }, [blueprintData]);
-
-  const encodedString = useMemo(handleEncode, [handleEncode]);
-
   const leafPath =
     type === "blueprint"
       ? path
@@ -131,7 +119,9 @@ const _BlueprintGlance = ({
           <CopyButton
             hideText
             variant="headless"
-            content={encodedString}
+            content={() =>
+              BlueprintUtils.Conversion.encodeBase64String(blueprintData)
+            }
             onCopy={onCopy}
             umamiEvent="copied-blueprint"
             className="p-2 opacity-40 transition duration-75 hover:opacity-100"
@@ -180,17 +170,6 @@ export const BlueprintGlance = ({
 
     const currentPath = path ? `${path}/book` : "book";
 
-    const handleEncode = useCallback(() => {
-      try {
-        return BlueprintUtils.Conversion.encodeBase64String(blueprintData);
-      } catch (error) {
-        console.error("Failed to encode blueprint book:", error);
-        return "";
-      }
-    }, [blueprintData]);
-
-    const encodedString = useMemo(() => handleEncode(), [handleEncode]);
-
     return (
       <Accordion type="single" collapsible className={isChild ? "ml-6" : ""}>
         <AccordionItem value={book.label ?? "Untitled"}>
@@ -207,7 +186,9 @@ export const BlueprintGlance = ({
                 <CopyButton
                   hideText
                   variant="headless"
-                  content={encodedString}
+                  content={() =>
+                    BlueprintUtils.Conversion.encodeBase64String(blueprintData)
+                  }
                   onCopy={onCopy}
                   umamiEvent="copied-blueprint-book"
                   className="p-2 opacity-40 transition duration-75 hover:opacity-100"

@@ -6,9 +6,10 @@ export const decodeBase64String = (string: string) => {
   }
   try {
     const decoded = atob(string.slice(1));
-    const uint8Array = new Uint8Array(
-      decoded.split("").map((c) => c.charCodeAt(0))
-    );
+    const uint8Array = new Uint8Array(decoded.length);
+    for (let i = 0; i < decoded.length; i += 1) {
+      uint8Array[i] = decoded.charCodeAt(i);
+    }
     return JSON.parse(Pako.inflate(uint8Array, { to: "string" }));
   } catch (error) {
     console.error("Failed to decode blueprint:", error);

@@ -1,5 +1,4 @@
 import type { IBlueprintWrapper } from "..";
-import { encodeBase64String } from "./base64-string";
 import { cleanUpLabel } from "./cleanup-label";
 import type { BlueprintType } from "./get-type";
 import { getBlueprintType } from "./get-type";
@@ -9,7 +8,6 @@ interface Item {
   depth: number;
   label: string;
   path: string;
-  value: string;
 }
 
 export function getFlatBlueprintList(
@@ -28,7 +26,6 @@ export function getFlatBlueprintList(
       label,
       path: currentPath,
       type: "blueprint_book",
-      value: encodeBase64String(data),
     });
 
     // Recursively process each blueprint in the book
@@ -50,7 +47,6 @@ export function getFlatBlueprintList(
       label,
       path: path ? `${path}/blueprint` : "blueprint",
       type: "blueprint",
-      value: encodeBase64String(data),
     });
   } else if (type === "upgrade_planner" && data.upgrade_planner) {
     tree.push({
@@ -58,7 +54,6 @@ export function getFlatBlueprintList(
       label: data.upgrade_planner.label ?? "Upgrade Planner",
       path: path ? `${path}/upgrade_planner` : "upgrade_planner",
       type: "upgrade_planner",
-      value: encodeBase64String(data),
     });
   } else if (type === "deconstruction_planner" && data.deconstruction_planner) {
     tree.push({
@@ -66,7 +61,6 @@ export function getFlatBlueprintList(
       label: data.deconstruction_planner.label ?? "Deconstruction Planner",
       path: path ? `${path}/deconstruction_planner` : "deconstruction_planner",
       type: "deconstruction_planner",
-      value: encodeBase64String(data),
     });
   }
 

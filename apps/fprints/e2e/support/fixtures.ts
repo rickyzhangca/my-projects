@@ -1,22 +1,40 @@
 import { deflateSync } from "node:zlib";
 
+const VERSION = 562_949_954_076_673;
+
+const blueprint = (label: string, size: number) => ({
+  item: "blueprint",
+  label,
+  icons: [{ signal: { name: "transport-belt" }, index: 1 }],
+  entities: Array.from({ length: size }, (_, i) => ({
+    entity_number: i + 1,
+    name: "transport-belt",
+    position: { x: i + 0.5, y: 0.5 },
+  })),
+  version: VERSION,
+});
+
+const encode = (data: unknown) =>
+  `0${deflateSync(JSON.stringify(data)).toString("base64")}`;
+
 /** A blueprint string for one entity, as the game exports it. */
-export const blueprintString = (label: string) => {
-  const blueprint = {
-    item: "blueprint",
-    label,
-    icons: [{ signal: { name: "transport-belt" }, index: 1 }],
-    entities: [
-      {
-        entity_number: 1,
-        name: "transport-belt",
-        position: { x: 0.5, y: 0.5 },
-      },
-    ],
-    version: 562_949_954_076_673,
-  };
-  return `0${deflateSync(JSON.stringify({ blueprint })).toString("base64")}`;
-};
+export const blueprintString = (label: string) =>
+  encode({ blueprint: blueprint(label, 1) });
+
+/** A book with a blueprint of `size` entities for each of `labels`. */
+export const bookString = (label: string, labels: string[], size = 1) =>
+  encode({
+    blueprint_book: {
+      item: "blueprint-book",
+      label,
+      active_index: 0,
+      blueprints: labels.map((name, index) => ({
+        index,
+        blueprint: blueprint(name, size),
+      })),
+      version: VERSION,
+    },
+  });
 
 /** A 1 by 1 pixel PNG. */
 export const image = Buffer.from(
