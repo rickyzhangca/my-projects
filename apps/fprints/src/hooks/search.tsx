@@ -97,7 +97,7 @@ export const useSearchBlueprints = () => {
           blueprintQuery = blueprintQuery.not(
             "id",
             "in",
-            blueprintIdsToExclude
+            `(${blueprintIdsToExclude.join(",")})`
           );
         }
       }
