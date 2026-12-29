@@ -16,6 +16,7 @@ apps/
     tools/                    icon extraction scripts, for iPhone firmware (see its README)
   apple-summary-slides/       React Router (framework mode), prerendered
   toronto/                    the illustrated map of Toronto (data made elsewhere, see its README)
+  stay-awake/                 menu bar app (Swift) that keeps the Mac awake; not a pnpm package (see its README)
   liquid-glass-playground/    every part of packages/liquid-glass on sliders, and its tests; local only
 packages/
   tsconfig/                   shared TypeScript bases: base, react, node
