@@ -148,7 +148,7 @@ createRoot(document.querySelector("#root")!).render(
                     Thank you for trying out Fprints Beta! Please report any
                     issues on our{" "}
                     <a
-                      href="https://github.com/rickyzhangca/fprints-xyz/issues"
+                      href="https://github.com/rickyzhangca/my-projects/issues/new?title=%5Bfprints.xyz%5D%20-%20"
                       target="_blank"
                       rel="noreferrer"
                       className="text-fern-400"

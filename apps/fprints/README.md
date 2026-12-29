@@ -1,6 +1,6 @@
 # fprints
 
-[fprints.xyz](https://fprints.xyz): share, discover and search Factorio blueprints. A single-page React app on Supabase (database, sign-in, edge functions), with images on Bunny and the site on Cloudflare Pages. Report issues at [fprints-xyz](https://github.com/rickyzhangca/fprints-xyz/issues).
+[fprints.xyz](https://fprints.xyz): share, discover and search Factorio blueprints. A single-page React app on Supabase (database, sign-in, edge functions), with images on Bunny and the site on Cloudflare Pages. Report bugs in [this repository's issues](https://github.com/rickyzhangca/my-projects/issues/new?title=%5Bfprints.xyz%5D%20-%20), with a title that starts with `[fprints.xyz] -`.
 
 ## Run it
 

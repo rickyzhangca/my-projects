@@ -44,7 +44,7 @@ export const ResetPassword = () => {
         form.setError("password", {
           type: "manual",
           message:
-            "Something went wrong. Please try again or raise an issue at github.com/rickyzhangca/fprints/issues.",
+            "Something went wrong. Please try again or raise an issue at github.com/rickyzhangca/my-projects/issues.",
         });
       },
     });
