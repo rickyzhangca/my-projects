@@ -25,7 +25,7 @@ After a migration, make the same change in `e2e/support/schema.sql`.
 
 ## Deploy
 
-- Site: Cloudflare Pages, with `apps/fprints` as the root directory, `pnpm build` as the command and `dist` as the output. It needs `VITE_SUPABASE_URL` and `VITE_SUPABASE_KEY` both when building and at run time.
+- Site: Cloudflare Pages, with `apps/fprints` as the root directory, `pnpm build` as the command and `dist` as the output. It needs `VITE_SUPABASE_URL` and `VITE_SUPABASE_KEY` both when building and at run time. `.node-version` sets the Node version it builds with, as the default there is too old to run `scripts/generate-sitemap.ts`.
 - Edge functions: `pnpm supa-deploy`. Deploy `fprints-delete-image` before a site that calls it with `blueprintId`: it deletes the blueprint as well as its image.
 - Migrations: apply the files in `supabase/migrations/` that the live project does not list yet, in order.
 
