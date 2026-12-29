@@ -10,9 +10,9 @@
     "preview": "vp preview"
   },
   "dependencies": {
-    "@phosphor-icons/react": "^2.1.10",
+    "@phosphor-icons/react": "catalog:",
     "@tailwindcss/vite": "catalog:",
-    "lucide-react": "^1.63.0",
+    "lucide-react": "catalog:",
     "maplibre-gl": "6.20.0",
     "react": "catalog:",
     "react-dom": "catalog:",

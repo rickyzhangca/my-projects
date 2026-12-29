@@ -50,6 +50,7 @@ Run from the repository root unless noted.
 
 - A version two or more apps use goes in the `catalog:` of `pnpm-workspace.yaml`, and each app writes `"catalog:"`. Upgrade it there, once, then build and test every app that uses it.
 - A dependency only one app uses keeps its own range in that app.
+- Before adding a library, use what the other apps have: Base UI for interface parts, lucide-react or Phosphor for icons, zod 4 for checking data. Write a small helper rather than add a package for one.
 - Shared configuration is a workspace package under `packages/`, referenced as `"workspace:*"`. Do not copy config between apps.
 - New native build scripts must be approved in `allowBuilds` in `pnpm-workspace.yaml`.
 - Agent skills that packages ship are denied in `permissions` in `pnpm-workspace.yaml` (`skills: false`). Deny them the same way for any new package that ships one.
