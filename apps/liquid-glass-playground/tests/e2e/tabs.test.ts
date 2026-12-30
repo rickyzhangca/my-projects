@@ -33,6 +33,7 @@ test("dragged to another option, the lens chooses it", async ({ lab }) => {
   await lab.rest();
 
   await expect(lab.page.getByRole("radio").nth(2)).toBeChecked();
+  await expect(lab.page.getByRole("radio").nth(2)).toBeFocused();
   await expect(lab.page.locator(group)).not.toHaveAttribute(
     "data-glass-moving"
   );

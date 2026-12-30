@@ -39,6 +39,7 @@
 // - A lens lands once: its spring overshoots by more than the 6 % that counts as travelling, so it
 //   opened again and landed (and flashed) a second time.
 // - The lens bends as a rounded bezel does (`bezel`, glass-bezel.ts); `bezel={false}` is upstream's lens.
+// - An option chosen by a drag takes the focus, as a clicked one does.
 // - Options, each left as upstream has it by default: `even`, `light` and `stretch` (GlassLensProps).
 
 import { useEffect, useRef } from 'react'
@@ -728,6 +729,8 @@ export function GlassLens({ value, orientation, disabled = false, even = false, 
         const near = nearest(dragX ?? mx.x, dragY ?? my.x)
         if (near && !near.el.querySelector('[data-glass-highlight]')) {
           near.el.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0 }))
+          // FORK: the made-up press moves no focus, which stayed on the option the drag set out from: the arrow keys then went on from there.
+          near.el.focus({ preventScroll: true })
           near.el.click()
         } else apart = false // Dragged back over the selected option, the glass settles on it like any dragged lens.
       }
