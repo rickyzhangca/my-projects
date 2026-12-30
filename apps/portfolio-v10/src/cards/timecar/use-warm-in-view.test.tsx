@@ -66,8 +66,11 @@ describe(useWarmInView, () => {
     render(<Car warm={warm} />);
     see(true);
     await act(() => vi.advanceTimersByTimeAsync(300));
+
     expect(warm).not.toHaveBeenCalled();
+
     await act(() => vi.advanceTimersByTimeAsync(600));
+
     expect(warm).toHaveBeenCalledOnce();
   });
 
@@ -78,6 +81,7 @@ describe(useWarmInView, () => {
     await act(() => vi.advanceTimersByTimeAsync(300));
     see(false);
     await act(() => vi.advanceTimersByTimeAsync(2000));
+
     expect(warm).not.toHaveBeenCalled();
   });
 
@@ -87,13 +91,18 @@ describe(useWarmInView, () => {
     see(true);
     window.dispatchEvent(new Event("pointerdown"));
     await act(() => vi.advanceTimersByTimeAsync(5000));
+
     expect(warm).not.toHaveBeenCalled();
+
     window.dispatchEvent(new Event("pointerup"));
     await act(() => vi.advanceTimersByTimeAsync(500));
     window.dispatchEvent(new Event("wheel"));
     await act(() => vi.advanceTimersByTimeAsync(500));
+
     expect(warm).not.toHaveBeenCalled();
+
     await act(() => vi.advanceTimersByTimeAsync(300));
+
     expect(warm).toHaveBeenCalledOnce();
   });
 
@@ -104,10 +113,13 @@ describe(useWarmInView, () => {
     await act(() => vi.advanceTimersByTimeAsync(300));
     rerender(<Car isPaused warm={warm} />);
     await act(() => vi.advanceTimersByTimeAsync(5000));
+
     expect(warm).not.toHaveBeenCalled();
+
     rerender(<Car warm={warm} />);
     see(true);
     await act(() => vi.advanceTimersByTimeAsync(900));
+
     expect(warm).toHaveBeenCalledOnce();
   });
 
@@ -116,6 +128,7 @@ describe(useWarmInView, () => {
       setConnection(connection);
       const observe = vi.spyOn(window, "IntersectionObserver");
       render(<Car warm={vi.fn()} />);
+
       expect(observe).not.toHaveBeenCalled();
     }
   });

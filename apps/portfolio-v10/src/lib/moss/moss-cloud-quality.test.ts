@@ -8,13 +8,18 @@ describe("Moss cloud budget", () => {
     for (let i = 0; i < 7; i += 1) {
       quality.sample(12);
     }
+
     expect(quality.scale).toBe(1);
+
     quality.sample(8);
     quality.sample(12);
+
     expect(quality.scale).toBe(1);
+
     for (let i = 0; i < 7; i += 1) {
       quality.sample(12);
     }
+
     expect(quality.scale).toBeLessThan(1);
   });
 
@@ -29,10 +34,13 @@ describe("Moss cloud budget", () => {
     }
     quality.resetSamples();
     quality.sample(4);
+
     expect(quality.scale).toBe(reduced);
+
     for (let i = 0; i < 15; i += 1) {
       quality.sample(4);
     }
+
     expect(quality.scale).toBe(1);
   });
 });

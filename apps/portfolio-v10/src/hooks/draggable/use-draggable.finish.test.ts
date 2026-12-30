@@ -46,6 +46,7 @@ describe(useDraggable, () => {
         new MouseEvent("mousemove", { clientX: 120, clientY: 115 })
       );
     });
+
     expect(rafCallbacks.size).toBe(1);
 
     act(() => {
@@ -79,6 +80,7 @@ describe(useDraggable, () => {
       );
       flushRaf();
     });
+
     expect(result.current.currentPosition).toEqual({ x: 20, y: 15 });
 
     act(() => {
@@ -88,12 +90,14 @@ describe(useDraggable, () => {
         [createTouch(8, 800, 800)]
       );
     });
+
     expect(result.current.isDragging).toBe(true);
     expect(onDragEnd).not.toHaveBeenCalled();
 
     act(() => {
       dispatchTouchEvent("touchend", [], [createTouch(7, 120, 115)]);
     });
+
     expect(result.current.isDragging).toBe(false);
     expect(onDragEnd).toHaveBeenCalledWith({ x: 20, y: 15 });
   });

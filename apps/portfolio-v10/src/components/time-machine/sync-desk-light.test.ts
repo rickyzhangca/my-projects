@@ -22,6 +22,7 @@ describe("relighting the desk on the way home", () => {
       measured.push(desk.style.transform, desk.style.clipPath);
     });
     syncDeskLight(desk, true);
+
     expect(measured).toEqual(["none", ""]);
     expect(sync).toHaveBeenCalledWith(true);
     expect(desk.style.transform).toBe("scale(0.5)");

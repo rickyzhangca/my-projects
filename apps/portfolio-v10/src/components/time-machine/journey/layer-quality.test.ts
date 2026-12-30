@@ -15,15 +15,24 @@ const travel = (frames: number, lateEvery: number) => {
 
 test("the layer gets coarser only after a journey that could not keep up", () => {
   travel(200, 10);
+
   expect(getLayerQuality()).toBe(1);
+
   travel(20, 1);
+
   expect(getLayerQuality()).toBe(1);
+
   travel(200, 3);
+
   expect(getLayerQuality()).toBeCloseTo(0.8);
+
   travel(200, 10);
+
   expect(getLayerQuality()).toBeCloseTo(0.8);
+
   travel(200, 2);
   travel(200, 2);
   travel(200, 2);
+
   expect(getLayerQuality()).toBe(0.64);
 });

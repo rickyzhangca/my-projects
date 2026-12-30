@@ -16,6 +16,7 @@ import { FLOOR } from "./moss-floor-test-helpers";
 describe("moss floor v3 geometry & camera", () => {
   it("frames the desktop and narrow resting scales while never exposing out-of-bounds borders", () => {
     const desktopScale = getBaseMossScale(1440, 860, FLOOR);
+
     expect(desktopScale).toBeCloseTo(860 / 720);
     // The iPad carries its own text and dock, so its glass fills ~74% of the viewport height.
     expect((FLOOR.ipad.glassHalf[1] * 2 * desktopScale) / 860).toBeCloseTo(
@@ -35,6 +36,7 @@ describe("moss floor v3 geometry & camera", () => {
     for (const [vw, vh] of viewports) {
       const minZoom = getMinMossZoom(vw, vh, FLOOR);
       const minScale = minZoom * getBaseMossScale(vw, vh, FLOOR);
+
       expect(vw / minScale).toBeLessThanOrEqual(FLOOR.world.width + 1e-6);
       expect(vh / minScale).toBeLessThanOrEqual(FLOOR.world.height + 1e-6);
     }
@@ -42,7 +44,9 @@ describe("moss floor v3 geometry & camera", () => {
 
   it("places the iPad at the desktop and narrow resting anchors", () => {
     const desktop = getDefaultMossCamera(1480, 920, FLOOR);
+
     expect(desktop.zoom).toBe(1);
+
     const desktopIpad = worldToViewport(
       FLOOR.ipad.x,
       FLOOR.ipad.y,
@@ -51,11 +55,14 @@ describe("moss floor v3 geometry & camera", () => {
       920,
       FLOOR
     );
+
     expect(desktopIpad.x / 1480).toBeCloseTo(MOSS_WIDE_ANCHOR.x, 3);
     expect(desktopIpad.y / 920).toBeCloseTo(MOSS_WIDE_ANCHOR.y, 3);
 
     const tablet = getDefaultMossCamera(768, 900, FLOOR);
+
     expect(tablet.zoom).toBe(1);
+
     const tabletIpad = worldToViewport(
       FLOOR.ipad.x,
       FLOOR.ipad.y,
@@ -64,18 +71,21 @@ describe("moss floor v3 geometry & camera", () => {
       900,
       FLOOR
     );
+
     expect(tabletIpad.x / 768).toBeCloseTo(MOSS_NARROW_ANCHOR.x, 3);
     expect(tabletIpad.y / 900).toBeCloseTo(MOSS_NARROW_ANCHOR.y, 3);
 
     // On tall portrait phones, vertical clamping prevents out-of-bounds margins while staying centered on X.
     const phone = getDefaultMossCamera(430, 900, FLOOR);
     const phoneScale = getMossCameraScale(phone, 430, 900, FLOOR);
+
     expect(phone.centerY - 900 / (2 * phoneScale)).toBeGreaterThanOrEqual(
       -1e-6
     );
     expect(phone.centerY + 900 / (2 * phoneScale)).toBeLessThanOrEqual(
       FLOOR.world.height + 1e-6
     );
+
     const phoneIpad = worldToViewport(
       FLOOR.ipad.x,
       FLOOR.ipad.y,
@@ -84,6 +94,7 @@ describe("moss floor v3 geometry & camera", () => {
       900,
       FLOOR
     );
+
     expect(phoneIpad.x / 430).toBeCloseTo(MOSS_NARROW_ANCHOR.x, 3);
   });
 
@@ -98,8 +109,11 @@ describe("moss floor v3 geometry & camera", () => {
       vh,
       FLOOR
     );
+
     expect(tooFarOut.zoom).toBeCloseTo(minZoom);
+
     const minScale = getMossCameraScale(tooFarOut, vw, vh, FLOOR);
+
     expect(tooFarOut.centerX - vw / (2 * minScale)).toBeGreaterThanOrEqual(
       -1e-6
     );
@@ -113,8 +127,11 @@ describe("moss floor v3 geometry & camera", () => {
       vh,
       FLOOR
     );
+
     expect(tooFarIn.zoom).toBe(MOSS_MAX_ZOOM);
+
     const maxScale = getMossCameraScale(tooFarIn, vw, vh, FLOOR);
+
     expect(tooFarIn.centerX + vw / (2 * maxScale)).toBeLessThanOrEqual(
       FLOOR.world.width + 1e-6
     );

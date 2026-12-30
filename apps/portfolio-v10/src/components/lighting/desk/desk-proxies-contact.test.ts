@@ -31,25 +31,33 @@ describe("desk contact shadows", () => {
       zIndex: -1,
     });
     const behind = query(folder);
+
     expect(behind.proxies).toHaveLength(1);
     expect(query({ ...folder, zIndex: 1 })).toEqual(behind);
     expect(query({ ...folder, cx: 359 }).proxies).toHaveLength(0);
     expect(
       query({ ...folder, bottomZ: 2, topZ: 2.8, zIndex: 1 }).proxies
     ).toHaveLength(0);
+
     const glass = query({ ...folder, glass: true });
+
     expect(glass.key).not.toBe(behind.key);
+
     const data = new Float32Array(RECEIVER_PROXIES_FLOATS);
     packReceiverProxies(glass.proxies, data, 0);
+
     expect(data[11]).toBe(1);
   });
 
   it("rests a sheet close to its support but preserves its lift during a drag", () => {
     const sheet = makeProxy({ bottomZ: 2, topZ: 2.8, paper: true });
     const [resting] = query(sheet).proxies;
+
     expect(resting?.bottomZ).toBeCloseTo(3);
     expect(resting?.topZ).toBeCloseTo(3.8);
+
     const raised = query({ ...sheet, bottomZ: 28, topZ: 28.8 });
+
     expect(raised.proxies[0]?.bottomZ).toBe(28);
   });
 });

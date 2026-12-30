@@ -10,6 +10,7 @@ import {
 describe("ascii glyph atlas", () => {
   it("builds a crisp 42-glyph 5x7 directional stroke atlas with balanced coverages", () => {
     const atlas = buildAsciiGlyphAtlas();
+
     expect(atlas.glyphCount).toBe(ASCII_GLYPH_COUNT);
     expect(atlas.width).toBe(ASCII_GLYPH_COUNT * ASCII_CELL_W);
     expect(atlas.height).toBe(ASCII_CELL_H);

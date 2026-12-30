@@ -40,8 +40,11 @@ describe(PaperPlaneCard, () => {
     );
 
     const ink = container.querySelector("svg image");
+
     expect(ink).not.toBeNull();
+
     const clippedFacet = ink?.closest("g[clip-path]");
+
     expect(clippedFacet?.getAttribute("clip-path")).toMatch(CLIP_URL_PATTERN);
     expect(ink?.parentElement?.getAttribute("transform")).toMatch(
       MATRIX_PATTERN
@@ -54,8 +57,11 @@ describe(PaperPlaneCard, () => {
     expect(container.querySelector("svg circle")).toBeNull();
 
     const root = container.querySelector<HTMLElement>("[data-paper-plane]");
+
     expect(root).not.toBeNull();
+
     fireEvent.pointerEnter(root as HTMLElement);
+
     expect(onWarmProjects).toHaveBeenCalledOnce();
     expect(onMeasure).toHaveBeenCalled();
   });
@@ -92,6 +98,7 @@ describe(PaperPlaneCard, () => {
     act(() => {
       vi.advanceTimersByTime(PLANE_LAUNCH_HANDOFF_MS);
     });
+
     expect(openMossWorld).not.toHaveBeenCalled();
 
     fireEvent.keyDown(button, { key: "Enter" });
@@ -141,25 +148,31 @@ describe(PaperPlaneCard, () => {
 
     fireEvent.pointerEnter(plane, { pointerType: "mouse" });
     const hoverHeight = advance(100);
+
     expect(hoverHeight).toBeGreaterThan(60);
 
     fireEvent.pointerDown(plane, { button: 0, pointerType: "mouse" });
     const pressedHeight = advance(30);
+
     expect(hoverHeight - pressedHeight).toBeGreaterThan(0);
     expect(hoverHeight - pressedHeight).toBeLessThan(7);
     expect(advance(120)).toBeCloseTo(pressedHeight);
 
     fireEvent.pointerCancel(plane, { pointerType: "mouse" });
+
     expect(advance(15)).toBeGreaterThan(pressedHeight);
 
     fireEvent.pointerDown(plane, { button: 0, pointerType: "mouse" });
     const launchHeight = advance(6);
     fireEvent.pointerUp(plane, { button: 0, pointerType: "mouse" });
     rerender(renderPlane(1));
+
     // GPU flight setup may take hundreds of milliseconds. The visible desk
     // surface must retain the launch pose throughout that unpainted interval.
     expect(advance(30)).toBeCloseTo(launchHeight);
+
     fireEvent.pointerLeave(plane, { pointerType: "mouse" });
+
     expect(advance(30)).toBeCloseTo(launchHeight);
   });
 });

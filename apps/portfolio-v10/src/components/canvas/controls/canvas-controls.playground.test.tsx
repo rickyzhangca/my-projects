@@ -40,6 +40,7 @@ describe(CanvasControls, () => {
 
     const toolbar = screen.getByRole("toolbar", { name: "Canvas controls" });
     const playground = screen.getByRole("button", { name: "Open playground" });
+
     expect(toolbar.firstElementChild?.contains(playground)).toBe(true);
     expect(screen.queryByRole("button", { name: "Reset canvas" })).toBeNull();
     // The time machine opens from the toy car on the desk, not from here.
@@ -72,6 +73,7 @@ describe(CanvasControls, () => {
 
     // The panel stays mounted while the glass folds back into the button.
     expect(playgroundButton.getAttribute("aria-expanded")).toBe("false");
+
     await waitFor(() => expect(screen.queryByText("Studio")).toBeNull(), {
       timeout: 3000,
     });

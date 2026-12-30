@@ -69,6 +69,7 @@ describe("Writing folder rendering", () => {
     const sibling = container.querySelector<HTMLElement>(
       '[data-repulsion-card-id="article-1"]'
     );
+
     expect(cover?.style.transform).toContain("translateX(-120px)");
     expect(cover?.style.transform).toContain("translateY(-20px)");
     expect(active?.style.transform).toBe("none");
@@ -88,6 +89,7 @@ describe("Writing folder rendering", () => {
       expect(cardAt(0)?.style.transform).toContain("translateX(28px)");
       expect(cardAt(0)?.style.transform).toContain("scale(0.9)");
     });
+
     expect(cardAt(1)?.style.transform).toContain("translateX(36px)");
     expect(cardAt(0)?.style.transform).toContain("translateY(8px)");
     expect(cardAt(1)?.style.transform).toContain("translateY(8px)");
@@ -97,6 +99,7 @@ describe("Writing folder rendering", () => {
   it("mounts only two inert previews while 1000 articles are collapsed", () => {
     const { container } = render(<CardStack {...props} isExpanded={false} />);
     const links = container.querySelectorAll('a[id^="article-"]');
+
     expect(links).toHaveLength(2);
     expect(container.querySelectorAll("[data-paper-content]")).toHaveLength(2);
     expect(
@@ -111,13 +114,18 @@ describe("Writing folder rendering", () => {
     const { container, rerender } = render(
       <CardStack {...props} isExpanded onPageChange={changePage} />
     );
+
     expect(container.querySelectorAll('a[id^="article-"]')).toHaveLength(6);
     expect(container.querySelectorAll("[data-paper-content]")).toHaveLength(6);
+
     fireEvent.click(screen.getByRole("button", { name: "Next articles" }));
+
     expect(changePage).toHaveBeenCalledWith(1);
+
     rerender(
       <CardStack {...props} isExpanded onPageChange={changePage} page={166} />
     );
+
     expect(container.querySelectorAll('a[id^="article-"]')).toHaveLength(4);
     expect(container.querySelectorAll("[data-paper-content]")).toHaveLength(4);
     expect(container.querySelector("#article-996")).not.toBeNull();

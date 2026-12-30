@@ -92,6 +92,7 @@ describe("the desk's items standing up", () => {
       height,
     ];
     const [seen, wanted] = [see(lens, flat), see(lens, real)];
+
     expect(seen[0]).toBeCloseTo(wanted[0], 6);
     expect(seen[1]).toBeCloseTo(wanted[1], 6);
   });
@@ -110,6 +111,7 @@ describe("the desk's items standing up", () => {
         item,
       ])
     );
+
     expect(new Set(byId.keys())).toEqual(new Set(["apart", "over", "under"]));
     expect(byId.get("apart")?.base).toBe(0);
     expect(byId.get("over")?.base).toBe(byId.get("under")?.top);
@@ -123,6 +125,7 @@ describe("the desk's items standing up", () => {
     );
     readDeskItems(document.body);
     const [{ color, outline, thickness }] = getRaisedItems().items;
+
     expect(outline).toMatchObject({ cx: 130, cy: 190, halfH: 170, halfW: 120 });
     expect(color[0]).toBe(1);
     expect(thickness).toBeGreaterThan(5);
@@ -133,9 +136,12 @@ describe("the desk's items standing up", () => {
     getDeskProxies.mockReturnValue([proxy]);
     readDeskItems(document.body);
     raiseDeskItems(lensAt(-0.7));
+
     expect(root.style.transform).toContain("scale(1.0");
     expect(getRaisedItems().share).toBeGreaterThan(0);
+
     raiseDeskItems(lensAt(0));
+
     expect(root.style.transform).toBe("");
     expect(root.style.transformOrigin).toBe("5px 6px");
     expect(getRaisedItems().share).toBe(0);

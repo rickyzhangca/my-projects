@@ -47,6 +47,7 @@ describe("the desk's lean", () => {
       yaw: 0,
     });
     const lens = getLeanLens(VIEWPORT, { x: 200, y: 200 }, 0);
+
     expect(Math.hypot(...subtract(lens.eye, flat.eye))).toBeLessThan(1e-6);
   });
 
@@ -67,6 +68,7 @@ describe("the desk's lean", () => {
         const normal: Vec3 = [0, 0, 1];
         const far = -dot(lens.eye, normal) / dot(ray, normal);
         const at = add(lens.eye, scale(ray, far));
+
         expect(at[0]).toBeGreaterThan(-0.5);
         expect(at[0]).toBeLessThan(VIEWPORT.width + 0.5);
         expect(at[1]).toBeGreaterThan(-0.5);
@@ -78,8 +80,11 @@ describe("the desk's lean", () => {
   it("leans with the charge and leaves nothing behind", () => {
     const { button, content } = setUp();
     leanDesk(button, 0.6);
+
     expect(content.style.transform).toContain("matrix3d");
+
     leanDesk(button, 0);
+
     expect(content.style.transform).toBe("");
     expect(content.style.transformOrigin).toBe("");
   });
@@ -87,13 +92,20 @@ describe("the desk's lean", () => {
   it("hands its lean to the time machine and lies flat meanwhile", () => {
     const { button, content } = setUp();
     leanDesk(button, 0.8);
+
     expect(getHeldLean(VIEWPORT)).toBeNull();
+
     holdDeskLean();
+
     expect(content.style.transform).toBe("");
     expect(getHeldLean(VIEWPORT)?.charge).toBe(0.8);
+
     leanDesk(button, 1);
+
     expect(content.style.transform).toBe("");
+
     dropDeskLean();
+
     expect(getHeldLean(VIEWPORT)).toBeNull();
   });
 });

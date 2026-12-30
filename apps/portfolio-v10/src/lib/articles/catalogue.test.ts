@@ -11,6 +11,7 @@ vi.mock("@/content/generated/catalogue", () => ({
     },
   ],
 }));
+
 describe("article URLs", () => {
   it("opens the available language when an article only has Chinese", () => {
     expect(getArticlePath("chinese-only")).toBe("/writing/cn/chinese-only");

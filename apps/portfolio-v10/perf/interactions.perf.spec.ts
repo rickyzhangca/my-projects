@@ -45,6 +45,7 @@ test(
     await expect(githubToggle).toBeVisible();
     await expect(toggles).toHaveCount(8);
     await expect(playground).toBeVisible();
+
     const paintFeedback = await lab.firstContentfulPaint(token);
     const feedback =
       paintFeedback ??
@@ -89,6 +90,7 @@ test(
     });
 
     await expect(githubToggle).toHaveAttribute("aria-expanded", "false");
+
     await openGitHubStack(page, lab, samples, "cold");
     await closeGitHubStack(page, githubToggle);
     await waitForStableBox(page.getByText(GITHUB_NOTE, { exact: true }));
@@ -110,12 +112,15 @@ test(
     });
     await panElementIntoView(page, wealthsimpleToggle);
     await page.waitForLoadState("networkidle");
+
     await expect(wealthsimpleToggle).toHaveAttribute("aria-expanded", "false");
 
     const samples: PerformanceSample[] = [];
     await openWealthsimpleStack(page, lab, samples, "cold");
     await page.keyboard.press("Escape");
+
     await expect(wealthsimpleToggle).toHaveAttribute("aria-expanded", "false");
+
     await waitForStableBox(wealthsimpleToggle);
     await openWealthsimpleStack(page, lab, samples, "warm");
     await saveSamples(lab, samples);
@@ -136,12 +141,15 @@ test(
     const swagStack = page.locator('[data-swag-stack-id="swag-stack"]');
     await panElementIntoView(page, swagToggle);
     await page.waitForLoadState("networkidle");
+
     await expect(swagToggle).toHaveAttribute("aria-expanded", "false");
 
     const token = await lab.startCapture("swag-expansion-pan", "expanded-102");
     await swagToggle.click();
+
     await expect(swagToggle).toHaveAttribute("aria-expanded", "true");
     await expect(swagStack).toHaveAttribute("data-expanded", "true");
+
     const feedback = await measureInteractionFeedback(
       lab,
       token,
@@ -149,13 +157,16 @@ test(
     );
 
     const swagImages = swagStack.locator("img");
+
     await expect(swagImages).toHaveCount(SWAG_ITEM_COUNT);
+
     const ready = await measureCanvasReady(
       lab,
       token,
       "All 102 Swag image elements are rendered"
     );
     const { before, after } = await spinWheelPan(page, CONTINUOUS_PAN_STEPS);
+
     expect(after).not.toBe(before);
 
     const sample = await lab.finishCapture(

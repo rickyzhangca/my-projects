@@ -25,8 +25,11 @@ describe("demand-driven lamp", () => {
         return () => order.push("write second");
       })
     );
+
     expect(frames.size).toBe(1);
+
     step();
+
     expect(order).toEqual([
       "read first",
       "read second",
@@ -50,6 +53,7 @@ describe("demand-driven lamp", () => {
       }, "early")
     );
     step();
+
     expect(order).toEqual(["early", "normal", "late"]);
   });
 
@@ -63,10 +67,13 @@ describe("demand-driven lamp", () => {
       new PointerEvent("pointermove", { clientX: 800, clientY: 500 })
     );
     step();
+
     expect(read.mock.calls.at(-1)?.[2]).toBeCloseTo(1 / 60);
     expect(lamp.getLampPointer().x).toBeGreaterThan(before.x);
     expect(lamp.getLampPointer().x).toBeLessThan(800);
+
     settle();
+
     expect(lamp.getLampPointer()).toEqual({ x: 800, y: 500 });
   });
 
@@ -79,15 +86,21 @@ describe("demand-driven lamp", () => {
     move(start + 800);
     advanceClock(80);
     step();
+
     expect(lamp.getLampPointer().x - start).toBeLessThan(100);
+
     move(start + 400);
     advanceClock(135);
     step();
+
     expect(lamp.getLampPointer().x - start).toBeCloseTo(200, -1);
+
     settle();
     move(start + 800);
     step();
+
     expect(lamp.getLampPointer().x - start).toBeGreaterThan(550);
+
     settle();
   });
 
@@ -95,6 +108,7 @@ describe("demand-driven lamp", () => {
     window.dispatchEvent(new PointerEvent("pointermove", { clientX: 880 }));
     cleanups.push(lamp.subscribeLamp(() => undefined));
     step();
+
     expect(lamp.getLampPointer().x).toBe(880);
     expect(frames.size).toBe(0);
   });
@@ -111,7 +125,9 @@ describe("demand-driven lamp", () => {
     cleanups.push(lamp.subscribeLamp(() => undefined));
     settle();
     window.dispatchEvent(new Event(event));
+
     expect(frames.size).toBe(1);
+
     settle();
   });
 });

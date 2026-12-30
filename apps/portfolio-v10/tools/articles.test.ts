@@ -22,6 +22,7 @@ describe("article content validation", () => {
     article("secret-draft", { draft: true });
     const output = path.join(directory, ".generated");
     generateArticles(directory, output);
+
     expect(
       readFileSync(path.join(output, "loaders.ts"), "utf-8")
     ).not.toContain("secret-draft");
@@ -44,6 +45,7 @@ describe("article content validation", () => {
     generateArticles(directory, output);
     const catalogue = readFileSync(path.join(output, "catalogue.ts"), "utf-8");
     const previews = readFileSync(path.join(output, "previews.ts"), "utf-8");
+
     expect(catalogue).toContain('"title"');
     expect(catalogue).not.toContain('"preview"');
     expect(catalogue).not.toContain("articlePreviewImage");
@@ -55,6 +57,7 @@ describe("article content validation", () => {
     article("z-last");
     article("a-first");
     article("secret-draft", { draft: true });
+
     expect(discoverArticles(directory).map(({ slug }) => slug)).toEqual([
       "a-first",
       "z-last",
@@ -63,23 +66,27 @@ describe("article content validation", () => {
   });
   it("supports a single language without inventing translations", () => {
     article("one-language");
+
     expect(Object.keys(discoverArticles(directory)[0].translations)).toEqual([
       "en",
     ]);
   });
   it("rejects a declared translation without a body", () => {
     article("missing-language", { chinese: true });
+
     expect(() => discoverArticles(directory)).toThrow("missing cn.mdx");
   });
   it.each(["2026-02-30", "2026-2-01", "not-a-date"])(
     "rejects invalid published date %s",
     (published) => {
       article("bad-date", { published });
+
       expect(() => discoverArticles(directory)).toThrow("valid YYYY-MM-DD");
     }
   );
   it("rejects string draft flags", () => {
     article("bad-draft", { draft: "true" });
+
     expect(() => discoverArticles(directory)).toThrow(
       "draft must be a boolean"
     );
@@ -95,15 +102,19 @@ describe("article descriptions", () => {
   });
   it("ends on a sentence when one fits, otherwise on a word with an ellipsis", () => {
     const sentence = `${"word ".repeat(20).trim()}.`;
+
     expect(
       describeParagraphs([`${sentence} ${"more ".repeat(30)}`], "en")
     ).toBe(sentence);
+
     const run = describeParagraphs(["alpha ".repeat(60)], "en");
+
     expect(run.endsWith("alpha…")).toBe(true);
     expect(Array.from(run).length).toBeLessThanOrEqual(155);
   });
   it("cuts Chinese prose by character", () => {
     const description = describeParagraphs(["设计".repeat(60)], "cn");
+
     expect(Array.from(description)).toHaveLength(80);
     expect(description.endsWith("…")).toBe(true);
   });
@@ -111,13 +122,16 @@ describe("article descriptions", () => {
     article("derived", { body: "Opening paragraph.\n\n## Section\n\nMore." });
     article("override", { description: { en: "Hand-written summary." } });
     article("invalid", { description: { en: " " } });
+
     expect(() => discoverArticles(directory)).toThrow(
       "description.en must be a non-empty string"
     );
+
     rmSync(path.join(directory, "invalid"), { recursive: true });
     const [derived, override] = discoverArticles(directory).sort((a, b) =>
       a.slug.localeCompare(b.slug)
     );
+
     expect(derived?.translations.en?.description).toBe("Opening paragraph.");
     expect(override?.translations.en?.description).toBe(
       "Hand-written summary."

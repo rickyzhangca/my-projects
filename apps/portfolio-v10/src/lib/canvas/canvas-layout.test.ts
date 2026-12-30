@@ -18,6 +18,7 @@ describe(getCanvasLayout, () => {
 
   it("reveals one column at a time on phones", () => {
     const layout = getCanvasLayout(390);
+
     expect(layout.compact).toBe(true);
     expect(layout.stackColumns).toBe(1);
     expect(layout.autoPanMargin).toBeLessThan(
@@ -30,6 +31,7 @@ describe(getCanvasLayout, () => {
       const { autoPanMargin, swag } = getCanvasLayout(width);
       const columnsWidth =
         swag.columns * swag.itemSize * swag.expandedScale + 18;
+
       expect(columnsWidth).toBeLessThanOrEqual(width - autoPanMargin * 2);
       expect(swag.itemSize).toBeLessThanOrEqual(
         DESKTOP_CANVAS_LAYOUT.swag.itemSize
@@ -39,6 +41,7 @@ describe(getCanvasLayout, () => {
 
   it("keeps the swag image aspect ratio when shrinking", () => {
     const { swag } = getCanvasLayout(360);
+
     expect(swag.imageHeight / swag.itemSize).toBeCloseTo(120 / 180, 1);
   });
 });

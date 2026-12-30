@@ -29,6 +29,7 @@ function ClosingProjectedReader() {
     </ReaderShell>
   );
 }
+
 describe("reader shell", () => {
   it("gives article content its own proportional projection plane", async () => {
     render(
@@ -48,6 +49,7 @@ describe("reader shell", () => {
     const backdrop = dialog.querySelector("[data-reader-backdrop]");
     const surface = dialog.querySelector<HTMLElement>("[data-paper-surface]");
     const content = dialog.querySelector<HTMLElement>("[data-paper-content]");
+
     expect(backdrop?.classList.contains("bg-white")).toBe(true);
     expect(backdrop?.classList.contains("dark:bg-[#161616]")).toBe(true);
     expect(dialog.classList.contains("bg-white")).toBe(false);
@@ -72,11 +74,13 @@ describe("reader shell", () => {
     const viewport = dialog.querySelector<HTMLElement>(
       "[data-reader-viewport]"
     );
+
     expect(
       dialog
         .querySelector("[data-paper-content]")
         ?.classList.contains("overflow-hidden")
     ).toBe(false);
+
     if (!viewport) {
       throw new Error("Reader viewport is missing");
     }
@@ -89,6 +93,7 @@ describe("reader shell", () => {
       },
     });
     fireEvent.click(screen.getByRole("button", { name: "Close reader" }));
+
     expect(scrollTop).toBe(0);
     expect(dialog.isConnected).toBe(true);
     expect(
@@ -100,6 +105,7 @@ describe("reader shell", () => {
         .querySelector("[data-paper-content]")
         ?.classList.contains("overflow-hidden")
     ).toBe(true);
+
     // The card shows the top of the page: scrolled text fades rather than
     // crossing the card's text on its way down.
     const documentElement = dialog.querySelector<HTMLElement>(
@@ -115,12 +121,15 @@ describe("reader shell", () => {
     const dialog = await screen.findByRole("dialog", {
       name: "Projected essay",
     });
+
     expect(dialog.style.opacity).toBe("");
+
     const backdrop = dialog.querySelector<HTMLElement>(
       "[data-reader-backdrop]"
     );
     // Motion animates the backdrop in from transparent; it ends opaque.
     await waitFor(() => expect(backdrop?.style.opacity).toBe("1"));
+
     expect(dialog.style.opacity).toBe("");
   });
 });

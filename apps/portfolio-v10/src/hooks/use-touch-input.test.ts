@@ -55,6 +55,7 @@ describe(isSyntheticMouseEvent, () => {
 
   it("recognises an echo by its timing when there is no label", () => {
     const event = mouseEvent("mousedown", null);
+
     expect(
       isSyntheticMouseEvent(event, {
         activePointers: 0,
@@ -81,6 +82,7 @@ describe(useIgnoreSyntheticMouseEvents, () => {
     });
     window.addEventListener("mousedown", reached);
   });
+
   afterEach(() => {
     window.removeEventListener("mousedown", reached);
     delete (window as { ontouchstart?: unknown }).ontouchstart;
@@ -92,16 +94,19 @@ describe(useIgnoreSyntheticMouseEvents, () => {
     window.dispatchEvent(pointerEvent("pointerdown", "touch"));
     window.dispatchEvent(pointerEvent("pointerup", "touch"));
     window.dispatchEvent(mouseEvent("mousedown"));
+
     expect(reached).not.toHaveBeenCalled();
 
     window.dispatchEvent(pointerEvent("pointerdown", "mouse", 2));
     window.dispatchEvent(mouseEvent("mousedown"));
+
     expect(reached).toHaveBeenCalledOnce();
   });
 
   it("leaves mouse events alone when no touch ever happened", () => {
     renderHook(() => useIgnoreSyntheticMouseEvents());
     window.dispatchEvent(mouseEvent("mousedown"));
+
     expect(reached).toHaveBeenCalledOnce();
   });
 
@@ -111,6 +116,7 @@ describe(useIgnoreSyntheticMouseEvents, () => {
     window.dispatchEvent(pointerEvent("pointerdown", "touch"));
     window.dispatchEvent(pointerEvent("pointerup", "touch"));
     window.dispatchEvent(mouseEvent("mousedown"));
+
     expect(reached).toHaveBeenCalledOnce();
   });
 
@@ -120,12 +126,14 @@ describe(useIgnoreSyntheticMouseEvents, () => {
     window.dispatchEvent(pointerEvent("pointerdown", "touch"));
     window.dispatchEvent(pointerEvent("pointerup", "touch"));
     window.dispatchEvent(mouseEvent("mousedown"));
+
     expect(reached).toHaveBeenCalledOnce();
   });
 });
 
 describe(useCoarsePointer, () => {
   const originalMatchMedia = window.matchMedia;
+
   afterEach(() => {
     window.matchMedia = originalMatchMedia;
   });
@@ -143,10 +151,13 @@ describe(useCoarsePointer, () => {
       () => query
     ) as unknown as typeof window.matchMedia;
     const { result, rerender } = renderHook(() => useCoarsePointer());
+
     expect(result.current).toBe(false);
+
     query.matches = true;
     listener?.();
     rerender();
+
     expect(result.current).toBe(true);
   });
 });

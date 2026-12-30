@@ -78,13 +78,16 @@ describe(CanvasItemRenderer, () => {
       <CanvasItemRenderer {...baseProps} item={item} />
     );
     const child = singleCardItemMock.mock.lastCall?.[0];
+
     expect(child).toBeDefined();
+
     child?.onActivate?.();
     child?.onBringToFront();
     child?.onPositionUpdate({ x: 20, y: 30 });
     child?.onCardHeightMeasured?.("card", 240);
     const element = document.createElement("div");
     child?.setRootRef?.(element);
+
     expect(baseProps.onActivate).toHaveBeenCalledExactlyOnceWith(
       "single",
       undefined,
@@ -101,11 +104,13 @@ describe(CanvasItemRenderer, () => {
       240
     );
     expect(baseProps.setRootRef).toHaveBeenCalledWith("single", element);
+
     const updated = vi.fn();
     rerender(
       <CanvasItemRenderer {...baseProps} item={item} onActivate={updated} />
     );
     singleCardItemMock.mock.lastCall?.[0].onActivate?.();
+
     expect(updated).toHaveBeenCalledWith("single", undefined, undefined);
     expect(baseProps.onActivate).toHaveBeenCalledOnce();
   });

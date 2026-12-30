@@ -18,6 +18,7 @@ describe("rumble", () => {
     for (let now = 0; now < 4000; now += 7) {
       const { turn, x, y } = getRumble(now, 1);
       const next = getRumble(now + 16, 1);
+
       expect(Math.hypot(x, y)).toBeLessThan(0.8);
       expect(Math.abs(turn)).toBeLessThan(0.2);
       expect(Math.abs(next.y - y)).toBeLessThan(0.9);

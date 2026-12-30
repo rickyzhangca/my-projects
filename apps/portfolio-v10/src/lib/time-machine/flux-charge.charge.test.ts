@@ -22,14 +22,19 @@ describe("flux charge", () => {
   it("flies motes from a conduit into the ball, bowing out and speeding up", () => {
     const from = { x: 200, y: 20 };
     const to = { x: -40, y: 60 };
+
     expect(getMotePoint(from, to, -12, 0)).toEqual(from);
+
     const end = getMotePoint(from, to, -12, 1);
+
     expect(end.x).toBeCloseTo(to.x);
     expect(end.y).toBeCloseTo(to.y);
     // Bowed out past the body's top edge early in the flight.
     expect(getMotePoint(from, to, -12, 0.4).y).toBeLessThan(from.y);
+
     // Covers more ground in its second half than its first.
     const half = getMotePoint(from, to, -12, 0.5);
+
     expect(from.x - half.x).toBeLessThan(half.x - end.x);
   });
 
@@ -55,6 +60,7 @@ describe("flux charge", () => {
       return x >= 1 && x <= 4 && y >= 1 && y <= 4 ? 255 : 0;
     });
     const points = findEdgePoints(alpha, 6, 6, 1);
+
     expect(points).toHaveLength(12);
     expect(points).not.toContainEqual({ x: 2, y: 2 });
     expect(points).toContainEqual({ x: 1, y: 1 });
@@ -64,11 +70,14 @@ describe("flux charge", () => {
     const from = { x: 0, y: 0 };
     const to = { x: 64, y: 0 };
     const straight = makeArc(from, to, () => 0.5, 0.28, 3);
+
     expect(straight).toHaveLength(9);
+
     for (const point of straight) {
       expect(point.y).toBeCloseTo(0);
     }
     const bent = makeArc(from, to, () => 1, 0.28, 3);
+
     expect(bent[0]).toEqual(from);
     expect(bent.at(-1)).toEqual(to);
     // The first bend moves the middle sideways by roughness × length.

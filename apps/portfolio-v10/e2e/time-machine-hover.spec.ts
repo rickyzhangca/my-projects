@@ -33,6 +33,7 @@ test("a window one click opens lights up under the pointer", async ({
   // Read only the pointer lift here.
   await versionWindow(page, "v9").locator("button").blur();
   await page.mouse.move(10, 10);
+
   await expect.poll(() => veilOf(focusedVeil)).toBeGreaterThan(0.01);
 
   // Mar 2026 lies wholly on screen: it rises and its veil clears.
@@ -44,12 +45,14 @@ test("a window one click opens lights up under the pointer", async ({
     focused.x + focused.width / 2,
     focused.y + focused.height / 2
   );
+
   await expect.poll(() => veilOf(focusedVeil)).toBeLessThan(0.001);
 
   // The screen's edge cuts the next window: a click only slides it, so it
   // stays down, and Mar 2026 settles back.
   const viewportWidth = page.viewportSize()?.width ?? 0;
   await page.mouse.move(viewportWidth - 10, focused.y + focused.height / 2);
+
   await expect.poll(() => veilOf(focusedVeil)).toBeGreaterThan(0.01);
   await expect.poll(() => veilOf(pastVeil)).toBeGreaterThan(0.01);
 
@@ -66,20 +69,25 @@ test("a window one click opens lights up under the pointer", async ({
     labelBox.x + labelBox.width / 2,
     labelBox.y + labelBox.height / 2
   );
+
   await expect.poll(() => veilOf(focusedVeil)).toBeLessThan(0.001);
   // Asked for, not shown: the site keeps the default cursor (base.css).
   await expect(page.locator("[data-time-machine-scroller]")).toHaveAttribute(
     "style",
     /cursor: pointer/u
   );
+
   await page.mouse.click(
     labelBox.x + labelBox.width / 2,
     labelBox.y + labelBox.height / 2
   );
   const close = page.getByRole("button", { name: "Back to all versions" });
+
   await expect(close).toBeFocused();
+
   // Empty dark space around an open window is non-interactive.
   await page.mouse.click(10, 10);
+
   await expect(page.locator("[data-time-machine-scroller]")).toHaveCSS(
     "pointer-events",
     "none"
@@ -118,9 +126,13 @@ test("the timeline's sides go soft and clear when a version opens", async ({
   );
   await openTimeMachine(page);
   await stepToNewest(page);
+
   expect(await sampling).toBe(1);
+
   const sides = page.locator("[data-time-machine-depth]");
+
   await expect(sides).toHaveCount(2);
+
   await Promise.all(
     (await sides.all()).map((side) =>
       expect(side).toHaveCSS("visibility", "visible")
@@ -134,20 +146,24 @@ test("the timeline's sides go soft and clear when a version opens", async ({
   // The scroller covers the windows: open the middle one by position.
   const v9 = page.locator('[data-time-machine-window="v9"]');
   const viewportWidth = page.viewportSize()?.width ?? 0;
+
   await expect
     .poll(async () => {
       const box = await v9.boundingBox();
       return box ? Math.abs(box.x + box.width / 2 - viewportWidth / 2) : 1e9;
     })
     .toBeLessThan(1.5);
+
   const box = await v9.boundingBox();
   if (!box) {
     throw new Error("v9's window is missing");
   }
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+
   await expect(
     page.getByRole("button", { name: "Back to all versions" })
   ).toBeFocused();
+
   await Promise.all(
     (await sides.all()).map((side) =>
       expect(side).toHaveCSS("visibility", "hidden")
@@ -169,6 +185,7 @@ test("quick presses of a step button add up", async ({ page }) => {
   for (let press = 0; press < 3; press += 1) {
     await older.click({ force: true });
   }
+
   await expect
     .poll(async () => {
       const box = await page

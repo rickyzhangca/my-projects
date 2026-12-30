@@ -22,8 +22,11 @@ describe("desk parting", () => {
 
   it("clears the lane by the shorter way", () => {
     const up = getPartingMove(box(-150, -240), WIDTH, HEIGHT, "out");
+
     expect(up?.y).toBeLessThan(-60);
+
     const down = getPartingMove(box(-150, 60), WIDTH, HEIGHT, "out");
+
     expect(60 + (down?.y ?? 0)).toBeGreaterThan(HEIGHT);
   });
 
@@ -32,7 +35,9 @@ describe("desk parting", () => {
     expect(getPartingMove(box(-300, 0), WIDTH, HEIGHT, "home")).toBeNull();
     // Reaching just to its nose is not in its way.
     expect(getPartingMove(box(-195, 0), WIDTH, HEIGHT, "home")).toBeNull();
+
     const behind = getPartingMove(box(300, 0), WIDTH, HEIGHT, "home");
+
     expect(behind?.isOnCar).toBe(false);
     expect(Math.abs(behind?.y ?? 0)).toBeGreaterThan(100);
   });
@@ -40,8 +45,10 @@ describe("desk parting", () => {
   it("turns what it pushes a little, and knows what lies on the car", () => {
     const ahead = getPartingMove(box(-300, 0), WIDTH, HEIGHT, "out");
     const over = getPartingMove(box(20, 0), WIDTH, HEIGHT, "out");
+
     expect(ahead?.isOnCar).toBe(false);
     expect(over?.isOnCar).toBe(true);
+
     for (const move of [ahead, over]) {
       expect(Math.abs(move?.turn ?? 0)).toBeGreaterThan(1);
       expect(Math.abs(move?.turn ?? 0)).toBeLessThanOrEqual(5);

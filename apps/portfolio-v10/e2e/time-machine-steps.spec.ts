@@ -20,19 +20,24 @@ test("an open version steps to its neighbours", async ({ page }) => {
     "phones have no time machine"
   );
   await openTimeMachine(page);
+
   await expect(
     page.getByRole("dialog", { name: "Time machine" })
   ).toBeAttached();
+
   await stepToNewest(page);
+
   await expect(
     page.locator('[data-time-machine-window="v9"] button')
   ).toBeFocused();
+
   await page.keyboard.press("Enter");
 
   // The newest version has nothing newer; the close button takes focus.
   const close = page.getByRole("button", { name: "Back to all versions" });
   const newer = page.getByRole("button", { name: "Newer version" });
   const older = page.getByRole("button", { name: "Older version" });
+
   await expect(close).toBeFocused();
   await expect(newer).toBeDisabled();
 
@@ -56,13 +61,17 @@ test("an open version steps to its neighbours", async ({ page }) => {
         element.getAttribute("data-time-machine-window")
       )
     );
+
   expect(first).toBe("v9");
+
   await older.click();
+
   await expect.poll(() => offsetFromOpen(String(second))).toBeLessThan(1);
   await expect(newer).toBeEnabled();
 
   // The arrow keys step too.
   await page.keyboard.press("ArrowLeft");
+
   await expect.poll(() => offsetFromOpen("v9")).toBeLessThan(1);
   await expect(newer).toBeDisabled();
 
@@ -70,6 +79,7 @@ test("an open version steps to its neighbours", async ({ page }) => {
   // not focus buttons on click, so this goes through the keyboard.)
   await older.focus();
   await page.keyboard.press("Enter");
+
   await expect.poll(() => offsetFromOpen(String(second))).toBeLessThan(1);
   await expect(older).toBeFocused();
 });
@@ -89,17 +99,22 @@ test("clicking the clipped current window centres it before a second click close
   if (!clipped) {
     throw new Error("the present has no box");
   }
+
   expect(clipped.x).toBeLessThan(0);
+
   await page.mouse.click(
     (clipped.x + clipped.width) / 2,
     clipped.y + clipped.height / 2
   );
+
   await expect.poll(() => centerOffset(page, present)).toBeLessThan(1.5);
+
   const box = await present.boundingBox();
   if (!box) {
     throw new Error("the present has no box");
   }
   await page.mouse.click(viewportWidth / 2, box.y + box.height / 2);
+
   await expect(page.getByRole("dialog", { name: "Time machine" })).toHaveCount(
     0
   );
@@ -116,18 +131,25 @@ test("reduced motion lands on the present without moving the car", async ({
   await page.emulateMedia({ reducedMotion: "reduce" });
   const car = await openTimeMachine(page, { dispatch: true });
   const present = currentWindow(page);
+
   await expect(present).toBeFocused();
   expect(await centerOffset(page, present)).toBeLessThan(1.5);
+
   const scrolled = await page
     .locator("[data-time-machine-scroller]")
     .evaluate((element) => element.scrollTop);
+
   expect(scrolled).toBeLessThan(1);
+
   // Empty dark space on the timeline is non-interactive; Escape closes directly.
   await page.mouse.click(10, 10);
+
   await expect(
     page.getByRole("dialog", { name: "Time machine" })
   ).toBeAttached();
+
   await page.keyboard.press("Escape");
+
   await expect(car).toBeFocused();
   await expect(
     page.locator(".canvas-entrance-item[data-time-travel]")

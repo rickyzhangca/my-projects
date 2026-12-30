@@ -28,6 +28,7 @@ describe("reader shell", () => {
     fireEvent.pointerDown(body, { button: 0, clientX: 100, clientY: 100 });
     fireEvent.pointerUp(background, { clientX: 99, clientY: 100 });
     fireEvent.click(background, { clientX: 99, clientY: 100 });
+
     expect(close).not.toHaveBeenCalled();
 
     fireEvent.pointerDown(background, {
@@ -39,6 +40,7 @@ describe("reader shell", () => {
     fireEvent.click(background, { clientX: 101, clientY: 100 });
     // The common-ancestor click must not re-use the previous gesture's press.
     fireEvent.click(background, { clientX: 101, clientY: 100 });
+
     expect(close).not.toHaveBeenCalled();
 
     fireEvent.pointerDown(background, {
@@ -48,10 +50,12 @@ describe("reader shell", () => {
     });
     fireEvent.pointerUp(background, { clientX: 101, clientY: 100 });
     fireEvent.click(background, { clientX: 101, clientY: 100 });
+
     expect(close).toHaveBeenCalledOnce();
 
     fireEvent.pointerDown(viewport, { button: 0, clientX: 5, clientY: 5 });
     fireEvent.click(viewport, { clientX: 5, clientY: 5 });
+
     expect(close).toHaveBeenCalledTimes(2);
     expect(close).toHaveBeenLastCalledWith("outside_click");
   });
@@ -72,6 +76,7 @@ describe("reader shell", () => {
     }
     fireEvent.pointerDown(viewport, { button: 0, clientX: 5, clientY: 5 });
     fireEvent.click(viewport, { clientX: 5, clientY: 50 });
+
     expect(close).not.toHaveBeenCalled();
 
     fireEvent.pointerDown(viewport, { button: 0, clientX: 5, clientY: 5 });
@@ -79,11 +84,13 @@ describe("reader shell", () => {
     fireEvent.pointerMove(viewport, { clientX: 5, clientY: 5 });
     fireEvent.pointerUp(viewport, { clientX: 5, clientY: 5 });
     fireEvent.click(viewport, { clientX: 5, clientY: 5 });
+
     expect(close).not.toHaveBeenCalled();
 
     fireEvent.pointerDown(viewport, { button: 0, clientX: 5, clientY: 5 });
     fireEvent.pointerCancel(viewport);
     fireEvent.click(viewport, { clientX: 5, clientY: 5 });
+
     expect(close).not.toHaveBeenCalled();
   });
 });

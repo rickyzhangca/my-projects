@@ -12,6 +12,7 @@ const drag = (stepX: number, stepY: number, stepMs = 16) =>
 it("throws a plane let go of at speed, harder the faster", () => {
   const gentle = getFlickPower(drag(24, -6));
   const hard = getFlickPower(drag(70, -16));
+
   expect(gentle).toBeGreaterThan(0.35);
   expect(hard).toBe(1);
   expect(gentle).toBeLessThan(hard ?? 0);
@@ -25,5 +26,6 @@ it("only puts down a plane dragged slowly, or backwards", () => {
 
 it("only puts down a plane that was held still before letting go", () => {
   const held = { at: 180 + 200, x: 300, y: -50 };
+
   expect(getFlickPower([...drag(60, -10), held])).toBeNull();
 });

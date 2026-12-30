@@ -26,6 +26,7 @@ for (const slug of PROJECTION_ARTICLES) {
       contentType: "application/json",
     });
     const frames = [...opening, ...closing];
+
     expect(opening.length).toBeGreaterThan(2);
     expect(closing.length).toBeGreaterThan(2);
     expect(
@@ -33,6 +34,7 @@ for (const slug of PROJECTION_ARTICLES) {
     ).toBeLessThan(0.005);
     expect(new Set(frames.map((frame) => frame.headingWidth)).size).toBe(1);
     expect(new Set(frames.map((frame) => frame.headingHeight)).size).toBe(1);
+
     // Motion 14.7+ re-measures the reader's content box once as the shared
     // layout hands off, after it has faded out completely, so only frames where
     // the content can be seen constrain its inset.
@@ -51,6 +53,7 @@ for (const slug of PROJECTION_ARTICLES) {
       expect(minInsetX).toBeGreaterThan(-8.5);
       expect(maxInsetX).toBeLessThan(0.5);
     }
+
     expect(Math.max(...seen.map((frame) => frame.insetY))).toBeLessThan(24.5);
     expect(Math.min(...seen.map((frame) => frame.insetY))).toBeGreaterThan(
       -0.5
@@ -61,6 +64,7 @@ for (const slug of PROJECTION_ARTICLES) {
       readerWidth - Math.min(...closing.map((frame) => frame.surfaceWidth));
     const contentTravel =
       readerWidth - Math.min(...closing.map((frame) => frame.contentWidth));
+
     expect(
       Math.max(
         ...closing.map((frame) =>
@@ -71,11 +75,13 @@ for (const slug of PROJECTION_ARTICLES) {
         )
       )
     ).toBeLessThan(0.025);
+
     const returningPaper = closing.filter(
       (frame) =>
         frame.sourceSurfaceWidth > frame.sourceFrameWidth * 1.1 &&
         frame.sourceSurfaceOpacity > 0.8
     );
+
     expect(
       returningPaper.every(
         (frame) =>
@@ -93,9 +99,11 @@ for (const slug of PROJECTION_ARTICLES) {
       // The desk fades out as far as the paper has grown, under a sheet with
       // no edge of its own, and comes back the same way.
       expect(frames.some((frame) => frame.backdropHasEdge)).toBe(false);
+
       const cardWidth = Math.min(...frames.map((frame) => frame.surfaceWidth));
       const growth = (frame: { surfaceWidth: number }) =>
         (frame.surfaceWidth - cardWidth) / (readerWidth - cardWidth);
+
       expect(
         Math.max(
           ...frames.map((frame) =>
@@ -104,9 +112,11 @@ for (const slug of PROJECTION_ARTICLES) {
         )
       ).toBeLessThan(0.2);
       expect(returningPaper.length).toBeGreaterThan(0);
+
       // The halo that hides the paper's straight edge stays on the paper, is
       // full while the desk is faded, and is gone before the paper lands.
       const lit = frames.filter((frame) => frame.haloOpacity > 0);
+
       expect(Math.max(...lit.map((frame) => frame.haloOffset))).toBeLessThan(1);
       expect(
         frames.every((frame) => growth(frame) < 0.8 || frame.haloOpacity > 0.9)

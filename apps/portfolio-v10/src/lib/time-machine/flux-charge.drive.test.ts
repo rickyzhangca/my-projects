@@ -22,6 +22,7 @@ import {
 describe("flux charge", () => {
   it("races off faster and faster until it has covered the distance", () => {
     const { driveFromMs, driveMs, drivePower } = DEPARTURE;
+
     expect(getDriveOffset(0, 1000)).toBeCloseTo(0);
     expect(getDriveOffset(driveFromMs, 1000)).toBeCloseTo(0);
     expect(getDriveOffset(driveFromMs + driveMs / 2, 1000)).toBeCloseTo(
@@ -33,9 +34,12 @@ describe("flux charge", () => {
 
   it("reaches each spot when the drive does", () => {
     const distance = 400;
+
     expect(getDriveTime(0, distance)).toBe(DEPARTURE.driveFromMs);
     expect(getDriveTime(distance, distance)).toBe(DRIVE_END_MS);
+
     const at = getDriveTime(250, distance);
+
     expect(getDriveOffset(at, distance)).toBeCloseTo(-250);
   });
 
@@ -43,10 +47,13 @@ describe("flux charge", () => {
     const width = 248;
     const rear = 196;
     const { goneAt, igniteAt, noseAt, opensAt } = getSliceTimes(width, rear);
+
     expect(opensAt).toBeLessThan(noseAt);
     expect(noseAt).toBeLessThan(igniteAt);
     expect(igniteAt).toBeLessThan(goneAt);
+
     const distance = getDriveDistance(width);
+
     expect(getDriveOffset(noseAt, distance)).toBeCloseTo(-DEPARTURE.slicePx);
     // The rear tyres are on the slice as the fire erupts.
     expect(getDriveOffset(igniteAt, distance) + rear).toBeCloseTo(
@@ -67,15 +74,19 @@ describe("flux charge", () => {
 
   it("pulls the desk back while its tracks are at full burn", () => {
     const { goneAt, igniteAt } = getSliceTimes(248, 196);
+
     expect(OPEN_MS - goneAt).toBeGreaterThanOrEqual(400);
+
     const nearAge = OPEN_MS - igniteAt;
     const farAge = OPEN_MS - getFirePass(500, igniteAt);
+
     expect(getFlameIntensity(nearAge)).toBe(1);
     expect(getFlameIntensity(farAge)).toBe(1);
   });
 
   it("squats on launch, then settles a little", () => {
     const { driveFromMs, launchLiftPx } = DEPARTURE;
+
     expect(getLaunchLift(0)).toBe(0);
     expect(getLaunchLift(driveFromMs + 110)).toBeCloseTo(launchLiftPx);
     expect(getLaunchLift(DRIVE_END_MS)).toBeLessThan(launchLiftPx);
@@ -86,6 +97,7 @@ describe("flux charge", () => {
 
   it("dives braking in, then springs back and settles", () => {
     const { appearMs, diveLiftPx, reboundMs, slideMs } = ARRIVAL;
+
     expect(getArrivalLift(appearMs - 1)).toBe(0);
     expect(getArrivalLift(appearMs + slideMs / 2)).toBeCloseTo(-diveLiftPx);
     expect(
@@ -98,6 +110,7 @@ describe("flux charge", () => {
     const { flameFadeMs, flameHoldMs, igniteMs, scorchFadeMs, smokeFadeMs } =
       DEPARTURE;
     const out = flameHoldMs + flameFadeMs;
+
     expect(getFlameIntensity(-1)).toBe(0);
     expect(getFlameIntensity(igniteMs / 2)).toBeCloseTo(0.5);
     expect(getFlameIntensity(flameHoldMs)).toBe(1);
@@ -115,12 +128,15 @@ describe("flux charge", () => {
 
   it("brakes the arriving car to a stop on its spot, then rocks back", () => {
     const { appearMs, reboundMs, reboundPx, slideMs, slidePx } = ARRIVAL;
+
     expect(getArrivalOffset(0)).toBe(slidePx);
     expect(getArrivalOffset(appearMs)).toBe(slidePx);
     expect(getArrivalOffset(appearMs + slideMs / 2)).toBeCloseTo(slidePx / 4);
     expect(getArrivalOffset(appearMs + slideMs)).toBeCloseTo(0);
+
     // Past its spot on its springs, never by more than the rebound.
     const rocked = getArrivalOffset(appearMs + slideMs + reboundMs / 3);
+
     expect(rocked).toBeLessThan(0);
     expect(rocked).toBeGreaterThan(-reboundPx);
     expect(getArrivalOffset(appearMs + slideMs + reboundMs)).toBeCloseTo(0);

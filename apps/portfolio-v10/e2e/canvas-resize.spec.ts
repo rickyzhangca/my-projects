@@ -38,13 +38,17 @@ test("repeated open-close cycles stay synchronized across resizes", async ({
   }) => {
     if (!hasControls) {
       await expect(controls).toHaveCount(0);
+
       return;
     }
     const bounds = await controls.boundingBox();
+
     expect(bounds).not.toBeNull();
+
     if (!bounds) {
       throw new Error("Playground control has no rendered bounds");
     }
+
     expect(bounds.x).toBeGreaterThanOrEqual(0);
     expect(bounds.y).toBeGreaterThanOrEqual(0);
     expect(bounds.x + bounds.width).toBeLessThanOrEqual(viewport.width);
@@ -53,8 +57,11 @@ test("repeated open-close cycles stay synchronized across resizes", async ({
 
   for (let iteration = 0; iteration < 3; iteration += 1) {
     await cover.click();
+
     await expect(cover).toHaveAttribute("aria-expanded", "true");
+
     await page.keyboard.press("Escape");
+
     await expect(cover).toHaveAttribute("aria-expanded", "false");
   }
 
@@ -65,14 +72,19 @@ test("repeated open-close cycles stay synchronized across resizes", async ({
       throw new Error("Resize scenario is missing a viewport");
     }
     await page.setViewportSize(viewport);
+
     await expect(cover).toBeVisible();
+
     await expectControlsWithinViewport(viewport);
 
     await cover.click();
+
     await expect(cover).toHaveAttribute("aria-expanded", "true");
+
     await page.setViewportSize(resizedViewport);
     await expectControlsWithinViewport(resizedViewport);
     await page.keyboard.press("Escape");
+
     await expect(cover).toHaveAttribute("aria-expanded", "false");
   }
 });

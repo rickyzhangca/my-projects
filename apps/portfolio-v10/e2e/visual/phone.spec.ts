@@ -17,6 +17,7 @@ const expandByKeyboard = async (page: Page, name: string) => {
   const toggle = page.getByRole("button", { name, exact: true });
   await toggle.press("Enter");
   await toggle.evaluate((element) => element.blur());
+
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
 };
 
@@ -28,9 +29,11 @@ test("captures the compact desk", async ({ page }) => {
 test("captures a compact expanded stack", async ({ page }) => {
   await openDesk(page);
   await expandByKeyboard(page, "Toggle GitHub");
+
   await expect(
     page.getByRole("button", { name: "Close", exact: true })
   ).toBeVisible();
+
   await expectVisualSnapshot(page, "phone-github-expanded.png");
 });
 
@@ -47,8 +50,10 @@ test("captures an article opened from the compact folder", async ({ page }) => {
     .getByRole("link", { exact: true, name: "Read Ephemeral Design" })
     .press("Enter");
   const dialog = page.getByRole("dialog");
+
   await expect(dialog.locator("h1")).toHaveText("Ephemeral Design");
   await expect(page.locator("article[aria-busy]")).toHaveCount(0);
+
   await expectVisualSnapshot(page, "phone-article-reader.png");
 });
 
@@ -57,7 +62,9 @@ test("captures the compact about reader", async ({ page }) => {
   await page
     .getByRole("button", { name: "Open about", exact: true })
     .press("Enter");
+
   await expect(page.getByRole("dialog", { name: "About" })).toBeVisible();
+
   await expectVisualSnapshot(page, "phone-about.png");
 });
 
@@ -66,13 +73,17 @@ test("captures the compact resume reader", async ({ page }) => {
   await page
     .getByRole("button", { name: "Open resume", exact: true })
     .press("Enter");
+
   await expect(page.getByRole("dialog")).toBeVisible();
+
   await expectVisualSnapshot(page, "phone-resume.png");
 });
 
 test("captures the compact article page", async ({ page }) => {
   await page.goto("/writing/en/ephemeral-design");
   await waitForVisualFonts(page);
+
   await expect(page.locator("h1")).toHaveText("Ephemeral Design");
+
   await expectVisualSnapshot(page, "phone-article.png");
 });

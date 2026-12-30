@@ -35,6 +35,7 @@ it("takes the grain from the worker, without drawing on the page", async () => {
   const { loadPaperGrain } = await import("./paper-grain");
   loadPaperGrain();
   await vi.waitFor(() => expect(grain()).toBe("url(blob:grain)"));
+
   expect(drawGrainTile).not.toHaveBeenCalled();
 });
 
@@ -43,5 +44,6 @@ it("draws the grain on the page when the worker fails", async () => {
   const { loadPaperGrain } = await import("./paper-grain");
   loadPaperGrain();
   await vi.waitFor(() => expect(grain()).toBe("url(blob:grain)"));
+
   expect(drawGrainTile).toHaveBeenCalledOnce();
 });

@@ -65,18 +65,23 @@ describe(MossWorld, () => {
     for (let tick = 0; tick < 120; tick += 1) {
       advance(tick);
     }
+
     expect(draw).toHaveBeenCalledTimes(30);
+
     advance(120);
     draw.mockClear();
     fireEvent.keyDown(window, { key: "+" });
     for (let tick = 121; tick <= 128; tick += 1) {
       advance(tick);
     }
+
     expect(draw).toHaveBeenCalledTimes(8);
     expect(draw.mock.calls[0]?.[0].camera.zoom).toBeGreaterThan(1);
+
     unmount();
     advance(129);
     vi.useRealTimers();
+
     expect(draw).toHaveBeenCalledTimes(8);
   });
 
@@ -96,10 +101,13 @@ describe(MossWorld, () => {
     frame(0);
     fireEvent.pointerMove(stage, { clientX: 620, clientY: 320 });
     frame(16);
+
     expect(draw).toHaveBeenCalledOnce();
+
     vi.mocked(renderer.hitTestScreen).mockReturnValue(null);
     fireEvent.pointerMove(stage, { clientX: 50, clientY: 300 });
     frame(24);
+
     expect(draw).toHaveBeenCalledTimes(2);
     expect(draw.mock.lastCall?.[0].pointerActive).toBe(true);
   });
@@ -127,24 +135,33 @@ describe(MossWorld, () => {
     frame(0);
     const ground = wrapper.style.transform;
     frame(450);
+
     expect(cloud()).toBe(0);
     expect(wrapper.style.transform).not.toBe(ground);
+
     frame(1150);
     const inCloud = cloud();
     const midFlight = wrapper.style.transform;
+
     expect(inCloud).toBeGreaterThan(0);
     expect(inCloud).toBeLessThan(1);
+
     fireEvent.keyDown(window, { key: "Escape" });
     frame(1150);
+
     expect(cloud()).toBe(inCloud);
     expect(wrapper.style.transform).toBe(midFlight);
     expect(wrapper.style.opacity).toBe("1");
+
     frame(2000);
+
     expect(cloud()).toBe(0);
     expect(wrapper.style.transform).not.toBe(ground);
     expect(onRequestClose).not.toHaveBeenCalled();
+
     // Only the rest of the descent remains, not a full trip from the sky.
     frame(2700);
+
     expect(onRequestClose).toHaveBeenCalledOnce();
     expect(onAscentComplete).not.toHaveBeenCalled();
     expect(desk.hasAttribute("data-moss-flight")).toBe(false);

@@ -38,6 +38,7 @@ describe("modal accessibility", () => {
     const lastElement = focusableElements.item(focusableElements.length - 1);
 
     expect(focusableElements.length).toBeGreaterThan(1);
+
     const beforeGuard = resumeDialog.previousElementSibling;
     const afterGuard = resumeDialog.nextElementSibling;
     if (!(beforeGuard && afterGuard)) {
@@ -60,6 +61,7 @@ describe("modal accessibility", () => {
       },
       { timeout: 3000 }
     );
+
     expect(
       screen.getByRole("dialog", { name: dialogName("About") })
     ).toBeTruthy();
@@ -90,6 +92,7 @@ describe("modal accessibility", () => {
     expect(portalRoot.hasAttribute("inert")).toBe(false);
 
     view.unmount();
+
     expect(appRoot.hasAttribute("inert")).toBe(true);
     expect(otherPortalRoot.hasAttribute("inert")).toBe(false);
 

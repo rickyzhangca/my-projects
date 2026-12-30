@@ -18,6 +18,7 @@ describe("writing collapsed stack", () => {
   it("tucks flat cards inside the folder, 8px apart and on one height", () => {
     const front = getWritingCollapsedPose(0, cover, card, 8);
     const back = getWritingCollapsedPose(1, cover, card, 8);
+
     expect(front.rotate).toBe(0);
     expect(back.rotate).toBe(0);
     expect(front.scale).toBe(back.scale);
@@ -31,6 +32,7 @@ describe("writing collapsed stack", () => {
   it("opens the same stack a little further on hover", () => {
     const resting = getWritingCollapsedPose(1, cover, card, 8);
     const hovered = getWritingCollapsedPose(1, cover, card, 12);
+
     expect(hovered.y).toBe(resting.y);
     expect(hovered.scale).toBe(resting.scale);
     expect(hovered.x - resting.x).toBe(8);
@@ -54,6 +56,7 @@ describe("bounded stack pages", () => {
       [createMockCard("rotated", 100, 200)],
       config
     );
+
     expect(layout.bounds.minX).toBeCloseTo(-200 * Math.sin(Math.PI / 4));
     expect(layout.bounds.maxX).toBeCloseTo(100 * Math.cos(Math.PI / 4));
     expect(layout.bounds.maxY).toBeCloseTo(300 * Math.sin(Math.PI / 4));
@@ -76,15 +79,20 @@ describe("bounded stack pages", () => {
         pageSize: 6,
       };
       const page = getStackPage(stack, 0);
+
       expect(page.cards).toHaveLength(Math.min(count, 6));
       expect(page.pageCount).toBe(Math.ceil(count / 6));
+
       const layout = getExpandedStackLayout(
         stack.cover,
         page.cards,
         DEFAULT_FAN_CONFIG
       );
+
       expect(layout.placements).toHaveLength(Math.min(count, 6));
+
       const smallStack = { ...stack, stack: cards.slice(0, 6) };
+
       expect(
         getAutoPanTarget(
           stack,
@@ -116,6 +124,7 @@ describe("bounded stack pages", () => {
       ),
       pageSize: 6,
     };
+
     expect(getStackPage(stack, 999).cards.map(({ id }) => id)).toEqual([
       "p12",
       "p13",

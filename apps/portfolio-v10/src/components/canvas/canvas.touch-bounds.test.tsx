@@ -60,6 +60,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   resetTransform();
 });
+
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
@@ -68,6 +69,7 @@ afterEach(() => {
 describe("Canvas interaction contracts", () => {
   describe("Canvas on touch screens", () => {
     const originalMatchMedia = window.matchMedia;
+
     beforeEach(() => {
       window.matchMedia = vi.fn(() => ({
         addEventListener: vi.fn(),
@@ -75,6 +77,7 @@ describe("Canvas interaction contracts", () => {
         removeEventListener: vi.fn(),
       })) as unknown as typeof window.matchMedia;
     });
+
     afterEach(() => {
       window.matchMedia = originalMatchMedia;
     });
@@ -95,9 +98,12 @@ describe("Canvas interaction contracts", () => {
       settle();
       const revealed = transform.current.positionY;
       fireEvent.wheel(screen.getByText("stack"), { deltaY: -9000 });
+
       // Already at the top of the list: nothing above to scroll to.
       expect(transform.current.positionY).toBe(revealed);
+
       fireEvent.wheel(screen.getByText("stack"), { deltaY: 90_000 });
+
       expect(transform.current.positionY).toBeLessThan(revealed - 1000);
       expect(transform.current.positionY).toBeGreaterThan(
         -1000 - 6 * 420 - 100
@@ -106,8 +112,11 @@ describe("Canvas interaction contracts", () => {
 
     it("keeps free two-axis panning on the desktop layout", () => {
       render(<Canvas initialItems={[stack()]} />);
+
       expect(transform.lockAxisX).toBe(false);
+
       fireEvent.wheel(screen.getByText("stack"), { deltaX: 40, deltaY: 25 });
+
       expect(transform.current.positionX).toBe(-40);
     });
 
@@ -119,6 +128,7 @@ describe("Canvas interaction contracts", () => {
       })) as unknown as typeof window.matchMedia;
       render(<Canvas initialItems={[stack()]} />);
       fireEvent.click(screen.getByText("stack"));
+
       expect(screen.queryByText("Close")).toBeNull();
     });
 
@@ -136,6 +146,7 @@ describe("Canvas interaction contracts", () => {
       fireEvent.click(screen.getByText("stack"));
       settle();
       const cardLeft = 80 + 240 + 18;
+
       // The cover slides out of view and the 350px card is centered.
       expect(
         Math.abs(

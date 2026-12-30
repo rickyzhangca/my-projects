@@ -26,6 +26,7 @@ afterEach(() => {
 
 describe(CardStack, () => {
   beforeEach(() => vi.useFakeTimers());
+
   it("holds a closed company folder hover peek steadily past 200ms and releases on hover end", async () => {
     vi.useRealTimers();
     const actions = callbacks();
@@ -52,15 +53,19 @@ describe(CardStack, () => {
     await waitFor(() => {
       expect(card0?.style.transform).toContain("translateX(54px)");
       expect(card0?.style.transform).toContain("translateY(16px)");
+
       const tilt = ROTATE_Y_DEG_RE.exec(coverOpen?.style.transform ?? "");
+
       expect(Number(tilt?.[1])).toBeCloseTo(-10, 1);
     });
     // Must stay held past the old 200ms twitch timeout while still hovered.
     await act(async () => {
       await new Promise((resolve) => setTimeout(resolve, 300));
     });
+
     expect(card0?.style.transform).toContain("translateX(54px)");
     expect(card0?.style.transform).toContain("translateY(16px)");
+
     // Releasing hover smoothly returns to resting tucked pose.
     fireEvent.pointerLeave(cover, { pointerType: "mouse" });
     await waitFor(() => {
@@ -98,7 +103,9 @@ describe(CardStack, () => {
     await act(async () => {
       await new Promise((resolve) => setTimeout(resolve, 300));
     });
+
     expect(card0?.style.transform).toContain("translateX(24px)");
+
     fireEvent.mouseUp(window);
   });
 });

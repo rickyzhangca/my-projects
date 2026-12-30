@@ -30,6 +30,7 @@ describe("where a held icon would land", () => {
 
   it("moves on only once it lies right over the next icon", () => {
     const over = (slot: number) => (REST[slot] + REST[slot + 1]) / 2;
+
     expect(getPlace(over(4) - 2, 3)).toBe(3);
     expect(getPlace(over(4) + 2, 3)).toBe(4);
     // That icon now lies a slot back, and is only passed again there.
@@ -60,6 +61,7 @@ describe("where a held icon would land", () => {
             pointerX: x,
           }) === place
       );
+
       // Every slot can be reached, in one unbroken stretch.
       expect(xs.length).toBeGreaterThan(20);
       expect((xs.at(-1) ?? 0) - xs[0]).toBe(xs.length - 1);
@@ -71,6 +73,7 @@ describe("a dock that scrolls", () => {
   it("lets go of an icon held clear of its ends, not of its icons'", () => {
     const scrolled = { ...SHOWN, bounds: [600, 840] as const, peak: 1 };
     const hold = { count: 10, current: 4, pointerX: null };
+
     expect(getDockPlace({ x: 580, y: 844 }, scrolled, hold)).not.toBeNull();
     expect(getDockPlace({ x: 540, y: 844 }, scrolled, hold)).toBeNull();
     expect(getDockPlace({ x: 900, y: 844 }, scrolled, hold)).toBeNull();
@@ -78,6 +81,7 @@ describe("a dock that scrolls", () => {
 
   it("moves along under an icon held at either end, faster further out", () => {
     const at = (x: number) => getDockSlide(x, 16, 484);
+
     expect(at(250)).toBe(0);
     // The middles of the first and last icons at rest.
     expect(at(48)).toBeCloseTo(0);
@@ -96,6 +100,7 @@ describe("the dock's resting places", () => {
 
   it("make room as a gap opens, wherever it is", () => {
     const open = getDockRests(3, [0, 1, 0, 0]);
+
     expect(open.icons).toEqual([0, 2, 3]);
     expect(open.gaps[1]).toBe(1);
     expect(open.total).toBe(4);
@@ -109,8 +114,10 @@ describe("the dock's spring", () => {
     let spring = { value: 0, velocity: 0 };
     for (let i = 0; i < 15; i += 1) {
       spring = stepSpring(spring, 54, 24, 1 / 60);
+
       expect(spring.value).toBeLessThanOrEqual(54);
     }
+
     expect(spring.value).toBeGreaterThan(52);
   });
 
@@ -122,6 +129,7 @@ describe("the dock's spring", () => {
       }
       return spring.value;
     };
+
     expect(run(120)).toBeCloseTo(run(60), 6);
   });
 });

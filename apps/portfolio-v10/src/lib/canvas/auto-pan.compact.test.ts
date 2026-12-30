@@ -33,9 +33,12 @@ describe("compact layout auto-pan", () => {
       0,
       layout
     );
+
     expect(target?.scale).toBe(1);
+
     // The first card (right of the 240px cover and the gap) is centered.
     const cardLeft = 80 + 240 + DEFAULT_FAN_CONFIG.expandGapPx;
+
     expect((target?.x ?? 0) + cardLeft).toBeGreaterThanOrEqual(
       layout.autoPanMargin
     );
@@ -48,6 +51,7 @@ describe("compact layout auto-pan", () => {
     const stack = createMockStack("stack", 0, 0, 1, undefined, [
       createMockCard("a", 100, 100),
     ]);
+
     expect(
       getAutoPanTarget(stack, DEFAULT_FAN_CONFIG, viewport, 5000, 5000)
     ).toBeNull();
@@ -83,6 +87,7 @@ describe("compact layout auto-pan", () => {
       layout
     );
     const cardLeft = 100 + 100 + DEFAULT_FAN_CONFIG.expandGapPx;
+
     // Rotation swings the card's lower corner a pixel or so past its left edge.
     expect(
       Math.abs((target?.x ?? 0) + cardLeft - layout.autoPanMargin)
@@ -103,10 +108,13 @@ describe("compact layout auto-pan", () => {
       DEFAULT_FAN_CONFIG,
       layout
     );
+
     expect((target?.y ?? 0) + 4036).toBeLessThanOrEqual(layout.autoPanMargin);
+
     // The two columns end up on screen.
     const gridLeft =
       (target?.x ?? 0) + 125 + 100 + DEFAULT_FAN_CONFIG.expandGapPx;
+
     expect(gridLeft).toBeGreaterThanOrEqual(0);
     expect(gridLeft).toBeLessThan(80);
   });

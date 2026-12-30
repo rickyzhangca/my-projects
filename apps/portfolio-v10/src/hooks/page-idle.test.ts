@@ -29,11 +29,13 @@ describe("whenPageIdle", () => {
     void whenPageIdle().then(resolved);
 
     await Promise.resolve();
+
     expect(idle).not.toHaveBeenCalled();
     expect(resolved).not.toHaveBeenCalled();
 
     window.dispatchEvent(new Event("load"));
     await whenPageIdle();
+
     expect(idle).toHaveBeenCalledOnce();
     expect(resolved).toHaveBeenCalledOnce();
   });
@@ -44,6 +46,7 @@ describe("whenPageIdle", () => {
     const { whenPageIdle } = await loadModule();
 
     await Promise.all([whenPageIdle(), whenPageIdle()]);
+
     expect(whenPageIdle()).toBe(whenPageIdle());
     expect(idle).toHaveBeenCalledOnce();
   });
@@ -57,11 +60,13 @@ describe("whenPageIdle", () => {
     void whenPageIdle().then(resolved);
 
     await Promise.resolve();
+
     expect(idle).toHaveBeenCalledOnce();
     expect(resolved).not.toHaveBeenCalled();
 
     release();
     await whenPageIdle();
+
     expect(idle).toHaveBeenCalledTimes(2);
     expect(resolved).toHaveBeenCalledOnce();
   });

@@ -26,6 +26,7 @@ describe(toHalf, () => {
     for (const value of [0.001, 0.3, 1.7, -12.25, 300]) {
       expect(fromHalf(toHalf(value))).toBeCloseTo(value, 2);
     }
+
     expect(fromHalf(toHalf(3e-6))).toBeCloseTo(3e-6, 7);
   });
 });

@@ -10,9 +10,11 @@ test.skip(
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
+
   await expect(
     page.getByRole("button", { name: "Toggle GitHub", exact: true })
   ).toBeVisible();
+
   await waitForCanvasEntrance(page);
 });
 
@@ -70,10 +72,13 @@ test.describe("chromium touch gestures", () => {
         })),
         { type: "touchEnd" },
       ]);
+
       await expect
         .poll(async () => (await readCamera(page)).y)
         .toBeLessThan(start.y - 60);
+
       const stack = page.locator('[data-card-stack-id="github-stack"]');
+
       await expect(stack).toHaveAttribute("data-expanded", "false");
       // Panning moved the whole canvas; the card kept its place on it. Read the
       // camera and the card together so momentum cannot skew the comparison.
@@ -115,6 +120,7 @@ test.describe("chromium touch gestures", () => {
       })),
       { type: "touchEnd" },
     ]);
+
     await expect
       .poll(async () => (await readCamera(page)).y)
       .toBeLessThan(start.y - 60);
@@ -150,7 +156,9 @@ test.describe("chromium touch gestures", () => {
         { x: 200, y: viewport.height - 40 }
       );
     }
+
     await expect.poll(async () => (await readCamera(page)).y).toBe(0);
+
     for (let attempt = 0; attempt < 12; attempt += 1) {
       await swipe(page, { x: 200, y: viewport.height - 40 }, { x: 200, y: 60 });
     }
@@ -159,6 +167,7 @@ test.describe("chromium touch gestures", () => {
       name: "Toggle Thoughts folder",
       exact: true,
     });
+
     await expect
       .poll(async () => {
         const bounds = await last.boundingBox();

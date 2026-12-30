@@ -17,6 +17,7 @@ import { SwagGroup } from "./swag-group";
 import { props } from "./swag-group-test-helpers";
 
 beforeEach(() => vi.useFakeTimers());
+
 afterEach(async () => {
   cleanup();
   vi.useRealTimers();
@@ -87,6 +88,7 @@ describe("SwagGroup below-fold sprites", () => {
       const node43 = document.querySelector<HTMLElement>(
         '[data-swag-index="43"]'
       );
+
       expect(node42).not.toBeNull();
       expect(node43).not.toBeNull();
 
@@ -117,6 +119,7 @@ describe("SwagGroup below-fold sprites", () => {
           <SwagGroup {...actions} isExpanded={false} />
         </Provider>
       );
+
       expect(disconnect).toHaveBeenCalledOnce();
       expect(
         document.querySelectorAll("[data-swag-index] canvas")
@@ -145,6 +148,7 @@ describe("SwagGroup below-fold sprites", () => {
           <SwagGroup {...actions} isExpanded={true} />
         </Provider>
       );
+
       expect(
         document.querySelectorAll("[data-swag-index] canvas")
       ).toHaveLength(48);

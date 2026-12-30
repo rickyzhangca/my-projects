@@ -30,6 +30,7 @@ afterEach(() => {
 it("crops a tall page to its window from the top, at the page's size", async () => {
   const create = stubImage(2000, 5000);
   await loadPageImage("/page.webp", { height: 500, width: 1000 }, PAGE);
+
   expect(create.mock.calls[0].slice(1)).toEqual([
     0,
     0,
@@ -42,5 +43,6 @@ it("crops a tall page to its window from the top, at the page's size", async () 
 it("crops a wide page to its window from the left", async () => {
   const create = stubImage(4000, 1000);
   await loadPageImage("/page.webp", { height: 500, width: 1000 }, PAGE);
+
   expect(create.mock.calls[0].slice(1, 5)).toEqual([0, 0, 2000, 1000]);
 });

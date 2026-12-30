@@ -38,6 +38,7 @@ test("plane reconstruction keeps both blur targets at one light tile", async ({
     !(await page.getByRole("radiogroup", { name: "Color scheme" }).count()),
     "WebGPU adapter unavailable"
   );
+
   await expect
     .poll(() => page.evaluate(() => Reflect.get(window, "planeTiles")))
     .toEqual([
@@ -62,12 +63,14 @@ test("the desk fetches the second paper plane bake only when selected", async ({
     !(await page.getByRole("radiogroup", { name: "Color scheme" }).count()),
     "WebGPU adapter unavailable"
   );
+
   expect([...bakes].sort()).toEqual(["arrowhead-maps", "arrowhead-prt"]);
 
   await page.getByRole("button", { name: "Playground" }).click();
   await page.getByRole("radio", { name: "Variants" }).click();
   const dart = page.getByRole("checkbox", { name: "Basic dart" });
   await dart.click();
+
   await expect(dart).toBeChecked();
   await expect
     .poll(() => [...bakes].sort())

@@ -27,6 +27,7 @@ const openMoss = async (page: Page) => {
   await page.goto("/");
   await waitForCanvasEntrance(page);
   await page.locator("[data-paper-plane]").click();
+
   await expect(page.locator("[data-moss-dock]")).toBeVisible({
     timeout: 15_000,
   });
@@ -54,12 +55,14 @@ test("an icon dragged along the dock stays where it is put", async ({
     throw new Error("the dock is short of icons");
   }
   const pressed = page.locator('[data-moss-dock] [aria-current="true"]');
+
   await expect(pressed).toHaveAccessibleName(first);
 
   const from = await getCenter(page, second);
   await page.mouse.move(from.x, from.y);
   await page.mouse.down();
   await page.mouse.move(from.x + 260, from.y, { steps: 12 });
+
   await expect(page.locator("[data-carried]")).toHaveAccessibleName(second);
   // The icons it passes make way for it.
   await expect
@@ -72,6 +75,7 @@ test("an icon dragged along the dock stays where it is put", async ({
       return shown.join(",") === (await getShownNames(page)).join(",");
     })
     .toBe(true);
+
   const shown = await getShownNames(page);
   await page.mouse.up();
 
@@ -83,10 +87,13 @@ test("an icon dragged along the dock stays where it is put", async ({
   );
   // Letting go is not a click, and the keys follow the new order.
   await expect(pressed).toHaveAccessibleName(first);
+
   await page.keyboard.press("ArrowRight");
+
   await expect(pressed).toHaveAccessibleName(shown[1] ?? "");
 
   await openMoss(page);
+
   expect(await getNames(page)).toEqual(shown);
 });
 
@@ -103,8 +110,11 @@ test("an icon pulled clear or let go with Escape goes back", async ({
   await page.mouse.move(clear.x, clear.y);
   await page.mouse.down();
   await page.mouse.move(clear.x + 90, clear.y - 300, { steps: 6 });
+
   await expect(carried).toHaveCount(1);
+
   await page.mouse.up();
+
   await expect(carried).toHaveCount(0);
   expect(await getNames(page)).toEqual(before);
 
@@ -112,10 +122,15 @@ test("an icon pulled clear or let go with Escape goes back", async ({
   await page.mouse.move(held.x, held.y);
   await page.mouse.down();
   await page.mouse.move(held.x + 180, held.y, { steps: 6 });
+
   await expect(carried).toHaveCount(1);
+
   await page.keyboard.press("Escape");
+
   await expect(carried).toHaveCount(0);
+
   await page.mouse.up();
+
   expect(await getNames(page)).toEqual(before);
   await expect(dock).toBeVisible();
 });

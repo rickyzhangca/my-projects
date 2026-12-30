@@ -27,13 +27,17 @@ describe("the dock's order", () => {
   it("is kept for the next visit", () => {
     moveMossStation(2, 5);
     const moved = getMossOrder();
+
     expect(moved.slice(0, 6)).toEqual([0, 1, 3, 4, 5, 2]);
+
     forgetMossOrder();
+
     expect(getMossOrder()).toEqual(moved);
   });
 
   it("is what stepping and swiping go by", () => {
     moveMossStation(2, 5);
+
     expect(stepMossStation(1, 1)).toBe(3);
     expect(getMossNeighbour(5, 1)).toBe(2);
     expect(getMossNeighbour(0, -1)).toBeNull();
@@ -44,6 +48,7 @@ describe("the dock's order", () => {
   it("survives projects that came, went or were never there", () => {
     const ids = mossProjects.map(({ id }) => id);
     const [first, second, ...rest] = ids;
+
     expect(readMossOrder([second, "gone", first, first])).toHaveLength(
       ids.length
     );

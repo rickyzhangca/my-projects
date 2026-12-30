@@ -18,6 +18,7 @@ describe("the prerendered desk", () => {
     const stops = getRoomFalloff(DEFAULT_LAMP_CONFIG)
       .filter((_, step) => step % FIRST_POOL_STRIDE === 0)
       .map(toCss);
+
     expect(FIRST_POOL_STOPS).toEqual(stops);
     // `.first-desk-pool` in first-desk.css.
     expect(DEFAULT_LAMP_CONFIG.poolRadiusPx).toBe(1000);

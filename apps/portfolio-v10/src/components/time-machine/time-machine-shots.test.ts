@@ -43,12 +43,14 @@ describe("time machine shots", () => {
   it("turns to look down the row, whether or not it travels along it", () => {
     const poses = sample(OPENING_SHOT);
     const widest = poses.reduce((a, b) => (b.yaw > a.yaw ? b : a));
+
     expect(widest.yaw).toBeGreaterThan(0.4);
     expect(widest.crop).toBe(1);
   });
 
   it("does not look round for a desk it already faces", () => {
     const pose = getShotPose(CLOSING_SHOT, past, desk, 0.4, 0);
+
     expect(pose.yaw).toBeCloseTo(0, 9);
     expect(pose.pitch).toBeCloseTo(0, 9);
   });
@@ -58,6 +60,7 @@ describe("time machine shots", () => {
     const lead =
       (timeOf(poses, LANDING_SCALE) - timeOf(poses, APPROACH_SCALE)) *
       CLOSING_SHOT.durationMs;
+
     expect(lead).toBeGreaterThan(300);
     expect(lead).toBeLessThan(600);
   });

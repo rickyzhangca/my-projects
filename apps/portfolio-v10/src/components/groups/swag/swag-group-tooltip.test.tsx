@@ -31,6 +31,7 @@ describe("SwagGroup tooltip", () => {
     fireEvent.pointerEnter(first, { pointerType: "mouse" });
     await waitFor(() => {
       const popups = document.querySelectorAll('[data-slot="tooltip-popup"]');
+
       expect(popups).toHaveLength(1);
       expect(popups[0].textContent).toContain("Swag 0");
       expect(popups[0].textContent).toContain("Caption 0");
@@ -40,6 +41,7 @@ describe("SwagGroup tooltip", () => {
     fireEvent.pointerEnter(second, { pointerType: "mouse" });
     await waitFor(() => {
       const popups = document.querySelectorAll('[data-slot="tooltip-popup"]');
+
       expect(popups).toHaveLength(1);
       expect(popups[0].textContent).toContain("Swag 1");
     });
@@ -94,6 +96,7 @@ describe("SwagGroup tooltip", () => {
     fireEvent.click(first);
     await waitFor(() => {
       const popups = document.querySelectorAll('[data-slot="tooltip-popup"]');
+
       expect(popups).toHaveLength(1);
       expect(popups[0].textContent).toContain("Swag 0");
     });
@@ -105,6 +108,7 @@ describe("SwagGroup tooltip", () => {
     fireEvent.click(second);
     await waitFor(() => {
       const popups = document.querySelectorAll('[data-slot="tooltip-popup"]');
+
       expect(popups).toHaveLength(1);
       expect(popups[0].textContent).toContain("Swag 1");
     });

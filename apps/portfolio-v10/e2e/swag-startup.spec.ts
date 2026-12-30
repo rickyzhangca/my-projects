@@ -26,6 +26,7 @@ test("the visible bag uses one atlas and warms only the first row on intent", as
   page.on("request", (request) => urls.push(request.url()));
   await page.goto("/");
   await waitForCanvasEntrance(page);
+
   await expect(page.locator("[data-swag-bag]")).toHaveAttribute(
     "data-swag-bag",
     "ready"
@@ -36,16 +37,21 @@ test("the visible bag uses one atlas and warms only the first row on intent", as
 
   const cover = page.getByRole("button", { name: "Toggle swag collection" });
   await cover.focus();
+
   await expect
     .poll(() => urls.filter((url) => ORIGINAL.test(url)).length)
     .toBe(6);
+
   const firstRow = urls.filter((url) => ORIGINAL.test(url));
   await cover.press("Enter");
   const images = page.locator("[data-swag-stack-id] img");
+
   await expect(images).toHaveCount(102);
+
   const sources = await images.evaluateAll((items: HTMLImageElement[]) =>
     items.map((image) => image.src)
   );
+
   expect(sources.slice(0, 6).sort()).toEqual(firstRow.sort());
   expect(sources.every((src) => ORIGINAL.test(src))).toBe(true);
 });
@@ -57,6 +63,7 @@ test.describe("high-density display", () => {
     page.on("request", (request) => urls.push(request.url()));
     await page.goto("/");
     await waitForCanvasEntrance(page);
+
     await expect(page.locator("[data-swag-bag]")).toHaveAttribute(
       "data-swag-bag",
       "ready"
@@ -79,6 +86,7 @@ test("a missing atlas leaves the plain bag populated", async ({ page }) => {
   await page.goto("/");
   await waitForCanvasEntrance(page);
   const bag = page.locator('[data-swag-bag="lost"]');
+
   await expect(bag).toBeVisible();
   await expect.poll(() => originals.size).toBe(29);
 });
@@ -92,9 +100,12 @@ test("a distant bag starts only when it approaches the viewport", async ({
   page.on("request", (request) => urls.push(request.url()));
   await page.goto("/");
   await waitForCanvasEntrance(page);
+
   expect(urls.filter((url) => BAG.test(url) || ORIGINAL.test(url))).toEqual([]);
+
   const bag = page.locator("[data-swag-bag]");
   await page.mouse.wheel(0, 175);
+
   await expect(bag).toHaveAttribute("data-swag-bag", "ready");
   await expect(bag).not.toBeInViewport();
   // One size of it. The preload and the bag both ask, and share one download

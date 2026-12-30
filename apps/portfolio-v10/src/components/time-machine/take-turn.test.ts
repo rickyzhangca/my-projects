@@ -30,11 +30,16 @@ it("does one piece of work a frame, in order", async () => {
     })
   );
   await passFrame();
+
   expect(done).toEqual(["a"]);
+
   await passFrame();
+
   expect(done).toEqual(["a", "b"]);
+
   await passFrame();
   await Promise.all(turns);
+
   expect(done).toEqual(["a", "b", "c"]);
 });
 
@@ -46,8 +51,11 @@ it("goes on after one that fails, and tells who asked for it", async () => {
   const work = vi.fn<() => void>();
   const next = takeTurn(work);
   await passFrame();
+
   await expect(failed).resolves.toContain("no picture");
+
   await passFrame();
   await next;
+
   expect(work).toHaveBeenCalledOnce();
 });

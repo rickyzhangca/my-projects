@@ -8,6 +8,7 @@ describe("TranslationAnimator", () => {
       { height: 25, left: 300, top: 100 },
       { height: 25, left: 100, top: 101 }
     );
+
     expect(frames).toHaveLength(2);
     expect(frames[0]?.transform).toBe("translate(200px, -1px)");
     expect(frames.some((frame) => frame.opacity !== undefined)).toBe(false);
@@ -18,6 +19,7 @@ describe("TranslationAnimator", () => {
       { height: 25, left: 600, top: 100 },
       { height: 25, left: 40, top: 125 }
     );
+
     expect(frames.map((frame) => frame.transform)).toEqual([
       "translate(560px, -25px)",
       // Exits rightward along its old line...
@@ -35,6 +37,7 @@ describe("TranslationAnimator", () => {
       { height: 25, left: 40, top: 125 },
       { height: 25, left: 600, top: 100 }
     );
+
     expect(frames[1]?.transform).toBe("translate(-580px, 25px)");
     expect(frames[2]?.transform).toBe("translate(20px, 0)");
   });

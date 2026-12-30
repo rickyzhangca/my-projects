@@ -33,6 +33,7 @@ describe("paper shadow sprites", () => {
     addBox(caster, { height: 60, left: 0, top: 0, width: 100 }, [4, 4, 4, 4]);
     addBox(caster, { height: 20, left: 0, top: 55, width: 40 }, [0, 0, 4, 4]);
     frame([caster]);
+
     // Both boxes in one path, under the union's bounds, filled once.
     expect(context.roundRect).toHaveBeenCalledTimes(2);
     expect(context.roundRect).toHaveBeenCalledWith(0, 55, 40, 20, [0, 0, 4, 4]);
@@ -43,17 +44,24 @@ describe("paper shadow sprites", () => {
   it("draws one bounded bitmap, then only moves it during a lamp sweep", () => {
     const { canvas, caster, fill } = sprite();
     frame([caster]);
+
     expect(getLampShadowClaim(caster)?.ready).toBe(true);
     expect(canvas.style.opacity).toBe("0");
     expect(canvas.width).toBeLessThan(80);
     expect(canvas.height).toBeLessThan(70);
+
     frame([caster]);
+
     expect(Number(canvas.style.opacity)).toBeGreaterThan(0);
+
     const first = canvas.style.transform;
     frame([caster], { ...SHADOW, blur: 4.5, x: 12 });
+
     expect(canvas.style.transform).not.toBe(first);
     expect(fill).toHaveBeenCalledOnce();
+
     frame([caster], { ...SHADOW, blur: 9 });
+
     expect(fill).toHaveBeenCalledTimes(2);
   });
 
@@ -61,13 +69,16 @@ describe("paper shadow sprites", () => {
     const sprites = Array.from({ length: 10 }, () => sprite());
     const casters = sprites.map(({ caster }) => caster);
     frame(casters);
+
     expect(
       sprites.filter(({ fill }) => fill.mock.calls.length > 0)
     ).toHaveLength(4);
     expect(lamp.wake).toHaveBeenCalled();
+
     frame(casters);
     frame(casters);
     frame(casters);
+
     expect(
       sprites.every(({ canvas }) => Number(canvas.style.opacity) > 0)
     ).toBe(true);
@@ -78,12 +89,17 @@ describe("paper shadow sprites", () => {
     frame([caster]);
     frame([caster]);
     frame([caster], null);
+
     expect(canvas.style.opacity).toBe("0");
+
     Object.defineProperty(caster, "offsetWidth", { value: 150 });
     frame([caster]);
+
     expect(fill).toHaveBeenCalledTimes(2);
     expect(Number(canvas.style.opacity)).toBeGreaterThan(0);
+
     cleanups.pop()?.();
+
     expect(canvas.style.opacity).toBe("0");
     expect(getLampShadowClaim(caster)).toBeUndefined();
   });
@@ -92,6 +108,7 @@ describe("paper shadow sprites", () => {
     const { caster, fill } = sprite(-1000);
     const style = vi.spyOn(window, "getComputedStyle");
     frame([caster]);
+
     expect(style).not.toHaveBeenCalled();
     expect(fill).not.toHaveBeenCalled();
   });

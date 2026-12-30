@@ -43,11 +43,14 @@ it("holds an early click for the effect instead of skipping it", async () => {
   act(() => {
     departure = result.current.depart();
   });
+
   expect(result.current.isBoarding).toBe(true);
+
   await act(async () => {
     load(true);
     await departure;
   });
+
   expect(result.current.trip).toBe("departing");
   expect(openTimeMachine).not.toHaveBeenCalled();
 });
@@ -55,6 +58,7 @@ it("holds an early click for the effect instead of skipping it", async () => {
 it("opens the time machine directly when there is no effect to be had", async () => {
   const { openTimeMachine, result } = setup(() => Promise.resolve(false));
   await act(() => result.current.depart());
+
   expect(openTimeMachine).toHaveBeenCalledOnce();
   expect(result.current.isBoarding).toBe(false);
 });

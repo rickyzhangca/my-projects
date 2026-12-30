@@ -25,12 +25,16 @@ test("night scheme glass shows the lit folder while the desk is still moving", a
   );
   const scheme = await openSchemeControl(page);
   const dark = scheme.getByRole("radio", { name: "Dark" });
+
   await expect(dark).toBeChecked();
+
   const folder = page.locator('[data-card-stack-id="mintlify-stack"]');
+
   await expect(folder.locator("canvas[data-folder-lighting]")).toHaveCSS(
     "opacity",
     "1"
   );
+
   const glass = await scheme.boundingBox();
   const selected = await dark.boundingBox();
   if (!(glass && selected)) {
@@ -72,6 +76,7 @@ test("night scheme glass shows the lit folder while the desk is still moving", a
       pixel(1, bottom - 20),
     ];
   }, screenshot.toString("base64"));
+
   expect(exposed.hue).toBeGreaterThan(24);
   expect(track.hue).toBeGreaterThan(exposed.hue * 0.32);
   expect(pill.hue).toBeGreaterThan(4);
@@ -84,7 +89,9 @@ test("a diagonal scheme drag carries the lens and commits only on release", asyn
   const track = await openSchemeControl(page);
   const auto = track.getByRole("radio", { name: "Auto" });
   const dark = track.getByRole("radio", { name: "Dark" });
+
   await expect(auto).toBeChecked();
+
   const { x, y } = await auto.evaluate((el) => {
     const box = el.getBoundingClientRect();
     return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
@@ -97,6 +104,7 @@ test("a diagonal scheme drag carries the lens and commits only on release", asyn
   // (data-glass-moving) while nothing has been chosen yet.
   const moveTo = async (dy: number) => {
     await page.mouse.move(x + 7, y + dy, { steps: 3 });
+
     await expect(track).toHaveAttribute("data-glass-moving", "");
     await expect(auto).toBeChecked();
     await expect(page.locator("html")).not.toContainClass("dark");
@@ -133,6 +141,7 @@ test("a diagonal scheme drag carries the lens and commits only on release", asyn
         sample();
       })
   );
+
   // Dropping on Dark also turns day into night, which remounts the lens in
   // night's colours: that must wait until it has landed, not cut it short.
   await expect(track).toHaveAttribute("data-glass-moving", "", {
@@ -148,5 +157,6 @@ test("a diagonal scheme drag carries the lens and commits only on release", asyn
   );
 
   await page.keyboard.press("ArrowUp");
+
   await expect(track.getByRole("radio", { name: "Light" })).toBeChecked();
 });

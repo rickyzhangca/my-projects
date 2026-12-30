@@ -42,6 +42,7 @@ afterEach(() => {
 it("takes a quick press that slides for a click", () => {
   const onClickOutside = setup();
   press({ distance: 15, milliseconds: 120 });
+
   expect(onClickOutside).toHaveBeenCalledOnce();
 });
 
@@ -52,18 +53,21 @@ it.each([
 ])("leaves %s to the desk", (_, input) => {
   const onClickOutside = setup();
   press(input);
+
   expect(onClickOutside).not.toHaveBeenCalled();
 });
 
 it("takes a press inside that lands on nothing for one outside", () => {
   const onBlank = setup(() => true);
   press({ distance: 0, milliseconds: 80 });
+
   expect(onBlank).toHaveBeenCalledOnce();
 });
 
 it("ignores a press inside that lands on something", () => {
   const onContent = setup(() => false);
   press({ distance: 0, milliseconds: 80 });
+
   expect(onContent).not.toHaveBeenCalled();
 });
 
@@ -73,6 +77,7 @@ it("closes on the click when the release never came through", () => {
   document.body.dispatchEvent(new PointerEvent("pointerdown", at));
   window.dispatchEvent(new Event("blur"));
   document.body.dispatchEvent(new MouseEvent("click", at));
+
   expect(onClickOutside).toHaveBeenCalledOnce();
 });
 
@@ -84,8 +89,11 @@ it("answers a press once, and never the click that ends a pan", () => {
     );
   press({ distance: 0, milliseconds: 80 });
   click(0);
+
   expect(onClickOutside).toHaveBeenCalledOnce();
+
   press({ distance: 60, milliseconds: 120 });
   click(60);
+
   expect(onClickOutside).toHaveBeenCalledOnce();
 });

@@ -62,11 +62,14 @@ it.each(VIEWS)("climbs out of $name solid, never folding up", (view) => {
   const top = frames.findIndex(({ seen }) => seen === peak);
   for (let i = 1; i < frames.length; i += 1) {
     const [a, b] = [frames[i - 1], frames[i]];
+
     expect(b.opacity).toBe(1);
     expect(Math.abs(b.roll - a.roll)).toBeLessThan(0.045);
     expect(b.y).toBeLessThan(view.viewport.height * 0.83);
+
     // It comes up to the camera and then only sinks away from it.
     const change = i <= top ? b.seen - a.seen : a.seen - b.seen;
+
     expect(change).toBeGreaterThan(-0.02);
   }
 });

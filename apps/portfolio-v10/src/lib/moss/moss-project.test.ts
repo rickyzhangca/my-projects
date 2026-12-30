@@ -23,6 +23,7 @@ describe("mossProjects catalogue", () => {
     for (const project of mossProjects) {
       expect(project.id.trim().length).toBeGreaterThan(0);
       expect(ids.has(project.id)).toBe(false);
+
       ids.add(project.id);
 
       expect(project.summary.trim().length).toBeGreaterThan(20);
@@ -53,7 +54,9 @@ describe("mossProjects catalogue", () => {
     }
 
     const slidesProject = mossProjects.find(({ id }) => id === "slides");
+
     expect(slidesProject?.slides[0]?.kind).toBe("video");
+
     if (slidesProject?.slides[0]?.kind === "video") {
       expect(slidesProject.slides[0].poster).toBeTruthy();
     }

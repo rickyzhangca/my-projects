@@ -19,6 +19,7 @@ describe("lamp-config", () => {
       1440,
       900
     );
+
     // 122° in screen azimuth (+x right, +y down) sits bottom-left of center.
     expect(anchor.x).toBeLessThan(720);
     expect(anchor.y).toBeGreaterThan(900);
@@ -30,18 +31,22 @@ describe("lamp-config", () => {
     const radius = width * NOCTURNE_HORIZON_RADIUS_SCALE;
 
     const right = getNocturneHorizonAnchor(0, width, height);
+
     expect(right.x).toBeCloseTo(500 + radius);
     expect(right.y).toBeCloseTo(400);
 
     const bottom = getNocturneHorizonAnchor(90, width, height);
+
     expect(bottom.x).toBeCloseTo(500);
     expect(bottom.y).toBeCloseTo(400 + radius);
 
     const left = getNocturneHorizonAnchor(180, width, height);
+
     expect(left.x).toBeCloseTo(500 - radius);
     expect(left.y).toBeCloseTo(400);
 
     const top = getNocturneHorizonAnchor(270, width, height);
+
     expect(top.x).toBeCloseTo(500);
     expect(top.y).toBeCloseTo(400 - radius);
   });

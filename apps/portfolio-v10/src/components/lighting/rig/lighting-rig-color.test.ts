@@ -22,6 +22,7 @@ describe("Linear-HDR sRGB conversion and Analytic AgX Punchy invariants", () => 
     expect(srgbToLinear([0, 0, 0])).toEqual([0, 0, 0]);
     expect(linearToSrgb([0, 0, 0])).toEqual([0, 0, 0]);
     expect(srgbToLinear([1, 1, 1])).toEqual([1, 1, 1]);
+
     for (const channel of linearToSrgb([1, 1, 1])) {
       expect(channel).toBeCloseTo(1, 6);
     }
@@ -33,6 +34,7 @@ describe("Linear-HDR sRGB conversion and Analytic AgX Punchy invariants", () => 
     ];
     for (const sample of samples) {
       const roundTripped = linearToSrgb(srgbToLinear(sample));
+
       expect(roundTripped[0]).toBeCloseTo(sample[0], 5);
       expect(roundTripped[1]).toBeCloseTo(sample[1], 5);
       expect(roundTripped[2]).toBeCloseTo(sample[2], 5);
@@ -56,6 +58,7 @@ describe("Linear-HDR sRGB conversion and Analytic AgX Punchy invariants", () => 
       expect(channel).toBeGreaterThanOrEqual(0.17);
       expect(channel).toBeLessThanOrEqual(0.24);
     }
+
     // Preserves cool nocturnal tint (B > G > R).
     expect(srgb[2]).toBeGreaterThan(srgb[1]);
     expect(srgb[1]).toBeGreaterThan(srgb[0]);
@@ -63,6 +66,7 @@ describe("Linear-HDR sRGB conversion and Analytic AgX Punchy invariants", () => 
 
   it("preserves midtone saturation cleanly without muddy desaturation", () => {
     const red = toneMapLinearToSrgb([0.5, 0.02, 0.02]);
+
     expect(red[0]).toBeGreaterThan(0.7);
     expect(red[0] - red[1]).toBeGreaterThan(0.5);
 
@@ -72,6 +76,7 @@ describe("Linear-HDR sRGB conversion and Analytic AgX Punchy invariants", () => 
       emeraldLin[1] * 0.5,
       emeraldLin[2] * 0.5,
     ]);
+
     expect(emerald[1]).toBeGreaterThan(0.55);
     expect(emerald[1] - emerald[0]).toBeGreaterThan(0.5);
   });
@@ -81,11 +86,14 @@ describe("Linear-HDR sRGB conversion and Analytic AgX Punchy invariants", () => 
     for (let i = 0; i <= 200; i += 1) {
       const value = (i / 200) ** 2 * 16;
       const [mapped] = toneMapLinearToSrgb([value, value, value]);
+
       expect(mapped).toBeGreaterThanOrEqual(previous - 1e-6);
+
       previous = mapped;
     }
 
     const spec25 = toneMapLinearToSrgb([2.5, 2.3, 2.05]);
+
     expect(spec25[0]).toBeGreaterThan(0.89);
     expect(spec25[0]).toBeLessThan(0.98);
     // Warm specular preserves warm hue ordering while gently rolling toward white.
@@ -93,6 +101,7 @@ describe("Linear-HDR sRGB conversion and Analytic AgX Punchy invariants", () => 
     expect(spec25[1]).toBeGreaterThan(spec25[2]);
 
     const spec10 = toneMapLinearToSrgb([10, 10, 10]);
+
     expect(spec10[0]).toBeGreaterThan(0.97);
     expect(spec10[0]).toBeLessThanOrEqual(0.995);
   });

@@ -134,6 +134,7 @@ describe("motion resolution", () => {
 
     shown = 1;
     await frame({ x: 170, y: 50 }, PAUSE_MS * 10);
+
     expect(tucked.draw).toHaveBeenCalledTimes(2);
   });
 

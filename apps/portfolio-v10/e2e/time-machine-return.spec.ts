@@ -24,6 +24,7 @@ test("returning from the time machine never slides resume or about away from the
   );
   await openTimeMachine(page, { dispatch: true });
   await waitForRow(page);
+
   await expect
     .poll(() => centerOffset(page, currentWindow(page)))
     .toBeLessThan(1.5);
@@ -58,6 +59,7 @@ test("returning from the time machine never slides resume or about away from the
   );
 
   await page.keyboard.press("Escape");
+
   await expect(page.getByRole("dialog", { name: "Time machine" })).toHaveCount(
     0
   );
@@ -82,7 +84,9 @@ for (const origin of ["now", "2018"]) {
     await waitForRow(page);
     const start =
       origin === "now" ? currentWindow(page) : versionWindow(page, origin);
+
     await expect.poll(() => centerOffset(page, start)).toBeLessThan(1.5);
+
     // The photo and the toolbar both take over while the camera still moves.
     const sampling = page.evaluate(
       () =>
@@ -113,6 +117,7 @@ for (const origin of ["now", "2018"]) {
         )
     );
     await page.keyboard.press("Escape");
+
     expect(await sampling).toEqual({ isCarBack: true, isToolbarBack: true });
     await expect(car).toBeFocused();
     await expect(car.locator("> div").first()).not.toHaveCSS("opacity", "0");

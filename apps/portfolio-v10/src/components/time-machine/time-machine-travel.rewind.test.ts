@@ -48,6 +48,7 @@ it("keeps the shadows with the items as the way in runs back", () => {
     } as unknown as Journey);
     return relit.mock.calls.map(([, isFirst]) => isFirst);
   };
+
   expect(step("desk", true)).toEqual([false]);
   expect(step("desk", false)).toEqual([]);
   expect(step("room", true)).toEqual([true]);

@@ -96,6 +96,7 @@ describe(track, () => {
     }
 
     expect(umamiTrackMock).toHaveBeenCalledTimes(events.length);
+
     for (const event of events) {
       expect(umamiTrackMock).toHaveBeenCalledWith(event, undefined);
     }

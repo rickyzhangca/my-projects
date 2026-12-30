@@ -19,6 +19,7 @@ describe("the plane in the sky", () => {
 
   it("reads no further than the drawing it was given", () => {
     skyPlane.image = { density: 2, size: 256, x: 40, y: 60 };
+
     expect(write()).toEqual([40, 60, 2 / 1024, 0.5]);
   });
 
@@ -33,8 +34,11 @@ describe("the plane in the sky", () => {
     const plane = createPlaneTexture(device, "bgra8unorm");
     const { target } = skyPlane;
     old.destroy();
+
     expect(skyPlane.target).toBe(target);
+
     plane.destroy();
+
     expect(skyPlane.target).toBeNull();
   });
 });

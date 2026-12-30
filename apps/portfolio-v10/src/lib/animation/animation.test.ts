@@ -50,6 +50,7 @@ describe(getStackFlightTransition, () => {
       to: { x: 620, y: 850 },
     });
     const clear = getSpringCrossingTime(out.x, (240 - 20) / 600);
+
     expect(out.y.delay - out.x.delay).toBeCloseTo(clear, 3);
     expect(out.y.delay - out.x.delay).toBeGreaterThan(0.04);
   });

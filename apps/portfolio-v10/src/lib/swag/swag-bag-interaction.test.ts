@@ -54,6 +54,7 @@ const cornersInside = (sticker: BagSticker) => {
 describe("swag bag interaction", () => {
   it("holds no stickers when no picture is allowed in the window", () => {
     const simulation = createBagSimulation([]);
+
     expect(simulation.stickers).toHaveLength(0);
     expect(simulation.fill).toBeGreaterThan(2);
   });
@@ -68,10 +69,13 @@ describe("swag bag interaction", () => {
     const farBefore = filmAt(simulation, far.x, far.y);
     simulation.setFinger(x, y, 1);
     run(simulation, 0.6);
+
     expect(filmAt(simulation, x, y)).toBeLessThan(before);
     expect(filmAt(simulation, far.x, far.y)).toBeGreaterThan(farBefore);
+
     simulation.setFinger(x, y, 0);
     settle(simulation);
+
     expect(filmAt(simulation, x, y)).toBeCloseTo(before, 1);
   });
 
@@ -83,13 +87,17 @@ describe("swag bag interaction", () => {
     }
     simulation.setAcceleration(400, 0);
     simulation.step(1 / 60);
+
     expect(sticker.vx).toBe(0);
+
     for (let frame = 0; frame < 6; frame += 1) {
       simulation.setAcceleration(6000, 0);
       simulation.step(1 / 60);
     }
+
     // The bag lurches right; the stickers lag behind it, to the left.
     expect(sticker.x).toBeLessThan(sticker.home.x);
+
     for (const each of simulation.stickers) {
       expect(cornersInside(each)).toBe(true);
     }
@@ -113,6 +121,7 @@ describe("swag bag interaction", () => {
     for (let pass = 0; pass < 30; pass += 1) {
       confineSticker(sticker);
     }
+
     expect(cornersInside(sticker)).toBe(true);
     expect(sticker.vx).toBeGreaterThanOrEqual(0);
   });
@@ -122,7 +131,9 @@ describe("swag bag interaction", () => {
       getBagMouthPose(index)
     );
     const xs = new Set(poses.map((pose) => Math.round(pose.x)));
+
     expect(xs.size).toBeGreaterThan(20);
+
     for (const pose of poses) {
       expect(Math.abs(pose.x - BAG_WIDTH / 2)).toBeLessThanOrEqual(28);
       expect(Math.abs(pose.angle)).toBeLessThanOrEqual(9);
@@ -138,6 +149,7 @@ describe("swag bag interaction", () => {
       const start = performance.now();
       run(simulation, 1);
       const perFrame = (performance.now() - start) / 60;
+
       expect(perFrame).toBeLessThan(4);
     }
   );

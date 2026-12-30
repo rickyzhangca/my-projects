@@ -12,6 +12,7 @@ import { SwagGroup } from "./swag-group";
 import { Providers, props } from "./swag-group-test-helpers";
 
 beforeEach(() => vi.useFakeTimers());
+
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
@@ -29,10 +30,12 @@ describe("Sticker night light", () => {
     const far = lights.map((light) =>
       Number(light.style.getPropertyValue("--swag-far"))
     );
+
     expect(far.length).toBeGreaterThan(1);
     expect(far.every((value) => value >= 0 && value <= 1)).toBe(true);
     // The first row runs away from the tube.
     expect(far[1]).toBeGreaterThan(far[0] ?? 1);
+
     for (const light of lights) {
       expect(light.style.getPropertyValue("--swag-art")).toMatch(
         /^url\(".+"\)$/u

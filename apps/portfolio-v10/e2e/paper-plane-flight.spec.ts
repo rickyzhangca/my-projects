@@ -17,6 +17,7 @@ test("the paper plane keeps its screen position when entering and leaving the fl
     throw new Error("Missing paper plane bounds");
   }
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+
   await expect
     .poll(() => artwork.evaluate((el) => el.getBoundingClientRect().y))
     .toBeLessThan(restingY - 15);
@@ -82,13 +83,16 @@ test("the paper plane keeps its screen position when entering and leaving the fl
 
   await page.mouse.down();
   await page.mouse.up();
+
   await expect(page.locator("[data-moss-back]")).toBeVisible({
     timeout: 15_000,
   });
   await expect(
     page.locator('[data-plane-flight-overlay="takeoff"]')
   ).toHaveCount(0);
+
   const { launch } = await handoffs.jsonValue();
+
   expect
     .soft(
       launch ?? Number.POSITIVE_INFINITY,
@@ -98,11 +102,13 @@ test("the paper plane keeps its screen position when entering and leaving the fl
 
   await page.keyboard.press("Escape");
   const landing = page.locator('[data-plane-flight-overlay="landing"]');
+
   await expect(landing).toBeAttached({ timeout: 10_000 });
   await expect(landing).toHaveCount(0, { timeout: 10_000 });
   await expect(artwork).toBeVisible();
 
   const { landing: touchdown } = await handoffs.jsonValue();
+
   expect(
     touchdown ?? Number.POSITIVE_INFINITY,
     "landing wing displacement in CSS px"
@@ -121,9 +127,12 @@ test("reduced motion returns to the desk without either plane flight", async ({
   const world = page.getByRole("dialog", { name: "Moss World" });
   const flight = page.locator("[data-plane-flight-overlay]");
   await plane.press("Enter");
+
   await expect(world).toBeVisible();
   await expect(flight).toHaveCount(0);
+
   await page.keyboard.press("Escape");
+
   await expect(world).toHaveCount(0);
   await expect(plane).toBeFocused();
   await expect(flight).toHaveCount(0);

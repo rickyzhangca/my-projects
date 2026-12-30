@@ -37,7 +37,9 @@ describe("flat folds of the paper planes", () => {
       const halfway = heights(model, flap, (from + to) / 2);
       const settled = heights(model, flap, to);
       const swing = Math.max(...halfway) + Math.min(...halfway);
+
       expect(Math.abs(swing)).toBeGreaterThan(20);
+
       // Every layer of the flap ends on that side of the sheet, so none of it
       // has to pass through the sheet to get there.
       for (const height of settled) {
@@ -56,6 +58,7 @@ describe("flat folds of the paper planes", () => {
         throw new Error(`No step ${name}`);
       }
       const [from, to] = step.window;
+
       expect((to - from) * UNFOLD_DURATION_S[id]).toBeGreaterThan(0.17);
     }
   );

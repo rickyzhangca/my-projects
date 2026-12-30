@@ -45,12 +45,17 @@ describe("silhouette shadows", () => {
       shape: "plane",
       zIndex: -1,
     });
+
     expect(query(plane, 160, 190).proxies).toHaveLength(0);
+
     const beside = query(plane, 296, 137);
+
     expect(beside.proxies).toHaveLength(1);
+
     const buffer = new Float32Array(RECEIVER_PROXIES_FLOATS);
     packReceiverProxies(beside.proxies, buffer, 0);
     const start = PROXY_FLOATS * MAX_RECEIVER_PROXIES;
+
     expect(buffer.slice(start, start + outline.spans.length)).toEqual(
       outline.spans
     );
@@ -65,9 +70,12 @@ describe("silhouette shadows", () => {
     }
     const outline = { cx: 0, cy: 0, key: "body", spans };
     const car = makeProxy({ outline, planeOwned: false, shape: "car" });
+
     expect(query(car, 234, 150).proxies).toHaveLength(0);
+
     const behind = { ...car, zIndex: -1 };
     const hit = query(behind, 234, 150);
+
     expect(hit.proxies).toHaveLength(1);
     expect(
       query({ ...behind, outline: { ...outline, key: "new" } }, 234, 150).key

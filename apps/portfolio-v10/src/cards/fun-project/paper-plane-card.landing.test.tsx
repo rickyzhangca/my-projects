@@ -22,6 +22,7 @@ describe(PaperPlaneCard, () => {
   it("rotates around center so landing target matches the resting plane without a vertical jump", () => {
     const { container } = renderWithProviders(<PaperPlaneCard />);
     const planeEl = container.querySelector<HTMLElement>("[data-paper-plane]");
+
     expect(planeEl).not.toBeNull();
     expect(planeEl?.className).toContain("origin-center");
     expect(planeEl?.className).not.toContain("origin-top-left");
@@ -31,6 +32,7 @@ describe(PaperPlaneCard, () => {
       height: 900,
       width: 1440,
     });
+
     expect(finalPose.x).toBe(target.x);
     expect(finalPose.y).toBe(target.y);
     expect(finalPose.z).toBe(0);
@@ -65,9 +67,12 @@ describe(PaperPlaneCard, () => {
     const added = [...getRegisteredDeskCasters()].filter(
       ([element]) => !before.has(element)
     );
+
     expect(added).toHaveLength(1);
     expect(added[0]?.[1]()).toBeNull();
+
     unmount();
+
     expect(getRegisteredDeskCasters().size).toBe(before.size);
   });
 });

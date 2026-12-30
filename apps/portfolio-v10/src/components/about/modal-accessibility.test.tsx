@@ -49,7 +49,9 @@ describe("modal accessibility", () => {
       const viewport = dialog.querySelector("[data-reader-viewport]");
       const background = screen.getByTestId("background");
       await waitFor(() => expect(document.activeElement).toBe(viewport));
+
       expect(screen.queryByRole("button", { name: "Background" })).toBeNull();
+
       if (name === "Resume") {
         expect(screen.getByText("Senior Design Engineer")).toBeTruthy();
         expect(screen.getByText("Design")).toBeTruthy();
@@ -68,6 +70,7 @@ describe("modal accessibility", () => {
           )}
         </>
       );
+
       expect(dialog.isConnected).toBe(true);
       expect(dialog.hasAttribute("inert")).toBe(true);
       expect(screen.getByRole("button", { name: "Background" })).toBe(
@@ -100,6 +103,7 @@ describe("modal accessibility", () => {
         name: "Close reader",
       });
       fireEvent.click(closeButton);
+
       expect(onClose).toHaveBeenCalledOnce();
 
       onClose.mockClear();
@@ -108,6 +112,7 @@ describe("modal accessibility", () => {
         throw new TypeError("Expected the modal sheet");
       }
       fireEvent.click(sheet);
+
       expect(onClose).not.toHaveBeenCalled();
 
       const backdrop = dialog.querySelector("[data-reader-viewport]");
@@ -118,6 +123,7 @@ describe("modal accessibility", () => {
       fireEvent.pointerDown(backdrop, { button: 0, clientX: 10 });
       fireEvent.pointerUp(backdrop, { clientX: 10 });
       fireEvent.click(backdrop, { clientX: 10 });
+
       expect(onClose).toHaveBeenCalledOnce();
     }
   );

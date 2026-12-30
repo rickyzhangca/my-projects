@@ -56,6 +56,7 @@ describe("Card Registry Contract", () => {
 
     for (const kind of fullDragKinds) {
       const policy = getInteractionPolicy(kind);
+
       expect(policy.drag).toBe("full");
     }
   });

@@ -65,12 +65,15 @@ describe("resolution cap, pacing and GPU batching", () => {
     const surface = startSurface();
     await settle();
     await frame({ x: 50, y: 50 }, PAUSE_MS);
+
     expect(surface.draw).toHaveBeenCalledOnce();
 
     await frame({ x: 52, y: 50 }, PAUSE_MS + 32);
+
     expect(surface.draw).toHaveBeenCalledOnce();
 
     await frame({ x: 53, y: 50 }, PAUSE_MS + 64);
+
     expect(surface.draw).toHaveBeenCalledTimes(2);
   });
 
@@ -79,22 +82,26 @@ describe("resolution cap, pacing and GPU batching", () => {
     await settle();
     // Fade-in completes before PAUSE_MS.
     await frame({ x: 50, y: 50 }, PAUSE_MS);
+
     expect(surface.draw).toHaveBeenCalledOnce();
 
     // 8ms later with a large lamp move: deferred to next frame and wakes lamp.
     lamp.wake.mockClear();
     await frame({ x: 70, y: 50 }, PAUSE_MS + 8);
+
     expect(surface.draw).toHaveBeenCalledOnce();
     expect(lamp.wake).toHaveBeenCalledOnce();
 
     // 16ms after the previous draw: eligible and draws.
     lamp.wake.mockClear();
     await frame({ x: 70, y: 50 }, PAUSE_MS + 16);
+
     expect(surface.draw).toHaveBeenCalledTimes(2);
 
     // Settled 8ms later: staleness < LIGHT_STEP cancels pending work and sleeps.
     lamp.wake.mockClear();
     await frame({ x: 70, y: 50 }, PAUSE_MS + 24);
+
     expect(surface.draw).toHaveBeenCalledTimes(2);
     expect(lamp.wake).not.toHaveBeenCalled();
   });
@@ -114,11 +121,13 @@ describe("resolution cap, pacing and GPU batching", () => {
     await settle();
 
     await frame({ x: 50, y: 50 }, PAUSE_MS);
+
     expect(animating.draw).toHaveBeenCalledOnce();
     expect(reshaped.draw).toHaveBeenCalledOnce();
 
     width = 120;
     await frame({ x: 70, y: 50 }, PAUSE_MS + 8);
+
     expect(animating.draw).toHaveBeenCalledTimes(2);
     expect(reshaped.draw).toHaveBeenCalledTimes(2);
   });

@@ -12,10 +12,14 @@ describe(getFallScale, () => {
     camera.append(wrapper);
     wrapper.append(face);
     document.body.append(camera);
+
     expect(getFallScale(face, createTransformCache())).toBe(1);
+
     wrapper.style.transform = "matrix(1.24, 0, 0, 1.24, 0, 0)";
+
     expect(getFallScale(face, createTransformCache())).toBeCloseTo(1.24, 5);
     expect(getFallScale(camera, createTransformCache())).toBe(1);
+
     camera.remove();
   });
 });

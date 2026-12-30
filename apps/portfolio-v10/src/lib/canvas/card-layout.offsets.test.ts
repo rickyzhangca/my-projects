@@ -26,6 +26,7 @@ describe(getOffsets, () => {
     );
 
     expect(offsets).toHaveLength(3);
+
     offsets.forEach((offset, index) => {
       expect(offset.x).toBe(index * STACK_OFFSET_PX);
       expect(offset.y).toBe(index * STACK_OFFSET_PX);
@@ -44,6 +45,7 @@ describe(getOffsets, () => {
 
     // First project should be at coverWidth + gap
     const expectedX1 = 200 + DEFAULT_FAN_CONFIG.expandGapPx;
+
     expect(offsets[0].x).toBe(expectedX1);
     expect(offsets[0].y).toBe(0);
 
@@ -76,12 +78,14 @@ describe(getOffsets, () => {
 
   it("handles empty projects array", () => {
     const offsets = getOffsets(undefined, [], false, DEFAULT_FAN_CONFIG);
+
     expect(offsets).toEqual([]);
   });
 
   it("handles undefined cover when expanded", () => {
     const projects = [createMockCard("p1", 100, 100)];
     const offsets = getOffsets(undefined, projects, true, DEFAULT_FAN_CONFIG);
+
     expect(offsets[0].x).toBe(DEFAULT_FAN_CONFIG.expandGapPx);
   });
 
@@ -104,6 +108,7 @@ describe(getOffsets, () => {
     const projects = [createMockCard("p1", 100, 100)];
     const customConfig = { ...DEFAULT_FAN_CONFIG, expandGapPx: -10 };
     const offsets = getOffsets(cover, projects, true, customConfig);
+
     expect(offsets[0].x).toBeLessThan(200);
   });
 
@@ -111,6 +116,7 @@ describe(getOffsets, () => {
     const cover = createMockCard("cover", 0, 200);
     const projects = [createMockCard("p1", 100, 100)];
     const offsets = getOffsets(cover, projects, true, DEFAULT_FAN_CONFIG);
+
     expect(offsets[0].x).toBe(DEFAULT_FAN_CONFIG.expandGapPx);
   });
 });
@@ -118,12 +124,14 @@ describe(getOffsets, () => {
 describe(getRotatedBoundingBox, () => {
   it("returns same dimensions for 0 degree rotation", () => {
     const result = getRotatedBoundingBox(100, 200, 0);
+
     expect(result.width).toBe(100);
     expect(result.height).toBe(200);
   });
 
   it("calculates bounding box for 90 degree rotation", () => {
     const result = getRotatedBoundingBox(100, 200, 90);
+
     expect(result.width).toBeCloseTo(200);
     expect(result.height).toBeCloseTo(100);
   });
@@ -131,12 +139,14 @@ describe(getRotatedBoundingBox, () => {
   it("calculates bounding box for 45 degree rotation", () => {
     const result = getRotatedBoundingBox(100, 100, 45);
     const expected = 100 * Math.cos(Math.PI / 4) + 100 * Math.sin(Math.PI / 4);
+
     expect(result.width).toBeCloseTo(expected);
     expect(result.height).toBeCloseTo(expected);
   });
 
   it("handles negative rotation angles", () => {
     const result = getRotatedBoundingBox(100, 200, -30);
+
     expect(result.width).toBeGreaterThan(100);
     expect(result.height).toBeGreaterThan(200);
   });
@@ -144,18 +154,21 @@ describe(getRotatedBoundingBox, () => {
   it("handles extreme rotation angles", () => {
     const result1 = getRotatedBoundingBox(100, 100, 180);
     const result2 = getRotatedBoundingBox(100, 100, -180);
+
     expect(result1.width).toBeCloseTo(result2.width);
     expect(result1.height).toBeCloseTo(result2.height);
   });
 
   it("handles 180 degree rotation", () => {
     const result = getRotatedBoundingBox(100, 200, 180);
+
     expect(result.width).toBeCloseTo(100);
     expect(result.height).toBeCloseTo(200);
   });
 
   it("handles small angles", () => {
     const result = getRotatedBoundingBox(100, 100, 5);
+
     expect(result.width).toBeGreaterThan(100);
     expect(result.height).toBeGreaterThan(100);
   });

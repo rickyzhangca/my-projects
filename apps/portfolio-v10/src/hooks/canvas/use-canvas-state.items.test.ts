@@ -14,6 +14,7 @@ describe("useCanvasState - Reducer Action Coverage", () => {
         type: "LOAD_STATE",
         payload: { items: itemsMap, maxZIndex: 5 },
       });
+
       expect(newState.items.get("s1")).toBeDefined();
       expect(newState.maxZIndex).toBe(5);
     });
@@ -25,6 +26,7 @@ describe("useCanvasState - Reducer Action Coverage", () => {
         type: "LOAD_STATE",
         payload: { items: new Map(), maxZIndex: 1 },
       });
+
       expect(newState.selectedItemId).toBe("test");
     });
   });
@@ -38,6 +40,7 @@ describe("useCanvasState - Reducer Action Coverage", () => {
         type: "ADD_ITEM",
         payload: s2,
       });
+
       expect(newState.items.has("s2")).toBe(true);
       expect(newState.items.get("s2")?.zIndex).toBe(2);
       expect(newState.maxZIndex).toBe(2);
@@ -51,6 +54,7 @@ describe("useCanvasState - Reducer Action Coverage", () => {
         type: "ADD_ITEM",
         payload: s2,
       });
+
       expect(newState.items.has("s2")).toBe(true);
       expect(newState.items.get("s2")?.zIndex).toBe(2);
       expect(newState.maxZIndex).toBe(2);
@@ -65,6 +69,7 @@ describe("useCanvasState - Reducer Action Coverage", () => {
         type: "DELETE_ITEM",
         payload: { id: "i1" },
       });
+
       expect(newState.items.has("i1")).toBe(false);
     });
 
@@ -79,6 +84,7 @@ describe("useCanvasState - Reducer Action Coverage", () => {
         type: "DELETE_ITEM",
         payload: { id: "i1" },
       });
+
       expect(newState.selectedItemId).toBeNull();
     });
 
@@ -94,6 +100,7 @@ describe("useCanvasState - Reducer Action Coverage", () => {
         type: "DELETE_ITEM",
         payload: { id: "i2" },
       });
+
       expect(newState.selectedItemId).toBe("i1");
     });
 
@@ -108,6 +115,7 @@ describe("useCanvasState - Reducer Action Coverage", () => {
         type: "DELETE_ITEM",
         payload: { id: "s1" },
       });
+
       expect(newState.expandedStackId).toBeNull();
     });
 
@@ -123,6 +131,7 @@ describe("useCanvasState - Reducer Action Coverage", () => {
         type: "DELETE_ITEM",
         payload: { id: "s2" },
       });
+
       expect(newState.expandedStackId).toBe("s1");
     });
 
@@ -137,6 +146,7 @@ describe("useCanvasState - Reducer Action Coverage", () => {
         type: "DELETE_ITEM",
         payload: { id: "i1" },
       });
+
       expect(newState.focusedItemId).toBeNull();
     });
   });
@@ -148,6 +158,7 @@ describe("useCanvasState - Reducer Action Coverage", () => {
         type: "UNKNOWN" as never,
         payload: {},
       });
+
       expect(newState).toBe(state);
     });
   });

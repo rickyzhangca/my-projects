@@ -5,6 +5,7 @@ import { getArticleSource, getOpenItem } from "./canvas-session";
 describe("linked item", () => {
   it("reads only a string item id from history state", () => {
     expect(getOpenItem({ openItem: "streetmap-item" })).toBe("streetmap-item");
+
     for (const value of [null, "state", {}, { openItem: 3 }]) {
       expect(getOpenItem(value)).toBeNull();
     }
@@ -18,6 +19,7 @@ describe("article return source", () => {
         articleSource: { cardId: "article", itemId: "writing" },
       })
     ).toEqual({ cardId: "article", itemId: "writing" });
+
     for (const value of [
       null,
       "state",

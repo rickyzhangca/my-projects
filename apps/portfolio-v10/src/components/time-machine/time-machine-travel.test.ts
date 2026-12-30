@@ -38,5 +38,6 @@ it("lights the desk as it is once its picture is taken", () => {
     phase: "timeline",
     pose: {},
   } as unknown as Parameters<typeof startTravel>[0]);
+
   expect(done).toEqual(["picture", "light"]);
 });

@@ -43,6 +43,7 @@ it("restores both rigs and all override groups into a fresh store", () => {
     playgroundOverrideCountAtom,
     () => undefined
   );
+
   expect(restored.get(playgroundOverrideCountAtom)).toBe(7);
   expect(restored.get(lampConfigAtom)).toEqual(config);
   expect(restored.get(renderPassAtom)).toBe("clay");
@@ -53,6 +54,7 @@ it("restores both rigs and all override groups into a fresh store", () => {
   expect(restored.get(cursorModeAtom)).toBe("pointer-allowed");
   expect(restored.get(paperPlaneVariantAtom)).toBe("basic-dart");
   expect(restored.get(deskBackgroundAtom)).toBe("white-oak");
+
   unsubscribe();
 });
 
@@ -66,8 +68,11 @@ it("counts only the showing rig's lighting overrides", () => {
   });
   store.set(renderPassAtom, "clay");
   store.set(lightingModeAtom, "lamp");
+
   expect(store.get(playgroundOverrideCountAtom)).toBe(3);
+
   store.set(lightingModeAtom, "nocturne");
+
   expect(store.get(playgroundOverrideCountAtom)).toBe(2);
 });
 
@@ -84,6 +89,7 @@ it("keeps valid saved fields while falling back for out-of-range or unknown valu
   );
   const store = createStore();
   const unsubscribe = store.sub(playgroundOverrideCountAtom, () => undefined);
+
   expect(store.get(lampConfigAtom)).toEqual({
     ...DEFAULT_LAMP_CONFIG,
     kelvin: 5100,
@@ -92,5 +98,6 @@ it("keeps valid saved fields while falling back for out-of-range or unknown valu
   expect(warn).toHaveBeenCalledWith(
     "Ignoring invalid Playground setting: poolRadiusPx"
   );
+
   unsubscribe();
 });

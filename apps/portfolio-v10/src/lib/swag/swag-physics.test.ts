@@ -73,6 +73,7 @@ describe(relaxSwagLayout, () => {
 
       const relaxedX = anchor.x + offset.dx;
       const relaxedY = anchor.y + offset.dy;
+
       expect(relaxedX).toBeGreaterThanOrEqual(envMinX - 1e-6);
       expect(relaxedX).toBeLessThanOrEqual(envMaxX + 1e-6);
       expect(relaxedY).toBeGreaterThanOrEqual(envMinY - 1e-6);
@@ -131,12 +132,14 @@ describe(computeHoverRipple, () => {
       const dot =
         (neighbor.x - origin.x) * offset.dx +
         (neighbor.y - origin.y) * offset.dy;
+
       expect(dot).toBeGreaterThan(0);
     }
   });
 
   it("handles corner items and non-positive options cleanly", () => {
     const cornerRipple = computeHoverRipple(desktopPositions, 0);
+
     expect(cornerRipple.has(0)).toBe(false);
     expect(cornerRipple.size).toBeGreaterThanOrEqual(2);
     expect(cornerRipple.size).toBeLessThanOrEqual(HOVER_RIPPLE_MAX_NEIGHBORS);

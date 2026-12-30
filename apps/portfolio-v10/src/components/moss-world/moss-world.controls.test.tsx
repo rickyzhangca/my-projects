@@ -49,6 +49,7 @@ describe(MossWorld, () => {
     render(<MossWorld initialIndex={0} onRequestClose={onRequestClose} />);
 
     fireEvent.keyDown(window, { key: "Escape" });
+
     expect(onRequestClose).toHaveBeenCalledOnce();
     expect(onRequestClose.mock.calls[0]?.[0]).toBeInstanceOf(HTMLCanvasElement);
 
@@ -58,8 +59,11 @@ describe(MossWorld, () => {
       name: "Back to desk",
     });
     const lastBackButton = backButtons.at(-1);
+
     expect(lastBackButton).toBeDefined();
+
     fireEvent.click(lastBackButton as HTMLElement);
+
     expect(onRequestCloseBack).toHaveBeenCalledOnce();
   });
 });

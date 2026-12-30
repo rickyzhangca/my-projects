@@ -43,7 +43,10 @@ import {
 import { mossProjects } from "@/scenes/data/moss-projects";
 
 import { MossWorld } from "./moss-world";
-import { createMockRenderer } from "./moss-world-test-support";
+import {
+  createMockRenderer,
+  preferReducedMotion,
+} from "./moss-world-test-support";
 
 describe(MossWorld, () => {
   beforeEach(() => {
@@ -74,19 +77,7 @@ describe(MossWorld, () => {
     createMossRendererMock.mockResolvedValue(mockRenderer);
 
     // Enable reduced motion so camera updates apply synchronously on the next frame.
-    vi.spyOn(window, "matchMedia").mockImplementation(
-      (query) =>
-        ({
-          addEventListener: vi.fn(),
-          addListener: vi.fn(),
-          dispatchEvent: vi.fn(),
-          matches: query.includes("prefers-reduced-motion"),
-          media: query,
-          onchange: null,
-          removeEventListener: vi.fn(),
-          removeListener: vi.fn(),
-        }) as unknown as MediaQueryList
-    );
+    preferReducedMotion();
 
     render(<MossWorld initialIndex={2} onRequestClose={vi.fn()} />);
 
@@ -102,6 +93,7 @@ describe(MossWorld, () => {
     ).toBe(false);
 
     const stage = document.querySelector<HTMLElement>("[data-moss-stage]");
+
     expect(stage).not.toBeNull();
 
     // Wheel zoom in increases camera zoom.
@@ -130,6 +122,7 @@ describe(MossWorld, () => {
     });
     // The wheel grows the iPad about its own centre, not around the cursor.
     const ipadZoomed = ipadAt(renderedStates.at(-1)?.camera);
+
     expect(ipadZoomed?.x).toBeCloseTo(ipadAtRest?.x ?? Number.NaN, 2);
     expect(ipadZoomed?.y).toBeCloseTo(ipadAtRest?.y ?? Number.NaN, 2);
 
@@ -158,6 +151,7 @@ describe(MossWorld, () => {
       pointerType: "mouse",
     });
     await new Promise((resolve) => setTimeout(resolve, 50));
+
     expect(setActiveMedia).not.toHaveBeenCalled();
     expect(open).not.toHaveBeenCalled();
     expect(
@@ -188,10 +182,13 @@ describe(MossWorld, () => {
       pointerId: 2,
       pointerType: "mouse",
     });
+
     expect(setActiveMedia).toHaveBeenCalled();
+
     await waitFor(() => {
       expect(screen.getByText(mossProjects[1].title)).not.toBeNull();
     });
+
     expect(renderedStates.at(-1)?.camera.centerX).toBeCloseTo(restX, 3);
     expect(renderedStates.at(-1)?.camera.centerY).toBeCloseTo(restY, 3);
   });

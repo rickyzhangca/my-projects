@@ -46,6 +46,7 @@ it("takes the result from the worker, one worker for every job", async () => {
     runDeskJob("film", INPUT),
     runDeskJob("film", INPUT),
   ]);
+
   expect(results.map(([value]) => value)).toStrictEqual([2, 2]);
   expect(workers).toHaveLength(1);
   expect(film).not.toHaveBeenCalled();
@@ -55,6 +56,7 @@ it("does the work on the page when the worker cannot start", async () => {
   stubWorker(() => new Event("error", { cancelable: true }));
   const { runDeskJob } = await import("./desk-worker");
   const [value] = await runDeskJob("film", INPUT);
+
   expect(value).toBe(1);
   expect(film).toHaveBeenCalledExactlyOnceWith(INPUT);
 });
@@ -62,5 +64,6 @@ it("does the work on the page when the worker cannot start", async () => {
 it("fails a job the worker could not do", async () => {
   stubWorker(ready, { error: "No context" });
   const { runDeskJob } = await import("./desk-worker");
+
   await expect(runDeskJob("film", INPUT)).rejects.toThrow("No context");
 });

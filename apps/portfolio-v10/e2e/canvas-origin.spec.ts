@@ -14,6 +14,7 @@ for (const viewport of [
     await page.goto("/");
     await waitForCanvasEntrance(page);
     const profile = page.getByAltText("Profile pic", { exact: true }).first();
+
     await expect
       .poll(async () => {
         const bounds = await profile.boundingBox();
@@ -40,10 +41,15 @@ test("the receding desk reveals objects beyond its original viewport during Moss
   await wrapper.evaluate((el) => {
     el.style.transform = "scale(0.45)";
   });
+
   await expect(cover).not.toBeInViewport();
+
   await desk.evaluate((el) => el.setAttribute("data-moss-flight", ""));
+
   await expect(cover).toBeInViewport({ ratio: 0.99 });
+
   await desk.evaluate((el) => el.removeAttribute("data-moss-flight"));
+
   await expect(cover).not.toBeInViewport();
 });
 
@@ -69,6 +75,7 @@ test("initial canvas and resize preserve the scene origin", async ({
     { width: 2000, height: 1080 },
   ]) {
     await page.setViewportSize(viewport);
+
     await expect
       .poll(() =>
         content.evaluate((element) => {

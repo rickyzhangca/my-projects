@@ -24,15 +24,21 @@ test("by night light crosses a desk whose cards lie there already", async ({
 }) => {
   await page.goto("/");
   await page.waitForSelector('[data-entrance="playing"]');
+
   expect(await page.evaluate(veilAnimation)).toBe("night-light");
+
   const card = page.locator(".canvas-entrance-item").first();
+
   await expect(card).toHaveCSS("animation-name", "none");
 
   // To day halfway through: the cards must not rise after all.
   await page.emulateMedia({ colorScheme: "light" });
+
   await expect(page.locator("html")).toHaveAttribute("data-lighting", "lamp");
   await expect(card).toHaveCSS("animation-name", "none");
+
   await waitForCanvasEntrance(page);
+
   expect(await page.evaluate(veilAnimation)).toBe("none");
 });
 
@@ -73,12 +79,15 @@ test("day fades to night on a lit desk, and its white holds until then", async (
   await page.evaluate(watchTurn);
   await page.emulateMedia({ colorScheme: "dark" });
   const scene = page.locator("[data-desk-scene]");
+
   // The page is dark a frame before the day's picture is let go.
   await expect(scene).toHaveAttribute("data-light-turn", "dusk");
   await expect(scene).toHaveCSS("background-color", "rgb(255, 255, 255)");
   await expect(scene).not.toHaveAttribute("data-light-turn");
   await expect(page.locator("html")).toHaveCSS("--night", "1");
+
   const { mixes, turns, veils } = await page.evaluate(seenTurn);
+
   expect(veils).toBe(0);
   expect(turns.length).toBeGreaterThan(3);
   expect(turns).toEqual(turns.toSorted((a, b) => a - b));
@@ -100,10 +109,15 @@ test("the toolbar and the desk take presses while the light turns", async ({
   }
   const option = (name: string) => page.getByRole("radio", { name });
   await option("Dark").click();
+
   await expect(scene).toHaveAttribute("data-light-turn", "dusk");
+
   await option("Light").click();
+
   await expect(scene).toHaveAttribute("data-light-turn", "dawn");
+
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+
   await expect(folder).toHaveAttribute("aria-expanded", "true");
   await expect(page.locator("html")).toHaveAttribute("data-lighting", "lamp");
 });
@@ -119,12 +133,17 @@ test("where the desk cannot turn alone the lamp glides, never through the dark",
   await waitForCanvasEntrance(page);
   await page.evaluate(watchTurn);
   await page.emulateMedia({ colorScheme: "dark" });
+
   await expect(page.locator("html")).toHaveCSS("--night", "1");
+
   const { mixes, turns, veils } = await page.evaluate(seenTurn);
+
   expect(veils).toBe(0);
   expect(turns).toEqual([]);
+
   // It passes through the hours between, as the way back does.
   const between = mixes.filter((mix) => mix > 0 && mix < 1);
+
   expect(between.length).toBeGreaterThan(3);
   expect(mixes).toEqual(mixes.toSorted((a, b) => a - b));
 });

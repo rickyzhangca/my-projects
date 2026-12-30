@@ -49,6 +49,7 @@ describe("useCanvasState - Reducer Action Coverage", () => {
         type: "UPDATE_CARD_HEIGHT",
         payload: { itemId: "s1", cardId: "s1-cover", height: 100 },
       });
+
       expect(newState).toBe(state);
     });
 
@@ -58,6 +59,7 @@ describe("useCanvasState - Reducer Action Coverage", () => {
         type: "UPDATE_CARD_HEIGHT",
         payload: { itemId: "missing", cardId: "card", height: 300 },
       });
+
       expect(newState).toBe(state);
     });
 
@@ -68,6 +70,7 @@ describe("useCanvasState - Reducer Action Coverage", () => {
         type: "UPDATE_CARD_HEIGHT",
         payload: { itemId: "s1", cardId: "nonexistent", height: 300 },
       });
+
       expect(newState).toBe(state);
     });
 
@@ -86,7 +89,9 @@ describe("useCanvasState - Reducer Action Coverage", () => {
       });
 
       const s1 = newState.items.get("s1");
+
       expect(s1?.kind).toBe("stack");
+
       if (s1?.kind === "stack") {
         expect(s1.stack[0]?.size.height).toBe(300);
       }
@@ -101,7 +106,9 @@ describe("useCanvasState - Reducer Action Coverage", () => {
       });
 
       const fun1 = newState.items.get("fun1");
+
       expect(fun1?.kind).toBe("funstack");
+
       if (fun1?.kind === "funstack") {
         expect(fun1.card.size.height).toBe(300);
       }
@@ -116,7 +123,9 @@ describe("useCanvasState - Reducer Action Coverage", () => {
       });
 
       const swag1 = newState.items.get("swag1");
+
       expect(swag1?.kind).toBe("swagstack");
+
       if (swag1?.kind === "swagstack") {
         expect(swag1.cover.size.height).toBe(300);
       }
@@ -129,6 +138,7 @@ describe("useCanvasState - Reducer Action Coverage", () => {
         type: "UPDATE_CARD_HEIGHT",
         payload: { itemId: "fun1", cardId: "fun1-card", height: 100 },
       });
+
       expect(newState).toBe(state);
     });
 
@@ -139,6 +149,7 @@ describe("useCanvasState - Reducer Action Coverage", () => {
         type: "UPDATE_CARD_HEIGHT",
         payload: { itemId: "swag1", cardId: "swag1-cover", height: 100 },
       });
+
       expect(newState).toBe(state);
     });
 
@@ -155,6 +166,7 @@ describe("useCanvasState - Reducer Action Coverage", () => {
         type: "UPDATE_CARD_HEIGHT",
         payload: { itemId: "s1", cardId: "stack-card-1", height: 100 },
       });
+
       expect(newState).toBe(state);
     });
   });

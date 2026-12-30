@@ -34,9 +34,12 @@ describe("what stands aside for the driving car", () => {
   it("comes back in the order the car passes it", () => {
     const near = getLaneTimes(item(-150, 60), "out", leaving, out);
     const far = getLaneTimes(item(-420, -200), "out", leaving, out);
+
     expect(near.passedMs).toBeLessThan(far.passedMs);
+
     // Its tail is past the far end of it by then, and no sooner.
     const tail = -SPOT + near.passedMs * SPEED - half;
+
     expect(tail).toBeGreaterThanOrEqual(-SPOT + PHOTO.width / 2 + 150);
     expect(getOut(near, near.passedMs - 60, 1)).toBe(1);
     expect(getOut(near, near.passedMs + 200, 1)).toBeLessThan(0.25);
@@ -45,11 +48,13 @@ describe("what stands aside for the driving car", () => {
 
   it("does not wait for a car that has gone through the slice", () => {
     const { passedMs } = getLaneTimes(item(-900, -300), "out", leaving, out);
+
     expect(passedMs).toBeLessThan((SPOT + half) / SPEED + 5);
   });
 
   it("makes way on the way home only as the car comes", () => {
     const times = getLaneTimes(item(300, 480), "home", coming, home);
+
     expect(getOut(times, 0, 0)).toBe(0);
     expect(getOut(times, times.comesMs, 0)).toBe(1);
     expect(getOut(times, times.passedMs + 400, 0)).toBe(0);
@@ -57,6 +62,7 @@ describe("what stands aside for the driving car", () => {
 
   it("stays off the car's own spot until the desk has the car", () => {
     const times = getLaneTimes(item(20, 200), "home", coming, home);
+
     expect(times.passedMs).toBe(Number.POSITIVE_INFINITY);
     expect(getOut(times, 6000, 0)).toBe(1);
   });
@@ -64,6 +70,7 @@ describe("what stands aside for the driving car", () => {
   it("comes back beside the car before the car stands still", () => {
     const at = PHOTO.width - 8;
     const { passedMs } = getLaneTimes(item(at, 500), "home", coming, home);
+
     expect(passedMs).toBeLessThan((2 * SPOT) / SPEED);
   });
 
@@ -71,13 +78,20 @@ describe("what stands aside for the driving car", () => {
     const thrown = item(-150, 60, 0.95);
     const lane = createJourneyLane([thrown], "out", leaving, out);
     lane.setTime(3000);
+
     expect(thrown.out).toBe(0);
+
     lane.setTime(3000);
+
     expect(lane.hasMoved).toBe(false);
+
     lane.setTime(200);
+
     expect(lane.hasMoved).toBe(true);
     expect(thrown.out).toBe(1);
+
     lane.setTime(0);
+
     expect(thrown.out).toBeCloseTo(0.95, 6);
   });
 });

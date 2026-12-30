@@ -10,6 +10,7 @@ describe(StickyNoteCard, () => {
     );
 
     const wrapper = container.firstElementChild;
+
     expect(wrapper).not.toBeNull();
     expect(wrapper?.className).toContain("var(--color-yellow-200)");
   });

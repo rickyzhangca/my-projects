@@ -30,6 +30,7 @@ test("the paper plane reacts only over its paper", async ({
       Boolean(document.elementFromPoint(x, y)?.closest("[data-paper-plane]")),
     [box.x + 12, box.y + 12]
   );
+
   expect(corner).toBe(false);
   expect(await clipPath()).toBe(resting);
 
@@ -38,6 +39,7 @@ test("the paper plane reacts only over its paper", async ({
     planeBox.x + planeBox.width / 2,
     planeBox.y + planeBox.height / 2
   );
+
   await expect.poll(clipPath).not.toBe(resting);
 });
 
@@ -101,6 +103,7 @@ test("hovering a covered paper plane nudges only overlapping blockers aside", as
   }
 
   await page.mouse.move(exposed.x, exposed.y);
+
   await expect
     .poll(async () => ((await mintlify.boundingBox())?.x ?? 0) - restMint.x)
     .toBeLessThan(-40);
@@ -110,11 +113,14 @@ test("hovering a covered paper plane nudges only overlapping blockers aside", as
       return Math.hypot((b?.x ?? 0) - restAbout.x, (b?.y ?? 0) - restAbout.y);
     })
     .toBeGreaterThan(20);
+
   const githubNow = await github.boundingBox();
+
   expect(githubNow?.x).toBeCloseTo(restGithub.x, 1);
   expect(githubNow?.y).toBeCloseTo(restGithub.y, 1);
 
   await page.mouse.move(30, 30);
+
   await expect
     .poll(async () =>
       Math.abs(((await mintlify.boundingBox())?.x ?? 0) - restMint.x)

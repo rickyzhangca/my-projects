@@ -24,6 +24,7 @@ it("loads a texture from the download its preload started", async () => {
   preloadLampData("/prt.webp");
   await loadLampData("/prt.webp");
   preloadLampData("/prt.webp");
+
   expect(request).toHaveBeenCalledOnce();
 });
 
@@ -31,6 +32,7 @@ it("downloads again for a second device, keeping nothing", async () => {
   const { loadLampData } = await load();
   await loadLampData("/prt.webp");
   await loadLampData("/prt.webp");
+
   expect(request).toHaveBeenCalledTimes(2);
 });
 
@@ -38,5 +40,6 @@ it("reports a missing texture where it is loaded", async () => {
   request.mockResolvedValue(new Response("", { status: 404 }));
   const { loadLampData, preloadLampData } = await load();
   preloadLampData("/prt.webp");
+
   await expect(loadLampData("/prt.webp")).rejects.toThrow("/prt.webp");
 });

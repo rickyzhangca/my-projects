@@ -87,6 +87,7 @@ describe("Optical folder materials and caustics", () => {
         </Provider>
       );
       const cover = screen.getByRole("button", { name: entry.name });
+
       expect(cover.getAttribute("data-lamp-caustic")).toBe(entry.caustic);
       expect(cover.hasAttribute("data-lamp-glass")).toBe(entry.glass);
       expect(container.querySelector("canvas")).toBeNull();
@@ -95,11 +96,14 @@ describe("Optical folder materials and caustics", () => {
       expect(container.querySelector("[data-folder-back]")).not.toBeNull();
       expect(container.querySelector("[data-folder-tab]")).not.toBeNull();
       expect(container.querySelector("[data-folder-sheet]")).toBeNull();
+
       // Live DOM card sync attributes on tucked cards.
       const card0 = container.querySelector<HTMLElement>(
         '[data-folder-card="0"]'
       );
+
       expect(card0?.dataset.folderCardSize).toBe(entry.cardSize);
+
       cleanup();
     }
   });
@@ -112,10 +116,12 @@ describe("Optical folder materials and caustics", () => {
       </Provider>
     );
     const cover = screen.getByRole("button", { name: "Toggle Test Company" });
+
     expect(cover.getAttribute("data-lamp-caustic")).toBeNull();
     expect(cover.hasAttribute("data-lamp-glass")).toBe(false);
     expect(screen.getByText("Test Company").closest(".z-20")).toBeNull();
     expect(container.querySelector("[data-folder-tab]")).toBeNull();
+
     cleanup();
 
     if (stack.cover.kind !== "cover") {
@@ -129,6 +135,7 @@ describe("Optical folder materials and caustics", () => {
     const coverSurface = coverContainer.querySelector<HTMLElement>(
       "[data-folder-css-surface]"
     );
+
     expect(coverSurface?.style.background).toBe(
       stack.cover.content.board.background
     );

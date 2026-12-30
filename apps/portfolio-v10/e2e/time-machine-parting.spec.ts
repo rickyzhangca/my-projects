@@ -21,8 +21,11 @@ test("the charging car clears its way and gives the desk back", async ({
   page,
 }) => {
   await openTimeMachine(page, { cinematic: true, click: false });
+
   await expect.poll(() => getShift(page)).toBeGreaterThan(60);
+
   await page.mouse.move(4, 4);
+
   await expect.poll(() => getShift(page), { timeout: 2500 }).toBe(0);
 });
 
@@ -31,7 +34,9 @@ test("what the car has passed lies where it was, and stays", async ({
 }) => {
   await openTimeMachine(page, { cinematic: true });
   await waitForRow(page);
+
   expect(await getShift(page)).toBe(0);
+
   // The car comes home from the other side: the folder is not in its way.
   await inLane(page).evaluate((element) => {
     const watch = () => {
@@ -51,11 +56,14 @@ test("what the car has passed lies where it was, and stays", async ({
   });
   await page.keyboard.press("Escape");
   await page.mouse.move(4, 4);
+
   await expect(
     page.getByRole("dialog", { name: "Time machine" })
   ).not.toBeAttached({ timeout: 15_000 });
+
   await page.waitForTimeout(400);
   const most = await page.evaluate(() => document.body.dataset.shift);
+
   expect(Number(most)).toBe(0);
 
   // Still thawing, the car charges again, and dims the desk as it did before.
@@ -64,6 +72,7 @@ test("what the car has passed lies where it was, and stays", async ({
   });
   await car.hover();
   await car.hover({ position: { x: 90, y: 60 } });
+
   await expect.poll(() => getShift(page)).toBeGreaterThan(60);
   await expect(
     page.locator(".canvas-entrance-item[data-time-travel]")
@@ -75,7 +84,9 @@ test("what the car has passed lies where it was, and stays", async ({
 
 test("put down elsewhere, the car clears its way there", async ({ page }) => {
   const car = await openTimeMachine(page, { cinematic: true, click: false });
+
   await expect.poll(() => getShift(page)).toBeGreaterThan(60);
+
   const box = await car.boundingBox();
   if (!box) {
     throw new Error("the toy time machine is missing");
@@ -86,5 +97,6 @@ test("put down elsewhere, the car clears its way there", async ({ page }) => {
   await page.mouse.down();
   await page.mouse.move(centre.x + 60, centre.y + 260, { steps: 12 });
   await page.mouse.up();
+
   await expect.poll(() => getShift(page), { timeout: 10_000 }).toBe(0);
 });

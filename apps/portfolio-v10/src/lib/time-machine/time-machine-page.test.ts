@@ -17,6 +17,7 @@ describe("an earlier page in its window", () => {
   it.each(SCREENS)("fills it at a width it was shot at: %o", (screen) => {
     const { window } = getTimelineGeometry(screen, 2);
     const { height, scale, width } = getPageLayout(window);
+
     expect(PAGE_WIDTHS).toContain(width);
     expect(width * scale).toBeCloseTo(window.width);
     expect(height * scale).toBeCloseTo(window.height);

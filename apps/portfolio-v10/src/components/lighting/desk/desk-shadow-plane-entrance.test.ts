@@ -33,7 +33,9 @@ describe("the shadows of the falling scene", () => {
       fadeAlpha: 0,
       riseLift: ENTRANCE_LIFT_PX,
     });
+
     const lifts = [100, 300, 600, 1000].map((now) => at(now).riseLift);
+
     expect(lifts).toEqual(lifts.toSorted((a, b) => b - a));
     expect(at(ENTRANCE_FALL_MS)).toEqual({
       active: false,

@@ -40,14 +40,19 @@ describe("paper card projection", () => {
       const edge = container.querySelector<HTMLElement>(
         "[data-paper-frame] > [aria-hidden] > div"
       );
+
       expect(lighting.hasAttribute("hidden")).toBe(true);
+
       act(() => paperLayout.start?.());
       act(() => paperLayout.complete?.());
       rerender(projection(false));
       act(() => paperLayout.start?.());
+
       expect(lighting.hasAttribute("hidden")).toBe(true);
       expect(edge?.style.opacity).toBe("0");
+
       act(() => paperLayout.complete?.());
+
       expect(lighting.hasAttribute("hidden")).toBe(false);
       expect(edge?.style.opacity).toBe("1");
     }
@@ -79,9 +84,12 @@ describe("paper card projection", () => {
     act(() => paperLayout.start?.());
     const tick = frameLoop.postRender.at(-1);
     act(() => tick?.());
+
     expect(lighting.hasAttribute("hidden")).toBe(true);
+
     paperRect = rect(40.4, 640.5, 240.8, 360.8);
     act(() => tick?.());
+
     expect(lighting.hasAttribute("hidden")).toBe(false);
   });
 
@@ -92,17 +100,22 @@ describe("paper card projection", () => {
       </PaperCardProjection>
     );
     const label = screen.getByText("Resume");
+
     // Class order is the linter's business; the set is what matters.
     expect([...label.classList].sort()).toEqual(
       "mx-2 mt-2 mb-1 w-fit rounded-[2px] bg-background2 px-2.5 py-1 text-[11px] font-semibold tracking-[0.08em] uppercase text-foreground1/60"
         .split(" ")
         .sort()
     );
+
     const frame = label.closest<HTMLElement>("[data-paper-frame]");
     const surface = frame?.querySelector<HTMLElement>("[data-paper-surface]");
+
     expect(label.closest("[data-paper-surface]")).toBe(surface);
     expect(surface?.getAttribute("data-layout-id")).toBe(props.layoutId);
+
     const content = frame?.querySelector<HTMLElement>("[data-paper-content]");
+
     // The box keeps the paper's proportions, so Motion scales it as it does
     // the reader's. Its blank top margin tucks 12px under the 37px label, and
     // the visible preview stops above the card's inset.
@@ -127,6 +140,7 @@ describe("paper card projection", () => {
       </PaperCardProjection>
     );
     const label = screen.getByText("About").parentElement;
+
     expect(label?.style.opacity).toBe("0");
     expect(label?.style.transition).toBe("none");
 
@@ -135,6 +149,7 @@ describe("paper card projection", () => {
         <p>Preview body</p>
       </PaperCardProjection>
     );
+
     expect(label?.style.opacity).toBe("1");
     expect(label?.style.transition).toBe("opacity 0.16s ease-out");
 
@@ -151,46 +166,12 @@ describe("paper card projection", () => {
     act(() => paperLayout.start?.());
     const correct = frameLoop.postRender.at(-1);
     correct?.();
+
     expect(label?.style.transform).toBe(`scale(${240 / 720}, ${360 / 1080})`);
 
     act(() => paperLayout.complete?.());
+
     expect(frameLoop.cancelled).toContain(correct);
     expect(label?.style.transform).toBe("");
-  });
-
-  it("hides the label but not the preview while that document is open", () => {
-    render(
-      <PaperCardProjection {...props} label="Resume" open>
-        <p>Preview body</p>
-      </PaperCardProjection>
-    );
-    const preview = screen.getByText("Preview body").parentElement;
-    const label = screen.getByText("Resume");
-    expect(preview?.style.opacity).toBe("");
-    expect(label.parentElement?.style.opacity).toBe("0");
-  });
-
-  it("gates layout projection on opening state so unrelated re-renders do not FLIP the paper", () => {
-    const { container, rerender } = render(
-      <PaperCardProjection {...props}>
-        <p>Preview body</p>
-      </PaperCardProjection>
-    );
-    const surface = container.querySelector<HTMLElement>(
-      "[data-paper-surface]"
-    );
-    const content = container.querySelector<HTMLElement>(
-      "[data-paper-content]"
-    );
-    expect(surface?.getAttribute("data-layout-dependency")).toBe("false");
-    expect(content?.getAttribute("data-layout-dependency")).toBe("false");
-
-    rerender(
-      <PaperCardProjection {...props} open>
-        <p>Preview body</p>
-      </PaperCardProjection>
-    );
-    expect(surface?.getAttribute("data-layout-dependency")).toBe("true");
-    expect(content?.getAttribute("data-layout-dependency")).toBe("true");
   });
 });

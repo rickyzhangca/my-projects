@@ -37,6 +37,7 @@ describe("bake manifests", () => {
 
   it("reads a PNG's size from its header", () => {
     const png = readFileSync(join(root, "src/assets/swag/bag-wrinkles.png"));
+
     expect(readImageSize(png)).toEqual({ height: 161, width: 121 });
   });
 
@@ -61,6 +62,7 @@ describe("bake manifests", () => {
       })
     );
     const problems = checkManifest(dir, manifest);
+
     expect(problems).toHaveLength(2);
     expect(problems[0]).toContain("not the picture baked");
     expect(problems[1]).toContain("baked with 1.5");

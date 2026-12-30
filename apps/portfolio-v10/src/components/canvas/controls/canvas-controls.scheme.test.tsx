@@ -76,11 +76,13 @@ describe(CanvasControls, () => {
     const store = renderLit("lamp");
 
     fireEvent.click(screen.getByRole("radio", { name: "Dark" }));
+
     expect(store.get(lightingModeAtom)).toBe("nocturne");
     expect(store.get(colorSchemeAtom)).toBe("dark");
     expect(localStorage.getItem(COLOR_SCHEME_STORAGE_KEY)).toBe('"dark"');
 
     fireEvent.click(screen.getByRole("radio", { name: "Light" }));
+
     expect(store.get(lightingModeAtom)).toBe("lamp");
   });
 
@@ -90,6 +92,7 @@ describe(CanvasControls, () => {
     act(() => store.set(colorSchemeAtom, "light"));
 
     fireEvent.click(screen.getByRole("radio", { name: "Auto" }));
+
     expect(store.get(lightingModeAtom)).toBe("nocturne");
   });
 
@@ -102,12 +105,14 @@ describe(CanvasControls, () => {
         value: { requestAdapter: () => Promise.resolve(null) },
       });
       renderLit("lamp");
+
       expect(screen.queryByRole("button", { name: toggleName })).toBeNull();
     });
 
     it("is absent without WebGPU, even locally", () => {
       devHost.isLocal = true;
       renderLit("off");
+
       expect(screen.queryByRole("button", { name: toggleName })).toBeNull();
     });
 
@@ -116,6 +121,7 @@ describe(CanvasControls, () => {
       localStorage.setItem(COLOR_SCHEME_STORAGE_KEY, JSON.stringify("dark"));
       const store = renderLit("nocturne");
       const toggle = screen.getByRole("button", { name: toggleName });
+
       expect(toggle.getAttribute("aria-pressed")).toBe("true");
       // It sits at the foot of the column, under the lamp's own controls.
       expect(
@@ -124,6 +130,7 @@ describe(CanvasControls, () => {
       ).toBe(toggle);
 
       fireEvent.click(toggle);
+
       expect(store.get(lightingModeAtom)).toBe("off");
       expect(toggle.getAttribute("aria-pressed")).toBe("false");
       // Without the lamp there is no dark desk, so the scheme tabs go.
@@ -132,6 +139,7 @@ describe(CanvasControls, () => {
       ).toBeNull();
 
       fireEvent.click(toggle);
+
       expect(store.get(lightingModeAtom)).toBe("nocturne");
     });
   });

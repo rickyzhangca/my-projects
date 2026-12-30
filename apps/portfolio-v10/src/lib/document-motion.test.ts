@@ -9,6 +9,7 @@ import {
 describe("document projections", () => {
   it("keeps surface and content identities distinct and instance-specific", () => {
     const surface = getDocumentLayoutId("writing", "essay");
+
     expect(surface).toBe("document:writing:essay");
     expect(getDocumentContentLayoutId(surface)).toBe(
       "document:writing:essay:content"
@@ -34,6 +35,7 @@ describe("document projections", () => {
     { height: 480, width: 320 },
   ])("fits and centers a $width by $height paper", (size) => {
     const preview = getPaperPreviewLayout(size, 16);
+
     expect(preview.width / preview.height).toBeCloseTo(
       size.width / size.height
     );

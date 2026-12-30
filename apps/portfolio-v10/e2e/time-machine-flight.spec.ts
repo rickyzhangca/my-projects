@@ -63,10 +63,15 @@ test("the camera turns to look down the row, then squares up to the present", as
   );
   await openTimeMachine(page, { cinematic: true });
   const samples = await sampling;
+
   expect(samples.length).toBeGreaterThan(3);
+
   const steepest = Math.max(...samples.map(({ far, near }) => near / far));
+
   expect(steepest).toBeGreaterThan(1.2);
+
   await waitForRow(page);
+
   await expect
     .poll(() => centerOffset(page, currentWindow(page)))
     .toBeLessThan(1.5);
@@ -80,13 +85,16 @@ test("a press mid-flight hurries the camera to its place", async ({
     "samples mid-flight compositor frames on desktop Chromium"
   );
   await openTimeMachine(page, { dispatch: true });
+
   await expect
     .poll(() =>
       canvasWindow(page).evaluate((element) => element.style.transform)
     )
     .toContain("matrix3d");
+
   await page.mouse.click(720, 60);
   await waitForRow(page);
+
   await expect
     .poll(() => centerOffset(page, currentWindow(page)))
     .toBeLessThan(1.5);

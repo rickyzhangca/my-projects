@@ -22,7 +22,9 @@ describe("map fold V-groove crease shading", () => {
     ];
     for (const pose of poses) {
       const panels = getPanelCreaseShading(pose);
+
       expect(panels).toHaveLength(16);
+
       for (const panel of panels) {
         for (const face of [panel.front, panel.back]) {
           expect(face.left).toEqual(zeroEdge);
@@ -52,6 +54,7 @@ describe("map fold V-groove crease shading", () => {
       for (let crease = 0; crease < FOLD_COLUMNS - 1; crease += 1) {
         const leftPanel = at(row, crease);
         const rightPanel = at(row, crease + 1);
+
         // Both panels sharing a hinge receive identical shading along it.
         expect(leftPanel.front.right).toEqual(rightPanel.front.left);
         expect(leftPanel.back.right).toEqual(rightPanel.back.left);
@@ -88,6 +91,7 @@ describe("map fold V-groove crease shading", () => {
     for (const samples of [vertical, cross]) {
       expect(samples[0]).toEqual(zeroEdge);
       expect(samples.at(-1)?.valleyDepth).toBeCloseTo(1, 6);
+
       for (let i = 1; i < samples.length; i += 1) {
         expect(samples[i].valleyDepth).toBeGreaterThan(
           samples[i - 1].valleyDepth
@@ -109,6 +113,7 @@ describe("map fold V-groove crease shading", () => {
     for (let column = 0; column < FOLD_COLUMNS; column += 1) {
       const top = at(openAccordion, 0, column);
       const bottom = at(openAccordion, 1, column);
+
       expect(top.front.top).toEqual(zeroEdge);
       expect(top.back.top).toEqual(zeroEdge);
       expect(bottom.front.bottom).toEqual(zeroEdge);
@@ -130,8 +135,10 @@ describe("map fold V-groove crease shading", () => {
     for (let column = 0; column < FOLD_COLUMNS; column += 1) {
       const top = at(foldedAccordion, 0, column);
       const bottom = at(foldedAccordion, 1, column);
+
       expect(top.front.bottom).toEqual(bottom.front.top);
       expect(top.back.bottom).toEqual(bottom.back.top);
+
       if (column % 2 === 0) {
         expect(top.front.bottom.valleyDepth).toBeCloseTo(0.5, 6);
         expect(top.back.bottom).toEqual(zeroEdge);

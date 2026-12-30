@@ -30,12 +30,14 @@ describe(getPlaneHitClipPath, () => {
   it("follows each variant's paper and leaves the box corners empty", () => {
     for (const variant of ["arrowhead", "basic-dart"] as const) {
       const polygon = parse(getPlaneHitClipPath(variant, false));
+
       expect(inside(polygon, 208, 116)).toBe(true);
       expect(inside(polygon, 400, 20)).toBe(false);
       expect(inside(polygon, 400, 212)).toBe(false);
     }
     // The arrowhead is far shorter than the dart.
     const arrowhead = parse(getPlaneHitClipPath("arrowhead", false));
+
     expect(inside(arrowhead, 360, 116)).toBe(false);
     expect(
       inside(parse(getPlaneHitClipPath("basic-dart", false)), 360, 116)
@@ -45,6 +47,7 @@ describe(getPlaneHitClipPath, () => {
   it("grows over the levitated paper while hovered", () => {
     const rest = parse(getPlaneHitClipPath("basic-dart", false));
     const hovered = parse(getPlaneHitClipPath("basic-dart", true));
+
     // Just above the resting nose, where the lifted nose sits.
     expect(inside(rest, 405, 95)).toBe(false);
     expect(inside(hovered, 405, 95)).toBe(true);
@@ -52,12 +55,14 @@ describe(getPlaneHitClipPath, () => {
 
   it("follows the lit model, rolled onto one wing at rest", () => {
     const rest = parse(getPlaneHitClipPath("basic-dart", false, true));
+
     // The rolled dart's tail lies left of the plane's box.
     expect(inside(rest, -10, 100)).toBe(true);
     expect(inside(rest, 208, 116)).toBe(true);
     // Its lower wing is foreshortened by the roll.
     expect(inside(rest, 30, 190)).toBe(false);
     expect(inside(rest, 400, 20)).toBe(false);
+
     for (const [x, y] of parse(getPlaneHitClipPath("basic-dart", true, true))) {
       expect(x).toBeGreaterThanOrEqual(-PLANE_HIT_OVERHANG_PX);
       expect(y).toBeGreaterThanOrEqual(-PLANE_HIT_OVERHANG_PX);

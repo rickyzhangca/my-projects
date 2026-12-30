@@ -56,6 +56,7 @@ it("flies up, waits by the iPad and comes home in one unbroken line", () => {
   mossTrip.cloud = 1;
   const waiting = fly(4000);
   steps.push(...waiting);
+
   expect(waiting.at(-1)?.done).toBe(false);
   expect(waiting.at(-1)?.pose.opacity).toBe(1);
 
@@ -64,6 +65,7 @@ it("flies up, waits by the iPad and comes home in one unbroken line", () => {
   mossTrip.cloud = 0;
   steps.push(...fly(6000));
   const landed = steps.at(-1);
+
   expect(landed?.done).toBe(true);
   expect(landed?.landed).toBe(true);
   expect(landed?.pose.x).toBeCloseTo(HOME.x, 0);
@@ -80,6 +82,7 @@ it("turns round in the air when it is called back during the takeoff", () => {
   mossTrip.phase = "descent";
   mossTrip.remainingMs = 1900;
   steps.push(...fly(5000));
+
   expect(steps.at(-1)?.done).toBe(true);
   expect(getLongestStep(steps)).toBeLessThan(75);
 });
@@ -89,6 +92,7 @@ it("fades out at the end of the takeoff where no sky opens", () => {
   fly(1000);
   mossTrip.phase = "grounded";
   const last = fly(3000).at(-1);
+
   expect(last?.done).toBe(true);
   expect(last?.landed).toBe(false);
   expect(last?.pose.opacity).toBe(0);

@@ -20,8 +20,11 @@ describe("article content validation", () => {
       `Before.\n\n<Picture src={diagram} alt="${"😀".repeat(5000)}" width={734} height={412} />\n\nAfter.`
     );
     const articles = discoverArticles(directory);
+
     expect(articles[0].translations.en?.preview).toHaveLength(16);
+
     const preview = articles[1].translations.en?.preview ?? [];
+
     expect(preview).toHaveLength(2);
     expect(
       preview.reduce((sum, block) => sum + Array.from(block.text).length, 0)
@@ -36,6 +39,7 @@ describe("article content validation", () => {
     const output = path.join(directory, ".generated");
     generateArticles(directory, output);
     const source = readFileSync(path.join(output, "previews.ts"), "utf-8");
+
     expect(source.match(/import articlePreviewImage/gu)).toHaveLength(1);
     expect(source).toContain('assets/diagram.svg?no-inline"');
     expect(source).toContain('"src": articlePreviewImage0');
@@ -56,6 +60,7 @@ describe("article content validation", () => {
     );
     const output = path.join(directory, ".generated");
     generateArticles(directory, output);
+
     expect(
       readFileSync(path.join(output, "previews.ts"), "utf-8")
     ).not.toContain("secret-draft");
@@ -65,6 +70,7 @@ describe("article content validation", () => {
       body: 'First *paragraph* with [a link](https://example.com).\n\n---\n\n- One **item**\n- Two items\n\n> A quote.\n\nBefore  \na break and {"private expression"} after.',
     });
     const preview = discoverArticles(directory)[0].translations.en?.preview;
+
     expect(preview?.map(({ kind }) => kind)).toEqual([
       "paragraph",
       "divider",
@@ -89,16 +95,20 @@ describe("article content validation", () => {
   });
   it("bounds many small blocks and never splits a Unicode character", () => {
     article("many-paragraphs", { body: "A paragraph.\n\n".repeat(40) });
+
     expect(
       discoverArticles(directory)[0].translations.en?.preview
     ).toHaveLength(16);
+
     article("unicode-preview", { body: "😀".repeat(5000) });
+
     expect(
       discoverArticles(directory)[1].translations.en?.preview[0].text
     ).toBe("😀".repeat(4000));
   });
   it("rejects body h1 so the reader remains the only page title", () => {
     article("two-titles", { body: "# Title\n\nA paragraph." });
+
     expect(() => discoverArticles(directory)).toThrow(
       "reader supplies the article h1"
     );
@@ -107,6 +117,7 @@ describe("article content validation", () => {
     article("missing-image", {
       body: 'import image from "./missing.svg";\n\nA paragraph.',
     });
+
     expect(() => discoverArticles(directory)).toThrow(
       "missing imported asset ./missing.svg"
     );

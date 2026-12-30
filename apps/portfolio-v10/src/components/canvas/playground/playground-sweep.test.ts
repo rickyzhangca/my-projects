@@ -10,6 +10,7 @@ describe(sweepPlayground, () => {
   it("just changes when the playground is closed", () => {
     const change = vi.fn();
     sweepPlayground(change);
+
     expect(change).toHaveBeenCalledOnce();
     expect(document.querySelector(".playground-wave")).toBeNull();
   });
@@ -19,9 +20,12 @@ describe(sweepPlayground, () => {
       '<div class="playground-popover"><div data-glass-list></div></div>';
     const change = vi.fn();
     sweepPlayground(change);
+
     expect(change).toHaveBeenCalledOnce();
     expect(document.querySelector(".playground-wave")).toBeNull();
+
     const list = document.querySelector<HTMLElement>("[data-glass-list]");
+
     expect(list?.style.opacity).toBe("");
   });
 
@@ -32,6 +36,7 @@ describe(sweepPlayground, () => {
     const second = vi.fn();
     sweepPlayground(first);
     sweepPlayground(second);
+
     expect(first).toHaveBeenCalledOnce();
     expect(second).toHaveBeenCalledOnce();
   });

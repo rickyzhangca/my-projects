@@ -22,9 +22,12 @@ it("keeps decoding off the image-element path and waits for the bitmap", async (
   const ready = vi.fn();
   void result.then(ready);
   await Promise.resolve();
+
   expect(ready).not.toHaveBeenCalled();
   expect(decode).toHaveBeenCalledExactlyOnceWith(blob);
+
   finish(bitmap);
+
   await expect(result).resolves.toBe(bitmap);
 });
 
@@ -38,6 +41,7 @@ it("decodes a temporary image when ImageBitmap is unavailable and revokes its UR
     .spyOn(HTMLImageElement.prototype, "decode")
     .mockResolvedValue();
   const image = await decodeMossStill(new Blob(["image"]));
+
   expect(image).toBeInstanceOf(HTMLImageElement);
   expect(decode).toHaveBeenCalledOnce();
   expect(revoke).toHaveBeenCalledExactlyOnceWith("blob:moss");
@@ -47,6 +51,7 @@ it("reports a decode failure instead of presenting an unusable image", async () 
   const error = new Error("Invalid image");
   vi.stubGlobal("createImageBitmap", vi.fn().mockRejectedValue(error));
   const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+
   await expect(decodeMossStill(new Blob())).resolves.toBeNull();
   expect(warn).toHaveBeenCalledWith(
     "Moss World could not decode a project image.",

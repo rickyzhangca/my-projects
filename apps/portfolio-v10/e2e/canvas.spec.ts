@@ -16,8 +16,11 @@ test("keyboard expansion and Escape preserve a usable canvas", async ({
   });
   await cover.focus();
   await cover.press("Enter");
+
   await expect(cover).toHaveAttribute("aria-expanded", "true");
+
   await page.keyboard.press("Escape");
+
   await expect(cover).toHaveAttribute("aria-expanded", "false");
 });
 
@@ -33,6 +36,7 @@ test("keyboard activation keeps a tall collection at its reading anchor", async 
     exact: true,
   });
   await cover.press("Enter");
+
   await expect(cover).toHaveAttribute("aria-expanded", "true");
   // The grid is taller than the screen, so the camera pins the cover 40px
   // (AUTO_PAN_MARGIN) from the top; it fits across, so it is centred there.
@@ -42,7 +46,9 @@ test("keyboard activation keeps a tall collection at its reading anchor", async 
       return bounds ? Math.abs(bounds.y - 40) : Number.POSITIVE_INFINITY;
     })
     .toBeLessThan(1);
+
   const bounds = await cover.boundingBox();
+
   expect(bounds?.x ?? -1).toBeGreaterThanOrEqual(40);
 });
 
@@ -57,6 +63,7 @@ test("document dialogs contain focus, close with Escape and restore the opener",
     await opener.focus();
     await opener.press("Enter");
     const dialog = page.getByRole("dialog");
+
     await expect(dialog).toBeVisible();
     await expect(dialog).toHaveAccessibleName(NONEMPTY_NAME);
     await expect
@@ -73,18 +80,26 @@ test("document dialogs contain focus, close with Escape and restore the opener",
         })
       )
       .toBe(true);
+
     const focusable = dialog.locator(
       'a[href], area[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), iframe, object, embed, [contenteditable="true"], [tabindex]:not([tabindex="-1"])'
     );
     const firstFocusable = focusable.first();
     const lastFocusable = focusable.last();
+
     await expect(focusable).not.toHaveCount(0);
+
     await lastFocusable.focus();
     await page.keyboard.press("Tab");
+
     await expect(firstFocusable).toBeFocused();
+
     await page.keyboard.press("Shift+Tab");
+
     await expect(lastFocusable).toBeFocused();
+
     await page.keyboard.press("Escape");
+
     await expect(dialog).toHaveCount(0);
     await expect(opener).toBeFocused();
   }
@@ -103,12 +118,16 @@ test("cancelled touch drag releases the card without expanding it", async ({
     name: "Toggle GitHub",
     exact: true,
   });
+
   await expect(cover).toBeVisible();
   await expect
     .poll(async () => (await cover.boundingBox())?.width ?? 0)
     .toBeGreaterThan(200);
+
   const bounds = await cover.boundingBox();
+
   expect(bounds).not.toBeNull();
+
   if (!bounds) {
     throw new Error("Cover has no rendered bounds");
   }
@@ -126,7 +145,9 @@ test("cancelled touch drag releases the card without expanding it", async ({
     type: "touchCancel",
     touchPoints: [],
   });
+
   await expect(page.locator(".cursor-grabbing")).toHaveCount(0);
   await expect(cover).toHaveAttribute("aria-expanded", "false");
+
   await client.detach();
 });

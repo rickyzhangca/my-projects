@@ -59,19 +59,25 @@ describe("DeskLampRoom appearance", () => {
     const { unmount } = render(<DeskLampRoom />);
     stepFrame();
     const fannedProxy = getDeskProxies().find((p) => p.element === cardCaster);
+
     expect(fannedProxy?.opacity).toBe(1);
     expect(cardCaster.style.filter).not.toBe("none");
+
     cardX = 154;
     stepFrame();
     const midProxy = getDeskProxies().find((p) => p.element === cardCaster);
+
     expect(midProxy?.opacity).toBeGreaterThan(0.1);
     expect(midProxy?.opacity).toBeLessThan(0.9);
+
     cardX = 112;
     stepFrame();
+
     expect(
       getDeskProxies().find((p) => p.element === cardCaster)
     ).toBeUndefined();
     expect(cardCaster.style.filter).toBe("none");
+
     unmount();
     backdrop.remove();
     camera.remove();
@@ -91,20 +97,28 @@ describe("DeskLampRoom appearance", () => {
         <DeskLampRoom />
       </Provider>
     );
+
     expect(document.documentElement.classList.contains("dark")).toBe(true);
     expect(document.documentElement.dataset.lighting).toBe("nocturne");
     expect(lamp.setLightingMode).toHaveBeenCalledWith("nocturne");
+
     stepFrame();
     const proxy = getDeskProxies().find((entry) => entry.element === caster);
+
     expect(proxy?.causticR).toBeCloseTo(16 / 255, 4);
     expect(proxy?.causticG).toBeCloseTo(185 / 255, 4);
     expect(proxy?.causticB).toBeCloseTo(129 / 255, 4);
+
     const overlayCanvas = container.querySelector("canvas");
+
     expect(overlayCanvas?.style.display).toBe("none");
     expect(overlayCanvas?.style.opacity).toBe("0");
+
     unmount();
+
     expect(document.documentElement.classList.contains("dark")).toBe(false);
     expect(document.documentElement.dataset.lighting).toBe("off");
+
     camera.remove();
     wrapper.remove();
   });

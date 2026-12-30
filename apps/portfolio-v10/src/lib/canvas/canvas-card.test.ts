@@ -14,6 +14,7 @@ describe("canvas document identity", () => {
     const card = createMockCard("article");
     const cover = createMockCover("cover");
     const stack = createMockStack("folder", 0, 0, 1, cover, [card]);
+
     expect(getCanvasCard(stack, card.id)).toBe(card);
     expect(getCanvasCard(stack, cover.id)).toBe(cover);
     expect(getCanvasCard(stack)).toBeUndefined();
@@ -21,6 +22,7 @@ describe("canvas document identity", () => {
   });
   it("retains single-card activation and rejects mismatched card IDs", () => {
     const item = createMockSingle("resume");
+
     expect(getCanvasCard(item)).toBe(item.card);
     expect(getCanvasCard(item, item.card.id)).toBe(item.card);
     expect(getCanvasCard(item, "another-card")).toBeUndefined();

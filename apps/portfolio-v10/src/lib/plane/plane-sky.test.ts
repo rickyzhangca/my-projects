@@ -29,10 +29,12 @@ it.each([
     expect(x).toBeLessThan(viewport.width - reach);
     expect(y).toBeGreaterThan(reach);
     expect(y).toBeLessThan(viewport.height - reach);
+
     if (x > ipad.left && x < ipad.right && y > ipad.top && y < ipad.bottom) {
       hidden += 1;
     }
   }
+
   expect(hidden / CIRCUIT_POINTS).toBeGreaterThan(0.2);
   expect(hidden / CIRCUIT_POINTS).toBeLessThan(0.7);
 });
@@ -40,15 +42,19 @@ it.each([
 it("goes round evenly, counter-clockwise, and meets itself", () => {
   const circuit = getCircuit(WIDE.ipad, WIDE.viewport);
   const points = getCircuitWaypoints(circuit, 0, CIRCUIT_POINTS + 1);
+
   expect(points[CIRCUIT_POINTS].x).toBeCloseTo(points[0].x);
   expect(points[CIRCUIT_POINTS].y).toBeCloseTo(points[0].y);
+
   let area = 0;
   for (let i = 0; i < CIRCUIT_POINTS; i += 1) {
     const [a, b] = [points[i], points[i + 1]];
     area += a.x * b.y - b.x * a.y;
     const step = Math.hypot(b.x - a.x, b.y - a.y);
+
     expect(step).toBeGreaterThan((circuit.lap / CIRCUIT_POINTS) * 0.9);
   }
+
   // Counter-clockwise on a screen, whose y grows downwards.
   expect(area).toBeLessThan(0);
 });

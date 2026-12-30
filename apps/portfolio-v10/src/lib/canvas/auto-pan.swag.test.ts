@@ -22,6 +22,7 @@ describe("swag auto-pan uses rendered fan geometry", () => {
       800,
       fanConfig
     );
+
     // 100px cover + 50px gap + 166px image at 1.05x, 111px image height at 1.05x.
     expect(target?.x).toBeCloseTo(500 - (1800 + 324.3 / 2));
     expect(target?.y).toBeCloseTo(400 - (100 + 116.55 / 2));
@@ -36,6 +37,7 @@ describe("swag auto-pan uses rendered fan geometry", () => {
       1000,
       800
     );
+
     expect(target).toEqual({ x: -1350, y: 250, scale: 1 });
   });
 
@@ -58,6 +60,7 @@ describe("swag auto-pan uses rendered fan geometry", () => {
       expandGapPx: 200,
       arcStepPx: 10,
     });
+
     expect(wide).not.toEqual(compact);
     expect(wide?.x).toBe(40 - stack.position.x);
   });

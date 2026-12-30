@@ -39,6 +39,7 @@ describe("useDefaultDeskLamp", () => {
     await act(async () => {
       await Promise.resolve();
     });
+
     expect(result.current.isOn).toBe(true);
   });
 
@@ -54,8 +55,11 @@ describe("useDefaultDeskLamp", () => {
       answer({});
       await Promise.resolve();
     });
+
     expect(result.current.isOn).toBe(false);
+
     rerender({ entrance: "done" });
+
     expect(result.current.isOn).toBe(false);
   });
 
@@ -65,6 +69,7 @@ describe("useDefaultDeskLamp", () => {
       await Promise.resolve();
     });
     rerender({ entrance: "done" });
+
     expect(result.current.isOn).toBe(false);
     expect(result.current.probe).toBe("none");
   });
@@ -76,11 +81,14 @@ describe("useDefaultDeskLamp", () => {
         answer = resolve;
       })
     );
+
     expect(result.current.probe).toBe("pending");
+
     await act(async () => {
       answer({});
       await Promise.resolve();
     });
+
     expect(result.current.probe).toBe("found");
   });
 });

@@ -79,12 +79,15 @@ test("the 3D car takes over from the desk's without a visible change", async ({
       ))
     );
   };
+
   await expect.poll(hasSetOff, { intervals: [20] }).toBe(true);
+
   const after = await page.screenshot({ clip });
   const change = await getDifference(page, [later, after]);
   testInfo.annotations.push({
     description: `${change}, usually ${usual}`,
     type: "difference",
   });
+
   expect(change).toBeLessThan(usual + 8);
 });

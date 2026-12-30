@@ -55,7 +55,9 @@ it("warms one still, idles one more, and holds the GPU screen until the selected
       resolve(new Response(new Blob(["image"])));
       await Promise.resolve();
     });
+
     expect(decode).toHaveBeenLastCalledWith(expect.any(Blob));
+
     return await decode.mock.results.at(-1)?.value;
   };
   const stillRequests = () => fetchStill.mock.calls.map(([src]) => src);
@@ -78,35 +80,43 @@ it("warms one still, idles one more, and holds the GPU screen until the selected
   }
 
   warmMossWorld();
+
   expect(rendererMocks.warmMossRenderer).toHaveBeenCalledOnce();
   expect(stillRequests()).toEqual([first]);
 
   render(<MossWorld initialIndex={0} onRequestClose={vi.fn()} />);
   await waitFor(() => expect(renderer.resize).toHaveBeenCalled());
+
   expect(stillRequests()).toEqual([first]);
+
   const firstFrame = await resolveStill(first);
+
   expect(renderer.setActiveMedia).toHaveBeenLastCalledWith(
     expect.objectContaining({ image: firstFrame }),
     null
   );
 
   runIdle();
+
   expect(stillRequests()).toEqual([first, second]);
   expect(videoSrc).not.toHaveBeenCalled();
 
   const slidesButton = screen.getByRole("button", { name: "Slides" });
   fireEvent.focus(slidesButton);
+
   expect(stillRequests()).toEqual([first, second, slides.poster]);
   expect(videoSrc).not.toHaveBeenCalled();
   expect(slidesButton.getAttribute("aria-current")).toBeNull();
 
   vi.mocked(renderer.setActiveMedia).mockClear();
   fireEvent.click(slidesButton);
+
   expect(videoSrc).toHaveBeenCalledExactlyOnceWith(slides.src);
   expect(slidesButton.getAttribute("aria-current")).toBe("true");
   expect(renderer.setActiveMedia).not.toHaveBeenCalled();
 
   const poster = await resolveStill(slides.poster);
+
   expect(renderer.setActiveMedia).toHaveBeenLastCalledWith(
     expect.objectContaining({ image: poster }),
     expect.objectContaining({ image: firstFrame })

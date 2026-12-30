@@ -15,6 +15,7 @@ vi.mock("@/components/articles/article-content", () => ({
   ArticleContent: () => <p>Loaded article body</p>,
   loadArticle: vi.fn(() => Promise.resolve({})),
 }));
+
 afterEach(cleanup);
 
 describe("writing route and canvas session", () => {
@@ -23,6 +24,7 @@ describe("writing route and canvas session", () => {
     async (path) => {
       setup(path);
       await screen.findByRole("heading", { name: "Article not found" });
+
       expect(screen.queryByTestId("canvas")).toBeNull();
       expect(
         screen
@@ -36,6 +38,7 @@ describe("writing route and canvas session", () => {
     async (path) => {
       setup(path);
       await screen.findByRole("heading", { level: 1, name: "Page not found" });
+
       expect(screen.queryByTestId("canvas")).toBeNull();
       expect(
         screen
@@ -60,6 +63,7 @@ describe("writing route and canvas session", () => {
       params: { locale: "cn", slug: "ephemeral-design" },
     };
     const metadata = articleMeta(args) ?? [];
+
     expect(metadata).toContainEqual({ title: "瞬时设计 - Ricky Zhang" });
     expect(metadata).toContainEqual({
       href: "https://rickyzhang.me/writing/cn/ephemeral-design",
@@ -80,9 +84,11 @@ describe("writing route and canvas session", () => {
       content: "zh_CN",
       property: "og:locale",
     });
+
     const description = metadata.find(
       (tag) => tag && "name" in tag && tag.name === "description"
     );
+
     expect(description).toMatchObject({ content: expect.any(String) });
     expect(
       metadata.find(
@@ -111,6 +117,7 @@ describe("writing route and canvas session", () => {
   });
   it("gives the home page sharing metadata and a document title", async () => {
     const metadata = homeMeta(metaArgs("/"));
+
     expect(metadata).toContainEqual({
       href: "https://rickyzhang.me/",
       rel: "canonical",
@@ -124,7 +131,9 @@ describe("writing route and canvas session", () => {
       content: "noindex",
       name: "robots",
     });
+
     setup("/");
+
     await expect(
       screen.findByRole("heading", {
         level: 1,

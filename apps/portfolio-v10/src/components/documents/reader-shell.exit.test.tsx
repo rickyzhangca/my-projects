@@ -26,6 +26,7 @@ function ClosingReader({ onExited }: { onExited: () => void }) {
     </ReaderShell>
   );
 }
+
 describe("reader shell", () => {
   it("releases pointer interception and modal isolation as soon as exit starts", async () => {
     render(
@@ -37,8 +38,11 @@ describe("reader shell", () => {
     const dialog = await screen.findByRole("dialog", {
       name: "Closing essay",
     });
+
     expect(screen.queryByRole("button", { name: "Next essay" })).toBeNull();
+
     fireEvent.click(screen.getByRole("button", { name: "Close reader" }));
+
     expect(dialog.isConnected).toBe(true);
     expect(dialog.style.pointerEvents).toBe("none");
     expect(dialog.hasAttribute("inert")).toBe(true);
@@ -50,9 +54,12 @@ describe("reader shell", () => {
     render(<ClosingReader onExited={onExited} />);
     await screen.findByRole("dialog", { name: "Closing essay" });
     fireEvent.click(screen.getByRole("button", { name: "Close reader" }));
+
     expect(screen.getByRole("dialog", { name: "Closing essay" })).toBeTruthy();
     expect(onExited).not.toHaveBeenCalled();
+
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+
     expect(onExited).toHaveBeenCalledOnce();
   });
   it("labels the dialog and reports the close button action", async () => {
@@ -63,15 +70,20 @@ describe("reader shell", () => {
       </ReaderShell>
     );
     const dialog = await screen.findByRole("dialog", { name: "An essay" });
+
     expect(dialog.classList.contains("bg-white")).toBe(true);
     expect(dialog.classList.contains("dark:bg-[#161616]")).toBe(true);
     expect(dialog.querySelector("[data-reader-backdrop]")).toBeNull();
+
     const surface = dialog.querySelector<HTMLElement>("[data-paper-surface]");
+
     expect(surface?.classList.contains("dark:bg-[#161616]")).toBe(true);
     expect(
       surface?.classList.contains("dark:shadow-[0_24px_80px_rgba(0,0,0,0.65)]")
     ).toBe(false);
+
     fireEvent.click(screen.getByRole("button", { name: "Close reader" }));
+
     expect(close).toHaveBeenCalledWith("button");
   });
   it("reports Escape without letting the background canvas handle it", async () => {
@@ -88,7 +100,9 @@ describe("reader shell", () => {
       key: "Escape",
     });
     await waitFor(() => expect(close).toHaveBeenCalledWith("keyboard"));
+
     expect(background).not.toHaveBeenCalled();
+
     window.removeEventListener("keydown", background);
   });
   it("holds scrolled document pixels in place immediately when closing", async () => {
@@ -111,6 +125,7 @@ describe("reader shell", () => {
     }
     viewport.scrollTop = 280;
     fireEvent.click(screen.getByRole("button", { name: "Close reader" }));
+
     expect(close).toHaveBeenCalledWith("button");
     expect(viewport.scrollTop).toBe(0);
     expect(doc.style.transform).toBe("translateY(-280px)");

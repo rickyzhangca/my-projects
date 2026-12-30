@@ -16,12 +16,17 @@ describe("lamp frame measurements", () => {
     element.style.transform = "matrix(1, 0, 0, 1, 10, 0)";
     const read = vi.spyOn(window, "getComputedStyle");
     const cache = createTransformCache();
+
     expect(screenLinear(element, cache)).toEqual({ a: 1, b: 0, c: 0, d: 1 });
     expect(hasOwnTransform(element, cache)).toBe(true);
     expect(read).toHaveBeenCalledOnce();
+
     screenLinear(element, cache);
+
     expect(read).toHaveBeenCalledOnce();
+
     screenLinear(element, createTransformCache());
+
     expect(read).toHaveBeenCalledTimes(2);
   });
 
@@ -31,8 +36,11 @@ describe("lamp frame measurements", () => {
     const cache = createTransformCache();
     screenBounds(element, cache);
     screenBounds(element, cache);
+
     expect(read).toHaveBeenCalledOnce();
+
     screenBounds(element, createTransformCache());
+
     expect(read).toHaveBeenCalledTimes(2);
   });
 

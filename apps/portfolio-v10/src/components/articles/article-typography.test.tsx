@@ -28,6 +28,7 @@ describe("article in-page links", () => {
     );
     const href = (name: string) =>
       decodeURI(screen.getByRole("link", { name }).getAttribute("href") ?? "");
+
     expect(href("两份真相")).toBe("/writing/cn/ephemeral-design#两份真相");
     expect(href("notes")).toBe("/writing/cn/ephemeral-design#notes");
   });

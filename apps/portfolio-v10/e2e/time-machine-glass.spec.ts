@@ -88,6 +88,7 @@ test("clear room glass reflects moving windows in real time", async ({
     .toBeGreaterThan(8);
 
   await page.keyboard.press("ArrowRight");
+
   await expect
     .poll(async () => (await sampleTopRim(older)).redMinusBlue, {
       intervals: [50],
@@ -97,6 +98,7 @@ test("clear room glass reflects moving windows in real time", async ({
 
   await page.keyboard.press("ArrowLeft");
   await page.keyboard.press("ArrowLeft");
+
   await expect
     .poll(async () => (await sampleTopRim(older)).luma, {
       intervals: [50],
@@ -107,10 +109,13 @@ test("clear room glass reflects moving windows in real time", async ({
   // Opening v9 updates the emerging Back button promptly, and stepping while
   // open switches its rim to blue without waiting for spring rest or cooldown.
   await page.keyboard.press("ArrowRight");
+
   await expect
     .poll(() => centerOffset(page, versionWindow(page, "v9")))
     .toBeLessThan(2);
+
   await page.keyboard.press("Enter");
+
   await expect(back).toBeFocused();
   await expect(back).toHaveCSS("outline-style", "none");
   await expect
@@ -121,6 +126,7 @@ test("clear room glass reflects moving windows in real time", async ({
     .toBeGreaterThan(8);
 
   await page.keyboard.press("ArrowRight");
+
   await expect
     .poll(async () => (await sampleTopRim(back)).redMinusBlue, {
       intervals: [50],
@@ -128,7 +134,9 @@ test("clear room glass reflects moving windows in real time", async ({
     })
     .toBeLessThan(-8);
   await expect(back).toHaveCSS("backdrop-filter", "none");
+
   await page.keyboard.press("Space");
+
   await expect(versionWindow(page, "v8").locator("button")).toBeFocused();
 });
 
@@ -147,14 +155,18 @@ test("the step buttons go away while the wheel leaves the row between windows", 
   await openTimeMachine(page);
   await stepToNewest(page);
   const older = page.getByRole("button", { name: "Older version" });
+
   await expect(older).toHaveCSS("opacity", "1");
+
   await page.mouse.move(
     (page.viewportSize()?.width ?? 0) / 2,
     (page.viewportSize()?.height ?? 0) / 2
   );
   await page.mouse.wheel(0, 120);
+
   await expect(older).toHaveCSS("opacity", "0");
   await expect(older.locator("..")).toHaveAttribute("inert", "");
+
   // A click on the window the screen's edge cuts glides to it: they return.
   const nextEra = await versionWindow(page, "v8").boundingBox();
   if (!nextEra) {
@@ -167,5 +179,6 @@ test("the step buttons go away while the wheel leaves the row between windows", 
     ),
     nextEra.y + nextEra.height / 2
   );
+
   await expect(older).toHaveCSS("opacity", "1");
 });

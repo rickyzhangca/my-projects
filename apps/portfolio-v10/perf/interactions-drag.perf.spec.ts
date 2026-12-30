@@ -28,7 +28,9 @@ test(
       exact: true,
     });
     const draggableGroup = page.locator('[data-card-stack-id="github-stack"]');
+
     await expect(card).toBeVisible();
+
     await waitForStableBox(card);
 
     const initialBounds = await card.boundingBox();
@@ -56,6 +58,7 @@ test(
         );
         if (index === 1) {
           await expect(draggableGroup).toHaveClass(CURSOR_GRABBING_PATTERN);
+
           feedback = await measureInteractionFeedback(
             lab,
             token,
@@ -71,19 +74,25 @@ test(
     if (!feedback) {
       throw new Error("Card drag did not produce its first-feedback signal");
     }
+
     await expect(draggableGroup).not.toHaveClass(CURSOR_GRABBING_PATTERN);
     await expect(card).toHaveAttribute("aria-expanded", "false");
+
     const finalBounds = await card.boundingBox();
+
     expect(finalBounds).not.toBeNull();
+
     if (!finalBounds) {
       throw new Error(
         "GitHub stack cover lost its rendered bounds after dragging"
       );
     }
+
     expect(
       Math.abs(finalBounds.x - initialBounds.x) +
         Math.abs(finalBounds.y - initialBounds.y)
     ).toBeGreaterThan(100);
+
     await waitForStableBox(card);
     const ready = await measureCanvasReady(
       lab,
@@ -130,7 +139,9 @@ test(
 
     for (let cycle = 0; cycle < RAPID_INTERACTION_CYCLES; cycle += 1) {
       await githubToggle.click();
+
       await expect(githubToggle).toHaveAttribute("aria-expanded", "true");
+
       if (feedback === null) {
         feedback = await measureInteractionFeedback(
           lab,
@@ -142,6 +153,7 @@ test(
       await closeGitHubStack(page, githubToggle);
       await page.mouse.move(20, 20);
       await page.mouse.wheel(9, 8);
+
       await expect
         .poll(() =>
           content.evaluate(
@@ -149,7 +161,9 @@ test(
           )
         )
         .not.toBe(restingTransform);
+
       await page.mouse.wheel(-9, -8);
+
       await expect
         .poll(() =>
           content.evaluate(

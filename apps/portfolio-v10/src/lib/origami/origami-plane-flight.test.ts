@@ -32,7 +32,9 @@ describe("Cinematic 3D takeoff & landing flight trajectories", () => {
     expect(dot(r0, r1)).toBeCloseTo(0, 6);
     expect(dot(r0, r2)).toBeCloseTo(0, 6);
     expect(dot(r1, r2)).toBeCloseTo(0, 6);
+
     const [noseZ] = r2;
+
     expect(noseZ).toBeGreaterThan(0.3);
   });
 
@@ -125,6 +127,7 @@ describe("Cinematic 3D takeoff & landing flight trajectories", () => {
     for (let i = 0; i < 140; i += 1) {
       pose = stepLocalPlanePose(pose, REST_LOCAL_POSE, 1 / 60);
     }
+
     expect(pose).toEqual(REST_LOCAL_POSE);
   });
 });

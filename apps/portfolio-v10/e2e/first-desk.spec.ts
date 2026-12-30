@@ -23,12 +23,14 @@ test("the desk is lit before any script, and the lamp takes it over", async ({
     // Held back: only the prerendered page is there.
   });
   await page.goto("/", { waitUntil: "commit" });
+
   await expect(page.locator(".first-desk-pool")).toBeVisible();
   await expect(root).toHaveAttribute("data-lamp-start", "");
 
   await page.unroute(assets);
   await page.goto("/");
   await waitForCanvasEntrance(page);
+
   await expect(page.locator(".first-desk")).toHaveCount(0);
   await expect(root).not.toHaveAttribute("data-lamp-start");
   await expect(page.locator("[data-lamp-light]")).toBeVisible();
@@ -54,6 +56,7 @@ test("the whole scene falls together, towards the middle of the window", async (
     };
   });
   const size = page.viewportSize();
+
   expect(fall.center[0]).toBeCloseTo((size?.width ?? 0) / 2, 0);
   expect(fall.center[1]).toBeCloseTo((size?.height ?? 0) / 2, 0);
   expect(fall.delays).toBe(1);

@@ -54,21 +54,27 @@ it("keeps the active lit model until the requested bake is ready and ignores sta
   };
   const { rerender } = render(<LitPaperPlane {...props} variant="arrowhead" />);
   await settle();
+
   expect(mocks.attachPaperPlane).toHaveBeenCalledWith(
     expect.any(HTMLCanvasElement),
     "arrowhead",
     expect.any(AbortSignal),
     expect.any(HTMLCanvasElement)
   );
+
   await frame({ x: 50, y: 50 }, PAUSE_MS);
+
   expect(surface.prepareVariant).not.toHaveBeenCalled();
   expect(surface.render).toHaveBeenLastCalledWith(
     expect.objectContaining({ variant: "arrowhead" })
   );
 
   rerender(<LitPaperPlane {...props} variant="basic-dart" />);
+
   expect(surface.prepareVariant).toHaveBeenLastCalledWith("basic-dart");
+
   await frame({ x: 50, y: 50 }, 2 * PAUSE_MS);
+
   expect(surface.render).toHaveBeenLastCalledWith(
     expect.objectContaining({ variant: "arrowhead" })
   );
@@ -79,6 +85,7 @@ it("keeps the active lit model until the requested bake is ready and ignores sta
     await Promise.resolve();
   });
   await frame({ x: 50, y: 50 }, 3 * PAUSE_MS);
+
   expect(surface.render).toHaveBeenLastCalledWith(
     expect.objectContaining({ variant: "arrowhead" })
   );
@@ -86,6 +93,7 @@ it("keeps the active lit model until the requested bake is ready and ignores sta
   rerender(<LitPaperPlane {...props} variant="basic-dart" />);
   await act(() => pendingBake);
   await frame({ x: 50, y: 50 }, 4 * PAUSE_MS);
+
   expect(surface.render).toHaveBeenLastCalledWith(
     expect.objectContaining({ variant: "basic-dart" })
   );

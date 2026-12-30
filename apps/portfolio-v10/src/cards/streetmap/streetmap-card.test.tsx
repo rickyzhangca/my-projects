@@ -19,6 +19,7 @@ describe(StreetmapCard, () => {
   it("rests on the desk as its cover", () => {
     render(<StreetmapCard content={content} />);
     const cover = screen.getByAltText("Tiny Toronto street map");
+
     expect(cover.getAttribute("srcset")).toContain("cover-2x.webp 240w");
     expect(screen.queryByRole("application", { hidden: true })).toBeNull();
   });
@@ -26,6 +27,7 @@ describe(StreetmapCard, () => {
   it("mounts the sheet once focused, keeping the cover until it is ready", async () => {
     const { rerender } = render(<StreetmapCard content={content} />);
     rerender(<StreetmapCard content={content} isFocused />);
+
     await expect(
       screen.findByRole("application", { hidden: true })
     ).resolves.toBeTruthy();
@@ -42,6 +44,7 @@ describe(StreetmapCard, () => {
       </Provider>
     );
     const caster = container.querySelector<HTMLElement>("[data-lamp-shadow]");
+
     expect(caster?.getAttribute("data-lamp-caustic")).toBeNull();
     expect(caster?.querySelector("canvas")).not.toBeNull();
   });

@@ -28,6 +28,7 @@ describe("flux charge", () => {
     const travel = 1000;
     const { driveFromMs, driveMs, drivePower } = DEPARTURE;
     const drive = (at: number) => getDriveOffset(at, travel);
+
     expect(getVelocity(drive, 0)).toBe(0);
     // Fastest as it leaves the screen: distance over time, times the power.
     expect(getVelocity(drive, driveFromMs + driveMs - 1)).toBeCloseTo(
@@ -39,6 +40,7 @@ describe("flux charge", () => {
 
   it("lands iced over, then melts", () => {
     const { appearMs, thawFromMs, thawMs } = ARRIVAL;
+
     expect(getFrost(appearMs - 1)).toBe(0);
     expect(getFrost(appearMs)).toBe(1);
     expect(getFrost(thawFromMs)).toBe(1);
@@ -51,12 +53,17 @@ describe("flux charge", () => {
     const rear = 196;
     const { opensAt } = getSliceTimes(width, rear);
     const distance = getDriveDistance(width);
+
     expect(getOrb(0, width, rear).size).toBe(0);
+
     const early = getOrb(DEPARTURE.driveFromMs + 100, width, rear);
     const later = getOrb(opensAt - 100, width, rear);
+
     expect(later.size).toBeGreaterThan(early.size);
+
     // Ahead of the nose, by its lead once grown.
     const nose = getDriveOffset(opensAt - 100, distance);
+
     expect(later.x).toBeCloseTo(nose - DEPARTURE.orbLeadPx);
     expect(getOrb(opensAt, width, rear)).toEqual({
       size: 1,
@@ -67,6 +74,7 @@ describe("flux charge", () => {
 
   it("plays the steam from as the car stops, easing out at its end", () => {
     const { steamFromMs } = ARRIVAL;
+
     expect(getSteam(steamFromMs - 1)).toBe(0);
     expect(getSteam(steamFromMs + 1000)).toBe(1);
     expect(
@@ -81,10 +89,12 @@ describe("car light maps", () => {
   it("blends the two maps either side of a light and holds the ends", () => {
     expect(getLightBlend([0, 1, 2], -1)).toEqual([[0, 1]]);
     expect(getLightBlend([0, 1, 2], 3)).toEqual([[2, 1]]);
+
     const [[low, lowWeight], [high, highWeight]] = getLightBlend(
       [0, 1, 2],
       1.25
     ) as [LightShare, LightShare];
+
     expect([low, high]).toEqual([1, 2]);
     expect(lowWeight).toBeCloseTo(0.75);
     expect(highWeight).toBeCloseTo(0.25);
@@ -97,6 +107,7 @@ describe("car light maps", () => {
         expect(stops[index]).toBeLessThanOrEqual(cut);
       }
     }
+
     expect(getCutBlend(stops, 0.5, true)).toEqual([[2, 1]]);
   });
 
@@ -107,6 +118,7 @@ describe("car light maps", () => {
         expect(stops[index]).toBeGreaterThanOrEqual(cut);
       }
     }
+
     expect(getCutBlend(stops, 1.2, false)).toEqual([]);
   });
 

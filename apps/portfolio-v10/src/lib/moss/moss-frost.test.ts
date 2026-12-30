@@ -69,6 +69,7 @@ describe("Moss frost scissors", () => {
       (down2.y1 - 0.5) / h,
       0.5
     );
+
     expect(down1.y0).toBeGreaterThan(half.height / 2);
   });
 
@@ -79,10 +80,12 @@ describe("Moss frost scissors", () => {
     assert.isNotNull(clip);
     for (const [pass, bounds] of Object.entries(clip)) {
       const target = pass === "down1" ? half : quarter;
+
       expect(bounds.x0).toBeGreaterThan(target.width / 2);
       expect(bounds.x1).toBe(target.width);
       expect(bounds.y1).toBe(target.height);
     }
+
     expect(scissors(2, [null, gone])).toBeNull();
     expect(scissors(2, [{ ...dock, height: 1 }, null])).toBeNull();
   });

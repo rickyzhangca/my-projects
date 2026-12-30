@@ -55,6 +55,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   resetTransform();
 });
+
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
@@ -77,13 +78,18 @@ describe("Canvas interaction contracts", () => {
     );
     const { container, rerender } = render(scene(false));
     const chrome = container.querySelector(".canvas-entrance-chrome");
+
     expect(chrome?.hasAttribute("data-controls-hidden")).toBe(false);
+
     rerender(scene(true));
+
     expect(chrome?.hasAttribute("data-controls-hidden")).toBe(true);
     expect(chrome?.classList.contains("invisible")).toBe(false);
     expect(chrome?.hasAttribute("inert")).toBe(true);
     expect(document.documentElement.style.overscrollBehavior).toBe("none");
+
     rerender(scene(false));
+
     expect(chrome?.hasAttribute("data-controls-hidden")).toBe(false);
   });
 
@@ -93,7 +99,9 @@ describe("Canvas interaction contracts", () => {
       render(<Canvas initialItems={[stack()]} />);
       const cover = screen.getByText("stack");
       fireEvent.click(cover);
+
       expect(screen.getByTestId("stack").dataset.expanded).toBe("true");
+
       switch (intent) {
         case "wheel": {
           fireEvent.wheel(cover, { deltaY: 120 });
@@ -112,6 +120,7 @@ describe("Canvas interaction contracts", () => {
         }
       }
       settle();
+
       expect(transform.setTransform.mock.calls).toEqual(
         intent === "wheel" ? [[0, -120, 1, 0]] : []
       );

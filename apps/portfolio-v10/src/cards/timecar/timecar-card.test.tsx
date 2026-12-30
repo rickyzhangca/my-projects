@@ -57,16 +57,19 @@ describe(TimecarCard, () => {
     frames.advance(performance.now() + 500);
 
     const wrapper = screen.getByTestId("wrapper");
+
     expect(wrapper.hasAttribute("data-time-travel")).toBe(true);
 
     // Opening a foreground item lowers the car at once.
     rerender(renderScene(true));
+
     expect(wrapper.hasAttribute("data-time-travel")).toBe(false);
 
     // While obscured, focusing or hovering does not raise the car again.
     fireEvent.blur(button);
     fireEvent.focus(button);
     frames.advance(performance.now() + 1000);
+
     expect(wrapper.hasAttribute("data-time-travel")).toBe(false);
   });
 
@@ -113,24 +116,28 @@ describe(TimecarCard, () => {
     frames.advance(departure);
     // One ms past: (departure + OPEN_MS) - departure can round below OPEN_MS.
     frames.advance(departure + OPEN_MS + 1);
+
     expect(openTimeMachine).toHaveBeenCalledOnce();
 
     rerender(renderScene(true));
     const approach = departure + OPEN_MS + 1500;
     frames.advance(approach - 16);
     const wrapper = screen.getByTestId("wrapper");
+
     expect(wrapper.hasAttribute("data-time-travel")).toBe(false);
 
     vi.spyOn(deskLamp, "isLampPaused").mockReturnValue(true);
     const setFlare = vi.spyOn(deskLamp, "setLampFlare");
     rerender(renderScene(true, true));
     frames.advance(approach);
+
     expect(wrapper.hasAttribute("data-time-travel")).toBe(true);
     expect(setFlare).toHaveBeenLastCalledWith(null);
 
     rerender(renderScene(false, true));
     frames.advance(approach + RETURN_MS);
     frames.advance(approach + RETURN_MS + 16);
+
     expect(car.querySelector("div")?.style.opacity).toBe("");
   });
 });

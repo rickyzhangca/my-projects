@@ -36,7 +36,9 @@ it("draws every projected side edge once and restores the full front", () => {
   const coverage = (x: number, y: number) =>
     strips.filter(([l, t, w, h]) => x >= l && x < l + w && y >= t && y < t + h)
       .length;
+
   expect(coverage(430, 432)).toBe(0);
+
   for (const depth of [-24, -1]) {
     for (const [x, y] of [
       [0, -262],
@@ -47,6 +49,7 @@ it("draws every projected side edge once and restores the full front", () => {
       const z = y * Math.sin(-0.1) + depth * Math.cos(-0.1);
       const k = 1.5 / (1 - (1.5 * z) / 1320);
       const py = y * Math.cos(-0.1) - depth * Math.sin(-0.1);
+
       expect(coverage(430 + x * k, 432 + py * k)).toBe(1);
     }
   }
@@ -57,10 +60,13 @@ it("skips invisible sides but falls back to uncut sides for yaw", () => {
   const pass = { draw: vi.fn(), setScissorRect: vi.fn() };
   frame[FRAME.ipadTilt + 3] = 0.4;
   drawMossIpad(pass, frame);
+
   expect(pass.draw.mock.calls).toEqual([[6, 1, 0, 17]]);
+
   pass.draw.mockClear();
   frame.set([0, 0.1, 1, 1], FRAME.ipadTilt);
   drawMossIpad(pass, frame);
+
   expect(pass.draw.mock.calls).toEqual([
     [6, 17],
     [6, 1, 0, 17],

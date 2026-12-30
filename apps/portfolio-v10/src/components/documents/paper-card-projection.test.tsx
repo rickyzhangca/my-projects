@@ -29,6 +29,7 @@ describe("paper card projection", () => {
       .closest<HTMLElement>("[data-paper-frame]");
     const surface = frame?.querySelector<HTMLElement>("[data-paper-surface]");
     const content = frame?.querySelector<HTMLElement>("[data-paper-content]");
+
     expect(frame?.classList.contains("overflow-hidden")).toBe(false);
     expect(frame?.style).toMatchObject({ height: "360px", width: "240px" });
     expect(surface?.classList.contains("pointer-events-none")).toBe(true);
@@ -38,11 +39,13 @@ describe("paper card projection", () => {
     expect(surface?.className).toContain(
       "group-hover:drop-shadow-[0_12px_24px_rgba(0,0,0,0.24)]"
     );
+
     render(
       <PaperCardProjection {...props} shadow="soft">
         <p>Tucked preview</p>
       </PaperCardProjection>
     );
+
     expect(
       screen
         .getByText("Tucked preview")
@@ -61,7 +64,9 @@ describe("paper card projection", () => {
       top: "24px",
       width: "208px",
     });
+
     const preview = content?.querySelector<HTMLElement>("[data-paper-preview]");
+
     expect(preview?.style.opacity).toBe("");
     expect(preview?.style).toMatchObject({
       height: "360px",
@@ -88,6 +93,7 @@ describe("paper card projection", () => {
       .closest<HTMLElement>("[data-paper-frame]");
     const surface = frame?.querySelector<HTMLElement>("[data-paper-surface]");
     const content = frame?.querySelector<HTMLElement>("[data-paper-content]");
+
     expect(surface?.getAttribute("data-layout-id")).toBeNull();
     expect(content?.getAttribute("data-layout-id")).toBeNull();
     expect(content?.style).toMatchObject({ left: "16px", top: "24px" });
@@ -111,6 +117,7 @@ describe("paper card projection", () => {
     // The reader's paper covers it until the shared crossfade, and fading it
     // as well dimmed the text mid-flight.
     const preview = screen.getByText("Preview body").parentElement;
+
     expect(preview?.hasAttribute("data-paper-preview")).toBe(true);
     expect(preview?.style.opacity).toBe("");
   });
@@ -125,6 +132,7 @@ describe("paper card projection", () => {
       .getByText("Preview body")
       .closest<HTMLElement>("[data-paper-content]");
     const scale = 208 / 240;
+
     expect(content?.style).toMatchObject({
       height: "312px",
       top: "0px",
@@ -148,6 +156,7 @@ describe("paper card projection", () => {
     const content = screen
       .getByText("Preview body")
       .closest<HTMLElement>("[data-paper-content]");
+
     // Uniformly scaled by 384 / 360: wider than the card, centred on it.
     expect(content?.style).toMatchObject({
       height: "384px",
@@ -155,7 +164,9 @@ describe("paper card projection", () => {
       top: "-12px",
       width: "256px",
     });
+
     const preview = content?.querySelector<HTMLElement>("[data-paper-preview]");
+
     // The preview stops 10px above the card's bottom, fading out.
     expect(Number.parseFloat(preview?.style.height ?? "")).toBeCloseTo(
       (360 - 10 + 12) / (256 / 240)

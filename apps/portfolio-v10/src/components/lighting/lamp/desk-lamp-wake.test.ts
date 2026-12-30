@@ -14,26 +14,41 @@ describe("demand-driven lamp waking and sleeping", () => {
     cleanups.push(lamp.subscribeLamp(() => undefined));
     settle();
     cleanups.push(lamp.subscribeLamp(() => undefined));
+
     expect(frames.size).toBe(1);
+
     settle();
     lamp.setLampConfig({ ...lamp.getLampConfig(), heightPx: 300 });
+
     expect(frames.size).toBe(1);
+
     settle();
     lamp.holdLampShadows(true);
+
     expect(frames.size).toBe(1);
+
     settle();
     lamp.holdLampShadows(false);
+
     expect(frames.size).toBe(1);
+
     settle();
     const flare = { brightness: 1, weight: 1, x: 100, y: 200 };
     lamp.setLampFlare(flare);
     settle();
+
     expect(lamp.getLampIntensity()).toBe(3);
+
     lamp.setLampFlare({ ...flare });
+
     expect(frames.size).toBe(0);
+
     lamp.setLampFlare(null);
+
     expect(frames.size).toBe(1);
+
     settle();
+
     expect(lamp.getLampIntensity()).toBe(1);
   });
 
@@ -48,6 +63,7 @@ describe("demand-driven lamp waking and sleeping", () => {
       })
     );
     settle();
+
     expect(remaining).toBe(0);
   });
 
@@ -56,16 +72,25 @@ describe("demand-driven lamp waking and sleeping", () => {
     cleanups.push(lamp.subscribeLamp(read));
     lamp.pauseLamp(true);
     lamp.pauseLamp(true, "reader");
+
     expect(frames.size).toBe(0);
+
     window.dispatchEvent(
       new PointerEvent("pointermove", { clientX: 900, clientY: 600 })
     );
+
     expect(frames.size).toBe(0);
+
     lamp.pauseLamp(false);
+
     expect(frames.size).toBe(0);
+
     lamp.pauseLamp(false, "reader");
+
     expect(frames.size).toBe(1);
+
     settle();
+
     expect(lamp.getLampPointer()).toEqual({ x: 900, y: 600 });
     expect(lamp.isLampCatchingUp()).toBe(false);
   });
@@ -74,12 +99,18 @@ describe("demand-driven lamp waking and sleeping", () => {
     cleanups.push(lamp.subscribeLamp(() => undefined));
     vi.spyOn(document, "hidden", "get").mockReturnValue(true);
     document.dispatchEvent(new Event("visibilitychange"));
+
     expect(frames.size).toBe(0);
+
     lamp.wakeLamp();
+
     expect(frames.size).toBe(0);
+
     vi.spyOn(document, "hidden", "get").mockReturnValue(false);
     document.dispatchEvent(new Event("visibilitychange"));
+
     expect(frames.size).toBe(1);
+
     settle();
   });
 
@@ -91,6 +122,7 @@ describe("demand-driven lamp waking and sleeping", () => {
     );
     window.dispatchEvent(new Event("wheel"));
     lamp.wakeLamp();
+
     expect(frames.size).toBe(0);
   });
 });

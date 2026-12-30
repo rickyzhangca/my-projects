@@ -31,6 +31,7 @@ describe("nested article repulsion", () => {
       },
       stack,
     });
+
     expect(result?.source).toEqual({
       center: { x: 1090, y: 1000 },
       itemId: "writing",
@@ -53,6 +54,7 @@ describe("nested article repulsion", () => {
       page: 1,
       stack: writingStack(1000),
     });
+
     expect(result?.source.center.x).toBeCloseTo(820);
     expect(result?.source.center.y).toBeCloseTo(957);
     expect(result?.offsets.size).toBe(7);

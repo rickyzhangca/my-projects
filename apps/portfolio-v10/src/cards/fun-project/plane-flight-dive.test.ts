@@ -74,11 +74,14 @@ describe.each(VIEWS)("the way home in $name", (view) => {
       for (let i = 1; i < frames.length; i += 1) {
         const [a, b] = [frames[i - 1], frames[i]];
         const step = Math.hypot(b.x - a.x, b.y - a.y);
+
         // No jolt, no snap of the nose, no sudden lean.
         expect(Math.abs(step - pace)).toBeLessThan(1.4);
         expect(Math.abs(angleDelta(a.yaw, b.yaw))).toBeLessThan(0.13);
         expect(Math.abs(b.roll - a.roll)).toBeLessThan(0.045);
+
         pace = step;
+
         expect(b.x).toBeGreaterThan(0);
         expect(b.x).toBeLessThan(view.viewport.width);
         expect(b.y).toBeGreaterThan(0);
@@ -92,8 +95,10 @@ describe.each(VIEWS)("the way home in $name", (view) => {
     const peak = sizes.indexOf(Math.max(...sizes));
     for (let i = 1; i < sizes.length; i += 1) {
       const change = sizes[i] - sizes[i - 1];
+
       expect(i <= peak ? change : -change).toBeGreaterThan(-1e-3);
     }
+
     expect(sizes[peak]).toBeLessThan(1.3);
     expect(sizes.at(-1)).toBeCloseTo(1, 2);
   });
@@ -105,6 +110,7 @@ describe.each(VIEWS)("the way home in $name", (view) => {
       // Once under way, until it slows down for the desk.
       for (let i = second; i < frames.length - 2 * second; i += 10) {
         const [a, b] = [frames[i], frames[i + Math.round(second / 2)]];
+
         expect(Math.hypot(b.x - a.x, b.y - a.y)).toBeGreaterThan(60);
       }
     }

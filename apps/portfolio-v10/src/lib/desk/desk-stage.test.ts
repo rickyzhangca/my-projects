@@ -25,6 +25,7 @@ describe("desk stage", () => {
     const { fade, hold } = offer();
     holdDeskStage();
     fadeDeskStage(0.4);
+
     expect(hold).toHaveBeenCalledOnce();
     expect(fade).toHaveBeenCalledWith(0.4);
   });
@@ -35,6 +36,7 @@ describe("desk stage", () => {
     const second = offer();
     releaseFirst?.();
     holdDeskStage();
+
     expect(first.hold).not.toHaveBeenCalled();
     expect(second.hold).toHaveBeenCalledOnce();
   });
@@ -46,9 +48,12 @@ describe("desk stage", () => {
       isClear = true;
     }, 30);
     await waitForDeskStage(5000);
+
     expect(isClear).toBe(true);
+
     release?.();
     offer(() => false);
+
     await expect(waitForDeskStage(20)).resolves.toBeUndefined();
   });
 });

@@ -53,13 +53,16 @@ describe(TranslationAnimator, () => {
     const visual = document.createElement("span");
     const animator = new TranslationAnimator(visual, block, "en", "cn", 1);
     animator.tick(0);
+
     expect(visual.textContent).toBe(
       "However high its fidelity, a design file is still a simulator."
     );
     expect(visual.querySelector<HTMLElement>(".translation-chunk")?.lang).toBe(
       "en"
     );
+
     play(animator, 700);
+
     expect(visual.querySelector<HTMLElement>(".translation-chunk")?.lang).toBe(
       "zh-CN"
     );
@@ -80,6 +83,7 @@ describe(TranslationAnimator, () => {
       1
     );
     play(animator, 700);
+
     expect(chunkTexts(visual)).toContain("仅是一个模拟器。");
   });
 
@@ -87,6 +91,7 @@ describe(TranslationAnimator, () => {
     const visual = document.createElement("span");
     const animator = new TranslationAnimator(visual, block, "en", "cn", 1);
     play(animator, 700);
+
     // The two literal drafts that ran wider than the final text give way to
     // its wording, so the drafts never need a line the paragraph lacks.
     expect(chunkTexts(visual)).toEqual([
@@ -94,6 +99,7 @@ describe(TranslationAnimator, () => {
       "设计文件",
       "是仍然一个模拟器。",
     ]);
+
     for (const chunk of visual.querySelectorAll<HTMLElement>(
       ".translation-chunk"
     )) {
@@ -106,6 +112,7 @@ describe(TranslationAnimator, () => {
     const visual = document.createElement("span");
     const animator = new TranslationAnimator(visual, block, "en", "cn", 1);
     play(animator, 1150);
+
     expect(chunkTexts(visual)).toEqual([
       "设计文件",
       "再怎么高保真，",
@@ -115,10 +122,12 @@ describe(TranslationAnimator, () => {
     expect(
       visual.querySelectorAll(".translation-token").length
     ).toBeGreaterThan(3);
+
     // The ink darkens with the motion and is full when it stops.
     const midway = Number(
       visual.querySelector<HTMLElement>(".translation-chunk")?.style.opacity
     );
+
     expect(midway).toBeGreaterThan(DRAFT_OPACITY);
     expect(midway).toBeLessThan(1);
     expect(animator.tick(animator.duration)).toBe(false);
@@ -136,11 +145,15 @@ describe(TranslationAnimator, () => {
       "cn",
       1
     );
+
     expect(animator.duration).toBeLessThan(moving.duration);
+
     for (let elapsed = 0; elapsed <= animator.duration; elapsed += 16) {
       animator.tick(elapsed);
+
       expect(visual.querySelector(".translation-token")).toBeNull();
     }
+
     expect(visual.textContent).toBe("设计文件再怎么高保真，也只是一个模拟器。");
   });
 
@@ -172,6 +185,7 @@ describe(TranslationAnimator, () => {
         seen.add(text ?? "");
       }
     }
+
     expect(seen.has("一个用来做设计的、非常非常长的文件")).toBe(false);
   });
 });

@@ -37,11 +37,16 @@ describe("map fold timeline", () => {
 
   it("continues from wherever an interrupted motion left the sheet", () => {
     const halfOpen = getOpenPose(0.6);
+
     expect(getClosePose(0, halfOpen)).toEqual(halfOpen);
+
     const halfClosed = getClosePose(0.5);
+
     expect(getOpenPose(0, halfClosed)).toEqual(halfClosed);
+
     // Already mostly open, it does not wait for the creases' first pull.
     const resumed = getOpenPose(0.1, getOpenPose(1));
+
     expect(resumed.creases[0]).toBeGreaterThan(getOpenPose(1).creases[0]);
   });
 });
@@ -52,6 +57,7 @@ describe("map fold geometry", () => {
     const tilt = Math.abs((FOLD_PARAMS.restTilt * Math.PI) / 180);
     const width = PANEL_WIDTH * Math.cos(tilt) + PANEL_HEIGHT * Math.sin(tilt);
     const height = PANEL_HEIGHT * Math.cos(tilt) + PANEL_WIDTH * Math.sin(tilt);
+
     expect(box.width).toBeCloseTo(width, 0);
     expect(box.height).toBeCloseTo(height, 0);
     expect(box.x).toBeCloseTo(0, 3);
@@ -62,6 +68,7 @@ describe("map fold geometry", () => {
     const scale = 1.4;
     const box = bounds(getPanelPlacements(OPEN_POSE, scale));
     const residual = (FOLD_PARAMS.residual * Math.PI) / 180;
+
     expect(box.width).toBeGreaterThan(
       SHEET_WIDTH * scale * Math.cos(residual) - 2
     );
@@ -73,11 +80,14 @@ describe("map fold geometry", () => {
 
   it("stands the open sheet upright when turned, and only once open", () => {
     const open = bounds(getPanelPlacements(OPEN_POSE, 1, 90));
+
     expect(open.height).toBeGreaterThan(SHEET_WIDTH - 2);
     expect(open.width).toBeCloseTo(SHEET_HEIGHT, 0);
+
     // The first column's top-left corner ends top right.
     const [first] = getPanelPlacements(OPEN_POSE, 1, 90);
     const [x, y] = transformPoint(first.matrix, [0, 0, 0]);
+
     expect(x).toBeGreaterThan(0);
     expect(y).toBeLessThan(0);
     // The booklet on the desk is not turned.
@@ -88,6 +98,7 @@ describe("map fold geometry", () => {
 
   it("lays the rows in one plane once the cross fold is all but flat", () => {
     const flat = getPanelPlacements(OPEN_POSE, 1.4);
+
     expect(getPanelPlacements({ ...OPEN_POSE, cross: 1.003 }, 1.4)).toEqual(
       flat
     );
@@ -104,6 +115,7 @@ describe("map fold geometry", () => {
       PANEL_HEIGHT,
       0,
     ]);
+
     expect(first[0]).toBeLessThan(last[0]);
     expect(first[1]).toBeLessThan(last[1]);
   });
@@ -113,6 +125,7 @@ describe("map fold light", () => {
   it("barely tints flat paper and darkens a face turned away", () => {
     const light = getLightDirection([0, 0, 0], [500, 0, 600]);
     const flat = getFaceTint([0, 0, 1], light, true);
+
     expect(Number(flat.match(ALPHA)?.[1])).toBeLessThan(0.02);
     expect(getFaceTint([-0.8, 0, 0.6], light, true)).toMatch(DARK);
     // Facing the lamp, it catches more light than the flat paper.

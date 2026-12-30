@@ -65,7 +65,9 @@ describe("resolution cap, pacing and GPU batching", () => {
 
     // Outside a batch, each draw creates and submits its own encoder.
     expect(gpuModule.getFrameEncoder(mock.device)).toBeNull();
+
     drawIntoMock();
+
     expect(mock.device.createCommandEncoder).toHaveBeenCalledOnce();
     expect(mock.device.queue.submit).toHaveBeenCalledOnce();
 
@@ -96,6 +98,7 @@ describe("resolution cap, pacing and GPU batching", () => {
     expect(mock.device.createCommandEncoder).toHaveBeenCalledOnce();
     expect(mock.device.queue.submit).toHaveBeenCalledOnce();
     expect(gpuModule.getFrameEncoder(mock.device)).toBeNull();
+
     first();
     second();
   });
@@ -127,6 +130,7 @@ describe("resolution cap, pacing and GPU batching", () => {
     }
     time += 16;
     x = swing();
+
     await expect(drawsDuring(x, time)).resolves.toBe(12);
 
     // Simulate an idle sleep (88ms) followed by a 4.1ms sub-vsync wake step,
@@ -140,6 +144,7 @@ describe("resolution cap, pacing and GPU batching", () => {
     for (const dt of [17.4, 15.8, 16.9, 15.2, 16.7]) {
       time += dt;
       x += 20;
+
       await expect(drawsDuring(x, time)).resolves.toBe(12);
     }
   });

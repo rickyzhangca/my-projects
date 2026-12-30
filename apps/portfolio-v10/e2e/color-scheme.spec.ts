@@ -40,8 +40,10 @@ test("a saved dark desk paints before the app loads and stays dark through start
       "WebGPU adapter unavailable"
     );
     const root = page.locator("html");
+
     await expect(root).toHaveAttribute("data-nocturne-start", "");
     await expect(root).toHaveCSS("--night-surface", "1");
+
     const minimumNight = await page.evaluateHandle(() => {
       const samples = { minimum: 1 };
       const html = document.documentElement;
@@ -58,6 +60,7 @@ test("a saved dark desk paints before the app loads and stays dark through start
       return samples;
     });
     releaseScripts();
+
     await expect(root).toHaveAttribute("data-lighting", "nocturne");
     await expect(root).not.toHaveAttribute("data-nocturne-start", "");
     await expect(root).toHaveCSS("--night-surface", "1");
@@ -72,7 +75,9 @@ test("the playground control fades in with the first wave", async ({
 }) => {
   await page.goto("/", { waitUntil: "commit" });
   const canvas = page.locator("[data-entrance]");
+
   await expect(canvas).toBeAttached();
+
   const fadeStart = await canvas.evaluate(
     (root) =>
       new Promise<number>((resolve) => {
@@ -99,6 +104,7 @@ test("the playground control fades in with the first wave", async ({
         requestAnimationFrame(sample);
       })
   );
+
   expect(fadeStart).toBeLessThan(360);
 });
 
@@ -122,6 +128,7 @@ test("a folder below the fold is already lit when it scrolls into view", async (
     '[data-card-stack-id="writing-stack"] [data-folder-open]'
   );
   const glass = cover.locator("canvas[data-folder-lighting]");
+
   await expect(page.locator("html")).toHaveCSS("--night-surface", "1");
   expect(
     await cover.evaluate((el) => el.getBoundingClientRect().top)
@@ -151,9 +158,11 @@ test("a folder below the fold is already lit when it scrolls into view", async (
   });
   await page.mouse.move(20, 20);
   await page.mouse.wheel(0, 660);
+
   await expect
     .poll(() => cover.evaluate((el) => el.getBoundingClientRect().top))
     .toBeLessThan(await page.evaluate(() => window.innerHeight));
+
   await page.waitForTimeout(500);
 
   const shown = await page.evaluate(
@@ -161,6 +170,7 @@ test("a folder below the fold is already lit when it scrolls into view", async (
       (window as unknown as { __folderFrames: { glass: string }[] })
         .__folderFrames
   );
+
   expect(shown.length).toBeGreaterThan(0);
   expect(shown.filter((frame) => frame.glass !== "1")).toEqual([]);
 });

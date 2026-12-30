@@ -26,6 +26,7 @@ afterEach(() => {
 
 describe(CardStack, () => {
   beforeEach(() => vi.useFakeTimers());
+
   it("flings the cover wide on opening, rests ajar, and lifts it on hover", async () => {
     vi.useRealTimers();
     const actions = callbacks();
@@ -52,6 +53,7 @@ describe(CardStack, () => {
     // Wide for a moment: past any hover the closed folder ever shows.
     await waitFor(() => {
       sample();
+
       expect(widest.value).toBeLessThan(-18);
     });
     // Then it falls back and rests just ajar while the papers lie out.
@@ -94,6 +96,7 @@ describe(CardStack, () => {
     fireEvent.pointerDown(cover, { button: 0, clientX: 10, clientY: 10 });
     // Held, not yet released: wide open, and the folder has not toggled.
     await waitFor(() => expect(angle()).toBeLessThan(-18));
+
     expect(actions.onToggleExpanded).not.toHaveBeenCalled();
 
     // Sliding off the cover lets go of it, closed.
@@ -117,10 +120,12 @@ describe(CardStack, () => {
           ROTATE_Y_DEG_RE.exec(coverOpen?.style.transform ?? "")?.[1] ?? 0
         );
         angles.push(value);
+
         expect(value).toBeCloseTo(-5, 0);
       },
       { timeout: 3000 }
     );
+
     expect(Math.min(...angles)).toBeGreaterThan(-10);
   });
 });

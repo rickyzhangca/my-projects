@@ -57,6 +57,7 @@ describe("RenderCard measurement", () => {
     act(() => {
       observers[0]?.callback([entry], {} as ResizeObserver);
     });
+
     expect(onMeasure).toHaveBeenCalledWith(180);
   });
 
@@ -82,6 +83,7 @@ describe("RenderCard measurement", () => {
     expect(onMeasure).toHaveBeenCalledExactlyOnceWith(140);
 
     unmount();
+
     expect(observers[0]?.disconnect).toHaveBeenCalledOnce();
   });
 });

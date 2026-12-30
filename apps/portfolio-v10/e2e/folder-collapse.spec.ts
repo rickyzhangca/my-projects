@@ -7,6 +7,7 @@ const FOLDER = "Toggle Thoughts folder";
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
   await waitForCanvasEntrance(page);
+
   await expect(
     page.getByRole("button", { name: FOLDER, exact: true })
   ).toBeVisible();
@@ -16,7 +17,9 @@ const openFolder = async (page: Page) => {
   const cover = page.getByRole("button", { name: FOLDER, exact: true });
   await cover.focus();
   await cover.press("Enter");
+
   await expect(cover).toHaveAttribute("aria-expanded", "true");
+
   // Let the cards and the camera come to rest before recording the close.
   await page.waitForTimeout(1500);
   return cover;
@@ -76,9 +79,12 @@ test("opening the folder never shifts a paper inside its flying card", async ({
   await startRecording(page, 1200);
   await cover.focus();
   await cover.press("Enter");
+
   await expect(cover).toHaveAttribute("aria-expanded", "true");
+
   await page.waitForTimeout(1400);
   const frames = await readRecording(page);
+
   expect(frames.length).toBeGreaterThan(20);
   // Toggling layoutId on expand used to trigger a layout projection delta
   // against the tucked 0.9x scale, tearing the paper surface from its frame.
@@ -98,8 +104,11 @@ test("closing the folder never shifts a paper inside its tucked card", async ({
   await startRecording(page, 1600);
   await page.keyboard.press("Escape");
   await page.waitForTimeout(1900);
+
   expect(await paperColor()).toBe(openColor);
+
   const frames = await readRecording(page);
+
   expect(frames.length).toBeGreaterThan(20);
   // Motion re-measured the tucked papers against the open pose and sprang them
   // back, twice, as the folder closed.

@@ -17,6 +17,7 @@ describe("article content validation", () => {
       body: `${"word ".repeat(1000)}\n\n## 验证与设计\n\nText\n\n## 验证与设计\n\nText`,
     });
     const translation = discoverArticles(directory)[0].translations.en;
+
     expect(translation?.preview.length).toBeLessThanOrEqual(16);
     expect(
       translation?.preview.reduce(
@@ -35,6 +36,7 @@ describe("article content validation", () => {
       body: 'export const credit = "Private credit";\n\nFirst **paragraph** with `code`.\n\n## Next section\n\nSecond paragraph.\n\n<img src="/hidden.svg" />\n\nThird paragraph with {"hidden expression"}.',
     });
     const preview = discoverArticles(directory)[0].translations.en?.preview;
+
     expect(preview?.map(({ text }) => text)).toEqual([
       "First paragraph with code.",
       "Next section",
@@ -55,6 +57,7 @@ describe("article content validation", () => {
       `Before **the image**.\n\n${IMAGE}\n\nAfter the image.`
     );
     const preview = discoverArticles(directory)[0].translations.en?.preview;
+
     expect(preview?.map((block) => block.kind)).toEqual([
       "paragraph",
       "image",
@@ -73,6 +76,7 @@ describe("article content validation", () => {
       "image-attributes",
       'Before.\n\n<Picture src={diagram} alt={"A diagram"} width="734" height={412} className="object-contain" title={"Caption"} />'
     );
+
     expect(
       discoverArticles(directory)[0].translations.en?.preview[1]
     ).toMatchObject({
@@ -96,6 +100,7 @@ describe("article content validation", () => {
     "stops at unsupported image markup rather than evaluating or skipping it: %s",
     (markup) => {
       imageArticle("unsupported-image", `Before.\n\n${markup}\n\nAfter.`);
+
       expect(
         discoverArticles(directory)[0].translations.en?.preview.map(
           (block) => block.text
@@ -110,6 +115,7 @@ describe("article content validation", () => {
         "invalid-image",
         `Before.\n\n<Picture src={diagram} width={${width}} height={412} />`
       );
+
       expect(() => discoverArticles(directory)).toThrow(
         "en.mdx: preview image dimensions must be positive numbers"
       );

@@ -57,6 +57,7 @@ test.describe("touch-first tablet", () => {
   }) => {
     await page.goto("/");
     await waitForCanvasEntrance(page);
+
     await expect(page.getByRole("note")).toHaveText(
       "Get the full experience on desktop"
     );
@@ -66,11 +67,13 @@ test.describe("touch-first tablet", () => {
     expect(
       await page.evaluate(() => performance.getEntriesByName("adapter-request"))
     ).toHaveLength(0);
+
     const github = page.getByRole("button", {
       name: "Toggle GitHub",
       exact: true,
     });
     await github.tap();
+
     await expect(github).toHaveAttribute("aria-expanded", "true");
     await expect(page.getByRole("note")).toHaveCount(0);
     await expect(page.locator("[data-dof-backdrop]")).toHaveCSS(
@@ -89,16 +92,20 @@ test.describe("touch-first tablet", () => {
     const start = await readCamera(page);
     const { x, y } = await centerOf(page, "Toggle GitHub");
     const release = await startSwipe(page, x, y);
+
     await expect
       .poll(async () => (await readCamera(page)).x)
       .toBeLessThan(start.x - 50);
+
     const folder = page
       .locator('[data-card-stack-id="github-stack"] [data-folder-open]')
       .first();
+
     expect(
       await folder.evaluate((el) => getComputedStyle(el, "::before").boxShadow)
     ).not.toBe("none");
     await expect(page.locator("[data-lamp-room]")).toHaveCount(0);
+
     await release();
   });
 
@@ -126,12 +133,15 @@ test.describe("touch-first tablet", () => {
     const start = await readCamera(page);
     const release = await startSwipe(page, x, y);
     await release();
+
     await expect
       .poll(async () => (await readCamera(page)).x)
       .toBeLessThan(start.x - 50);
     await expect(plane).toBeVisible();
     expect(flights).toEqual([]);
+
     await plane.tap();
+
     await expect(
       page.getByRole("dialog", { name: "Moss World" })
     ).toBeVisible();
@@ -147,6 +157,7 @@ test("a touch-capable MacIntel iPad with a fine pointer skips lighting", async (
   });
   await page.goto("/");
   await waitForCanvasEntrance(page);
+
   await expect(page.getByRole("note")).toHaveText(
     "Get the full experience on desktop"
   );

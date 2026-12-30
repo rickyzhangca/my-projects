@@ -13,7 +13,9 @@ describe(CanvasExperienceNotice, () => {
         lightweight={false}
       />
     );
+
     expect(screen.queryByRole("note")).toBeNull();
+
     rerender(
       <CanvasExperienceNotice
         entrance="playing"
@@ -22,9 +24,11 @@ describe(CanvasExperienceNotice, () => {
         lightweight={false}
       />
     );
+
     expect(screen.getByRole("note").textContent).toBe(
       "You are viewing a simplified version"
     );
+
     rerender(
       <CanvasExperienceNotice
         entrance="done"
@@ -33,8 +37,11 @@ describe(CanvasExperienceNotice, () => {
         lightweight={false}
       />
     );
+
     expect(screen.queryByRole("note")).toBeNull();
+
     const note = screen.getByRole("note", { hidden: true });
+
     expect(note.className).toContain("experience-notice-hidden");
   });
 
@@ -47,6 +54,7 @@ describe(CanvasExperienceNotice, () => {
         lightweight={false}
       />
     );
+
     expect(screen.queryByRole("note")).toBeNull();
   });
 
@@ -59,6 +67,7 @@ describe(CanvasExperienceNotice, () => {
         lightweight
       />
     );
+
     expect(screen.getByRole("note").textContent).toBe(
       "Get the full experience on desktop"
     );

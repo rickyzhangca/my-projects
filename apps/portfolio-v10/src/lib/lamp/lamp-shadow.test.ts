@@ -103,6 +103,7 @@ describe(projectLampShadow, () => {
       lift: 12,
       linear: IDENTITY,
     });
+
     expect(shadow ? lampShadowFilter(shadow) : "").toMatch(LAMP_FILTER);
     expect(shadow ? contactBoxShadow(shadow) : "").toMatch(CONTACT_BOX);
   });
@@ -115,6 +116,7 @@ describe(projectLampShadow, () => {
       x: 4,
       y: -3,
     };
+
     expect(lampBoxShadow(shadow)).toMatch(LAMP_BOX);
     expect(lampShadowFilter({ ...shadow, blur: 12 })).toBe(
       `drop-shadow(${lampBoxShadow(shadow)})`
@@ -177,6 +179,7 @@ describe(projectLampShadow, () => {
       linear: IDENTITY,
       nocturne: 1,
     });
+
     expect(acrossDesk?.x).toBeCloseTo(12 * 3.8);
     expect(acrossDesk?.opacity).toBeGreaterThan(0.35);
   });

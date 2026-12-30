@@ -34,15 +34,19 @@ describe("DeskLampRoom shadow loop", () => {
 
     // First frame populates caches and reports first cast.
     stepFrame();
+
     expect(onShadowsCast).toHaveBeenCalledOnce();
     expect(casterQueries()).toBe(1);
+
     const initialQueryCount = querySpy.mock.calls.length;
     const initialClosests = closestSpy.mock.calls.length;
+
     expect(matchesSpy).not.toHaveBeenCalled();
 
     // Steady frames skip querySelectorAll, querySelector and per-element closest() calls.
     stepFrame();
     stepFrame();
+
     expect(casterQueries()).toBe(1);
     expect(querySpy).toHaveBeenCalledTimes(initialQueryCount);
     expect(closestSpy).toHaveBeenCalledTimes(initialClosests);
@@ -52,11 +56,13 @@ describe("DeskLampRoom shadow loop", () => {
     // Mutating an observed attribute invalidates the cache on the next frame.
     wrapper.setAttribute("data-lamp-dragging", "");
     stepFrame();
+
     expect(casterQueries()).toBe(2);
     expect(closestSpy.mock.calls.length).toBeGreaterThan(initialClosests);
 
     // Subsequent steady frame does not re-query.
     stepFrame();
+
     expect(casterQueries()).toBe(2);
 
     unmount();
@@ -79,13 +85,18 @@ describe("DeskLampRoom shadow loop", () => {
     );
 
     stepFrame();
+
     expect(onCast).not.toHaveBeenCalled();
     expect(caster.style.filter).not.toBe("blur(2px)");
+
     settled = true;
     stepFrame();
     stepFrame();
+
     expect(onCast).toHaveBeenCalledOnce();
+
     stop();
+
     expect(caster.style.filter).toBe("blur(2px)");
     expect(caster.style.transition).toBe("opacity 1s");
     expect(caster.style.willChange).toBe("transform");
@@ -100,6 +111,7 @@ describe("DeskLampRoom shadow loop", () => {
     render(<DeskLampRoom />);
     stepFrame();
     stepFrame();
+
     expect(caster.style.filter).toBe("none");
     expect(getDeskProxies()[0]).toMatchObject({ cy: 4040, planeOwned: true });
 
@@ -107,11 +119,13 @@ describe("DeskLampRoom shadow loop", () => {
     lamp.held = true;
     camera.getBoundingClientRect = () => DOMRect.fromRect({ y: -3900 });
     stepFrame();
+
     expect(getDeskProxies()[0]).toMatchObject({ cy: 140, planeOwned: true });
 
     lamp.held = false;
     camera.getBoundingClientRect = () => DOMRect.fromRect({ y: 0 });
     stepFrame();
+
     expect(getDeskProxies()).toHaveLength(0);
   });
 
@@ -124,6 +138,7 @@ describe("DeskLampRoom shadow loop", () => {
     const { unmount } = render(<DeskLampRoom />);
 
     stepFrame();
+
     expect(isClaimedPlaneOwned(caster)).toBe(true);
     expect(getDeskProxies()).toHaveLength(1);
     expect(getDeskProxies()[0]?.planeOwned).toBe(true);
@@ -135,12 +150,14 @@ describe("DeskLampRoom shadow loop", () => {
     document.body.append(backdrop);
 
     stepFrame();
+
     expect(isClaimedPlaneOwned(caster)).toBe(false);
     expect(getDeskProxies()[0]?.planeOwned).toBe(false);
 
     // Removing the DOF backdrop returns shadow ownership to DeskShadowPlane.
     backdrop.remove();
     stepFrame();
+
     expect(isClaimedPlaneOwned(caster)).toBe(true);
     expect(getDeskProxies()[0]?.planeOwned).toBe(true);
 

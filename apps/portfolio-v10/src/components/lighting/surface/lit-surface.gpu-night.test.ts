@@ -54,12 +54,14 @@ describe("resolution cap, pacing and GPU batching", () => {
     await settle();
 
     await frame({ x: 50, y: 50 }, PAUSE_MS);
+
     expect(distantCard.draw).toHaveBeenCalledOnce();
 
     // A 12px card repulsion move at 900px from the lamp has lightStaleness < 1,
     // yet cardTravel crosses LIGHT_STEP and redraws on a 15ms 60Hz frame.
     cardLeft = 888;
     await frame({ x: 50, y: 50 }, PAUSE_MS + 15);
+
     expect(distantCard.draw).toHaveBeenCalledTimes(2);
   });
 
@@ -74,8 +76,10 @@ describe("resolution cap, pacing and GPU batching", () => {
     await settle();
 
     await frame({ x: 50, y: 50 }, PAUSE_MS);
+
     expect(visible.draw).toHaveBeenCalledOnce();
     expect(covered.draw).toHaveBeenCalledOnce();
+
     const firstView = visible.draw.mock.calls[0]?.[1] as {
       nocturne: number;
       nocturneGlow: number;
@@ -83,6 +87,7 @@ describe("resolution cap, pacing and GPU batching", () => {
       viewCenter: { x: number; y: number };
       viewOrigin: { x: number; y: number };
     };
+
     expect(firstView.nocturne).toBe(0);
     expect(firstView.nocturneGlow).toBe(1.15);
     expect(firstView.viewOrigin).toEqual({ x: 100, y: 80 });
@@ -101,26 +106,31 @@ describe("resolution cap, pacing and GPU batching", () => {
     // Transitioning nocturneMix redraws the visible surface without redrawing a covered card.
     lamp.nocturne = 1;
     await frame({ x: 50, y: 50 }, PAUSE_MS + 32);
+
     expect(visible.draw).toHaveBeenCalledTimes(2);
     expect(covered.draw).toHaveBeenCalledOnce();
 
     // Changing nocturneGlow marks the visible surface stale immediately.
     lamp.nocturneGlow = 1.6;
     await frame({ x: 50, y: 50 }, PAUSE_MS + 64);
+
     expect(visible.draw).toHaveBeenCalledTimes(3);
 
     // Rotating the horizon strip angle immediately redraws visible Nocturne surfaces.
     lamp.nocturneAngleDeg = 160;
     await frame({ x: 50, y: 50 }, PAUSE_MS + 96);
+
     expect(visible.draw).toHaveBeenCalledTimes(4);
 
     // Steady Nocturne frame does not redraw.
     await frame({ x: 50, y: 50 }, PAUSE_MS + 128);
+
     expect(visible.draw).toHaveBeenCalledTimes(4);
 
     // Revealing the covered surface immediately catches it up to Nocturne.
     shown = 1;
     await frame({ x: 50, y: 50 }, PAUSE_MS + 160);
+
     expect(covered.draw).toHaveBeenCalledTimes(2);
 
     lamp.nocturne = 0;
@@ -143,6 +153,7 @@ describe("resolution cap, pacing and GPU batching", () => {
     const view = rotated.draw.mock.calls[0]?.[1] as {
       rig: LocalStudioRig;
     };
+
     expect(view.rig.scale).toBeCloseTo(2, 4);
     expect(view.rig.stripA.z).toBeCloseTo(66 / 2, 4);
     expect(view.rig.stripB.z).toBeCloseTo(66 / 2, 4);

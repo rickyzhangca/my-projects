@@ -38,6 +38,7 @@ test("inset previews preserve reader typography, scroll reachability and return 
   const expectedContent = isCompact(page)
     ? { contentHeight: 300, contentLeft: 20, contentWidth: 200 }
     : { contentHeight: 384, contentLeft: -8, contentWidth: 256 };
+
   expect(preview).toMatchObject({
     ...expectedContent,
     contentTop: 0,
@@ -46,16 +47,20 @@ test("inset previews preserve reader typography, scroll reachability and return 
   });
 
   await first.press("Enter");
+
   await expect(page).toHaveURL(EPHEMERAL_PATH);
+
   const dialog = page.getByRole("dialog", {
     exact: true,
     name: "Ephemeral Design",
   });
+
   await expect(dialog).toBeVisible();
   await expect(dialog.locator("[data-paper-content]")).toHaveCSS(
     "overflow",
     "visible"
   );
+
   const reader = await dialog.evaluate((element) => {
     const paper = element.querySelector<HTMLElement>(".article-paper");
     const heading = paper?.querySelector("h1");
@@ -74,6 +79,7 @@ test("inset previews preserve reader typography, scroll reachability and return 
       scrollHeight: viewport.scrollHeight,
     };
   });
+
   expect(reader.paperWidth).toBe(preview.paperWidth);
   expect(reader.fontSize).toBe(preview.fontSize);
   expect(reader.headingHeight).toBe(preview.headingHeight);
@@ -90,6 +96,7 @@ test("inset previews preserve reader typography, scroll reachability and return 
         )
     )
     .toBeCloseTo(1, 3);
+
   const bottom = await dialog
     .locator("[data-reader-viewport]")
     .evaluate((element) => {
@@ -107,15 +114,20 @@ test("inset previews preserve reader typography, scroll reachability and return 
         viewportTop: bounds.top,
       };
     });
+
   expect(bottom.scrollTop).toBeGreaterThan(0);
   expect(bottom.articleBottom).toBeLessThanOrEqual(bottom.viewportBottom);
   expect(bottom.articleBottom).toBeGreaterThan(bottom.viewportTop);
+
   await page.keyboard.press("Escape");
+
   await expect(dialog).toHaveCount(0);
   await expect(page).toHaveURL("/");
   await expect(folder).toHaveAttribute("aria-expanded", "true");
   await expect(first).toBeFocused();
+
   const content = first.locator("[data-paper-content]");
+
   await expect(content).toHaveCSS("width", `${expectedContent.contentWidth}px`);
   await expect(content).toHaveCSS(
     "height",
@@ -134,10 +146,15 @@ test("the phone reader opens without the folder Close button overlapping its gla
     includeHidden: true,
     name: "Close",
   });
+
   await expect(folderClose).toBeVisible();
+
   await first.press("Enter");
+
   await expect(page).toHaveURL(EPHEMERAL_PATH);
+
   const dialog = page.getByRole("dialog");
+
   await expect(dialog).toBeVisible();
   // The glass engine measures intersecting boxes, even at visibility: hidden.
   await expect
@@ -145,11 +162,15 @@ test("the phone reader opens without the folder Close button overlapping its gla
       folderClose.evaluate((button) => button.getClientRects().length)
     )
     .toBe(0);
+
   const chinese = dialog.getByRole("link", { exact: true, name: "中文" });
   await chinese.tap();
+
   await expect(dialog.locator("h1")).toHaveText("瞬时设计");
   await expect(chinese).toHaveAttribute("aria-current", "page");
+
   await dialog.getByRole("button", { name: "Close reader" }).tap();
+
   await expect(dialog).toHaveCount(0);
   await expect(folderClose).toBeVisible();
 });

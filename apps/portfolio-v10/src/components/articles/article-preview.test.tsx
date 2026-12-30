@@ -71,6 +71,7 @@ beforeEach(() => {
   observers = [];
   vi.stubGlobal("IntersectionObserver", PreviewIntersectionObserver);
 });
+
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
@@ -95,6 +96,7 @@ describe("article preview images", () => {
     ];
     const { container } = render(<ArticlePreview blocks={blocks} />);
     const image = screen.getByAltText(IMAGE.alt);
+
     expect(image.hasAttribute("src")).toBe(false);
     expect(image.style.aspectRatio).toBe("734 / 412");
     expect(image.style.visibility).toBe("hidden");
@@ -110,11 +112,17 @@ describe("article preview images", () => {
         (node) => node.tagName
       )
     ).toEqual(["P", "IMG", "P"]);
+
     const observer = latestObserver();
+
     expect(observer.observe).toHaveBeenCalledWith(image);
+
     act(() => observer.intersect(image, false));
+
     expect(image.hasAttribute("src")).toBe(false);
+
     act(() => observer.intersect(image, true));
+
     expect(image.getAttribute("src")).toBe(IMAGE.src);
     expect(image.style.visibility).toBe("");
     expect(observer.unobserve).toHaveBeenCalledWith(image);
@@ -137,18 +145,25 @@ describe("article preview images", () => {
     );
     const firstImage = screen.getByAltText(IMAGE.alt);
     const laterImage = screen.getByAltText(second.alt);
+
     expect(observers).toHaveLength(1);
+
     const observer = latestObserver();
+
     expect(observer.observe).toHaveBeenCalledTimes(2);
+
     act(() => {
       observer.intersect(laterImage, false);
       observer.intersect(firstImage, true);
     });
+
     expect(firstImage.getAttribute("src")).toBe(IMAGE.src);
     expect(laterImage.hasAttribute("src")).toBe(false);
     expect(laterImage.style.aspectRatio).toBe("734 / 412");
     expect(observers).toHaveLength(1);
+
     unmount();
+
     expect(observer.disconnect).toHaveBeenCalledOnce();
   });
 
@@ -158,13 +173,20 @@ describe("article preview images", () => {
     act(() => firstObserver.intersect(screen.getByAltText(IMAGE.alt), true));
     const translated = { ...IMAGE, src: "/assets/translated.svg" };
     rerender(<ArticlePreview blocks={[translated]} />);
+
     expect(firstObserver.disconnect).toHaveBeenCalledOnce();
+
     const image = screen.getByAltText(IMAGE.alt);
+
     expect(image.hasAttribute("src")).toBe(false);
+
     const translatedObserver = latestObserver();
     act(() => translatedObserver.intersect(image, true));
+
     expect(image.getAttribute("src")).toBe(translated.src);
+
     rerender(<ArticlePreview blocks={[IMAGE]} />);
+
     expect(image.getAttribute("src")).toBe(IMAGE.src);
     expect(translatedObserver.disconnect).toHaveBeenCalledOnce();
     expect(observers).toHaveLength(2);
@@ -172,6 +194,7 @@ describe("article preview images", () => {
 
   it("does not create an image observer for text-only previews", () => {
     render(<ArticlePreview blocks={[{ key: 0, kind: "divider", text: "" }]} />);
+
     expect(observers).toHaveLength(0);
   });
 });

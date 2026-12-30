@@ -15,11 +15,13 @@ test("the toy time machine on the desk opens it, and phones have none", async ({
   });
   if ((page.viewportSize()?.width ?? 0) < 640) {
     await expect(car).toHaveCount(0);
+
     return;
   }
   // It parks below the first view; the keyboard reaches it all the same.
   await car.focus();
   await page.keyboard.press("Enter");
+
   await expect(
     page.getByRole("button", { name: "Older version" })
   ).toBeVisible();
@@ -44,6 +46,7 @@ test("hovering the toy time machine never leaves it floating over opened items",
 
   const chargeCar = async () => {
     let lastY = Number.NaN;
+
     await expect
       .poll(async () => {
         const box = await car.boundingBox();
@@ -55,18 +58,22 @@ test("hovering the toy time machine never leaves it floating over opened items",
         return delta;
       })
       .toBeLessThan(0.5);
+
     const box = await car.boundingBox();
     if (!box) {
       throw new Error("the toy time machine is missing");
     }
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+
     await expect(carWrapper).toHaveAttribute("data-time-travel", "");
   };
 
   // Folder / collection opens with its backdrop over the car.
   await chargeCar();
   await page.getByRole("button", { name: "Toggle swag collection" }).click();
+
   await expect(carWrapper).not.toHaveAttribute("data-time-travel");
+
   await page.keyboard.press("Escape");
 
   // Street map unfolds over the car's spot.
@@ -74,6 +81,7 @@ test("hovering the toy time machine never leaves it floating over opened items",
   await page
     .locator('[data-card-item-id="streetmap-item"] [role="button"]')
     .click();
+
   await expect(carWrapper).not.toHaveAttribute("data-time-travel");
   await expect
     .poll(() =>

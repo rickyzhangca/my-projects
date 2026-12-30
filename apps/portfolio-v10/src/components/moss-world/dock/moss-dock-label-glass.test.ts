@@ -24,6 +24,7 @@ describe(measureLabel, () => {
 
   it("gives the renderer a label over the sky", () => {
     place(getLabel(), 240, 34);
+
     expect(measureLabel(dock, screen)).toEqual({
       height: 34,
       opacity: 0.5,
@@ -36,15 +37,19 @@ describe(measureLabel, () => {
 
   it("leaves one over the page's text to CSS, until it is clear of it", () => {
     place(getLabel(), 210, 34);
+
     expect(measureLabel(dock, screen)).toBeNull();
     expect(getLabel()?.hasAttribute("data-over-text")).toBe(true);
+
     place(getLabel(), 240, 34);
+
     expect(measureLabel(dock, screen)).not.toBeNull();
     expect(getLabel()?.hasAttribute("data-over-text")).toBe(false);
   });
 
   it("draws nothing for a label that is away", () => {
     getLabel()?.style.setProperty("opacity", "0");
+
     expect(measureLabel(dock, screen)).toBeNull();
     expect(measureLabel(null, null)).toBeNull();
   });

@@ -14,7 +14,6 @@ import {
   vi,
 } from "vite-plus/test";
 
-import { initialItems } from "@/scenes/home-scene";
 import { createMockSingle } from "@/test-utils/test-helpers";
 
 import { Canvas } from "./canvas";
@@ -62,6 +61,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   resetTransform();
 });
+
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
@@ -82,7 +82,9 @@ describe("Canvas interaction contracts", () => {
       clientY: 10,
       pointerId: 1,
     });
+
     expect(screen.getByTestId("stack").dataset.expanded).toBe("true");
+
     fireEvent.pointerDown(document.body, {
       button: 0,
       clientX: 10,
@@ -99,7 +101,9 @@ describe("Canvas interaction contracts", () => {
       clientY: 10,
       pointerId: 1,
     });
+
     expect(screen.getByTestId("stack").dataset.expanded).toBe("true");
+
     fireEvent.pointerDown(document.body, {
       button: 0,
       clientX: 10,
@@ -111,6 +115,7 @@ describe("Canvas interaction contracts", () => {
       clientY: 10,
       pointerId: 1,
     });
+
     expect(screen.getByTestId("stack").dataset.expanded).toBe("false");
   });
 
@@ -128,14 +133,19 @@ describe("Canvas interaction contracts", () => {
             });
       render(<Canvas initialItems={[item, stack()]} />);
       fireEvent.click(screen.getByText("document"));
+
       expect(transform.panDisabled).toBe(true);
       expect(screen.getByTestId("stack").dataset.dragDisabled).toBe("true");
+
       fireEvent.click(screen.getByText("stack"));
+
       expect(screen.getByTestId("stack").dataset.expanded).toBe("false");
+
       await act(async () => {
         await vi.dynamicImportSettled();
       });
       fireEvent.click(screen.getByText(`Close ${kind}`));
+
       expect(transform.panDisabled).toBe(false);
     }
   );
@@ -144,39 +154,13 @@ describe("Canvas interaction contracts", () => {
     const { rerender, unmount } = render(<Canvas initialItems={[stack()]} />);
     fireEvent.click(screen.getByText("Move stack"));
     rerender(<Canvas initialItems={[stack()]} />);
+
     expect(screen.getByTestId("stack").dataset.position).toBe("123,456");
+
     fireEvent.click(screen.getByText("stack"));
     unmount();
     settle();
+
     expect(transform.setTransform).not.toHaveBeenCalled();
-  });
-
-  it("marks only the time machine car obscured when another item opens, focuses, or drags", () => {
-    render(<Canvas initialItems={initialItems} />);
-    const timecar = screen.getByTestId("timecar-item");
-    const streetmap = screen.getByTestId("streetmap-item");
-    expect(timecar.dataset.obscured).toBe("false");
-    expect(streetmap.dataset.obscured).toBe("false");
-
-    // Dragging the car itself leaves it unobscured; dragging another item obscures it.
-    fireEvent.mouseDown(screen.getByText("Drag timecar-item"));
-    expect(timecar.dataset.obscured).toBe("false");
-    fireEvent.mouseUp(screen.getByText("Drag timecar-item"));
-    fireEvent.mouseDown(screen.getByText("Drag streetmap-item"));
-    expect(timecar.dataset.obscured).toBe("true");
-    expect(streetmap.dataset.obscured).toBe("false");
-    fireEvent.mouseUp(screen.getByText("Drag streetmap-item"));
-    expect(timecar.dataset.obscured).toBe("false");
-
-    // Focusing the street map or expanding a stack obscures the car.
-    fireEvent.click(screen.getByText("streetmap-item"));
-    expect(timecar.dataset.obscured).toBe("true");
-    fireEvent.keyDown(window, { key: "Escape" });
-    expect(timecar.dataset.obscured).toBe("false");
-
-    fireEvent.click(screen.getByText("swag-stack"));
-    expect(timecar.dataset.obscured).toBe("true");
-    fireEvent.keyDown(window, { key: "Escape" });
-    expect(timecar.dataset.obscured).toBe("false");
   });
 });

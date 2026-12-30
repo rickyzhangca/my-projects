@@ -52,6 +52,7 @@ describe("source structure", () => {
       counts.set(folder, (counts.get(folder) ?? 0) + 1);
     }
     const crowded = [...counts].filter(([, count]) => count > MAX_FOLDER_FILES);
+
     expect(crowded, "group these folders by subject").toStrictEqual([]);
   });
 
@@ -64,6 +65,7 @@ describe("source structure", () => {
           .filter(({ target }) => !/^src\/(?:lib|types|assets)\//u.test(target))
           .map(({ target }) => `${path} imports ${target}`)
       );
+
     expect(upward, "move the shared part down into lib or types").toStrictEqual(
       []
     );
@@ -81,6 +83,7 @@ describe("source structure", () => {
           .filter((name) => !used.get(path)?.has(name))
           .map((name) => `${path}: ${name}`)
       );
+
     expect(unused, "delete these, or drop their `export`").toStrictEqual([]);
   });
 
@@ -91,6 +94,7 @@ describe("source structure", () => {
       .filter((path) => /^src\/[^/]+\//u.test(path) && !isTest(path))
       .filter((path) => !path.startsWith("src/router/") && !used.has(path))
       .filter((path) => path !== "src/test-utils/vitest.setup.ts");
+
     expect(orphans, "delete these").toStrictEqual([]);
   });
 
@@ -101,6 +105,7 @@ describe("source structure", () => {
     const missing = paths.filter(
       ([, path]) => !(existsSync(join(root, path)) || GENERATED.test(path))
     );
+
     expect(missing, "update the docs").toStrictEqual([]);
 
     const files = new Set(
@@ -117,6 +122,7 @@ describe("source structure", () => {
     const unknown = findInDocs(
       /`(?!src\/content\/generated)(?:[\w./@-]*\/)?(\w[\w.-]*\.(?:tsx?|wgsl|glsl|mjs|py|css))`/gu
     ).filter(([, name]) => !files.has(name));
+
     expect(unknown, "update the docs").toStrictEqual([]);
   });
 });

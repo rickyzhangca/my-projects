@@ -69,16 +69,21 @@ test("reduced motion presents video over a cached sky until zoom changes", async
     .getByRole("button", { name: "Toggle fun projects" })
     .press("Enter");
   const probe = () => page.evaluate(() => window.__mossPasses);
+
   await expect.poll(async () => (await probe()).clouds).toBeGreaterThan(0);
+
   await page
     .getByRole("button", { exact: true, name: "Slides" })
     .press("Enter");
   const before = await probe();
+
   await expect
     .poll(async () => (await probe()).scenes)
     .toBeGreaterThan(before.scenes + 10);
   expect((await probe()).clouds).toBe(before.clouds);
+
   await page.keyboard.press("+");
+
   await expect
     .poll(async () => (await probe()).clouds)
     .toBeGreaterThan(before.clouds);
@@ -146,9 +151,13 @@ test("Moss decodes cold screenshots asynchronously and reuses the outgoing GPU t
     .getByRole("button", { name: "Toggle fun projects" })
     .press("Enter");
   const moss = page.getByRole("dialog", { name: "Moss World" });
+
   await expect(moss.locator("[data-moss-hud]")).not.toHaveAttribute("inert");
+
   const probe = () => page.evaluate(() => window.__mossPaging);
+
   await expect.poll(async () => (await probe()).copies).toBe(1);
+
   await page.evaluate(() => {
     window.__mossPaging.decodeInputs = [];
   });
@@ -156,6 +165,7 @@ test("Moss decodes cold screenshots asynchronously and reuses the outgoing GPU t
   const step = async (key: string, uploads: number) => {
     const before = await probe();
     await page.keyboard.press(key);
+
     await expect
       .poll(async () => (await probe()).movingFrames)
       .toBeGreaterThan(before.movingFrames);
@@ -167,9 +177,12 @@ test("Moss decodes cold screenshots asynchronously and reuses the outgoing GPU t
   await step("5", 0);
   await step("6", 1);
   const { decodeInputs } = await probe();
+
   expect(decodeInputs.length).toBeGreaterThan(0);
   expect(decodeInputs.every((input) => input === "blob")).toBe(true);
+
   await page.keyboard.press("Escape");
+
   await expect(moss).toHaveCount(0, { timeout: 10_000 });
   expect(errors).toEqual([]);
 });

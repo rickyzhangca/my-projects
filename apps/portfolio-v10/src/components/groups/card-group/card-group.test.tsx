@@ -27,6 +27,7 @@ afterEach(() => {
 
 describe(CardStack, () => {
   beforeEach(() => vi.useFakeTimers());
+
   it("mounts its papers tucked in the folder, so they rise with it", () => {
     const actions = callbacks();
     const { container } = render(
@@ -37,6 +38,7 @@ describe(CardStack, () => {
     const card = container.querySelector<HTMLElement>(
       '[data-repulsion-card-id="one"] > div'
     );
+
     expect(card?.style.opacity).toBe("1");
   });
 
@@ -50,9 +52,11 @@ describe(CardStack, () => {
     act(() => {
       vi.advanceTimersByTime(500);
     });
+
     expect(
       container.querySelector('[data-repulsion-card-id="three"]')
     ).toBeNull();
+
     rerender(
       <Provider>
         <CardStack {...base} {...actions} isExpanded />
@@ -62,6 +66,7 @@ describe(CardStack, () => {
       '[data-repulsion-card-id="three"] > div'
     );
     const [, stacked] = COLLAPSED_POSITIONS;
+
     expect(third?.style.transform).toContain(`translateX(${stacked.x}px)`);
     expect(third?.style.transform).toContain(`translateY(${stacked.y}px)`);
     expect(third?.style.opacity).toBe("1");
@@ -78,21 +83,28 @@ describe(CardStack, () => {
       vi.advanceTimersByTime(500);
     });
     const cover = screen.getByRole("button", { name: "Toggle Test Company" });
+
     expect(cover.getAttribute("aria-expanded")).toBe("false");
+
     fireEvent.keyDown(cover, { key: "Enter" });
+
     expect(actions.onToggleExpanded).toHaveBeenCalledOnce();
+
     rerender(
       <Provider>
         <CardStack {...base} {...actions} isExpanded={true} />
       </Provider>
     );
+
     expect(cover.getAttribute("aria-expanded")).toBe("true");
     expect(
       screen
         .getAllByRole("img", { name: "Test" })
         .every((image) => image.getAttribute("loading") === "lazy")
     ).toBe(true);
+
     fireEvent.keyDown(cover, { key: " " });
+
     expect(actions.onToggleExpanded).toHaveBeenCalledTimes(2);
   });
 
@@ -107,15 +119,22 @@ describe(CardStack, () => {
     fireEvent.pointerDown(cover, { button: 0, clientX: 10, clientY: 10 });
     fireEvent.pointerCancel(cover);
     fireEvent.pointerUp(cover, { clientX: 10, clientY: 10 });
+
     expect(actions.onToggleExpanded).not.toHaveBeenCalled();
+
     fireEvent.pointerDown(cover, { button: 0, clientX: 10, clientY: 10 });
     fireEvent.pointerUp(cover, { clientX: 100, clientY: 100 });
+
     expect(actions.onToggleExpanded).not.toHaveBeenCalled();
+
     fireEvent.pointerDown(cover, { button: 2, clientX: 10, clientY: 10 });
     fireEvent.pointerUp(cover, { clientX: 10, clientY: 10 });
+
     expect(actions.onToggleExpanded).not.toHaveBeenCalled();
+
     fireEvent.pointerDown(cover, { button: 0, clientX: 10, clientY: 10 });
     fireEvent.pointerUp(cover, { clientX: 10, clientY: 10 });
+
     expect(actions.onToggleExpanded).toHaveBeenCalledOnce();
   });
 
@@ -130,13 +149,16 @@ describe(CardStack, () => {
     fireEvent.mouseDown(cover, { button: 0, clientX: 10, clientY: 10 });
     fireEvent.mouseMove(window, { clientX: 40, clientY: 50 });
     fireEvent.mouseUp(window);
+
     expect(actions.onBringToFront).toHaveBeenCalledOnce();
     expect(actions.onPositionUpdate).toHaveBeenCalledWith({ x: 50, y: 70 });
     expect(actions.onDragEnd).toHaveBeenCalledOnce();
+
     act(() => {
       vi.advanceTimersByTime(600);
     });
     unmount();
+
     expect(vi.getTimerCount()).toBe(0);
   });
 
@@ -156,6 +178,7 @@ describe(CardStack, () => {
     );
     fireEvent.mouseMove(window, { clientX: 40, clientY: 50 });
     unmount();
+
     expect(actions.onDragEnd).toHaveBeenCalledOnce();
     expect(vi.getTimerCount()).toBe(0);
   });

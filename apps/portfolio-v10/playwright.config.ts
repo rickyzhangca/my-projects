@@ -38,6 +38,7 @@ const visualProjects: Project[] = [
       "**/visual/overview.spec.ts",
       "**/visual/pages.spec.ts",
       "**/visual/interactions.spec.ts",
+      "**/visual/opened-items.spec.ts",
     ],
     workers: 1,
     use: { ...devices["Desktop Chrome"], viewport: desktopViewport },
@@ -50,7 +51,7 @@ const visualProjects: Project[] = [
   },
   {
     name: "visual-lamp",
-    testMatch: "**/visual/lamp.spec.ts",
+    testMatch: ["**/visual/lamp.spec.ts", "**/visual/lamp-passes.spec.ts"],
     workers: 1,
     use: {
       ...devices["Desktop Chrome"],

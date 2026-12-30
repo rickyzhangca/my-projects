@@ -64,6 +64,7 @@ describe("runLitSurface", () => {
     const warmed = startSurface({ element, warmOffscreen: true });
     await settle();
     await frame({ x: 50, y: 50 }, 100);
+
     expect(warmed.draw).toHaveBeenCalledOnce();
 
     element.getBoundingClientRect = () =>
@@ -71,6 +72,7 @@ describe("runLitSurface", () => {
     await frame({ x: 50, y: 50 }, 200);
 
     expect(warmed.draw.mock.calls.length).toBeGreaterThan(1);
+
     for (const [, view] of warmed.draw.mock.calls) {
       expect(view.intensity).toBe(1);
     }
@@ -109,12 +111,15 @@ describe("runLitSurface", () => {
     });
     await settle();
     await frame({ x: 50, y: 50 }, 100);
+
     expect(warmed.draw.mock.calls[0]?.[1].shadows).toHaveLength(1);
 
     lamp.hidden = false;
     setDeskProxies([]);
     await frame({ x: 20, y: 10 }, PAUSE_MS);
+
     expect(warmed.draw).toHaveBeenCalledOnce();
+
     paper.getBoundingClientRect = () =>
       DOMRect.fromRect({
         height: 100,
@@ -122,6 +127,7 @@ describe("runLitSurface", () => {
         y: window.innerHeight + 50,
       });
     await frame({ x: 20, y: 10 }, 2 * PAUSE_MS);
+
     expect(warmed.draw).toHaveBeenCalledTimes(2);
     expect(warmed.draw.mock.calls[1]?.[1].shadows).toHaveLength(0);
   });

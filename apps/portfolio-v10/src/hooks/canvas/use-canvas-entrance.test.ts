@@ -58,13 +58,16 @@ describe(useCanvasEntrance, () => {
     const { result } = renderHook(() => useCanvasEntrance(root, DURATION_MS));
 
     await flush(100);
+
     expect(result.current).toBe("waiting");
 
     decoded();
     await flush(50);
+
     expect(result.current).toBe("playing");
 
     await flush(DURATION_MS);
+
     expect(result.current).toBe("done");
   });
 
@@ -75,8 +78,11 @@ describe(useCanvasEntrance, () => {
     const { result } = renderHook(() => useCanvasEntrance(root, DURATION_MS));
 
     await flush(1000);
+
     expect(result.current).toBe("waiting");
+
     await flush(300);
+
     expect(result.current).toBe("playing");
   });
 
@@ -87,6 +93,7 @@ describe(useCanvasEntrance, () => {
     const { result } = renderHook(() => useCanvasEntrance(root, DURATION_MS));
 
     await flush(50);
+
     expect(result.current).toBe("playing");
   });
 
@@ -99,9 +106,12 @@ describe(useCanvasEntrance, () => {
     );
 
     await flush(2500);
+
     expect(result.current).toBe("waiting");
+
     rerender({ isHeld: false });
     await flush(50);
+
     expect(result.current).toBe("playing");
   });
 });

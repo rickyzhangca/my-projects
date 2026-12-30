@@ -40,9 +40,11 @@ describe("time machine projection", () => {
     ]) {
       const flat = toScreen(LAPTOP, SQUARE, { x: origin.x + x, y: 40 + y });
       const turned = apply(transform, x, y);
+
       expect(turned.x).toBeCloseTo(flat.x, 3);
       expect(turned.y).toBeCloseTo(flat.y, 3);
     }
+
     expect(getDepth(getLens(LAPTOP, SQUARE), origin)).toBeCloseTo(1, 9);
     expect(isTurned(SQUARE)).toBe(false);
   });
@@ -54,6 +56,7 @@ describe("time machine projection", () => {
       y: 0,
     });
     const target = apply(transform, camera.x, camera.y);
+
     expect(target.x).toBeCloseTo(720, 2);
     expect(target.y).toBeCloseTo(450, 2);
     expect(isTurned(camera)).toBe(true);
@@ -63,6 +66,7 @@ describe("time machine projection", () => {
     const camera = { ...SQUARE, yaw: 0.6 };
     const near = getDepth(getLens(LAPTOP, camera), { x: 0, y: 400 });
     const far = getDepth(getLens(LAPTOP, camera), { x: 4000, y: 400 });
+
     expect(near).toBeLessThan(1);
     expect(far).toBeGreaterThan(1.5);
   });
@@ -71,6 +75,7 @@ describe("time machine projection", () => {
     const camera = { ...SQUARE, pitch: 0.2 };
     const head = getDepth(getLens(LAPTOP, camera), { x: 700, y: 0 });
     const foot = getDepth(getLens(LAPTOP, camera), { x: 700, y: 800 });
+
     expect(foot).toBeGreaterThan(head);
   });
 });

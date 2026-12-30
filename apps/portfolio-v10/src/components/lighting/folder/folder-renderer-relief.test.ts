@@ -26,8 +26,10 @@ describe(packReliefStrip, () => {
 
     expect(outWidth).toBe(tileWidth);
     expect(packed).toHaveLength(tileWidth * height * 4);
+
     // Pixel (x=2, y=1): y * 10 + x + 1 = 13 in every tile.
     const offset = (1 * tileWidth + 2) * 4;
+
     expect([...packed.subarray(offset, offset + 4)]).toEqual([
       13, 63, 113, 163,
     ]);

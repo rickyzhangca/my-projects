@@ -30,6 +30,7 @@ describe("paper shadow sprites", () => {
     try {
       caster.style.scale = "0.67";
       frame([caster]);
+
       expect(fill).toHaveBeenCalledOnce();
 
       // Mid-flight scale changes cross ZOOM_DRIFT but should not redraw while still scaling.
@@ -37,11 +38,13 @@ describe("paper shadow sprites", () => {
       frame([caster]);
       caster.style.scale = "1";
       frame([caster]);
+
       expect(fill).toHaveBeenCalledOnce();
       expect(lamp.wake).toHaveBeenCalled();
 
       // Once scale holds steady on the next frame, redraw once at the settled scale.
       frame([caster]);
+
       expect(fill).toHaveBeenCalledTimes(2);
     } finally {
       caster.remove();
@@ -62,6 +65,7 @@ describe("paper shadow sprites", () => {
     for (const write of planeWrites) {
       write?.();
     }
+
     expect(boundsSpy).not.toHaveBeenCalled();
     expect(styleSpy).not.toHaveBeenCalled();
     expect(fill).not.toHaveBeenCalled();
@@ -76,28 +80,33 @@ describe("paper shadow sprites", () => {
     for (const write of resumeWrites) {
       write?.();
     }
+
     expect(boundsSpy).toHaveBeenCalled();
     expect(fill).toHaveBeenCalledOnce();
     expect(getLampShadowClaim(caster)?.ready).toBe(true);
 
     // Next frame displays the drawn sprite cleanly.
     frame([caster]);
+
     expect(Number(canvas.style.opacity)).toBeGreaterThan(0);
   });
 
   it("redraws the sprite bitmap in deep obsidian tint and Nocturne depth when entering Nocturne mode", () => {
     const { canvas, caster, context, fill } = sprite();
     frame([caster], SHADOW);
+
     expect(fill).toHaveBeenCalledOnce();
     expect(context.shadowColor).toBe("rgb(28 36 59)");
 
     frame([caster], SHADOW);
     const lampOpacity = Number(canvas.style.opacity);
+
     expect(lampOpacity).toBeCloseTo(0.2 * 1.16, 3);
 
     // Entering Nocturne mode redraws the outline bitmap in rgb(2 4 8) and
     // raises shadow depth to 1.55x (matching DeskShadowPlane & lampShadowFilter).
     frame([caster], { ...SHADOW, nocturne: 1, opacity: 0.4, x: 38 });
+
     expect(fill).toHaveBeenCalledTimes(2);
     expect(context.shadowColor).toBe("rgb(2 4 8)");
     expect(context.fillStyle).toBe("rgb(2 4 8)");

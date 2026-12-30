@@ -27,6 +27,7 @@ describe(createCompactScene, () => {
       "swag-stack",
     ]);
     const scene = createCompactScene(initialItems, 390);
+
     expect(scene.map((item) => item.id).sort()).toEqual(
       initialItems
         .map((item) => item.id)
@@ -47,6 +48,7 @@ describe(createCompactScene, () => {
   it("reads resume and about before the Thoughts folder", () => {
     const ids = createCompactScene(initialItems, 390).map((item) => item.id);
     const writing = ids.indexOf("writing-stack");
+
     expect(ids.indexOf("resume-item")).toBeLessThan(writing);
     expect(ids.indexOf("about-item")).toBeLessThan(writing);
     expect(ids.indexOf("resume-item")).toBeLessThan(ids.indexOf("about-item"));
@@ -55,6 +57,7 @@ describe(createCompactScene, () => {
   it("does not mutate the desktop scene", () => {
     const before = JSON.stringify(initialItems.map((item) => item.position));
     createCompactScene(initialItems, 390);
+
     expect(JSON.stringify(initialItems.map((item) => item.position))).toBe(
       before
     );
@@ -62,8 +65,11 @@ describe(createCompactScene, () => {
 
   it("reads top to bottom with the introduction first", () => {
     const scene = createCompactScene(initialItems, 390);
+
     expect(scene[0]?.id).toBe("profilepic-item");
+
     const ys = scene.map((item) => item.position.y);
+
     expect(ys).toEqual([...ys].sort((a, b) => a - b));
     expect(new Set(ys).size).toBe(ys.length);
   });
@@ -71,6 +77,7 @@ describe(createCompactScene, () => {
   it("puts ID-1 right after the profile badge, inside a 375px phone's margins", () => {
     const scene = createCompactScene(initialItems, 375);
     const [, id1] = scene;
+
     expect(id1?.id).toBe("id1-item");
     expect(id1?.position.x).toBeGreaterThanOrEqual(32);
     expect(
@@ -81,6 +88,7 @@ describe(createCompactScene, () => {
   it("scales ID-1 down whole on a phone, keeping its proportions", () => {
     const [, id1] = createCompactScene(initialItems, 375);
     const size = id1?.kind === "single" ? id1.card.size : undefined;
+
     expect(size?.width).toBe(375 - 64);
     expect(size?.height).toBe(
       Math.round(ID1_SIZE.height * ((375 - 64) / ID1_SIZE.width))
@@ -105,6 +113,7 @@ describe(createCompactScene, () => {
     (viewportWidth) => {
       for (const item of createCompactScene(initialItems, viewportWidth)) {
         const { width } = footprint(item);
+
         expect(item.position.x).toBeGreaterThanOrEqual(32);
         expect(item.position.y).toBeGreaterThanOrEqual(32);
         expect(item.position.x + (width || 0)).toBeLessThanOrEqual(

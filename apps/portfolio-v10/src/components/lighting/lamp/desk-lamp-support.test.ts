@@ -11,6 +11,7 @@ describe(isDeskLampSupported, () => {
     "skips the probe without a callable adapter API: %j",
     (environment) => {
       vi.stubGlobal("navigator", environment);
+
       expect(isDeskLampSupported()).toBe(false);
     }
   );
@@ -20,6 +21,7 @@ describe(isDeskLampSupported, () => {
       gpu: { requestAdapter: () => Promise.resolve(null) },
       maxTouchPoints: 5,
     });
+
     expect(isDeskLampSupported()).toBe(true);
   });
 });

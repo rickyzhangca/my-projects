@@ -14,6 +14,7 @@ import {
 describe("Basic Dart rigid-origami engine", () => {
   it("unfolds cleanly to a flat 8.5x11 rectangular sheet at foldProgress = 0", () => {
     const flat = evaluateOrigamiMesh(BASIC_DART_MODEL, 0);
+
     expect(flat.bounds.minZ).toBe(0);
     expect(flat.bounds.maxZ).toBeCloseTo(0, 5);
     expect(flat.bounds.maxX - flat.bounds.minX).toBeCloseTo(
@@ -28,6 +29,7 @@ describe("Basic Dart rigid-origami engine", () => {
 
   it("folds into symmetric Basic Dart proportions inside its local card bounds", () => {
     const { bounds } = BASIC_DART_MESH;
+
     expect(bounds.minZ).toBe(0);
     expect(bounds.maxZ).toBeGreaterThan(50);
     expect(bounds.minX).toBeGreaterThan(0);
@@ -42,6 +44,7 @@ describe("Basic Dart rigid-origami engine", () => {
 
   it("folds Arrowhead (#58) from the exact same 8.5x11 sheet with a broader delta span", () => {
     const flat = evaluateOrigamiMesh(ARROWHEAD_MODEL, 0);
+
     expect(flat.bounds.minZ).toBe(0);
     expect(flat.bounds.maxZ).toBeCloseTo(0, 5);
     expect(flat.bounds.maxX - flat.bounds.minX).toBeCloseTo(
@@ -58,6 +61,7 @@ describe("Basic Dart rigid-origami engine", () => {
     const arrowLen = folded.bounds.maxX - folded.bounds.minX;
     const dartSpan = BASIC_DART_MESH.bounds.maxY - BASIC_DART_MESH.bounds.minY;
     const dartLen = BASIC_DART_MESH.bounds.maxX - BASIC_DART_MESH.bounds.minX;
+
     expect(arrowSpan).toBeGreaterThan(dartSpan + 18);
     expect(arrowLen).toBeLessThan(dartLen - 60);
     expect(folded.bounds.minZ).toBe(0);
@@ -81,6 +85,7 @@ describe("Basic Dart rigid-origami engine", () => {
                 p1[1] - p2[1],
                 p1[2] - p2[2]
               );
+
               // Shared flat-sheet vertices may only separate by sub-2px paper thickness, never tear!
               expect(dist).toBeLessThan(2);
             }

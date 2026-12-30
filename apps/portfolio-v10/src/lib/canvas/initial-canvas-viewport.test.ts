@@ -12,7 +12,9 @@ import {
 describe(getInitialCanvasViewport, () => {
   it("centers the full desktop scene with equal horizontal and vertical padding when it fits", () => {
     const bounds = getSceneBounds(initialItems);
+
     expect(bounds).not.toBeNull();
+
     const viewport = getInitialCanvasViewport(initialItems, 3000, 2200, false);
     // Within the half pixel the camera rounds away.
     const offX =
@@ -23,6 +25,7 @@ describe(getInitialCanvasViewport, () => {
       viewport.positionY +
       (bounds?.top ?? 0) -
       (2200 - ((bounds?.bottom ?? 0) - (bounds?.top ?? 0))) / 2;
+
     expect(Math.abs(offX)).toBeLessThanOrEqual(0.5);
     expect(Math.abs(offY)).toBeLessThanOrEqual(0.5);
   });
@@ -45,6 +48,7 @@ describe(getInitialCanvasViewport, () => {
       600,
       false
     );
+
     expect(narrowGap.positionY + top).toBeCloseTo(Math.max(top, 80));
 
     const wideGap = getInitialCanvasViewport(
@@ -53,6 +57,7 @@ describe(getInitialCanvasViewport, () => {
       600,
       false
     );
+
     expect(wideGap.positionX + (bounds?.left ?? 0)).toBeCloseTo(1000);
     expect(wideGap.positionY + top).toBe(144);
   });
@@ -61,13 +66,16 @@ describe(getInitialCanvasViewport, () => {
     "keeps at least 32px above and left with %ipx of spare viewport space",
     (spare) => {
       const bounds = getSceneBounds(initialItems);
+
       expect(bounds).not.toBeNull();
+
       const viewport = getInitialCanvasViewport(
         initialItems,
         (bounds?.right ?? 0) - (bounds?.left ?? 0) + spare,
         (bounds?.bottom ?? 0) - (bounds?.top ?? 0) + spare,
         false
       );
+
       expect(viewport.positionX + (bounds?.left ?? 0)).toBeGreaterThanOrEqual(
         32
       );
@@ -80,6 +88,7 @@ describe(getInitialCanvasViewport, () => {
   it("preserves the minimum padding for fractional, negative scene origins", () => {
     const items = [createMockStack("offset", -10.25, -20.25)];
     const viewport = getInitialCanvasViewport(items, 100, 100, false);
+
     expect(viewport.positionX - 10.25).toBeGreaterThanOrEqual(32);
     expect(viewport.positionY - 20.25).toBeGreaterThanOrEqual(32);
     expect(Number.isInteger(viewport.positionX)).toBe(true);
@@ -96,12 +105,14 @@ describe(getInitialCanvasViewport, () => {
 
   it("lands the camera on whole pixels", () => {
     const viewport = getInitialCanvasViewport(initialItems, 1441, 1001, false);
+
     expect(Number.isInteger(viewport.positionX)).toBe(true);
     expect(Number.isInteger(viewport.positionY)).toBe(true);
   });
 
   it("does not reposition a compact scene", () => {
     const compactItems: CanvasItem[] = [createMockStack("compact", 24, 32)];
+
     expect(getInitialCanvasViewport(compactItems, 390, 844, true)).toEqual({
       positionX: 0,
       positionY: 0,

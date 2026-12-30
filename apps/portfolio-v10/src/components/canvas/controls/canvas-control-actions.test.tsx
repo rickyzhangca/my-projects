@@ -33,7 +33,9 @@ describe(CanvasControlActions, () => {
     renderInPopover({ onReset });
 
     const reset = screen.getByRole("button", { name: "Reset lighting" });
+
     expect(reset.getAttribute("type")).toBe("button");
+
     fireEvent.click(reset);
 
     expect(onReset).toHaveBeenCalledOnce();
@@ -44,8 +46,11 @@ describe(CanvasControlActions, () => {
     renderInPopover({ isResetDisabled: true, onReset });
 
     const reset = screen.getByRole("button", { name: "Reset lighting" });
+
     expect(reset.getAttribute("disabled")).toBe("");
+
     fireEvent.click(reset);
+
     expect(onReset).not.toHaveBeenCalled();
   });
 

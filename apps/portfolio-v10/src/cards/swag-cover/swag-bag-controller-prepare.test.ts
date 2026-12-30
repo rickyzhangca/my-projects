@@ -43,6 +43,7 @@ it("opens a bag that was opened while its simulation settled", async () => {
   const { simulation } = await prepare(
     () => vi.mocked(createBagSimulation).mock.calls.length > 0
   );
+
   expect(createBagSimulation).toHaveBeenCalledWith([1], { open: false });
   expect(simulation.stickers).not.toHaveLength(0);
   expect(simulation.stickers.map((sticker) => sticker.phase)).not.toContain(
@@ -52,6 +53,7 @@ it("opens a bag that was opened while its simulation settled", async () => {
 
 it("leaves a bag that stayed shut as it settled", async () => {
   const { simulation } = await prepare(() => false);
+
   expect(simulation.stickers.map((sticker) => sticker.phase)).not.toContain(
     "out"
   );

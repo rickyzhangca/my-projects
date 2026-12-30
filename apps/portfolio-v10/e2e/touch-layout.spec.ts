@@ -10,9 +10,11 @@ test.skip(
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
+
   await expect(
     page.getByRole("button", { name: "Toggle GitHub", exact: true })
   ).toBeVisible();
+
   await waitForCanvasEntrance(page);
 });
 
@@ -29,6 +31,7 @@ test("an opened folder keeps its first card on screen", async ({ page }) => {
   await (point && point.y < viewport.height
     ? page.touchscreen.tap(point.x, point.y)
     : cover.press("Enter"));
+
   await expect(cover).toHaveAttribute("aria-expanded", "true");
   // The first card after the cover: the compact reveal may slide the cover
   // itself off to the side, and its logo is the first image in the stack.
@@ -54,12 +57,17 @@ test("the close button leaves touch users a way out", async ({ page }) => {
     name: "Toggle GitHub",
     exact: true,
   });
+
   await expect(
     page.getByRole("button", { name: "Close", exact: true })
   ).toHaveCount(0);
+
   await stack.press("Enter");
+
   await expect(stack).toHaveAttribute("aria-expanded", "true");
+
   await page.getByRole("button", { name: "Close", exact: true }).tap();
+
   await expect(stack).toHaveAttribute("aria-expanded", "false");
   await expect(
     page.getByRole("button", { name: "Close", exact: true })
@@ -79,10 +87,13 @@ test("a tapped swag item names itself and a second tap elsewhere hides it", asyn
   const items = page.locator(
     '[data-swag-stack-id] [data-slot="tooltip-trigger"]'
   );
+
   await expect(items.first()).toBeVisible();
+
   // Tap once the camera has landed: on a slow runner it moves hundreds of
   // pixels per frame, and a tap aimed mid-flight lands on empty canvas.
   let previous = "";
+
   await expect
     .poll(
       async () => {
@@ -95,13 +106,19 @@ test("a tapped swag item names itself and a second tap elsewhere hides it", asyn
       { intervals: [250] }
     )
     .toBe(true);
+
   const popup = page.locator('[data-slot="tooltip-popup"]');
   await items.first().tap();
+
   await expect(popup).toHaveCount(1);
   await expect(popup).not.toHaveText("");
+
   await items.nth(1).tap();
+
   await expect(popup).toHaveCount(1);
+
   await page.getByRole("button", { name: "Close", exact: true }).tap();
+
   await expect(popup).toHaveCount(0);
 });
 
@@ -113,6 +130,7 @@ test("resume and about fit inside the phone without sideways scrolling", async (
       .getByRole("button", { name: `Open ${kind}`, exact: true })
       .press("Enter");
     const dialog = page.getByRole("dialog");
+
     await expect(dialog).toBeVisible();
     await expect
       .poll(() =>
@@ -125,7 +143,9 @@ test("resume and about fit inside the phone without sideways scrolling", async (
         })
       )
       .toBe(true);
+
     await page.keyboard.press("Escape");
+
     await expect(dialog).toHaveCount(0);
   }
 });

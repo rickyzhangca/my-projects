@@ -96,11 +96,14 @@ test("About and its desk shadow move together as Resume opens", async ({
     },
     { header: HEADER_FLOATS, stride: CASTER_FLOATS, total: TOTAL_FLOATS }
   );
+
   expect(frames.length).toBeGreaterThan(2);
   expect(frames.some((frame) => frame.open)).toBe(true);
+
   for (const [index, frame] of frames.entries()) {
     expect(frame.error).toBeLessThan(1);
     expect(frame.opaque).toBe(true);
+
     if (index) {
       expect(frame.dx).toBeGreaterThanOrEqual(frames[index - 1].dx);
     }

@@ -116,6 +116,7 @@ describe(useDraggable, () => {
     act(() => {
       window.dispatchEvent(new MouseEvent("mouseup"));
     });
+
     expect(onDragEnd).toHaveBeenCalledOnce();
   });
 
@@ -137,16 +138,19 @@ describe(useDraggable, () => {
         new MouseEvent("mousemove", { clientX: 125, clientY: 118 })
       );
     });
+
     expect(rafCallbacks.size).toBe(1);
 
     unmount();
 
     expect(rafCallbacks.size).toBe(0);
     expect(onDragEnd).toHaveBeenCalledExactlyOnceWith({ x: 29, y: 24 });
+
     act(() => {
       window.dispatchEvent(new MouseEvent("mouseup"));
       flushRaf();
     });
+
     expect(onDragEnd).toHaveBeenCalledOnce();
   });
 
@@ -170,9 +174,11 @@ describe(useDraggable, () => {
     act(() => {
       window.dispatchEvent(new MouseEvent("mouseup"));
     });
+
     expect(onDragEnd).toHaveBeenCalledOnce();
 
     unmount();
+
     expect(onDragEnd).toHaveBeenCalledOnce();
   });
 });

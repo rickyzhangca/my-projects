@@ -26,9 +26,11 @@ const camera = (content: string, positionX = 0, isPanDisabled = false) => (
 it("renders the zoom library again only for a setting it can act on", () => {
   const { rerender } = render(camera("closed"));
   rerender(camera("open", 40));
+
   expect(screen.getByText("open")).toBeDefined();
   expect(wrapper.renders).toBe(1);
 
   rerender(camera("open", 40, true));
+
   expect(wrapper.renders).toBe(2);
 });

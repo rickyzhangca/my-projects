@@ -19,14 +19,18 @@ vi.mock("@/content/generated/loaders", () => ({
     render: { en: loaders.render },
   },
 }));
+
 afterEach(cleanup);
 
 describe("article module boundary", () => {
   it("shares one promise across repeated requests for the same translation", async () => {
     loaders.cache.mockResolvedValue({ default: () => null });
     const first = loadArticle("cache", "en");
+
     expect(loadArticle("cache", "en")).toBe(first);
+
     await first;
+
     expect(loaders.cache).toHaveBeenCalledOnce();
     await expect(loadArticle("cache", "cn")).rejects.toThrow(
       "translation not found"
@@ -46,6 +50,7 @@ describe("article module boundary", () => {
       );
       await loadArticle("render", "en");
     });
+
     await expect(screen.findByText("Rendered MDX")).resolves.toBeTruthy();
   });
   it("renders a route-preloaded body immediately without a loading flash", async () => {
@@ -58,12 +63,14 @@ describe("article module boundary", () => {
         <ArticleContent locale="en" slug="preloaded" />
       </Suspense>
     );
+
     expect(screen.getByText("Preloaded article body")).toBeTruthy();
     expect(screen.queryByText("Loading article")).toBeNull();
   });
   it("retains a failed request for the error boundary instead of starting a Suspense retry loop", async () => {
     loaders.failed.mockRejectedValue(new Error("Network unavailable"));
     const failed = loadArticle("failed", "en");
+
     await expect(failed).rejects.toThrow("Network unavailable");
     expect(loadArticle("failed", "en")).toBe(failed);
     expect(loaders.failed).toHaveBeenCalledOnce();

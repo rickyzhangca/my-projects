@@ -26,8 +26,11 @@ describe(ArticleLanguageSwitch, () => {
     });
 
     const group = screen.getByRole("toolbar", { name: "Article language" });
+
     expect(group.hasAttribute("data-glass-host")).toBe(true);
+
     const links = within(group).getAllByRole("link");
+
     expect(links.map((link) => link.textContent)).toEqual(["EN", "中文"]);
     expect(links[1].getAttribute("aria-current")).toBe("page");
     expect(links[0].getAttribute("aria-current")).toBeNull();

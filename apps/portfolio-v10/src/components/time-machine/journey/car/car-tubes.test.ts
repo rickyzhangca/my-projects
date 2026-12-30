@@ -37,6 +37,7 @@ describe("the car's tubes in space", () => {
     const offset = screens[1] - 450 - (TUBE_POINTS[0].y - PICTURE.height / 2);
     for (const [index, { x, y }] of TUBE_POINTS.entries()) {
       const [atX, atY, size] = screens.subarray(index * 4);
+
       expect(atX - 720).toBeCloseTo(x - PICTURE.width / 2, -0.5);
       expect(
         Math.abs(atY - 450 - (y - PICTURE.height / 2) - offset)
@@ -53,6 +54,7 @@ describe("the car's tubes in space", () => {
           point.group === group ? points[index * 3 + 2] : 0
         )
       );
+
     expect(getHeight(2)).toBeGreaterThan(getHeight(1));
     expect(getHeight(2) / METRE).toBeGreaterThan(1);
     expect(getHeight(2) / METRE).toBeLessThan(1.6);
@@ -60,10 +62,13 @@ describe("the car's tubes in space", () => {
 
   it("have a card each that holds all of their points", () => {
     const { boxes, screens } = project(1);
+
     expect(boxes).toHaveLength(TUBE_COUNT * 4);
+
     for (const [index, { tube }] of TUBE_POINTS.entries()) {
       const [left, top, right, bottom] = boxes.subarray(tube * 4);
       const [x, y] = screens.subarray(index * 4);
+
       expect(x > left && x < right && y > top && y < bottom).toBe(true);
     }
   });

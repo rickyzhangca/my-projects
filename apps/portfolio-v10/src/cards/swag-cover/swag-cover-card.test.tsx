@@ -13,6 +13,7 @@ afterEach(() => vi.restoreAllMocks());
 describe(SwagCoverCard, () => {
   it("keeps the atlas in step with the whitelist and the shuffled order", () => {
     const allowed = swags.filter((swag) => swag.isTextFree);
+
     expect(new Set(bagTiles.keys())).toEqual(
       new Set(allowed.map(({ src }) => src))
     );
@@ -34,12 +35,16 @@ describe(SwagCoverCard, () => {
     );
 
     expect(screen.getAllByText("My swag collection").length).toBeGreaterThan(0);
+
     const bag = container.querySelector("[data-swag-bag]");
+
     expect(bag?.getAttribute("data-swag-bag")).toBe("pending");
     expect(container.querySelectorAll("img")).toHaveLength(0);
+
     const tiles = [...container.querySelectorAll("span")].filter(
       (span) => span.style.backgroundImage
     );
+
     expect(
       new Set(tiles.map(({ style }) => style.backgroundPosition)).size
     ).toBe(bagTiles.size);
@@ -51,6 +56,7 @@ describe(SwagCoverCard, () => {
       <SwagCoverCard content={{ content: "My swag collection" }} />
     );
     const bag = container.querySelector("[data-swag-bag]");
+
     expect(bag?.hasAttribute("data-lamp-shadow")).toBe(false);
   });
 });

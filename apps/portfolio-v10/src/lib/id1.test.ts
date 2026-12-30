@@ -64,9 +64,11 @@ describe("ID-9 geometry", () => {
     expect(
       ID1_MAIL.cy - ID1_MAIL.holeRadius - (ID1_COPY.cy + ID1_COPY.holeRadius)
     ).toBe(ID1_BUTTON_GAP);
+
     // Horizontal gaps: left column -> TX-6 button column -> paddle pocket.
     const leftEdgeOfBore = ID1_COPY.cx - ID1_COPY.holeRadius;
     const rightEdgeOfBore = ID1_COPY.cx + ID1_COPY.holeRadius;
+
     expect(leftEdgeOfBore - (ID1_SCREEN.x + ID1_SCREEN.width)).toBe(ID1_WALL);
     expect(ID1_POCKET.x - rightEdgeOfBore).toBe(ID1_WALL);
     // Wordmark aligned with inner OLED panel and bottom TX-6 button axis.
@@ -76,7 +78,9 @@ describe("ID-9 geometry", () => {
 
   it("runs three equal-width paddles flush to the chassis's right and bottom edges", () => {
     expect(ID1_PADDLES.count).toBe(3);
+
     const last = getPaddleX(ID1_PADDLES.count - 1);
+
     expect(last + ID1_PADDLES.width).toBeCloseTo(ID1_SIZE.width);
     expect(ID1_PADDLES.y + ID1_PADDLES.height).toBeCloseTo(ID1_SIZE.height);
     // Razor-thin 1px slits between keys, U-channel gaps at the pocket walls.
@@ -90,6 +94,7 @@ describe("ID-9 geometry", () => {
 
   it("presses a paddle no lower than the desk", () => {
     const bottom = ID1_THICKNESS - ID1_PADDLES.depth;
+
     expect(bottom - ID1_TRAVEL.paddlePressed).toBeGreaterThanOrEqual(0);
     expect(bottom).toBeGreaterThan(ID1_POCKET.floor);
   });
@@ -114,6 +119,7 @@ describe("ID-9 geometry", () => {
   it("fits the address on one line of the display's 2.5D obsidian glass", () => {
     const glass =
       ID1_SCREEN.width - 2 * (ID1_SCREEN.chamfer + ID1_SCREEN.ledge);
+
     expect(ID1_SCREEN.chamfer).toBe(1.4);
     expect(ID1_SCREEN.ledge).toBe(0);
     // Matrix Sans Raster sets the address ~12.2em wide at 13px; fallback monospace 0.6em/char.
@@ -136,6 +142,7 @@ describe(easeToward, () => {
     for (let frame = 0; frame < 60; frame += 1) {
       value = easeToward(value, 0, 40, 1 / 60);
     }
+
     expect(value).toBe(0);
   });
 });

@@ -37,9 +37,11 @@ test.describe("arrived", () => {
     });
     await car.focus();
     await page.keyboard.press("Enter");
+
     await expect(
       page.getByRole("button", { name: "Older version" })
     ).toBeVisible();
+
     await waitForVisualStability(page);
     await expectVisualSnapshot(page, "overview-time-machine.png");
   });

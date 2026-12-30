@@ -13,7 +13,9 @@ for (const { locale, title } of ARTICLES) {
   test(`captures the standalone ${locale} article page`, async ({ page }) => {
     await page.goto(path);
     await waitForVisualFonts(page);
+
     await expect(page.locator("h1")).toHaveText(title);
+
     await expectVisualSnapshot(page, `page-article-${locale}.png`);
   });
 }
@@ -27,6 +29,7 @@ test("lands the animated language switch on the static Chinese page", async ({
   await waitForVisualFonts(page);
   const chinese = page.getByRole("link", { exact: true, name: "中文" });
   await chinese.click();
+
   await expect(page).toHaveURL("/writing/cn/ephemeral-design");
   await expect(page.locator("article[aria-busy]")).toHaveCount(0, {
     timeout: 10_000,
@@ -34,6 +37,7 @@ test("lands the animated language switch on the static Chinese page", async ({
   await expect(
     page.locator(".translation-chunk, .language-morph-unsettled")
   ).toHaveCount(0);
+
   await page.evaluate(() => {
     if (document.activeElement instanceof HTMLElement) {
       document.activeElement.blur();

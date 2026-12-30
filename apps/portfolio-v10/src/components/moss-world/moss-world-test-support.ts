@@ -53,3 +53,19 @@ export const mockAnimatedRenderer = (
   createMossRendererMock.mockResolvedValue(renderer);
   return { draw, renderer };
 };
+
+export const preferReducedMotion = () => {
+  vi.spyOn(window, "matchMedia").mockImplementation(
+    (query) =>
+      ({
+        addEventListener: vi.fn(),
+        addListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+        matches: query.includes("prefers-reduced-motion"),
+        media: query,
+        onchange: null,
+        removeEventListener: vi.fn(),
+        removeListener: vi.fn(),
+      }) as unknown as MediaQueryList
+  );
+};

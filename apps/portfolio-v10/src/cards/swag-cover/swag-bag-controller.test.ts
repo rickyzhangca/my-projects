@@ -74,6 +74,7 @@ describe("Moss flight over the swag bag", () => {
       controller.setPeek(false);
       window.dispatchEvent(new WheelEvent("wheel"));
       vi.advanceTimersByTime(700);
+
       expect(measure).not.toHaveBeenCalled();
       expect(renderer.render).toHaveBeenCalledOnce();
       expect(sharpen).toHaveBeenCalledOnce();
@@ -81,6 +82,7 @@ describe("Moss flight over the swag bag", () => {
       measure.mockReturnValue(new DOMRect(0, 0, BAG_WIDTH * 2, 240));
       controller.setPaused(false);
       vi.advanceTimersToNextFrame();
+
       expect(renderer.render).toHaveBeenLastCalledWith(
         expect.objectContaining({ pixelScale: 2 })
       );
@@ -95,10 +97,13 @@ describe("Moss flight over the swag bag", () => {
       controller.setBackCanvas(document.createElement("canvas"));
       controller.setOpen(false);
       vi.advanceTimersByTime(500);
+
       expect(renderer.render).not.toHaveBeenCalled();
       expect(onReady).not.toHaveBeenCalled();
+
       controller.setPaused(false);
       vi.advanceTimersToNextFrame();
+
       expect(renderer.render).toHaveBeenCalledOnce();
       expect(onReady).toHaveBeenCalledOnce();
     } finally {

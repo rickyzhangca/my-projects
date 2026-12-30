@@ -18,9 +18,11 @@ describe("lamp listener phases", () => {
         expect(elapsed).toBe(0);
         expect(isTicking()).toBe(true);
         expect(getFrameTransformCache()).not.toBe(initialCache);
+
         calls.push(`read ${phase}`);
         return () => {
           expect(isTicking()).toBe(true);
+
           calls.push(`write ${phase}`);
         };
       };
@@ -30,6 +32,7 @@ describe("lamp listener phases", () => {
     const cleanup = [register("late"), register("normal"), register("early")];
     try {
       runListeners({ x: 0, y: 0 }, 10, 0, true);
+
       expect(calls).toEqual([
         "read early",
         "read late",

@@ -32,7 +32,9 @@ describe(packPrtStrip, () => {
 
     expect(outWidth).toBe(tileWidth);
     expect(PRT_LAYERS).toBe(4);
+
     const layerBytes = tileWidth * tileHeight * 4;
+
     expect(packed).toHaveLength(layerBytes * PRT_LAYERS);
 
     // Pixel (x=1, y=1): y * 4 + x + 1 = 6; layer n holds tiles 4n..4n+3.
@@ -41,6 +43,7 @@ describe(packPrtStrip, () => {
       const start = index * layerBytes + pixelOffset;
       return [...packed.subarray(start, start + 4)];
     };
+
     expect(layer(0)).toEqual([6, 16 + 6, 32 + 6, 48 + 6]);
     expect(layer(1)).toEqual([64 + 6, 80 + 6, 96 + 6, 112 + 6]);
     expect(layer(2)).toEqual([128 + 6, 144 + 6, 160 + 6, 176 + 6]);

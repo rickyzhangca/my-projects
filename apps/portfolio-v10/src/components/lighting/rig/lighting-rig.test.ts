@@ -52,11 +52,13 @@ describe("StudioRig screen computation & local affine projection", () => {
     expect(rig.horizon.ay).toBeCloseTo(anchor.y - ty * halfLen, 5);
     expect(rig.horizon.bx).toBeCloseTo(anchor.x + tx * halfLen, 5);
     expect(rig.horizon.by).toBeCloseTo(anchor.y + ty * halfLen, 5);
+
     // Strip tangent is perpendicular to radial vector from viewport center to anchor.
     const radialX = rig.horizon.cx - vw * 0.5;
     const radialY = rig.horizon.cy - vh * 0.5;
     const stripDx = rig.horizon.bx - rig.horizon.ax;
     const stripDy = rig.horizon.by - rig.horizon.ay;
+
     expect(radialX * stripDx + radialY * stripDy).toBeCloseTo(0, 4);
     // Softbox direction is normalized upper-left overhead.
     expect(
@@ -85,6 +87,7 @@ describe("StudioRig screen computation & local affine projection", () => {
       rig,
       width: 200,
     });
+
     expect(flat.pointLamp).toEqual({ x: 300, y: 50, z: 280 });
     expect(flat.softboxDir.x).toBeCloseTo(STUDIO_SOFTBOX_DIR.x, 6);
     expect(flat.softboxDir.y).toBeCloseTo(STUDIO_SOFTBOX_DIR.y, 6);
@@ -102,6 +105,7 @@ describe("StudioRig screen computation & local affine projection", () => {
       rig,
       width: 200,
     });
+
     expect(local.scale).toBeCloseTo(2, 6);
     expect(local.pointLamp.x).toBeCloseTo(100, 4);
     expect(local.pointLamp.y).toBeCloseTo(50 - 200 / 2, 4);
@@ -166,6 +170,7 @@ describe("StudioRig screen computation & local affine projection", () => {
       viewportHeight: 900,
       viewportWidth: 1440,
     });
+
     expect(rig.stripTint).toEqual({ x: 1, y: 1, z: 1 });
     expect(rig.renderPass).toBe(0);
   });

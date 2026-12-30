@@ -13,12 +13,14 @@ describe(computeRepulsionOffsets, () => {
     ]);
 
     const offsets = computeRepulsionOffsets(groups, null);
+
     expect(offsets.size).toBe(0);
   });
 
   it("returns empty map when expanded group not found", () => {
     const groups = new Map([["g1", createMockGroup("g1", 0, 0)]]);
     const offsets = computeRepulsionOffsets(groups, "non-existent");
+
     expect(offsets.size).toBe(0);
   });
 
@@ -44,6 +46,7 @@ describe(computeRepulsionOffsets, () => {
     const offsets = computeRepulsionOffsets(groups, "g1", config);
 
     const offsetG2 = offsets.get("g2");
+
     expect(offsetG2).toBeDefined();
 
     // Distance is 100, Radius is 200. t = 0.5.
@@ -67,6 +70,7 @@ describe(computeRepulsionOffsets, () => {
     const offsets = computeRepulsionOffsets(groups, "g1", config);
 
     const offsetG2 = offsets.get("g2");
+
     expect(offsetG2).toEqual({ x: 0, y: 0 });
   });
 
@@ -97,6 +101,7 @@ describe(computeRepulsionOffsets, () => {
     ]);
 
     const offsets = computeRepulsionOffsets(groups, "g1");
+
     // Just verify it calculated something using defaults
     expect(offsets.get("g2")?.x).toBeGreaterThan(0);
   });
@@ -110,6 +115,7 @@ describe(computeRepulsionOffsets, () => {
       { center: { x: 500, y: 100 }, itemId: "writing" },
       { radiusPx: 1000, strengthPx: 100 }
     );
+
     expect(offsets.get("between")).toEqual({ x: -80, y: 0 });
     expect(offsets.get("writing")).toEqual({ x: 0, y: 0 });
   });

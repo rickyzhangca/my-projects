@@ -21,6 +21,7 @@ describe(follow, () => {
     for (const [ms, value] of RISE) {
       expect(follow(RISE, ms)).toBeCloseTo(value, 9);
     }
+
     expect(follow(RISE, -50)).toBe(0);
     expect(follow(RISE, 2000)).toBe(10);
   });
@@ -28,6 +29,7 @@ describe(follow, () => {
   it("starts and stops at rest, and keeps moving through the middle", () => {
     const values = sample(RISE);
     const speed = (ms: number) => (values[ms + 1] ?? 0) - (values[ms] ?? 0);
+
     expect(speed(0)).toBeLessThan(0.001);
     expect(speed(999)).toBeLessThan(0.001);
     expect(speed(600)).toBeGreaterThan(0.005);
@@ -36,6 +38,7 @@ describe(follow, () => {
 
   it("never overshoots, even where it turns back", () => {
     const rise = sample(RISE);
+
     expect(rise).toEqual(rise.toSorted((a, b) => a - b));
     expect(Math.max(...sample(TURN))).toBeLessThanOrEqual(4);
   });

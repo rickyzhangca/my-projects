@@ -102,28 +102,40 @@ async function setup(close: "click" | "escape" = "click") {
     clickPointer(screen.getByRole("button", { name: "Close reader" }));
   }
   await waitFor(() => expect(router.state.location.pathname).toBe("/"));
+
   expect(dialog.isConnected).toBe(true);
+
   return { dialog, folder, link, router };
 }
 
 describe("writing reader exit interactions", () => {
   it("returns focus after Escape without the writing card focus ring", async () => {
     const { link } = await setup("escape");
+
     expect(link.dataset.suppressFocusRing).toBe("");
+
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+
     expect(document.activeElement).toBe(link);
     expect(link.dataset.suppressFocusRing).toBe("");
+
     fireEvent.blur(link);
+
     expect(link.dataset.suppressFocusRing).toBeUndefined();
   });
 
   it("does not collapse the folder for a gesture on the retained reader layer", async () => {
     const { dialog, folder, link } = await setup();
+
     expect(link.dataset.suppressFocusRing).toBeUndefined();
+
     clickPointer(dialog.querySelector("[data-reader-viewport]") ?? dialog);
+
     expect(folder.getAttribute("aria-expanded")).toBe("true");
+
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     clickPointer(document.body);
+
     expect(folder.getAttribute("aria-expanded")).toBe("false");
   });
 
@@ -135,18 +147,23 @@ describe("writing reader exit interactions", () => {
     act(() => next.focus());
     clickPointer(next);
     await screen.findByRole("dialog", { name: "Verification asymmetry" });
+
     expect(router.state.location.pathname).toBe(
       "/writing/en/verification-asymmetry"
     );
     expect(folder.getAttribute("aria-expanded")).toBe("true");
+
     await act(() => new Promise((resolve) => setTimeout(resolve, 600)));
+
     expect(
       screen.getByRole("dialog", { name: "Verification asymmetry" })
     ).toBeTruthy();
     expect(document.activeElement?.closest('[role="dialog"]')).not.toBeNull();
     expect(dialog.isConnected).toBe(true);
+
     clickPointer(screen.getByRole("button", { name: "Close reader" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+
     expect(router.state.location.pathname).toBe("/");
     expect(folder.getAttribute("aria-expanded")).toBe("true");
     expect(document.activeElement).toBe(next);

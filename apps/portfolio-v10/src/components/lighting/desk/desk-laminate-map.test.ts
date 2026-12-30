@@ -19,6 +19,7 @@ const level = (pixels: Texel[]) => {
 describe("desk laminate mips", () => {
   it("keeps a flat, even tile as it is", () => {
     const next = downsampleLaminate(level(even(4)));
+
     expect(next.size).toBe(1);
     expect([...next.data]).toEqual([128, 128, 158, 255]);
   });
@@ -32,14 +33,18 @@ describe("desk laminate mips", () => {
         [1, 128, 158],
       ])
     );
+
     expect(next.data[0]).toBe(128);
+
     // Slopes this slight move an even roughness by less than a step.
     const smooth = downsampleLaminate(level(even(4))).data[2];
+
     expect(next.data[2]).toBeGreaterThanOrEqual(smooth);
   });
 
   it("builds every level down to one texel", () => {
     const mips = buildLaminateMips(level(even(16)));
+
     expect(mips.map((mip) => mip.size)).toEqual([4, 2, 1]);
   });
 });
@@ -61,6 +66,7 @@ describe("desk laminate tile", () => {
       peak = Math.max(peak, Math.abs(x), Math.abs(y));
       roughness += tile.data[i + 2] / 255;
     }
+
     expect(slopes / texels).toBeCloseTo(0, 5);
     expect(Math.sqrt(squares / texels)).toBeCloseTo(0.00165, 4);
     expect(peak).toBeLessThan(LAMINATE_MAX_SLOPE);

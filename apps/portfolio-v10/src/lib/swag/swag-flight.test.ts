@@ -28,6 +28,7 @@ describe("swag flight", () => {
   it("starts inside the bag and lands in place", () => {
     const placed = placedAt(7);
     const flight = getSwagFlight(inside, placed, "out", OPTIONS);
+
     expect(flight.x[0]).toBeCloseTo(inside.x);
     expect(flight.y[0]).toBeCloseTo(inside.y);
     expect(flight.x.at(-1)).toBeCloseTo(placed.x);
@@ -40,6 +41,7 @@ describe("swag flight", () => {
     const flight = getSwagFlight(inside, placedAt(3), "out", OPTIONS);
     const rise = (flight.y[0] ?? 0) - (flight.y[1] ?? 0);
     const drift = Math.abs((flight.x[1] ?? 0) - (flight.x[0] ?? 0));
+
     expect(rise).toBeGreaterThan(drift * 2);
   });
 
@@ -54,6 +56,7 @@ describe("swag flight", () => {
         const y = flight.y[sample] ?? 0;
         const height = OPTIONS.imageHeight * (flight.scale[sample] ?? 1);
         const overBag = x < BAG_WIDTH && y + height > 0 && y < BAG_HEIGHT;
+
         expect(overBag, `sticker ${index} at ${time}`).toBe(false);
       });
     }
@@ -63,6 +66,7 @@ describe("swag flight", () => {
     const placed = placedAt(9);
     const out = getSwagFlight(inside, placed, "out", OPTIONS);
     const back = getSwagFlight(inside, placed, "in", OPTIONS);
+
     expect(back.x[0]).toBeCloseTo(placed.x);
     expect(back.y.at(-1)).toBeCloseTo(inside.y);
     // Clear of the bag until it drops back into the zip near the end.

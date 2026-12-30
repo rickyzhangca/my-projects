@@ -57,7 +57,9 @@ describe("runLitSurface", () => {
     // Two first draws a frame (their canvases are allocated, so each counts
     // double): the lifting surface is among them, though it queued last.
     expect(lifting.draw).toHaveBeenCalledOnce();
+
     const drawn = relit.filter(({ draw }) => draw.mock.calls.length > 0);
+
     expect(drawn).toHaveLength(1);
   });
 
@@ -114,7 +116,9 @@ describe("runLitSurface", () => {
 
     let time = PAUSE_MS;
     let x = 50;
+
     await expect(drawsDuring(x, time)).resolves.toBe(2);
+
     // The lamp swings between two points over the surfaces.
     const swing = () => (x === 50 ? 70 : 50);
     for (let index = 0; index < 80; index += 1) {
@@ -124,15 +128,19 @@ describe("runLitSurface", () => {
     }
     time += 16;
     x = swing();
+
     await expect(drawsDuring(x, time)).resolves.toBe(12);
 
     // One dropped frame is not the GPU's limit; a second right after is,
     // and halves the budget.
     time += 48;
     x = swing();
+
     await expect(drawsDuring(x, time)).resolves.toBe(12);
+
     time += 48;
     x = swing();
+
     await expect(drawsDuring(x, time)).resolves.toBeLessThan(12);
   });
 });

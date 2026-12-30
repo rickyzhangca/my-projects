@@ -71,6 +71,7 @@ describe("desk proxy entrance shadows", () => {
       // Intra-stack shadows stay active even when inter-item entrance is 0.
       () => 0
     );
+
     expect(ontoCard.proxies).toHaveLength(1);
     expect(ontoCard.proxies[0]?.shapeCode).toBe(1);
     expect(ontoCard.proxies[0]?.bounce).toBeUndefined();
@@ -90,6 +91,7 @@ describe("desk proxy entrance shadows", () => {
       240,
       [coverProxy, cardProxy]
     );
+
     expect(ontoCover.proxies).toHaveLength(0);
   });
 
@@ -126,6 +128,7 @@ describe("desk proxy entrance shadows", () => {
       1.6,
       () => 0
     );
+
     expect(waiting.proxies).toHaveLength(0);
     expect(waiting.entrancePending).toBe(true);
 
@@ -143,6 +146,7 @@ describe("desk proxy entrance shadows", () => {
       1.6,
       () => 0.4
     );
+
     expect(midFade.proxies).toHaveLength(1);
     expect(midFade.proxies[0]?.depthOpacity).toBeCloseTo(0.4, 4);
     expect(midFade.entrancePending).toBe(true);

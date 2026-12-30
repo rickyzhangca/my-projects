@@ -62,6 +62,7 @@ describe("translation drafts", () => {
           : chunk
       ),
     };
+
     expect(validateDraftBlock(broken)).toEqual([
       "enOrder must number the chunks 0..n-1, each once",
       "chunk 0: cnLiteral must be Chinese",
@@ -73,12 +74,14 @@ describe("translation drafts", () => {
     const en =
       "However high its fidelity,\n a design file is still a simulator.";
     const cn = "设计文件再怎么高保真， 也只是一个模拟器。";
+
     expect(findDraft(index, "en", en, cn)).toBe(block);
     expect(findDraft(index, "cn", cn, en)).toBe(block);
   });
 
   it("never matches a draft whose article text has changed", () => {
     const index = indexDrafts({ blocks: [block] });
+
     expect(
       findDraft(
         index,

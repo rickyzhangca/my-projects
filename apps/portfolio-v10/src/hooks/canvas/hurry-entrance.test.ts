@@ -34,18 +34,23 @@ it("lands what still falls at the first press, once", () => {
   ]);
   window.dispatchEvent(new Event("pointerdown"));
   window.dispatchEvent(new Event("wheel"));
+
   expect(animations[0]?.updatePlaybackRate).not.toHaveBeenCalled();
+
   for (const fall of animations.slice(1)) {
     expect(fall.updatePlaybackRate).toHaveBeenCalledExactlyOnceWith(
       900 / HURRY_MS
     );
   }
+
   expect(onHurry).toHaveBeenCalledOnce();
 });
 
 it("leaves an entrance where nothing falls to its own time", () => {
   const { onHurry, stop } = setup(["canvas-item-land"]);
   window.dispatchEvent(new Event("pointerdown"));
+
   expect(onHurry).not.toHaveBeenCalled();
+
   stop();
 });

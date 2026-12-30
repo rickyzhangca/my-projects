@@ -76,6 +76,7 @@ it("keeps the paper inside its own canvas, folding and hovering", () => {
 it("covers the paper in whole canvas pixels and holds its size while it fits", () => {
   const folded = measure("arrowhead", 1);
   const first = fitRegion(folded, view, { height: 0, width: 0 });
+
   expect(first.x).toBeLessThan(folded.left);
   expect(first.y).toBeLessThan(folded.upper);
   expect(first.x + first.width).toBeGreaterThan(folded.right);
@@ -87,8 +88,11 @@ it("covers the paper in whole canvas pixels and holds its size while it fits", (
   expect(first.world[2]).toBeCloseTo(first.width / 2);
 
   const flat = fitRegion(measure("arrowhead", 0), view, first);
+
   expect(flat.height).toBeGreaterThan(first.height);
+
   const again = fitRegion(folded, view, flat);
+
   expect([again.width, again.height]).toEqual([flat.width, flat.height]);
 });
 
@@ -102,6 +106,7 @@ it("stays on the canvas when the paper is partly or wholly off it", () => {
     upper: 10,
   };
   const region = fitRegion(bounds, view, { height: 128, width: 256 });
+
   expect(region.x).toBe(0);
   expect(region.x + region.width).toBeLessThanOrEqual(view.pixelWidth);
   expect(region.height).toBe(128);

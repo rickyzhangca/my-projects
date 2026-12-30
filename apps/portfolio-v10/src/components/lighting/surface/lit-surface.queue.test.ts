@@ -68,11 +68,16 @@ describe("runLitSurface", () => {
     // The lamp rests for a frame, and the next one comes late: the page was
     // busy with something else, not with relighting.
     time += 16;
+
     await expect(drawsDuring(x, time)).resolves.toBe(0);
+
     time += 48;
+
     await expect(drawsDuring(x, time)).resolves.toBe(0);
+
     time += 16;
     x = swing();
+
     await expect(drawsDuring(x, time)).resolves.toBe(12);
   });
 
@@ -95,6 +100,7 @@ describe("runLitSurface", () => {
     const drawn =
       surfaces.reduce((sum, { draw }) => sum + draw.mock.calls.length, 0) -
       before;
+
     // What the budget had grown to while the first frames queued, not all 12.
     expect(drawn).toBe(6);
   });
@@ -126,12 +132,16 @@ describe("runLitSurface", () => {
       sheets.reduce((sum, { draw }) => sum + draw.mock.calls.length, 0);
 
     await frame({ x: 50, y: 50 }, PAUSE_MS);
+
     expect(count()).toBe(2);
+
     await frame({ x: 50, y: 50 }, 2 * PAUSE_MS);
+
     expect(count()).toBe(4);
 
     // Redrawn, all four fit.
     await frame({ x: 70, y: 50 }, 3 * PAUSE_MS);
+
     expect(count()).toBe(8);
   });
 });

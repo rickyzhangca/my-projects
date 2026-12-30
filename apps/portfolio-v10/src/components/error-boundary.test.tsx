@@ -21,6 +21,7 @@ describe(ErrorBoundary, () => {
         <ThrowError shouldThrow={false} />
       </ErrorBoundary>
     );
+
     expect(screen.getByText("Safe Content")).toBeDefined();
   });
 

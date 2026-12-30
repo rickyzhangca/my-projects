@@ -24,10 +24,14 @@ test("only surfaces under the blur wait for a longer step of the lamp", () => {
   sheet.style.zIndex = "1";
 
   expect(readBlurShare(card)).toBe(1);
+
   setDeskBlur(backdrop);
+
   expect(readBlurShare(card)).toBeLessThan(0.5);
   expect(readBlurShare(sheet)).toBe(1);
   expect(readBlurShare(document.createElement("div"))).toBe(1);
+
   setDeskBlur(null);
+
   expect(readBlurShare(card)).toBe(1);
 });

@@ -8,16 +8,21 @@ describe("Moss cloud cadence", () => {
   it("keeps a frozen sky through media updates but refreshes on scene changes", () => {
     const step = createCloudCadence(true);
     const frame = { camera, timeSeconds: 0 };
+
     expect(step(frame, false)).not.toBeNull();
+
     const media = {
       ...frame,
       pointerActive: true,
       slideMix: 0.5,
       timeSeconds: 10,
     };
+
     expect(step(media, false)).toBeNull();
     expect(step(media, true)).not.toBeNull();
+
     const zoom = { ...media, camera: { ...camera, zoom: 1.2 } };
+
     expect(step(zoom, false)).not.toBeNull();
     expect(step({ ...zoom, night: true }, false)).not.toBeNull();
   });
@@ -36,6 +41,7 @@ describe("Moss cloud cadence", () => {
           updates.push(dt);
         }
       }
+
       expect(updates).toHaveLength(30);
       expect(updates[1]).toBeCloseTo(1 / 30);
     }
@@ -44,6 +50,7 @@ describe("Moss cloud cadence", () => {
   it("never reuses a stale frame after flight, input, lighting or target changes", () => {
     const step = createCloudCadence();
     const frame = { camera, timeSeconds: 0 };
+
     expect(step({ ...frame, flying: true }, false)).not.toBeNull();
     expect(step(frame, false)).not.toBeNull();
     expect(step(frame, false)).toBeNull();

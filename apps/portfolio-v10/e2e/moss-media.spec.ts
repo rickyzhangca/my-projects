@@ -34,10 +34,12 @@ test("Moss World loads project media only for the open screen and navigation int
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await waitForCanvasEntrance(page);
+
   expect([...requested]).toEqual([]);
 
   const plane = page.getByRole("button", { name: "Toggle fun projects" });
   await plane.locator("[data-paper-plane]").hover();
+
   await expect.poll(() => [...requested]).toContain("ios-icon-history.webp");
   expect([...requested]).toEqual(["ios-icon-history.webp"]);
 
@@ -46,6 +48,7 @@ test("Moss World loads project media only for the open screen and navigation int
   await page.mouse.move(4, 4);
   await plane.press("Enter");
   const moss = page.getByRole("dialog", { name: "Moss World" });
+
   await expect(
     moss.getByRole("img", {
       name: "iOS Icon History — Music icons, 2007 to today",
@@ -58,6 +61,7 @@ test("Moss World loads project media only for the open screen and navigation int
   ]);
 
   await moss.getByRole("button", { name: "Mirror Actual Size" }).hover();
+
   await expect.poll(() => [...requested]).toContain("after-mirror.webp");
   expect([...requested]).toEqual([
     "ios-icon-history.webp",
@@ -70,14 +74,18 @@ test("Moss World loads project media only for the open screen and navigation int
 
   const slides = moss.getByRole("button", { exact: true, name: "Slides" });
   await slides.focus();
+
   await expect.poll(() => [...requested]).toContain("slides-poster.webp");
   expect(requested.has("demo.webm")).toBe(false);
   await expect(moss.locator("video")).toHaveCount(0);
+
   await slides.press("Enter");
+
   await expect.poll(() => [...requested]).toContain("demo.webm");
   await expect(moss.locator("video")).toHaveCount(1);
 
   await page.keyboard.press("Escape");
+
   await expect(moss).toHaveCount(0);
   await expect(plane).toBeFocused();
 });

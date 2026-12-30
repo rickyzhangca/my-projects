@@ -50,6 +50,7 @@ describe("lamp scene wake-ups", () => {
     canvas.style.transform = "translate(2px, 3px)";
     canvas.width = 100;
     await deliverChanges();
+
     expect(lamp.wake).not.toHaveBeenCalled();
   });
 
@@ -57,14 +58,19 @@ describe("lamp scene wake-ups", () => {
     const { root, caster } = scene();
     caster.style.transform = "translate(10px, 20px)";
     await deliverChanges();
+
     expect(lamp.wake).toHaveBeenCalledOnce();
+
     lamp.wake.mockClear();
     const image = document.createElement("img");
     root.append(image);
     await deliverChanges();
+
     expect(lamp.wake).toHaveBeenCalledOnce();
+
     lamp.wake.mockClear();
     image.dispatchEvent(new Event("load"));
+
     expect(lamp.wake).toHaveBeenCalledOnce();
   });
 
@@ -77,12 +83,15 @@ describe("lamp scene wake-ups", () => {
     for (const listener of lamp.listeners) {
       listener();
     }
+
     expect(lamp.wake).toHaveBeenCalledOnce();
+
     lamp.wake.mockClear();
     animation.playState = "finished";
     for (const listener of lamp.listeners) {
       listener();
     }
+
     expect(lamp.wake).not.toHaveBeenCalled();
   });
 
@@ -92,6 +101,7 @@ describe("lamp scene wake-ups", () => {
     caster.style.transform = "translateX(20px)";
     root.dispatchEvent(new Event("animationstart"));
     await deliverChanges();
+
     expect(lamp.wake).not.toHaveBeenCalled();
     expect(lamp.listeners.size).toBe(0);
   });

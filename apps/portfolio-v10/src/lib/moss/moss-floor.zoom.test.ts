@@ -29,8 +29,11 @@ describe("moss floor v3 geometry & camera", () => {
       vh,
       FLOOR
     );
+
     expect(zoomed.zoom).toBeCloseTo(1.35);
+
     const afterWorld = viewportToWorld(cursorX, cursorY, zoomed, vw, vh, FLOOR);
+
     expect(afterWorld.x).toBeCloseTo(beforeWorld.x, 4);
     expect(afterWorld.y).toBeCloseTo(beforeWorld.y, 4);
 
@@ -45,6 +48,7 @@ describe("moss floor v3 geometry & camera", () => {
       FLOOR
     );
     const edgeScale = getMossCameraScale(edgeOut, vw, vh, FLOOR);
+
     expect(edgeOut.centerX + vw / (2 * edgeScale)).toBeLessThanOrEqual(
       FLOOR.world.width + 1e-6
     );
@@ -56,6 +60,7 @@ describe("moss floor v3 geometry & camera", () => {
   it("hit-tests the rotated iPad Pro screen including its rounded corners", () => {
     // Centre of the iPad maps to (0.5, 0.5).
     const centerHit = hitTestMossIpadScreen(FLOOR.ipad.x, FLOOR.ipad.y, FLOOR);
+
     expect(centerHit).not.toBeNull();
     expect(centerHit?.u).toBeCloseTo(0.5, 4);
     expect(centerHit?.v).toBeCloseTo(0.5, 4);
@@ -78,11 +83,13 @@ describe("moss floor v3 geometry & camera", () => {
       },
     };
     const local = toIpadLocal(rotated.ipad, 1000, 800 + 150);
+
     expect(local.x).toBeCloseTo(150);
     expect(local.y).toBeCloseTo(0);
 
     // Right edge of rotated screen (local x = 300, y = 0 -> world (1000, 1100)).
     const edgeHit = hitTestMossIpadScreen(1000, 1100, rotated);
+
     expect(edgeHit?.u).toBeCloseTo(1, 4);
     expect(edgeHit?.v).toBeCloseTo(0.5, 4);
 

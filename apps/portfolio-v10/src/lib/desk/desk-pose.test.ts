@@ -19,8 +19,11 @@ describe("where a desk item is put", () => {
   it("gives an item its own style back", () => {
     const root = create();
     poseDeskItem(root, ASIDE);
+
     expect(root.style.transform).toBe(ASIDE.transform);
+
     poseDeskItem(root, null);
+
     expect(root.style.transform).toBe("");
     expect(root.style.transformOrigin).toBe("1px 2px");
     expect(getDeskPose(root)).toBeNull();
@@ -31,11 +34,16 @@ describe("where a desk item is put", () => {
     liftDeskItem(root);
     root.style.transform = "scale(2)";
     poseDeskItem(root, ASIDE);
+
     expect(root.style.transform).toBe("scale(2)");
     expect(getDeskPose(root)).toEqual(ASIDE);
+
     layDeskItem(root);
+
     expect(root.style.transform).toBe(ASIDE.transform);
+
     poseDeskItem(root, null);
+
     expect(root.style.transformOrigin).toBe("1px 2px");
   });
 });

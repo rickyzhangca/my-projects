@@ -45,6 +45,7 @@ describe("the items' solids", () => {
       const [dx, dy] = [x - outline.cx, y - outline.cy];
       const across = Math.abs(dx * outline.cosA + dy * outline.sinA);
       const down = Math.abs(dy * outline.cosA - dx * outline.sinA);
+
       expect(across).toBeLessThanOrEqual(outline.halfW);
       expect(down).toBeLessThanOrEqual(outline.halfH);
       expect(Math.hypot(nx, ny)).toBeCloseTo(1, 6);
@@ -54,11 +55,14 @@ describe("the items' solids", () => {
 
   it("goes from its base to its top, and gives a sheet no sides", () => {
     const { data, sides, tops } = buildItemSolids([item]);
+
     expect(data).toHaveLength((sides + tops) * ITEM_FLOATS);
+
     const heights = new Set<number>();
     for (let i = 2; i < data.length; i += ITEM_FLOATS) {
       heights.add(data[i]);
     }
+
     expect([...heights].toSorted((a, b) => a - b)).toEqual([2, 12]);
     expect(buildItemSolids([{ ...item, hasSides: false }]).data).toHaveLength(
       0
@@ -68,7 +72,9 @@ describe("the items' solids", () => {
   it("lifts the car's tyres over what lies in their way, and not beside", () => {
     expect(getRide([item], track, 400)).toBe(12);
     expect(getRide([item], track, 0)).toBe(0);
+
     const beside = { ...item, outline: { ...outline, cy: 900 } };
+
     expect(getRide([beside], track, 400)).toBe(0);
   });
 });

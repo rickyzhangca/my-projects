@@ -89,6 +89,7 @@ describe(parseSimpleMarkdown, () => {
     });
 
     const headings = blocks.filter((block) => block.type === "heading");
+
     expect(headings.map((heading) => heading.level)).toEqual([1, 2, 2]);
 
     const linkParagraph = blocks.find(
@@ -96,11 +97,14 @@ describe(parseSimpleMarkdown, () => {
         block.type === "paragraph" &&
         block.children.some((child) => child.type === "link")
     );
+
     expect(linkParagraph).toBeDefined();
+
     if (linkParagraph?.type === "paragraph") {
       const link = linkParagraph.children.find(
         (child) => child.type === "link"
       );
+
       expect(link).toEqual({
         children: [{ type: "text", value: "Prototyping a Smoother Map" }],
         href: "https://medium.com/google-design/google-maps-cb0326d165f5",

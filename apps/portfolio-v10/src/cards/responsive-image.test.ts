@@ -25,8 +25,10 @@ describe(getResponsiveImageSources, () => {
     // 33 project screenshots and the Thoughts cover; company covers are
     // drawn from vector logos and have no bitmap.
     expect(cardImages).toHaveLength(33 + 1);
+
     for (const image of cardImages) {
       const { src, srcSet } = getResponsiveImageSources(image);
+
       expect(src).toMatch(SMALL_VARIANT);
       expect(srcSet).toBe(`${src} 2x, ${image} 3x`);
     }
@@ -41,10 +43,12 @@ describe(getResponsiveImageSources, () => {
   it("uses a separate folded preview for every screenshot and caps compact covers at 2x", () => {
     for (const image of cardImages.slice(0, -1)) {
       const preview = new URL(getProjectPreview(image), "http://localhost");
+
       expect(preview.pathname).toMatch(PREVIEW_VARIANT);
     }
     const [cover] = cardImages.slice(-1);
     const sources = getResponsiveImageSources(cover, false);
+
     expect(sources.src).toMatch(SMALL_VARIANT);
     expect(sources.srcSet).toBeUndefined();
   });

@@ -27,14 +27,21 @@ test("the glass lands with the new scheme's icon before handing it back to the p
   const light = track.getByRole("radio", { name: "Light" });
   const dark = track.getByRole("radio", { name: "Dark" });
   await light.press("Space");
+
   await expect(light).toBeChecked();
+
   await dark.click();
+
   await expect(page.locator("html")).toContainClass("dark");
+
   const nightLanding = await sampleLanding(dark);
+
   expect(nightLanding.contrast).toBeGreaterThan(140);
   expect(nightLanding.fadedOverPill).toBe(true);
   expect(nightLanding.finishedBeforeHandoff).toBe(true);
+
   await light.click();
+
   await expect(page.locator("html")).not.toContainClass("dark");
   expect((await sampleLanding(light)).contrast).toBeGreaterThan(140);
 });
@@ -46,12 +53,14 @@ test("a tap that turns day into night leaves the old option once", async ({
   const light = track.getByRole("radio", { name: "Light" });
   const dark = track.getByRole("radio", { name: "Dark" });
   await light.press("Space");
+
   await expect(light).toBeChecked();
   await expect(track).not.toHaveAttribute("data-glass-moving");
   await expect(light.locator("[data-glass-highlight]")).toHaveCSS(
     "opacity",
     "1"
   );
+
   // Every frame from the press: whether Light still shows its pill (its own
   // highlight, or the launch pill it wears until the lens sets off). It may
   // go once; remounting the lens on the day/night turn brought it back and
@@ -80,12 +89,15 @@ test("a tap that turns day into night leaves the old option once", async ({
     sample();
   });
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+
   await expect(page.locator("html")).toContainClass("dark");
   await expect(dark.locator("[data-glass-highlight]")).toHaveCSS(
     "opacity",
     "1"
   );
+
   await page.waitForTimeout(300);
+
   expect(await page.evaluate(() => (window as Sampler).lightPill)).toEqual([
     true,
     false,
@@ -115,14 +127,18 @@ test("both round toolbar buttons use live native glass at rest and hand off to t
 
   await playground.click();
   const panel = page.getByRole("dialog", { name: "Playground" });
+
   await expect(panel).toBeVisible();
   await expect(playground).toHaveAttribute("data-glass-morphing", "");
   await expect(playground.locator(":scope > canvas")).toHaveCSS(
     "visibility",
     "visible"
   );
+
   await page.keyboard.press("Escape");
+
   await expect(panel).toBeHidden();
+
   await expectNativeGlass(playground);
 });
 
@@ -145,17 +161,26 @@ test("Thoughts keeps the same night paper when tucked, opened and tucked again",
     });
   const day = await paperColors();
   await scheme.getByRole("radio", { name: "Dark" }).click();
+
   await expect(page.locator("html")).toHaveCSS("--night-surface", "1");
+
   const night = await paperColors();
+
   expect(night).toHaveLength(1);
   expect(night).not.toEqual(day);
+
   await cover.press("Enter");
+
   await expect(cover).toHaveAttribute("aria-expanded", "true");
   expect(await paperColors()).toEqual(night);
+
   await page.keyboard.press("Escape");
+
   await expect(cover).toHaveAttribute("aria-expanded", "false");
   expect(await paperColors()).toEqual(night);
+
   await scheme.getByRole("radio", { name: "Light" }).click();
+
   await expect(page.locator("html")).toHaveCSS("--night-surface", "0");
   // Tucked papers turn grey again only once the closing flight has landed.
   await expect.poll(paperColors).toEqual(day);

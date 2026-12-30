@@ -58,11 +58,13 @@ describe(getPanRange, () => {
       { end: 0, start: 0 },
       "start"
     );
+
     expect(range).toEqual({ max: 0, min: 500 - 2000 });
   });
 
   it("clamps to either end", () => {
     const range = { max: 0, min: -500 };
+
     expect(clampToRange(40, range)).toBe(0);
     expect(clampToRange(-900, range)).toBe(-500);
     expect(clampToRange(-120, range)).toBe(-120);
@@ -103,6 +105,7 @@ describe(getCompactPanBounds, () => {
       createMockCover("c", 240, 340)
     );
     const bounds = getCompactPanBounds({ ...base, items: toMap(tall) });
+
     expect(bounds?.x).toBeUndefined();
     expect(bounds?.y?.max).toBe(0);
     // 2340 is the last card's bottom, plus the end margin.
@@ -125,10 +128,13 @@ describe(getCompactPanBounds, () => {
       expandedStackId: "s",
       items: toMap(folder),
     });
+
     // The first card sits a few pixels below the folder's top on the fan arc.
     expect(bounds?.y?.max).toBeGreaterThan(16 - 1010);
     expect(bounds?.y?.max).toBeLessThanOrEqual(16 - 1000);
+
     const box = getExpandedContentBox(folder, base);
+
     expect(box).not.toBeNull();
     // 88px: the pill's 16px offset, its height and some air.
     expect(bounds?.y?.min).toBe(664 - 88 - (box?.maxY ?? 0));
@@ -145,6 +151,7 @@ describe(getCompactPanBounds, () => {
       expandedStackId: "w",
       items: toMap(swag),
     });
+
     expect(bounds?.y?.max).toBeLessThanOrEqual(16 - 800 + 2);
     expect(bounds?.y?.min).toBeLessThan(bounds?.y?.max ?? 0);
   });
@@ -161,6 +168,7 @@ describe(getCompactPanBounds, () => {
       items: toMap(focused),
     });
     const centerX = 29 + 345 / 2;
+
     // Wider than the screen: free between its two enlarged edges.
     expect(bounds?.x?.max).toBe(16 - (centerX - 345));
     expect(bounds?.x?.min).toBe(390 - 16 - (centerX + 345));

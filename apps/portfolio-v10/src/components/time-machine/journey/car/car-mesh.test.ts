@@ -21,6 +21,7 @@ const getSpan = (axis: number) => {
 describe("the car's mesh", () => {
   it("is a car, in metres, standing on the road", () => {
     const [long, wide, tall] = [0, 1, 2].map(getSpan);
+
     expect(long.high - long.low).toBeCloseTo(4.2, 0);
     expect(wide.high - wide.low).toBeGreaterThan(1.7);
     expect(wide.high - wide.low).toBeLessThan(2.4);
@@ -30,6 +31,7 @@ describe("the car's mesh", () => {
 
   it("only has triangles between its own vertices", () => {
     const count = mesh.positions.length / 3;
+
     expect(mesh.index.length % 3).toBe(0);
     expect(mesh.index.every((vertex) => vertex < count)).toBe(true);
     // Every one of them is used: more than 16 bits' worth.
@@ -45,6 +47,7 @@ describe("the car's mesh", () => {
     const { glassFrom, index, surfaces } = mesh;
     const isGlass = (vertex: number) =>
       surfaces[vertex * SURFACE.bytes + SURFACE.kind] >= 16;
+
     expect(glassFrom).toBeGreaterThan(0);
     expect(index.subarray(0, glassFrom).some(isGlass)).toBe(false);
     expect(index.subarray(glassFrom).every(isGlass)).toBe(true);

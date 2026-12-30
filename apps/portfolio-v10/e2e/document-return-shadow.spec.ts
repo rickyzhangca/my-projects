@@ -49,6 +49,7 @@ test("a neighbouring glass folder shades About regardless of drag order", async 
     await page.mouse.move(x + 100, y + 130, { steps: 14 });
     await page.mouse.up();
     await park();
+
     await expect.poll(async () => (await bounds(item)).x).toBeCloseTo(x, 0);
   };
   // The low folder casts only a narrow strip across the 4px gap.
@@ -87,8 +88,11 @@ test("a neighbouring glass folder shades About regardless of drag order", async 
   await drag(paper, origin.x, origin.y);
   await page.waitForTimeout(1400);
   const last = await edge();
+
   expect(Math.abs(first - last)).toBeLessThan(2);
+
   await drag(folder, 624, 236);
+
   await expect.poll(edge).toBeGreaterThan(first + 15);
 });
 
@@ -114,10 +118,12 @@ for (const scheme of ["light", "dark"] as const) {
       });
       await trigger.press("Enter");
       const dialog = page.getByRole("dialog");
+
       await expect(dialog.locator("[data-paper-surface]")).toHaveCSS(
         "transform",
         "none"
       );
+
       const frames = await trigger.evaluate(async (button) => {
         const frame = button.querySelector<HTMLElement>("[data-paper-frame]");
         const paper = frame?.querySelector<HTMLElement>("[data-paper-surface]");
@@ -167,6 +173,7 @@ for (const scheme of ["light", "dark"] as const) {
         contentType: "application/json",
       });
       const moving = frames.filter((frame) => frame.delta > 1);
+
       expect(moving.length).toBeGreaterThan(2);
       expect(moving.every((frame) => frame.lightingOpacity === 0)).toBe(true);
       expect(moving.every((frame) => frame.edgeOpacity === 0)).toBe(true);

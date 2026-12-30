@@ -34,6 +34,7 @@ beforeEach(() => {
     () => new DOMRect(0, 0, 200, 200)
   );
 });
+
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
@@ -45,6 +46,7 @@ it("switches between the Lighting, Render and Variants tabs, with no presets", (
     .getAllByRole("radio")
     .filter((tab) => !tab.closest("[inert]"))
     .map((tab) => tab.textContent);
+
   expect(tabs).toEqual(["Lighting", "Render", "Variants"]);
   expect(screen.queryByRole("radio", { name: "Golden hour" })).toBeNull();
   expect(screen.queryByRole("radio", { name: "Orbit" })).toBeNull();
@@ -60,15 +62,20 @@ it("keeps the selected tab when the panel remounts in the same session", () => {
     </Provider>
   );
   const { rerender } = render(panel(true));
+
   expect(
     screen.getByRole("radio", { checked: true, name: "Lighting" })
   ).toBeDefined();
+
   fireEvent.click(screen.getByRole("radio", { name: "Render" }));
 
   rerender(panel(false));
+
   expect(screen.queryByRole("radio", { name: "Render" })).toBeNull();
+
   act(() => store.set(lightingModeAtom, "nocturne"));
   rerender(panel(true));
+
   expect(
     screen.getByRole("radio", { checked: true, name: "Render" })
   ).toBeDefined();
@@ -78,6 +85,7 @@ it("keeps the selected tab when the panel remounts in the same session", () => {
   fireEvent.click(screen.getByRole("radio", { name: "Lighting" }));
   rerender(panel(false));
   rerender(panel(true));
+
   expect(
     screen.getByRole("radio", { checked: true, name: "Lighting" })
   ).toBeDefined();
@@ -97,6 +105,7 @@ it("tunes the daytime lamp through its sliders and resets it", async () => {
     });
   }
   const config = store.get(lampConfigAtom);
+
   expect(config.heightPx).toBe(DEFAULT_LAMP_CONFIG.heightPx + 20);
   expect(config.poolRadiusPx).toBe(DEFAULT_LAMP_CONFIG.poolRadiusPx + 50);
   expect(config.kelvin).toBe(DEFAULT_LAMP_CONFIG.kelvin + 100);
@@ -107,5 +116,6 @@ it("tunes the daytime lamp through its sliders and resets it", async () => {
     throw new Error("No visible Reset");
   }
   fireEvent.click(reset);
+
   expect(store.get(lampConfigAtom)).toEqual(DEFAULT_LAMP_CONFIG);
 });

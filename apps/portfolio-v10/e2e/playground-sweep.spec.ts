@@ -56,9 +56,11 @@ test("the scheme sweep paints lighting details only on the Lighting tab", async 
         paints.dial = 0;
       });
       await radio.click();
+
       await expect(wave).toBeVisible();
       await expect(wave).toHaveCount(0, { timeout: 5000 });
       await expect(tab).toBeChecked();
+
       const { digits, dial } = await counts.jsonValue();
       if (name === "Lighting") {
         expect(digits).toBeGreaterThan(0);

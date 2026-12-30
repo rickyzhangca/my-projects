@@ -19,6 +19,7 @@ describe("useCanvasState - Reducer Action Coverage", () => {
         type: "RESET_ITEMS",
         payload: { initialItems: [s1] },
       });
+
       expect(resetState.items.get("s1")?.position).toEqual({ x: 100, y: 100 });
     });
 
@@ -30,6 +31,7 @@ describe("useCanvasState - Reducer Action Coverage", () => {
         type: "RESET_ITEMS",
         payload: { initialItems: [s1] },
       });
+
       expect(resetState.selectedItemId).toBeNull();
     });
 
@@ -44,6 +46,7 @@ describe("useCanvasState - Reducer Action Coverage", () => {
         type: "RESET_ITEMS",
         payload: { initialItems: [s1] },
       });
+
       expect(resetState.expandedStackId).toBeNull();
     });
 
@@ -58,6 +61,7 @@ describe("useCanvasState - Reducer Action Coverage", () => {
         type: "RESET_ITEMS",
         payload: { initialItems: [s1] },
       });
+
       expect(resetState.focusedItemId).toBeNull();
     });
 
@@ -68,6 +72,7 @@ describe("useCanvasState - Reducer Action Coverage", () => {
         type: "RESET_ITEMS",
         payload: { initialItems: [s1] },
       });
+
       expect(resetState.maxZIndex).toBe(5);
     });
 
@@ -79,6 +84,7 @@ describe("useCanvasState - Reducer Action Coverage", () => {
         type: "RESET_ITEMS",
         payload: { initialItems: [s1, s2] },
       });
+
       expect(resetState.items.size).toBe(2);
       expect(resetState.maxZIndex).toBe(2);
     });
@@ -91,6 +97,7 @@ describe("useCanvasState - Reducer Action Coverage", () => {
         type: "RESET_ITEMS",
         payload: { initialItems: [s1, s2] },
       });
+
       expect(resetState.items.size).toBe(2);
       expect(resetState.maxZIndex).toBe(2);
     });
@@ -106,17 +113,20 @@ describe("useCanvasState - Actions Identity", () => {
     act(() => {
       result.current.actions.setExpandedStack("s1");
     });
+
     expect(result.current.actions).toBe(initialActions);
 
     act(() => {
       result.current.actions.setFocusedItem("s1");
     });
+
     expect(result.current.actions).toBe(initialActions);
 
     act(() => {
       result.current.actions.setExpandedStack(null);
       result.current.actions.setFocusedItem(null);
     });
+
     expect(result.current.actions).toBe(initialActions);
   });
 });

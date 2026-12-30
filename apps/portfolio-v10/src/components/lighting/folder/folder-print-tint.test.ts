@@ -15,6 +15,7 @@ describe("folder print tint", () => {
   ])("keeps the original print colors and alpha", ({ expected, pixels }) => {
     const data = new Uint8ClampedArray(pixels);
     tintFolderPrint(data);
+
     expect([...data]).toEqual(expected);
   });
 });

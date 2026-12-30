@@ -78,11 +78,14 @@ describe("near-desk lighting", () => {
     const near = mount(innerHeight + 20);
     try {
       tick();
+
       expect(mocks.runLitSurface).toHaveBeenCalledExactlyOnceWith(
         expect.objectContaining({ holdsEntrance: true })
       );
+
       mocks.hidden = false;
       tick();
+
       expect(mocks.runLitSurface).toHaveBeenLastCalledWith(
         expect.objectContaining({ holdsEntrance: false })
       );
@@ -100,15 +103,19 @@ describe("near-desk lighting", () => {
     const remote = mount(innerHeight + 1000);
     try {
       tick();
+
       expect(mocks.runLitSurface).not.toHaveBeenCalled();
+
       remote.moveTo(innerHeight + 300);
       remote.moveTo(0);
+
       expect(mocks.runLitSurface).toHaveBeenCalledExactlyOnceWith(
         expect.objectContaining({ holdsEntrance: false })
       );
     } finally {
       remote.stop();
     }
+
     expect(stopSurface).toHaveBeenCalledOnce();
   });
 
@@ -117,6 +124,7 @@ describe("near-desk lighting", () => {
     const below = mount(innerHeight + 100, 96);
     try {
       tick();
+
       expect(mocks.runLitSurface).toHaveBeenCalledExactlyOnceWith(
         expect.objectContaining({ holdsEntrance: true })
       );

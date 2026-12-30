@@ -71,6 +71,7 @@ describe("time machine", () => {
         onLanding={vi.fn()}
       />
     );
+
     expect(container.querySelectorAll("iframe")).toHaveLength(0);
 
     const [version] = TIMELINE;
@@ -80,12 +81,16 @@ describe("time machine", () => {
       })
     );
     const iframe = container.querySelector("iframe");
+
     expect(iframe?.getAttribute("src")).toBe(version.url);
     expect(container.querySelectorAll("iframe")).toHaveLength(1);
 
     fireEvent.keyDown(window, { key: "Escape" });
+
     expect(container.querySelector("iframe")).toBe(iframe);
+
     fireEvent.keyDown(window, { key: "Escape" });
+
     expect(onClosed).toHaveBeenCalledOnce();
   });
 
@@ -104,11 +109,16 @@ describe("time machine", () => {
 
     const nextOnClosed = vi.fn();
     rerender(<TimeMachine {...props} onClosed={nextOnClosed} />);
+
     expect(canvas.style.transform).toBe("translateX(42px)");
+
     fireEvent.keyDown(window, { key: "Escape" });
+
     expect(nextOnClosed).toHaveBeenCalledOnce();
     expect(props.onClosed).not.toHaveBeenCalled();
+
     unmount();
+
     expect(canvas.getAttribute("style")).toBe("color: red;");
   });
 
@@ -141,6 +151,7 @@ describe("time machine", () => {
     });
     fireEvent.keyDown(window, { key: "Escape" });
     await waitFor(() => expect(events).toContain("closed"), { timeout: 5000 });
+
     expect(events).toEqual(["approaching", "landing", "closed"]);
   }, 12_000);
 });

@@ -15,19 +15,24 @@ describe("useCanvasState - Reducer Action Coverage", () => {
         initialProps: { items: initial },
       }
     );
+
     expect(result.current.state.items.get("s1")?.position).toEqual({
       x: 10,
       y: 20,
     });
+
     act(() =>
       result.current.actions.updateItemPosition("s1", { x: 30, y: 40 })
     );
     rerender({ items: [createMockStack("s1", 100, 200)] });
+
     expect(result.current.state.items.get("s1")?.position).toEqual({
       x: 30,
       y: 40,
     });
+
     act(() => result.current.actions.resetItems());
+
     expect(result.current.state.items.get("s1")?.position).toEqual({
       x: 10,
       y: 20,
@@ -39,6 +44,7 @@ describe("useCanvasState - Reducer Action Coverage", () => {
     const { result } = renderHook(() =>
       useCanvasState([], { initialViewport })
     );
+
     expect(result.current.state.viewportState).toEqual(initialViewport);
   });
 
@@ -50,6 +56,7 @@ describe("useCanvasState - Reducer Action Coverage", () => {
         type: "UPDATE_ITEM_POSITION",
         payload: { id: "i1", position: { x: 100, y: 100 } },
       });
+
       expect(newState.items.get("i1")?.position).toEqual({ x: 100, y: 100 });
     });
 
@@ -60,6 +67,7 @@ describe("useCanvasState - Reducer Action Coverage", () => {
         type: "UPDATE_ITEM_POSITION",
         payload: { id: "i1", position: { x: 0, y: 0 } },
       });
+
       expect(newState).toBe(state);
     });
 
@@ -69,6 +77,7 @@ describe("useCanvasState - Reducer Action Coverage", () => {
         type: "UPDATE_ITEM_POSITION",
         payload: { id: "missing", position: { x: 10, y: 10 } },
       });
+
       expect(newState).toBe(state);
     });
   });
@@ -81,6 +90,7 @@ describe("useCanvasState - Reducer Action Coverage", () => {
         type: "BRING_ITEM_TO_FRONT",
         payload: { id: "i1" },
       });
+
       expect(newState.items.get("i1")?.zIndex).toBe(2);
       expect(newState.maxZIndex).toBe(2);
     });
@@ -91,6 +101,7 @@ describe("useCanvasState - Reducer Action Coverage", () => {
         type: "BRING_ITEM_TO_FRONT",
         payload: { id: "missing" },
       });
+
       expect(newState).toBe(state);
     });
   });
@@ -102,6 +113,7 @@ describe("useCanvasState - Reducer Action Coverage", () => {
         type: "SELECT_ITEM",
         payload: { id: "i1" },
       });
+
       expect(newState.selectedItemId).toBe("i1");
     });
 
@@ -111,6 +123,7 @@ describe("useCanvasState - Reducer Action Coverage", () => {
         type: "SELECT_ITEM",
         payload: { id: null },
       });
+
       expect(newState.selectedItemId).toBeNull();
     });
   });
@@ -122,6 +135,7 @@ describe("useCanvasState - Reducer Action Coverage", () => {
         type: "SET_EXPANDED_STACK",
         payload: { id: "s1" },
       });
+
       expect(newState.expandedStackId).toBe("s1");
     });
 
@@ -131,6 +145,7 @@ describe("useCanvasState - Reducer Action Coverage", () => {
         type: "SET_EXPANDED_STACK",
         payload: { id: null },
       });
+
       expect(newState.expandedStackId).toBeNull();
     });
   });
@@ -142,6 +157,7 @@ describe("useCanvasState - Reducer Action Coverage", () => {
         type: "SET_FOCUSED_ITEM",
         payload: { id: "i1" },
       });
+
       expect(newState.focusedItemId).toBe("i1");
     });
 
@@ -151,6 +167,7 @@ describe("useCanvasState - Reducer Action Coverage", () => {
         type: "SET_FOCUSED_ITEM",
         payload: { id: null },
       });
+
       expect(newState.focusedItemId).toBeNull();
     });
   });
@@ -162,6 +179,7 @@ describe("useCanvasState - Reducer Action Coverage", () => {
         type: "UPDATE_VIEWPORT",
         payload: { scale: 2, positionX: 100, positionY: 200 },
       });
+
       expect(newState.viewportState).toEqual({
         scale: 2,
         positionX: 100,
@@ -175,6 +193,7 @@ describe("useCanvasState - Reducer Action Coverage", () => {
         type: "UPDATE_VIEWPORT",
         payload: { scale: 1, positionX: 0, positionY: 0 },
       });
+
       expect(newState).toBe(state);
     });
   });

@@ -117,6 +117,7 @@ describe("lightStaleness", () => {
       { x: 830, y: 50, z: 240 },
       view(840)
     );
+
     expect(staleness).toBeGreaterThan(0);
     expect(staleness).toBeLessThan(1);
   });

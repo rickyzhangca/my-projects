@@ -24,6 +24,7 @@ describe("canvas entrance", () => {
 
   it("falls towards the point under the middle of the window", () => {
     const frame = { height: 900, width: 1440 };
+
     expect(getFallCenter(frame, { scale: 1, x: 32, y: -50 })).toBe(
       "688px 500px"
     );
@@ -39,6 +40,7 @@ describe("canvas entrance", () => {
     const origin = delays.get("origin") ?? Number.NaN;
     const right = delays.get("right") ?? Number.NaN;
     const below = delays.get("below") ?? Number.NaN;
+
     expect(origin).toBeLessThan(right);
     // Rows weigh more than columns, the way a visitor reads the desk.
     expect(right).toBeLessThan(below);
@@ -46,6 +48,7 @@ describe("canvas entrance", () => {
 
   it("caps the stagger however far the scene reaches", () => {
     const delays = getEntranceDelays([createMockSingle("far", 20_000, 20_000)]);
+
     expect(delays.get("far")).toBe(MAX_ENTRANCE_STAGGER_MS);
     expect(ENTRANCE_DURATION_MS).toBe(
       MAX_ENTRANCE_STAGGER_MS + ENTRANCE_RISE_MS

@@ -34,6 +34,7 @@ describe("dock magnification", () => {
     // Measured on macOS: ~1.5 slots away an icon keeps ~60% of the boost.
     const share =
       (getDockMagnification(1.5 * SLOT) - 1) / (MOSS_DOCK_MAX_SCALE - 1);
+
     expect(share).toBeCloseTo(0.6, 1);
   });
 });
@@ -52,11 +53,14 @@ describe("dock magnification in a narrow window", () => {
   it("never widens the dock past its room, wherever the pointer is", () => {
     for (const room of [rest + 20, rest + 90, rest + 150]) {
       const peak = getMossDockPeak(COUNT, room);
+
       expect(peak).toBeGreaterThan(1);
+
       for (let x = -rest / 2; x <= rest / 2; x += 5) {
         const borders = getDockBorders(COUNT, 0, x, peak);
         // The pane ends half a gap past the outer slots.
         const width = (borders.at(-1) ?? 0) - borders[0] + MOSS_DOCK_GAP;
+
         expect(width).toBeLessThan(room + 0.5);
       }
     }
@@ -74,6 +78,7 @@ describe("dock slots", () => {
 
   it("grows its gaps with the icon, as macOS does", () => {
     const slot = getMossDockSlot(2);
+
     expect(slot.width - slot.paddingInline * 2).toBe(MOSS_DOCK_ICON * 2);
     expect(slot.paddingInline * 2).toBe(MOSS_DOCK_GAP * 2);
   });

@@ -28,8 +28,11 @@ describe("the fire on the road", () => {
 
   it("goes out in patches, not from one end to the other", () => {
     const outs = spots.map(({ index, side }) => getOutMs(index, side));
+
     expect(Math.max(...outs) - Math.min(...outs)).toBeGreaterThan(1500);
+
     const later = outs.filter((ms, i) => i > 1 && ms > outs[i - 2]).length;
+
     expect(later / outs.length).toBeGreaterThan(0.3);
     expect(later / outs.length).toBeLessThan(0.7);
   });
@@ -40,6 +43,7 @@ describe("the fire on the road", () => {
       const embers = [0, 500, 1000, 2000].map(
         (after) => getBurn(index, side, out + after).ember
       );
+
       expect(embers[0]).toBeGreaterThan(0.2);
       expect(embers).toEqual(embers.toSorted((a, b) => b - a));
     }
@@ -52,6 +56,7 @@ describe("the fire on the road", () => {
         { length: 16 },
         (_, step) => getBurn(index, side, out - step * 25).flame
       );
+
       expect(Math.max(...last)).toBeLessThan(0.4);
     }
   });
@@ -65,6 +70,7 @@ describe("the fire on the road", () => {
       );
       return last.some((flame, i) => i > 0 && flame > last[i - 1] + 0.02);
     });
+
     expect(leaps.length / spots.length).toBeGreaterThan(0.8);
   });
 });

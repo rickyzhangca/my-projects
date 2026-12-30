@@ -47,6 +47,7 @@ describe("canvas startup", () => {
 
     vi.stubGlobal("innerWidth", 640);
     rerender(renderRootCanvas(canvasProps));
+
     expect(screen.getByText("Compact desk at 639px")).toBeTruthy();
     expect(loadDesktop).not.toHaveBeenCalled();
   });
@@ -57,6 +58,7 @@ describe("canvas startup", () => {
     vi.useFakeTimers();
     render(renderRootCanvas(canvasProps));
     await act(() => vi.dynamicImportSettled());
+
     expect(screen.getByText("Desktop desk")).toBeTruthy();
     expect(loadDesktop).toHaveBeenCalledOnce();
   });
@@ -75,16 +77,21 @@ describe("canvas startup", () => {
     store.set(lightingModeAtom, "nocturne");
 
     await resizeTo(400, CANVAS_RESIZE_SETTLE_MS - 1);
+
     expect(screen.getByText("Desktop desk")).toBeTruthy();
+
     await resizeTo(390, CANVAS_RESIZE_SETTLE_MS);
+
     expect(screen.getByText("Compact desk at 390px")).toBeTruthy();
     expect(store.get(lightingModeAtom)).toBe("off");
 
     // Within the compact range the desk keeps the width it was laid out for.
     await resizeTo(500, CANVAS_RESIZE_SETTLE_MS);
+
     expect(screen.getByText("Compact desk at 390px")).toBeTruthy();
 
     await resizeTo(1024, CANVAS_RESIZE_SETTLE_MS);
+
     expect(screen.getByText("Desktop desk")).toBeTruthy();
     expect(store.get(lightingModeAtom)).toBe("nocturne");
   });

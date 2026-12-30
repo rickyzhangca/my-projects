@@ -50,6 +50,7 @@ describe(computeLightmapColorMatrix, () => {
     for (const tint of tints) {
       const mat = computeLightmapColorMatrix(tint);
       const [r, g, b] = applyMat3(mat, [0.94, 0.94, 0.94]);
+
       expect(r).toBeCloseTo(0.94, 5);
       expect(g).toBeCloseTo(0.94, 5);
       expect(b).toBeCloseTo(0.94, 5);
@@ -59,6 +60,7 @@ describe(computeLightmapColorMatrix, () => {
   it("maps canonical 188° cyan-teal near identity and shifts amber/cobalt hues cleanly", () => {
     // 188° cyan-teal with sat ≈ 0.45 is #46aab9 (H = 187.8°, S = 0.451, L = 0.50).
     const base = computeLightmapColorMatrix("#46aab9");
+
     expect(base[0]).toBeCloseTo(1, 1);
     expect(base[4]).toBeCloseTo(1, 1);
     expect(base[8]).toBeCloseTo(1, 1);
@@ -66,11 +68,13 @@ describe(computeLightmapColorMatrix, () => {
     // Warm sunlit amber (#cc8638) rotates the cyan-teal edge halo [19/255, 39/255, 46/255] to warm red > blue.
     const amber = computeLightmapColorMatrix("#cc8638");
     const [ar, , ab] = applyMat3(amber, [19 / 255, 39 / 255, 46 / 255]);
+
     expect(ar).toBeGreaterThan(ab);
 
     // Royal cobalt (#4a68a6) keeps blue dominant over red on the edge halo.
     const cobalt = computeLightmapColorMatrix("#4a68a6");
     const [cr, , cb] = applyMat3(cobalt, [19 / 255, 39 / 255, 46 / 255]);
+
     expect(cb).toBeGreaterThan(cr);
   });
 });
@@ -80,6 +84,7 @@ describe("parseCssTransform2D & readLiveCardInverseMatrices", () => {
     const m = parseCssTransform2D(
       "translateX(24px) translateY(16px) scale(0.6) rotate(90deg) translateZ(0)"
     );
+
     expect(m[0]).toBeCloseTo(0, 5);
     expect(m[1]).toBeCloseTo(0.6, 5);
     expect(m[2]).toBeCloseTo(-0.6, 5);
@@ -129,6 +134,7 @@ describe("parseCssTransform2D & readLiveCardInverseMatrices", () => {
       coverRep,
       { height: 340, width: 240 }
     );
+
     expect(count).toBe(1);
 
     // Net top-left origin in cover space: (24 + (6 - -10), 16 + (-3 - 5)) = (40, 8).
@@ -137,6 +143,7 @@ describe("parseCssTransform2D & readLiveCardInverseMatrices", () => {
     const c = Math.cos(rad);
     const sn = Math.sin(rad);
     const origin = evalCardUv(matrices, 0, 40, 8);
+
     expect(origin.valid).toBe(1);
     expect(origin.opacity).toBeCloseTo(0.95, 5);
     expect(origin.u).toBeCloseTo(0, 5);
@@ -148,6 +155,7 @@ describe("parseCssTransform2D & readLiveCardInverseMatrices", () => {
       40 + 350 * s * c,
       8 + 350 * s * sn
     );
+
     expect(topRight.u).toBeCloseTo(1, 5);
     expect(topRight.v).toBeCloseTo(0, 5);
 
@@ -157,6 +165,7 @@ describe("parseCssTransform2D & readLiveCardInverseMatrices", () => {
       40 + 350 * s * (c - sn),
       8 + 350 * s * (sn + c)
     );
+
     expect(bottomRight.u).toBeCloseTo(1, 5);
     expect(bottomRight.v).toBeCloseTo(1, 5);
 
@@ -170,10 +179,15 @@ describe(readCoverOpenAngle, () => {
   it("reads the cover's lift from Motion's rotateY, free edge up only", () => {
     const el = document.createElement("div");
     el.style.transform = "perspective(700px) rotateY(-10deg)";
+
     expect(readCoverOpenAngle(el)).toBeCloseTo((10 * Math.PI) / 180, 5);
+
     el.style.transform = "perspective(700px) rotateY(4deg)";
+
     expect(readCoverOpenAngle(el)).toBe(0);
+
     el.style.transform = "none";
+
     expect(readCoverOpenAngle(el)).toBe(0);
     expect(readCoverOpenAngle(null)).toBe(0);
   });

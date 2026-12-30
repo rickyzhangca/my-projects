@@ -4,10 +4,13 @@ import { liquidArrival, pourProgress } from "./desk-liquid";
 
 it("starts on visible desk and coasts outward without a second acceleration", () => {
   const steps = Array.from({ length: 101 }, (_, i) => pourProgress(i / 100));
+
   expect(steps[0]).toBeGreaterThan(0);
   expect(steps[100]).toBeGreaterThan(1);
+
   for (let i = 1; i < steps.length; i += 1) {
     expect(steps[i]).toBeGreaterThan(steps[i - 1]);
+
     if (i > 1) {
       expect(steps[i] - steps[i - 1]).toBeLessThan(steps[i - 1] - steps[i - 2]);
     }
@@ -30,6 +33,7 @@ it("flows around both ends of a rotated barrier before filling its centre", () =
     const offset = (width * y + x) * 4;
     return pixels[offset] * 256 + pixels[offset + 1];
   };
+
   expect(at(95, 63)).toBe(0);
   expect(at(96, 64)).toBe(0);
   expect(at(162, 21)).toBeLessThan(at(162, 64));
@@ -50,8 +54,10 @@ it("emerges on both sides of a covered centre and uses the full visible travel t
       last = Math.max(last, t);
     }
   }
+
   expect(first).toBe(0);
   expect(last).toBe(65_535);
+
   for (const y of [13, 106]) {
     expect(pixels[(y * width + 80) * 4]).toBeLessThan(5);
   }

@@ -24,7 +24,9 @@ test("the wheel scrolls the timeline and a click opens the window under it", asy
   );
   await openTimeMachine(page);
   const dialog = page.getByRole("dialog", { name: "Time machine" });
+
   await expect(dialog).toBeAttached();
+
   const viewportWidth = page.viewportSize()?.width ?? 0;
   // The oldest version ends the row, so scrolling past it stops there.
   const oldest = page.locator("[data-time-machine-window]").last();
@@ -32,6 +34,7 @@ test("the wheel scrolls the timeline and a click opens the window under it", asy
     const box = await oldest.boundingBox();
     return box ? box.x + box.width / 2 : Number.NaN;
   };
+
   await expect.poll(centerOfOldest).toBeGreaterThan(viewportWidth);
 
   // A plain wheel scrolls natively; the row clamps at its last window.
@@ -39,6 +42,7 @@ test("the wheel scrolls the timeline and a click opens the window under it", asy
   for (let step = 0; step < 4; step += 1) {
     await page.mouse.wheel(0, 3000);
   }
+
   await expect
     .poll(async () => Math.abs((await centerOfOldest()) - viewportWidth / 2))
     .toBeLessThan(1.5);
@@ -49,6 +53,7 @@ test("the wheel scrolls the timeline and a click opens the window under it", asy
     throw new Error("the oldest window has no box");
   }
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+
   await expect(
     page.getByRole("button", { name: "Back to all versions" })
   ).toBeFocused();
@@ -68,6 +73,7 @@ test("a click on a window cut by the screen's edge slides it to the middle first
   // Once the zoom has settled, Jan 2025 peeks in from the right edge.
   const present = page.locator("[data-time-machine-current]");
   let lastWidth = 0;
+
   await expect
     .poll(async () => {
       const width = (await present.boundingBox())?.width ?? 0;
@@ -82,6 +88,7 @@ test("a click on a window cut by the screen's edge slides it to the middle first
       return box ? box.x + box.width : 0;
     })
     .toBeGreaterThan(viewportWidth);
+
   const peek = await nextEra.boundingBox();
   if (!peek) {
     throw new Error("Jan 2025 has no box");
@@ -90,8 +97,11 @@ test("a click on a window cut by the screen's edge slides it to the middle first
     (peek.x + viewportWidth) / 2,
     peek.y + peek.height / 2
   );
+
   await expect.poll(() => centerOffset(page, nextEra)).toBeLessThan(1.5);
+
   const close = page.getByRole("button", { name: "Back to all versions" });
+
   await expect(close).not.toBeFocused();
   await expect(page.locator("[data-time-machine-scroller]")).toHaveCSS(
     "pointer-events",
@@ -107,6 +117,7 @@ test("a click on a window cut by the screen's edge slides it to the middle first
     centred.x + centred.width / 2,
     centred.y + centred.height / 2
   );
+
   await expect(close).toBeFocused();
 });
 
@@ -123,10 +134,13 @@ test("the step buttons slide the timeline and close only shows when open", async
   const close = page.getByRole("button", { name: "Back to all versions" });
   // From Mar 2026, Newer slides to the present without closing it.
   await stepToNewest(page);
+
   await expect(newer).toBeEnabled();
   await expect(older).toBeEnabled();
+
   await newer.click();
   const present = currentWindow(page);
+
   await expect.poll(() => centerOffset(page, present)).toBeLessThan(1.5);
   await expect(newer).toBeDisabled();
   await expect(older).toBeEnabled();
@@ -146,13 +160,16 @@ test("the step buttons slide the timeline and close only shows when open", async
 
   await older.click();
   await waitForRow(page);
+
   await expect
     .poll(() => centerOffset(page, versionWindow(page, "v9")))
     .toBeLessThan(1.5);
   await expect(newer).toBeEnabled();
   // Still the timeline: the step only scrolled.
   await expect(close.locator("..")).toHaveCSS("opacity", "0");
+
   await newer.click();
+
   await expect.poll(() => centerOffset(page, present)).toBeLessThan(1.5);
   await expect(newer).toBeDisabled();
 });

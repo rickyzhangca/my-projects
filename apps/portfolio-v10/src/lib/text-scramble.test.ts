@@ -43,6 +43,7 @@ describe(scrambleGlyph, () => {
 describe(placeGraphemes, () => {
   it("spaces characters by visual width, Chinese twice as wide", () => {
     const [latin, han] = placeGraphemes(["a", "设"]);
+
     expect(latin).toBeCloseTo(0.55 / 1.55 / 2);
     expect(han).toBeCloseTo((0.55 + 0.5) / 1.55);
   });
@@ -59,6 +60,7 @@ describe(scrambleRuns, () => {
 
   it("marks the characters still scrambling as unsettled", () => {
     const runs = scrambleRuns(plan, 60, fixed);
+
     expect(runs.some((run) => !run.settled)).toBe(true);
     expect(runs[0]).toEqual({ settled: true, text: "F" });
   });
@@ -72,8 +74,10 @@ describe(scrambleRuns, () => {
     let previous = Number.POSITIVE_INFINITY;
     for (let elapsed = 0; elapsed <= long.duration; elapsed += 5) {
       const current = width(join(scrambleRuns(long, elapsed, fixed)));
+
       // Never wider than where it started, never back up by more than a glyph.
       expect(current).toBeLessThanOrEqual(previous + 1);
+
       previous = current;
     }
   });
@@ -85,6 +89,7 @@ describe(scrambleRuns, () => {
       delayAt: (share) => (1 - share) * 100,
     });
     const runs = scrambleRuns(backwards, 100, fixed);
+
     expect(runs[0]?.settled).toBe(false);
     expect(runs.at(-1)).toEqual({ settled: true, text: "yz" });
   });

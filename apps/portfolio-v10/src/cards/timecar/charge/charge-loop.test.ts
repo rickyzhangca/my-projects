@@ -27,9 +27,12 @@ describe("charge loop", () => {
       run,
     }).start();
     next(995);
+
     expect(run).toHaveBeenLastCalledWith(995, 0);
     expect(waiting).toHaveLength(1);
+
     next(1011);
+
     expect(run.mock.lastCall?.[1]).toBeCloseTo(0.016);
     expect(waiting).toHaveLength(0);
   });

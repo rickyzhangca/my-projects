@@ -34,6 +34,7 @@ describe("opening a linked item", () => {
   beforeEach(() => {
     vi.useFakeTimers();
   });
+
   afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
@@ -41,21 +42,27 @@ describe("opening a linked item", () => {
 
   it("glides to the item, then opens it once", () => {
     const { hook, options } = setup();
+
     expect(options.onOpened).toHaveBeenCalledOnce();
     expect(options.panTo).toHaveBeenCalledWith(TARGET, OPEN_ITEM_GLIDE);
     expect(options.activate).not.toHaveBeenCalled();
+
     // The link is consumed: the address no longer names the item.
     hook.rerender({ ...options, itemId: null });
     act(() => {
       vi.advanceTimersByTime(OPEN_ITEM_GLIDE.duration);
     });
+
     expect(options.activate).toHaveBeenCalledExactlyOnceWith("streetmap-item");
   });
 
   it("waits for the scene to settle", () => {
     const { hook, options } = setup({ enabled: false });
+
     expect(options.panTo).not.toHaveBeenCalled();
+
     hook.rerender({ ...options, enabled: true });
+
     expect(options.panTo).toHaveBeenCalledOnce();
   });
 
@@ -65,11 +72,13 @@ describe("opening a linked item", () => {
     act(() => {
       vi.advanceTimersByTime(OPEN_ITEM_GLIDE.duration);
     });
+
     expect(options.activate).not.toHaveBeenCalled();
   });
 
   it("opens at once without the glide under reduced motion", () => {
     const { options } = setup({ reduced: true });
+
     expect(options.panTo).not.toHaveBeenCalled();
     expect(options.activate).toHaveBeenCalledExactlyOnceWith("streetmap-item");
   });
