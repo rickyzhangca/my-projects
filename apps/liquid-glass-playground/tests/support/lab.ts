@@ -97,4 +97,4 @@ export const test = base.extend<{ lab: Lab }>({
   },
 });
 
-export { expect };
+export { expect } from "@playwright/test";

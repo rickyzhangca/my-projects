@@ -39,6 +39,7 @@ for (const { size, radius } of boxes) {
     const css = await show(true);
     // Both edges are antialiased, each its own way: a part of a pixel, and never a whole one.
     const { worst } = await difference(page, glass, css);
+
     expect(worst).toBeLessThan(110);
   });
 }

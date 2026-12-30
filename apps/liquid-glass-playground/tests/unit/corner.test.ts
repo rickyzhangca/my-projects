@@ -18,6 +18,7 @@ describe(fitCorner, () => {
 
   it("keeps its roundness where it has less room", () => {
     const { radius, curve } = fitCorner(40, 1.72, 32);
+
     expect(radius).toBe(32);
     expect(roundness(radius, curve)).toBeCloseTo(roundness(40, 1.72), 6);
   });
@@ -30,8 +31,10 @@ describe(fitCorner, () => {
     let last = fitCorner(40, 1.72, 50);
     for (let room = 49.9; room > 1; room -= 0.1) {
       const next = fitCorner(40, 1.72, room);
+
       expect(Math.abs(next.curve - last.curve)).toBeLessThan(0.05);
       expect(Math.abs(next.radius - last.radius)).toBeLessThan(0.11);
+
       last = next;
     }
   });

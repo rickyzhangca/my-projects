@@ -67,6 +67,7 @@ for (const [name, look] of Object.entries(looks)) {
       await lab.page.getByRole("textbox").blur();
       await lab.rest();
     }
+
     await expect(lab.page).toHaveScreenshot(`${name}.png`);
   });
 }

@@ -47,10 +47,13 @@ test("a canvas on the page shows in the glass, unless it may not be read", async
   // The foreign one is left out of the picture, and the glass goes on: were it drawn, WebGL
   // would refuse the whole picture.
   const { worst } = await difference(page, own, foreign);
+
   expect(worst).toBeGreaterThan(20);
+
   await lay();
   const again = await lay(FAR);
   const { worst: change } = await difference(page, foreign, again);
+
   expect(change, "the same glass each time").toBeLessThan(4);
   expect(errors).toEqual([]);
 });
@@ -82,6 +85,7 @@ for (const [kind, icon] of Object.entries(ICONS)) {
     const plain = await lay(
       '<div style="width:640px;height:560px;background:red"></div>'
     );
+
     // (The icon's own picture may arrive after the glass has come to rest once.)
     await expect
       .poll(async () => {

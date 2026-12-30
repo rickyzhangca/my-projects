@@ -23,6 +23,7 @@ const run = (speed: number, moving: number, still: number) => {
 describe(createFlex, () => {
   it("is at rest until it moves", () => {
     const { flex } = run(0, 30, 0);
+
     expect(flex.along).toBeCloseTo(1, 5);
     expect(flex.across).toBeCloseTo(1, 5);
   });
@@ -30,6 +31,7 @@ describe(createFlex, () => {
   it("stretches along its way, more the faster it goes, and stays in bounds", () => {
     const slow = run(200, 20, 0).most;
     const fast = run(1200, 20, 0).most;
+
     expect(slow).toBeGreaterThan(1);
     expect(fast).toBeGreaterThan(slow);
     expect(run(100_000, 20, 0).most).toBeLessThan(2);
@@ -37,6 +39,7 @@ describe(createFlex, () => {
 
   it("comes back to its own shape", () => {
     const { flex } = run(1200, 20, 180);
+
     expect(flex.along).toBeCloseTo(1, 2);
     expect(flex.across).toBeCloseTo(1, 2);
     expect(flex.offset).toBeCloseTo(0, 1);

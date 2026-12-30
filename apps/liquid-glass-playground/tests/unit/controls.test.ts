@@ -36,6 +36,7 @@ describe("controls", () => {
     const { controls } = group<{ size: number }>("Box", "box", {
       size: { kind: "number", min: 0, max: 9, step: 1, usual: 3 },
     });
+
     expect(controls.map(({ path }) => path)).toStrictEqual(["box.size"]);
     expect(controls.map(({ field }) => parse(field, "7"))).toStrictEqual([7]);
     expect(controls.map(({ field }) => parse(field, "wide"))).toStrictEqual([

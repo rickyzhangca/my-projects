@@ -7,6 +7,7 @@ test("every scene of the playground is tested", async ({ lab }) => {
   const ids = await lab.page.evaluate(() =>
     window.glassLab.scenes.map(({ id }) => id)
   );
+
   expect(ids).toEqual([...SCENES]);
 });
 
@@ -39,15 +40,18 @@ for (const look of looks) {
     await lab.open(look);
     // (The tabs show no glass at rest: their lens is there only while it moves.)
     const ready = lab.page.locator("[data-glass-ready]");
+
     await expect
       .poll(async () => (await ready.count()) > 0)
       .toBe(look.scene !== "tabs");
+
     const rested = await lab.shot();
     await lab.page.evaluate(() => {
       window.dispatchEvent(new Event("resize"));
     });
     await lab.rest();
     const drawnAgain = await lab.shot();
+
     expect(await difference(lab.page, rested, drawnAgain)).toMatchObject({
       pixels: 0,
     });
@@ -57,6 +61,7 @@ for (const look of looks) {
 for (const scene of SCENES) {
   test(`without WebGL2 it keeps its CSS look: ${scene}`, async ({ lab }) => {
     await lab.open({ scene, webgl: "off" });
+
     await expect(lab.page.locator("[data-glass-ready]")).toHaveCount(0);
     await expect(
       lab.page.locator("[data-stage] [data-glass-host]").first()
@@ -66,6 +71,7 @@ for (const scene of SCENES) {
 
 test("on a dark page the glass turns dark", async ({ lab }) => {
   await lab.open({ scene: "card", theme: "dark", backdrop: "dark" });
+
   await expect(
     lab.page.locator("[data-stage] [data-glass-host]")
   ).toHaveAttribute("data-glass-tone", "dark");

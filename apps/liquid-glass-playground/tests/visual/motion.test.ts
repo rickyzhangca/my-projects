@@ -9,6 +9,7 @@ const frames = async (lab: Lab, name: string, moments: number[]) => {
     // oxlint-disable-next-line no-await-in-loop -- time passes in order
     await lab.advance(moment - at);
     at = moment;
+
     // oxlint-disable-next-line no-await-in-loop -- time passes in order
     await expect(lab.page).toHaveScreenshot(
       `${name}-${String(moment).padStart(4, "0")}ms.png`
