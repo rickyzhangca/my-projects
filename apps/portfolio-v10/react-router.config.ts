@@ -9,6 +9,7 @@ export default {
     "/",
     "/404",
     "/toronto",
+    "/llms.txt",
     ...discoverArticles().flatMap((article) =>
       Object.keys(article.translations).map(
         (locale) => `/writing/${locale}/${article.slug}`

@@ -15,6 +15,8 @@ assert.ok(
   !sitemap.includes("<loc>https://rickyzhang.me/writing</loc>"),
   "Writing index must not appear in sitemap"
 );
+const llms = readFileSync(path.join(output, "llms.txt"), "utf-8");
+assert.ok(llms.startsWith("# "), "llms.txt must be plain Markdown");
 const articles = discoverArticles();
 let translations = 0;
 for (const article of articles) {
@@ -58,6 +60,10 @@ for (const article of articles) {
     assert.ok(
       sitemap.includes(`<loc>https://rickyzhang.me${route}</loc>`),
       `${route}: missing from sitemap`
+    );
+    assert.ok(
+      locale !== "en" || llms.includes(`(https://rickyzhang.me${route})`),
+      `${route}: missing from llms.txt`
     );
     for (const heading of translation.headings) {
       assert.ok(
