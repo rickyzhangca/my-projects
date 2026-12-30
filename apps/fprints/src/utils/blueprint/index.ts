@@ -3,12 +3,10 @@ import {
   encodeBase64String,
 } from "@/utils/blueprint/base64-string";
 import { cleanUpLabel } from "@/utils/blueprint/cleanup-label";
-import type { ComponentCounts } from "@/utils/blueprint/count-components";
 import { countComponents } from "@/utils/blueprint/count-components";
 import { getComponents } from "@/utils/blueprint/get-components";
 import { getFlatBlueprintList } from "@/utils/blueprint/get-flat-blueprint-list";
 import { getGameVersion } from "@/utils/blueprint/get-game-version";
-import type { BlueprintType } from "@/utils/blueprint/get-type";
 import { getBlueprintType } from "@/utils/blueprint/get-type";
 import { recommendTags } from "@/utils/blueprint/recommend-tags";
 import { swap } from "@/utils/blueprint/swap";
@@ -38,4 +36,5 @@ export const BlueprintUtils = {
 };
 
 export * from "./types";
-export type { BlueprintType, ComponentCounts };
+export type { ComponentCounts } from "@/utils/blueprint/count-components";
+export type { BlueprintType } from "@/utils/blueprint/get-type";

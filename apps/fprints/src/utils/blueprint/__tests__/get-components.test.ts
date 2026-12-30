@@ -40,6 +40,7 @@ describe(getComponents, () => {
 
   it("reads the items of 2.0 blueprints", () => {
     const items = [{ id: { name: "quality-module" }, items: {} }];
+
     expect(getComponents(blueprint(["beacon"], items))).toEqual([
       "quality-module",
       "beacon",
@@ -56,6 +57,7 @@ describe(getComponents, () => {
 
   it("takes more entities than a call takes arguments", () => {
     const names = Array.from({ length: 300_000 }, (_, i) => `name-${i % 3}`);
+
     expect(getComponents(book(blueprint(names), blueprint(names)))).toEqual([
       "name-0",
       "name-1",

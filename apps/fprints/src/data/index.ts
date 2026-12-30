@@ -1,10 +1,7 @@
-import cdnData from "@/data/cdn.json";
-import componentsData from "@/data/components.json";
-
 export type CdnData = Record<string, string[]>;
-export { cdnData };
+export { default as cdnData } from "@/data/cdn.json";
 
 export type ComponentsData = Record<string, string[][]>;
-export { componentsData };
+export { default as componentsData } from "@/data/components.json";
 
 export * from "./swappables";

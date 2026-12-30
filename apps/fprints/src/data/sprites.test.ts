@@ -14,8 +14,11 @@ describe(getSprite, () => {
     "has %s, inside its sheet",
     (name) => {
       const sprite = getSprite(name);
+
       expect(sprite).not.toBeNull();
+
       const { sheet, crop, icon } = sprite!;
+
       expect(crop.x + crop.width).toBeLessThanOrEqual(sheet.width);
       expect(crop.y + crop.height).toBeLessThanOrEqual(sheet.height);
       expect(icon.x + crop.width).toBeLessThanOrEqual(icon.width);

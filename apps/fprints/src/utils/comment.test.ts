@@ -31,12 +31,14 @@ describe("Comment Tree Utilities", () => {
   describe(buildCommentTree, () => {
     it("should create empty array for no comments", () => {
       const result = buildCommentTree([]);
+
       expect(result).toEqual([]);
     });
 
     it("should handle single root comment", () => {
       const comment = createComment({ id: "1" });
       const result = buildCommentTree([comment]);
+
       expect(result).toHaveLength(1);
       expect(result[0].id).toBe("1");
       expect(result[0].children).toEqual([]);
@@ -50,6 +52,7 @@ describe("Comment Tree Utilities", () => {
       });
 
       const result = buildCommentTree([parent, child]);
+
       expect(result).toHaveLength(1);
       expect(result[0].id).toBe("1");
       expect(result[0].children).toHaveLength(1);
@@ -68,6 +71,7 @@ describe("Comment Tree Utilities", () => {
       });
 
       const result = buildCommentTree([root, child, grandchild]);
+
       expect(result).toHaveLength(1);
       expect(result[0].children[0].children[0].id).toBe("3");
     });
@@ -83,6 +87,7 @@ describe("Comment Tree Utilities", () => {
       });
 
       const result = buildCommentTree([root2, root1]); // Intentionally out of order
+
       expect(result).toHaveLength(2);
       expect(result[0].id).toBe("1"); // Should be sorted by created_at
       expect(result[1].id).toBe("2");
@@ -105,6 +110,7 @@ describe("Comment Tree Utilities", () => {
       });
 
       const result = buildCommentTree([parent, child1, child2]);
+
       expect(result[0].children[0].id).toBe("3");
       expect(result[0].children[1].id).toBe("2");
     });
@@ -116,6 +122,7 @@ describe("Comment Tree Utilities", () => {
       });
 
       const result = buildCommentTree([orphan]);
+
       expect(result).toHaveLength(1);
       expect(result[0].id).toBe("1");
     });
@@ -124,6 +131,7 @@ describe("Comment Tree Utilities", () => {
   describe(flattenCommentTree, () => {
     it("should flatten empty tree", () => {
       const result = flattenCommentTree([]);
+
       expect(result).toEqual([]);
     });
 
@@ -141,6 +149,7 @@ describe("Comment Tree Utilities", () => {
       ];
 
       const result = flattenCommentTree(tree);
+
       expect(result).toHaveLength(2);
       expect(result.map((c) => c.id)).toEqual(["1", "2"]);
       expect(result[1].parent_comment_id).toBe("1");
@@ -192,6 +201,7 @@ describe("Comment Tree Utilities", () => {
       ];
 
       const found = findCommentById(tree, "1");
+
       expect(found?.id).toBe("1");
     });
 
@@ -214,6 +224,7 @@ describe("Comment Tree Utilities", () => {
       ];
 
       const found = findCommentById(tree, "3");
+
       expect(found?.id).toBe("3");
       expect(found?.parent_comment_id).toBe("2");
     });

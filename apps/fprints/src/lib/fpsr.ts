@@ -9,7 +9,8 @@ import {
   cdnTokenFetch,
 } from "@/components/fpsr-viewer/cdn-assets";
 
-export { FPSR_CDN_ASSETS_BASE };
+export { FPSR_CDN_ASSETS_BASE } from "@/components/fpsr-viewer/cdn-assets";
+
 export const FPSR_THUMBNAIL_MAX: MaxOutputSize = { width: 1080, height: 1080 };
 
 export const FPSR_META_TAG = "fpsr";

@@ -43,7 +43,7 @@ export const test = base.extend({
   },
 });
 
-export { expect };
+export { expect } from "@playwright/test";
 
 /** Whether Bunny's stand-in still has an uploaded image. */
 export const storedImage = async (url: string) =>

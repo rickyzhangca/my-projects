@@ -26,11 +26,13 @@ describe("parseFactorioPrints", () => {
       image: { id: "other" },
       imageUrl: "https://imgur.com/abc123",
     });
+
     expect(imageUrl).toBe("https://i.imgur.com/abc123.webp");
   });
 
   test("accepts a blueprint without image or description", () => {
     const parsed = parseFactorioPrints(blueprint);
+
     expect(parsed.imageUrl).toBeUndefined();
     expect(parsed.description).toBe("");
   });
@@ -45,6 +47,7 @@ describe("parseFactorioPrints", () => {
 describe("getFactorioPrintsId", () => {
   test.each(["", "/", "?a=b"])("ignores a trailing '%s'", (suffix) => {
     const url = `https://factorioprints.com/view/-OU4xpv${suffix}`;
+
     expect(getFactorioPrintsId(url)).toBe("-OU4xpv");
   });
 });
