@@ -11,7 +11,7 @@
     "slides": "node scripts/slides.ts"
   },
   "dependencies": {
-    "@fontsource-variable/inter": "^5.2.8",
+    "@fontsource-variable/inter": "^6.0.1",
     "clsx": "catalog:",
     "lucide-react": "catalog:",
     "react": "catalog:",

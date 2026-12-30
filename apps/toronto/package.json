@@ -13,7 +13,7 @@
     "@phosphor-icons/react": "catalog:",
     "@tailwindcss/vite": "catalog:",
     "lucide-react": "catalog:",
-    "maplibre-gl": "6.20.0",
+    "maplibre-gl": "6.23.1",
     "react": "catalog:",
     "react-dom": "catalog:",
     "sonner": "^2.0.8",

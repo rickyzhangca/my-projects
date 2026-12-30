@@ -1,6 +1,7 @@
 import { FPSR_ASSET_VERSION, FPSR_CDN_ASSETS_BASE } from "./cdn-version";
 
-export { FPSR_ASSET_VERSION, FPSR_CDN_ASSETS_BASE };
+export { FPSR_ASSET_VERSION, FPSR_CDN_ASSETS_BASE } from "./cdn-version";
+
 export const MAX_CONCURRENT_ASSET_DECODES = 2;
 
 const CDN_TOKEN_KEYS = new Set(["expires", "token", "token_path"]);
