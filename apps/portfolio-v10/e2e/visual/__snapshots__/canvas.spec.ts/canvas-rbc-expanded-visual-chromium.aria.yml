@@ -60,15 +60,15 @@
     - list:
       - listitem: Owned product design and front-end for 4 AIOps products end-to-end
       - listitem: Defined UI and experience strategy, implemented features to scale 2 ML products to consume complex data and serve multiple times more teams
-      - listitem: On the side, built a internal dev tool for data engineers managing PySpark jobs
+      - listitem: On the side, built an internal dev tool for data engineers managing PySpark jobs
     - img "Mosaic Manufacturing"
     - heading "Product Designer Mosaic Manufacturing" [level=3]
     - paragraph: /\d+\/\d+ – \d+\/\d+ · Full-time \d+\/\d+ – \d+\/\d+ · Part-time \d+\/\d+ – \d+\/\d+ · Intern/
     - list:
-      - listitem: /Built a scalable and multi-device design system with \d+% less components/
-      - listitem: Designed and helped building redesigned web app to deliver better UX
+      - listitem: /Built a scalable and multi-device design system with \d+% fewer components/
+      - listitem: Designed and helped build the redesigned web app to deliver better UX
       - listitem: Designed and built the UI for 3 3D printing devices
-      - listitem: /Designed B2B solutions with insights from \d+ exploratory user researches/
+      - listitem: /Designed B2B solutions with insights from \d+ exploratory user studies/
       - listitem: Designed materials for marketing, branding, packaging, fund raising, events
     - heading "Education" [level=2]
     - img "Queen's University logo"

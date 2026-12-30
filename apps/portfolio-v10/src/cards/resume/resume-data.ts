@@ -53,7 +53,7 @@ export const resumeData: ResumeData = {
       description: [
         "Owned product design and front-end for 4 AIOps products end-to-end",
         "Defined UI and experience strategy, implemented features to scale 2 ML products to consume complex data and serve multiple times more teams",
-        "On the side, built a internal dev tool for data engineers managing PySpark jobs",
+        "On the side, built an internal dev tool for data engineers managing PySpark jobs",
       ],
       logo: rbcResumeLogo,
       title: "UX Engineer, AIOps",
@@ -63,10 +63,10 @@ export const resumeData: ResumeData = {
         "05/2021 – 02/2023 · Full-time\n10/2020 – 04/2021 · Part-time\n05/2020 – 08/2020 · Intern",
       company: "Mosaic Manufacturing",
       description: [
-        "Built a scalable and multi-device design system with 64% less components",
-        "Designed and helped building redesigned web app to deliver better UX",
+        "Built a scalable and multi-device design system with 64% fewer components",
+        "Designed and helped build the redesigned web app to deliver better UX",
         "Designed and built the UI for 3 3D printing devices",
-        "Designed B2B solutions with insights from 20 exploratory user researches",
+        "Designed B2B solutions with insights from 20 exploratory user studies",
         "Designed materials for marketing, branding, packaging, fund raising, events",
       ],
       logo: mosaicResumeLogo,
