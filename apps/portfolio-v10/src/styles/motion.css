@@ -78,8 +78,8 @@
 
 /*
  * The home placeholder shows nothing on a normal load. A load still running
- * after three seconds gets a plain spinner, so a slow network never looks
- * like a blank page.
+ * after three seconds gets a plain spinner and a few words, so a slow
+ * network, or no JavaScript, never looks like a blank page.
  */
 @keyframes portfolio-spinner-spin {
   to {
@@ -90,6 +90,13 @@
   animation:
     canvas-item-fade 300ms ease-out 3s backwards,
     portfolio-spinner-spin 1s linear infinite;
+}
+.portfolio-intro {
+  animation: canvas-item-fade 300ms ease-out 3s backwards;
+}
+/* A link reached by keyboard shows at once. */
+.portfolio-intro:focus-within {
+  animation: none;
 }
 
 /* ID-1 hardware OLED dot-matrix refresh: brief blank then quantized scan-in. */

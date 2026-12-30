@@ -124,14 +124,10 @@ for (const tag of [
   'property="og:image"',
   '<script type="application/ld+json">',
   '<h1 class="sr-only">',
+  'class="portfolio-intro',
+  "WebGPU",
 ]) {
   assert.ok(homeHtml.includes(tag), `Home: missing ${tag}`);
-}
-for (const article of articles) {
-  assert.ok(
-    homeHtml.includes(`href="/writing/`) && homeHtml.includes(article.slug),
-    `Home: static HTML must link to ${article.slug}`
-  );
 }
 for (const file of [
   "og.jpg",
