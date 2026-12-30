@@ -5,8 +5,8 @@ import { test, waitForCanvasEntrance } from "./fixtures";
 const ATLAS = /\/assets\/bag-atlas-.*\.webp$/u;
 const RETINA = /\/assets\/bag-atlas-2x-.*\.webp$/u;
 const ORIGINAL = /\/assets\/\d+-.*\.webp$/u;
-const BAG =
-  /\/assets\/(?:bag-atlas|bag-wrinkles|bag-process|swag-bag-controller)-/u;
+// Not its script, which the page downloads ahead with the rest of the desk.
+const BAG = /\/assets\/(?:bag-atlas|bag-wrinkles|bag-process)-/u;
 
 test.use({
   channel: "chromium",
@@ -104,6 +104,9 @@ test("a distant bag starts only when it approaches the viewport", async ({
   expect(urls.filter((url) => BAG.test(url) || ORIGINAL.test(url))).toEqual([]);
 
   const bag = page.locator("[data-swag-bag]");
+
+  await expect(bag).toHaveAttribute("data-swag-bag", "pending");
+
   await page.mouse.wheel(0, 175);
 
   await expect(bag).toHaveAttribute("data-swag-bag", "ready");

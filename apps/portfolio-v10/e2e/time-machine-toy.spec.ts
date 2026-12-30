@@ -1,6 +1,7 @@
 import { expect } from "@playwright/test";
 
 import { test, waitForCanvasEntrance } from "./fixtures";
+import { waitForRow } from "./time-machine-support";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
@@ -21,6 +22,7 @@ test("the toy time machine on the desk opens it, and phones have none", async ({
   // It parks below the first view; the keyboard reaches it all the same.
   await car.focus();
   await page.keyboard.press("Enter");
+  await waitForRow(page);
 
   await expect(
     page.getByRole("button", { name: "Older version" })

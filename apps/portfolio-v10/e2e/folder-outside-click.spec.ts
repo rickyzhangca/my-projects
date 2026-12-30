@@ -51,7 +51,7 @@ test("a quick click whose mouse slides still closes the folder", async ({
 }) => {
   const { cover, label } = await openFolder(page);
   const x = label.x + label.width + 60;
-  const y = label.y + 120;
+  const y = label.y + label.height / 2 + 4;
   await page.mouse.move(x, y);
   await page.mouse.down();
   await page.mouse.move(x + 14, y, { steps: 3 });
@@ -63,6 +63,10 @@ test("a quick click whose mouse slides still closes the folder", async ({
 test("in the open bag, only the stickers themselves keep it open", async ({
   page,
 }) => {
+  test.skip(
+    (page.viewportSize()?.width ?? 0) < 640,
+    "phones have no swag collection"
+  );
   await page.goto("/");
   await waitForCanvasEntrance(page);
   const cover = page.getByRole("button", { name: "Toggle swag collection" });

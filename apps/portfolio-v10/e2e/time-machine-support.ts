@@ -73,7 +73,7 @@ export const canvasScale = async (page: Page) => {
   return Number(SCALE_PATTERN.exec(transform)?.[1] ?? 1);
 };
 
-/** Waits for the opening shot to end, square to the row. */
+/** Waits for the opening shot to end, square to the row: about 6s in all. */
 export const waitForRow = (page: Page) =>
   expect.poll(() => canvasScale(page), { timeout: 15_000 }).toBeLessThan(0.7);
 

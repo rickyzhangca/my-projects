@@ -11,6 +11,7 @@ import {
   TRANSFORM_STYLE,
   stepToNewest,
   versionWindow,
+  waitForRow,
 } from "./time-machine-support";
 
 test.beforeEach(async ({ page }) => {
@@ -40,6 +41,9 @@ test("the time machine shrinks the canvas, opens an earlier version and restores
 
   await expect(dialog).toBeAttached();
   await expect(canvasWindow(page)).toHaveAttribute("inert", "");
+
+  await waitForRow(page);
+
   await expect.poll(() => canvasScale(page)).toBeLessThan(0.6);
 
   // The canvas controls belong to the desk, so they hide.

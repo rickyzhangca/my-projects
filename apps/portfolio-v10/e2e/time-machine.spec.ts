@@ -1,7 +1,11 @@
 import { expect } from "@playwright/test";
 
 import { test, waitForCanvasEntrance } from "./fixtures";
-import { canvasScale, openTimeMachine } from "./time-machine-support";
+import {
+  canvasScale,
+  openTimeMachine,
+  waitForRow,
+} from "./time-machine-support";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
@@ -15,6 +19,8 @@ test("timeline navigation never mounts archived pages", async ({ page }) => {
   );
   await openTimeMachine(page);
   const dialog = page.getByRole("dialog", { name: "Time machine" });
+
+  await waitForRow(page);
 
   await expect.poll(() => canvasScale(page)).toBeLessThan(0.6);
 

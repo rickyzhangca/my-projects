@@ -13,6 +13,10 @@ const getShift = (page: Page) =>
   );
 
 test.beforeEach(async ({ page }) => {
+  test.skip(
+    (page.viewportSize()?.width ?? 0) < 640,
+    "phones have no time machine"
+  );
   await page.goto("/");
   await waitForCanvasEntrance(page);
 });

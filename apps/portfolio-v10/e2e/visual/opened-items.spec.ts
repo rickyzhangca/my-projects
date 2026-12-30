@@ -1,6 +1,7 @@
 import { expect } from "@playwright/test";
 
 import { test } from "../fixtures";
+import { waitForRow } from "../time-machine-support";
 import { expectVisualSnapshot, freezeVisibleVideosAtStart } from "./helpers";
 import {
   button,
@@ -67,6 +68,8 @@ test.describe("inside opened items", () => {
     await page.keyboard.press("Enter");
     const dialog = page.getByRole("dialog", { name: "Time machine" });
     const older = dialog.getByRole("button", { name: "Older version" });
+
+    await waitForRow(page);
 
     await expect(older).toBeVisible();
 
