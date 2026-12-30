@@ -3,11 +3,10 @@ import { Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
 
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
-import { siteMeta } from "@/lib/meta";
 
 import "../index.css";
 
-export const meta = siteMeta;
+export { siteMeta as meta } from "@/lib/meta";
 
 export const Layout = ({ children }: { children: ReactNode }) => (
   <html className="bg-zinc-100 text-zinc-900" lang="en">
