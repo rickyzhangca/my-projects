@@ -18,7 +18,11 @@ import {
   PLANE_PERSPECTIVE,
   viewAround,
 } from "./lit-plane-support";
-import { fitRegion, measurePlane } from "./plane-renderer-bounds";
+import {
+  fitRegion,
+  isWorthKeeping,
+  measurePlane,
+} from "./plane-renderer-bounds";
 import type { PlaneRenderFrame } from "./plane-renderer-types";
 import {
   MAX_VERTICES,
@@ -110,4 +114,16 @@ it("stays on the canvas when the paper is partly or wholly off it", () => {
   expect(region.x).toBe(0);
   expect(region.x + region.width).toBeLessThanOrEqual(view.pixelWidth);
   expect(region.height).toBe(128);
+});
+
+it("keeps targets for a canvas of another size while they serve it", () => {
+  const paper = measure("arrowhead", 1);
+  const held = fitRegion(paper, view, { height: 0, width: 0 });
+  const smaller = { ...view, pixelWidth: held.width - 1 };
+
+  expect(isWorthKeeping(paper, view, held)).toBe(true);
+  expect(isWorthKeeping(paper, smaller, held)).toBe(false);
+  expect(isWorthKeeping(paper, view, { ...held, width: held.width * 3 })).toBe(
+    false
+  );
 });

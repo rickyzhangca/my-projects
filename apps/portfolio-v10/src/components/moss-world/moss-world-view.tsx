@@ -14,6 +14,7 @@ interface MossWorldViewProps {
   dockRef: RefObject<HTMLElement | null>;
   fallbackScreenRef: RefObject<HTMLDivElement | null>;
   hudCardRef: RefObject<HTMLElement | null>;
+  hudMounted: boolean;
   hudShown: boolean;
   isDragging: boolean;
   isFallback: boolean;
@@ -39,6 +40,7 @@ export const MossWorldView = ({
   canvasRef,
   fallbackScreenRef,
   hudCardRef,
+  hudMounted,
   hudShown,
   isDragging,
   isFallback,
@@ -105,34 +107,36 @@ export const MossWorldView = ({
         data-moss-stage=""
         ref={stageRef}
       />
-      <MossHud
-        activeIndex={activeIndex}
-        backButtonRef={backButtonRef}
-        dockRef={dockRef}
-        fallbackMedia={
-          isFallback ? (
-            <MossFallbackMedia
-              screenRef={fallbackScreenRef}
-              slide={activeSlide}
-              tapPulse={tapPulse}
-              title={activeProject.title}
-            />
-          ) : null
-        }
-        hudCardRef={hudCardRef}
-        isFallback={isFallback}
-        onBackHoverChange={onBackHoverChange}
-        onBackPressChange={onBackPressChange}
-        onClose={onClose}
-        onDockLayout={onDockLayout}
-        onNextSlide={onNextSlide}
-        onPrefetchProject={onPrefetchProject}
-        onSelectProject={onSelectProject}
-        projects={mossProjects}
-        screenRef={screenRef}
-        stripIndex={isFallback ? activeIndex : stripIndex}
-        uiVisible={hudShown || isFallback}
-      />
+      {hudMounted ? (
+        <MossHud
+          activeIndex={activeIndex}
+          backButtonRef={backButtonRef}
+          dockRef={dockRef}
+          fallbackMedia={
+            isFallback ? (
+              <MossFallbackMedia
+                screenRef={fallbackScreenRef}
+                slide={activeSlide}
+                tapPulse={tapPulse}
+                title={activeProject.title}
+              />
+            ) : null
+          }
+          hudCardRef={hudCardRef}
+          isFallback={isFallback}
+          onBackHoverChange={onBackHoverChange}
+          onBackPressChange={onBackPressChange}
+          onClose={onClose}
+          onDockLayout={onDockLayout}
+          onNextSlide={onNextSlide}
+          onPrefetchProject={onPrefetchProject}
+          onSelectProject={onSelectProject}
+          projects={mossProjects}
+          screenRef={screenRef}
+          stripIndex={isFallback ? activeIndex : stripIndex}
+          uiVisible={hudShown || isFallback}
+        />
+      ) : null}
     </div>
   );
 };

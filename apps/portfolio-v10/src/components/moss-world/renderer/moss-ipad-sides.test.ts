@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vite-plus/test";
 
-import { drawMossIpad } from "./moss-ipad-sides";
+import { drawAround, drawMossIpad, getIpadCover } from "./moss-ipad-sides";
 import { FRAME, FRAME_FLOATS } from "./moss-shaders";
 
 const flight = () => {
@@ -72,4 +72,32 @@ it("skips invisible sides but falls back to uncut sides for yaw", () => {
     [6, 1, 0, 17],
   ]);
   expect(pass.setScissorRect).not.toHaveBeenCalled();
+});
+
+it("covers only sky that lies wholly behind an opaque iPad", () => {
+  const frame = flight();
+  const cover = getIpadCover(frame);
+  if (!cover) {
+    throw new Error("An opaque iPad in view covers part of the sky");
+  }
+
+  // Well inside the body on every side, at any depth of the pitched slab.
+  expect(cover.left).toBeGreaterThan(430 - 350 * 1.5);
+  expect(cover.right).toBeLessThan(430 + 350 * 1.5);
+  expect(cover.top).toBeGreaterThan(432 - 270 * 1.5);
+  expect(cover.bottom).toBeLessThan(432 + 270 * 1.5);
+
+  const areas: number[] = [];
+  drawAround(
+    { setScissorRect: (_x, _y, w, h) => areas.push(w * h) },
+    cover,
+    () => undefined
+  );
+  areas.push((cover.right - cover.left) * (cover.bottom - cover.top));
+
+  expect(areas.reduce((sum, area) => sum + area)).toBe(1440 * 900);
+
+  frame[FRAME.ipadTilt + 3] = 0.9;
+
+  expect(getIpadCover(frame)).toBeNull();
 });

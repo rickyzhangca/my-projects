@@ -28,6 +28,10 @@ const NEAR_DISTANCE = 80;
 const EDGE_PX = 2;
 /** Targets grow in steps, so a swinging flap does not reallocate each frame. */
 const STEP_PX = 64;
+/** And with room to spare once they have grown: in flight they go on to. */
+const GROWTH = 1.25;
+/** Larger than the paper needs by this much a side, they are made again. */
+const MAX_SLACK = 2;
 
 export const measurePlane = (
   { camera, planePos, rotation, scale }: PlaneRenderFrame,
@@ -80,7 +84,10 @@ const fitSide = (from: number, to: number, held: number, canvas: number) => {
   const size =
     needed <= held
       ? held
-      : Math.min(canvas, Math.ceil(needed / STEP_PX) * STEP_PX);
+      : Math.min(
+          canvas,
+          Math.ceil((needed * (held > 0 ? GROWTH : 1)) / STEP_PX) * STEP_PX
+        );
   return { size, start: Math.min(start, canvas - size) };
 };
 
@@ -109,4 +116,22 @@ export const fitRegion = (
     x: across.start,
     y: down.start,
   };
+};
+
+/**
+ * Whether targets made for a canvas of another size still serve: they have to
+ * lie on the new one, and hold the paper without much to spare.
+ */
+export const isWorthKeeping = (
+  bounds: PlaneBounds,
+  view: PlaneView,
+  held: { height: number; width: number }
+) => {
+  const least = fitRegion(bounds, view, { height: 0, width: 0 });
+  return (
+    held.width <= view.pixelWidth &&
+    held.height <= view.pixelHeight &&
+    held.width <= least.width * MAX_SLACK &&
+    held.height <= least.height * MAX_SLACK
+  );
 };

@@ -16,8 +16,12 @@ import { createCloudTargets, createSceneTarget } from "./moss-renderer-targets";
 import type { MossRenderFrameState } from "./moss-renderer-types";
 
 const MAX_RENDER_DPR = 2;
-const CLOUD_RENDER_SCALE = 0.85;
-const MAX_CLOUD_TEX_W = 1280;
+/**
+ * The side of a cloud texel in CSS px, at rest and in flight. Each 5x7 glyph
+ * takes one colour from the cloud, so more texels change nothing to be seen.
+ */
+const CLOUD_TEXEL_PX = 4;
+const MAX_CLOUD_TEX_W = 680;
 
 export const createMossViewport = (
   canvas: HTMLCanvasElement,
@@ -48,14 +52,12 @@ export const createMossViewport = (
     return scene;
   };
   const ensureCloud = (quality: number) => {
-    const nominalWidth = Math.min(
-      MAX_CLOUD_TEX_W,
-      Math.round(cssWidth * CLOUD_RENDER_SCALE)
-    );
-    const cloudWidth = Math.max(240, Math.round(nominalWidth * quality));
+    const nominalWidth = Math.min(MAX_CLOUD_TEX_W, cssWidth / CLOUD_TEXEL_PX);
+    const cloudWidth = Math.max(1, Math.round(nominalWidth * quality));
+    // The march takes its texels to be square.
     const cloudHeight = Math.max(
-      160,
-      Math.round((cloudWidth * cssHeight) / Math.max(1, cssWidth))
+      1,
+      Math.round((cloudWidth * cssHeight) / cssWidth)
     );
     const cellCols = Math.max(1, Math.ceil(cssWidth / ASCII_CELL_W));
     const cellRows = Math.max(1, Math.ceil(cssHeight / ASCII_CELL_H));

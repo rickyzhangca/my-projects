@@ -1,5 +1,3 @@
-import { MOSS_FLIGHT_SCALE } from "@/lib/moss/moss-cloud-quality";
-
 import { MOSS_FLIGHT_EYE } from "../moss-flight-mode";
 import { createCloudCadence } from "./moss-cloud-cadence";
 import { createMossCloudTimer } from "./moss-cloud-timer";
@@ -88,6 +86,13 @@ export const createMossDraw = ({
       if (!clear) {
         viewport.clear(context);
         clear = true;
+      } else if (state.flying && !screen.upload()) {
+        // Made with the cloud's first frame, these held it up.
+        viewport.ensureScene();
+        const ahead = viewport.ensureCloud(1);
+        if (state.renderMode !== "flow") {
+          ahead.ensureAscii();
+        }
       }
       return;
     }
@@ -95,9 +100,7 @@ export const createMossDraw = ({
     const volume = getVolume(state.renderMode === "flow");
     const isVolumetricMode = Boolean(volume);
     const flying = Boolean(state.flying);
-    const rt = viewport.ensureCloud(
-      flying && optimize ? MOSS_FLIGHT_SCALE : (timer?.scale ?? 1)
-    );
+    const rt = viewport.ensureCloud(flying ? 1 : (timer?.scale ?? 1));
     const dt = cadence(
       state,
       invalidated || isVolumetricMode !== previousVolume
@@ -151,6 +154,7 @@ export const createMossDraw = ({
       renderCloudPass({
         bakeLight: bake ? cloudRaymarchBindGroups[parity].bakeLight : undefined,
         cloudBindGroup: cloudRaymarchBindGroups[parity].group,
+        frame: f,
         presentation,
         sample: flying || capture ? undefined : timer?.begin(),
         shared,

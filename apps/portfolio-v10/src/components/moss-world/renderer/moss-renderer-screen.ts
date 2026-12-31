@@ -67,6 +67,14 @@ export const createMossScreen = (
       prevSource = previous ?? null;
       dirty = true;
     },
+    /** Uploads the first picture ahead of its frame; whether it just did. */
+    upload: () => {
+      const isNew =
+        curSlot.texture === null &&
+        syncSlot(device, shared.generateMips, curSlot, curSource);
+      dirty ||= isNew;
+      return isNew;
+    },
     sync: (cloudView: GPUTextureView) => {
       const current = getMossMediaElement(curSource);
       const previous = getMossMediaElement(prevSource);

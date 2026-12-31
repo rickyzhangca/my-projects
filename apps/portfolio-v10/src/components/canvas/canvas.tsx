@@ -72,6 +72,7 @@ const CanvasScene = ({ initialItems }: Pick<CanvasProps, "initialItems">) => {
     lockAxisX,
     overlays,
     registerDofBackdrop,
+    session,
     shadowHostRef,
     state,
     viewport,
@@ -93,7 +94,11 @@ const CanvasScene = ({ initialItems }: Pick<CanvasProps, "initialItems">) => {
         <CanvasCamera
           initialViewport={state.viewportState}
           isCoarsePointer={isCoarsePointer}
-          isPanDisabled={isDragging || interaction.isLocked}
+          // Moss World makes the desk inert, and turning panning off or on
+          // lays the whole desk out in the middle of its flight.
+          isPanDisabled={
+            isDragging || (interaction.isLocked && !session.mossWorldOpen)
+          }
           lockAxisX={lockAxisX}
           onPanningStop={viewport.onStopped}
           onTransform={handleTransform}

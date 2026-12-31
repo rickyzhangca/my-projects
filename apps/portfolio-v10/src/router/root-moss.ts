@@ -1,6 +1,12 @@
 "use no memo";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 import {
   getLoadedMossWorld,
@@ -16,6 +22,9 @@ export function useRootMossWorld() {
   const [mossWorldState, setMossWorldState] = useState<{
     phase: "entering" | "open" | "exiting";
   } | null>(null);
+  // The desk hears of each change in a render of its own: in one with Moss
+  // World mounting or going, the two held up a frame of the flight together.
+  const mossDeskState = useDeferredValue(mossWorldState);
   const [MossWorld, setMossWorld] = useState<MossWorldComponent | null>(null);
   const mossTriggerRef = useRef<HTMLElement | null>(null);
   const mossOpeningRef = useRef<boolean>(false);
@@ -77,7 +86,8 @@ export function useRootMossWorld() {
   );
 
   useEffect(() => {
-    if (mossWorldState !== null) {
+    // Until the desk has it too, the desk is inert and takes no focus.
+    if (mossWorldState !== null || mossDeskState !== null) {
       return;
     }
     const trigger = mossTriggerRef.current;
@@ -85,13 +95,14 @@ export function useRootMossWorld() {
     if (trigger?.isConnected) {
       trigger.focus({ preventScroll: true });
     }
-  }, [mossWorldState]);
+  }, [mossDeskState, mossWorldState]);
 
   return {
     MossWorld,
     handleMossAscentComplete,
     handleMossDescentStart,
     handleMossRequestClose,
+    mossDeskState,
     mossWorldState,
     openMossWorld,
   };

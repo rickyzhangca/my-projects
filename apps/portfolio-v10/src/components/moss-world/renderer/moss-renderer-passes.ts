@@ -1,7 +1,8 @@
+import { MOSS_COARSE_CEILING } from "@/lib/moss/moss-cloud-quality";
 import type { MossFrostBounds } from "@/lib/moss/moss-frost";
 
 import type { MossCloudSample } from "./moss-cloud-timer";
-import { drawMossIpad } from "./moss-ipad-sides";
+import { drawAround, drawMossIpad, getIpadCover } from "./moss-ipad-sides";
 import type {
   AsciiTargets,
   BlurPipelines,
@@ -20,8 +21,10 @@ type CloudPresentation =
   | { ascii?: never; volume: VolumePipelines };
 
 interface CloudPassOptions {
+  /** Missing where the march keeps its full precision. */
   bakeLight?: (pass: GPUComputePassEncoder) => void;
   cloudBindGroup: GPUBindGroup;
+  frame: Float32Array;
   presentation: CloudPresentation;
   sample: MossCloudSample;
   shared: SharedMossGpu;
@@ -32,6 +35,7 @@ interface CloudPassOptions {
 export const renderCloudPass = ({
   bakeLight,
   cloudBindGroup,
+  frame,
   presentation,
   sample,
   shared,
@@ -66,9 +70,19 @@ export const renderCloudPass = ({
     timestampWrites: sample?.endWrites,
   });
   cloudPass.setPipeline(
-    presentation.volume?.raymarch ?? shared.cloudRaymarchPipeline
+    presentation.volume?.raymarch ??
+      (bakeLight && frame[FRAME.transition] < MOSS_COARSE_CEILING
+        ? shared.cloudFlightPipeline
+        : shared.cloudRaymarchPipeline)
   );
   cloudPass.setBindGroup(0, cloudBindGroup);
+  const cover = presentation.ascii && bakeLight ? getIpadCover(frame) : null;
+  if (cover) {
+    const { bottom, left, right, top } = cover;
+    drawAround(cloudPass, cover, () => cloudPass.draw(3));
+    cloudPass.setPipeline(shared.cloudCoveredPipeline);
+    cloudPass.setScissorRect(left, top, right - left, bottom - top);
+  }
   cloudPass.draw(3);
   cloudPass.end();
   sample?.resolve(encoder);

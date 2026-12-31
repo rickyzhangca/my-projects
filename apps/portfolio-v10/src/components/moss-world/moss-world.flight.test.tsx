@@ -134,6 +134,14 @@ describe(MossWorld, () => {
     const cloud = () => draw.mock.lastCall?.[0].transition?.skyProgress;
     frame(0);
     const ground = wrapper.style.transform;
+
+    // The HUD mounts after the flight has begun, and still gets its size.
+    expect(
+      document
+        .querySelector<HTMLElement>("[data-moss-screen]")
+        ?.style.getPropertyValue("--moss-body")
+    ).not.toBe("");
+
     frame(450);
 
     expect(cloud()).toBe(0);

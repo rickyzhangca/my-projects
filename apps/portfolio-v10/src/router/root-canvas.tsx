@@ -12,6 +12,7 @@ import {
 import { lightingModeAtom } from "@/context/atoms";
 import { isCompactViewport } from "@/lib/canvas/canvas-layout";
 import type { LightingMode } from "@/lib/lamp/lamp-config";
+import { tw } from "@/lib/utils";
 
 /** How long a resize must rest before the desk changes layout. */
 export const CANVAS_RESIZE_SETTLE_MS = 200;
@@ -133,7 +134,12 @@ export function renderRootCanvas({
       aria-hidden={
         !showCanvas || articleOpen || showTimeMachine || mossCoversDesk
       }
-      className={showCanvas && !mossCoversDesk ? "fixed inset-0" : "hidden"}
+      // Under Moss World the desk keeps its layout: laying it all out again
+      // held up the first frame of the way back.
+      className={tw(
+        showCanvas ? "fixed inset-0" : "hidden",
+        mossCoversDesk && "invisible [content-visibility:hidden]"
+      )}
       inert={!showCanvas || articleOpen || showTimeMachine || showMossWorld}
       ref={canvasWindowRef}
     >

@@ -48,13 +48,14 @@ const render = async (
   shader: string | Promise<GPUShaderModule>,
   pipelineLayout: GPUPipelineLayout,
   targets: GPUColorTargetState[],
-  entryPoint = "fs_main"
+  entryPoint = "fs_main",
+  constants?: Record<string, number>
 ) => {
   const module = await (typeof shader === "string"
     ? compileShader(device, shader)
     : shader);
   return await device.createRenderPipelineAsync({
-    fragment: { entryPoint, module, targets },
+    fragment: { constants, entryPoint, module, targets },
     layout: pipelineLayout,
     primitive: { topology: "triangle-list" },
     vertex: { entryPoint: "vs_main", module },
@@ -82,6 +83,15 @@ export const createMossPipelines = (
 ) => {
   const blend = { dstFactor: "one-minus-src-alpha", srcFactor: "one" } as const;
   const clouds = compileShader(device, CLOUD_RAYMARCH_WGSL);
+  const sky = (constants?: Record<string, number>) =>
+    render(
+      device,
+      clouds,
+      layout(device, layouts.cloudRaymarchLayout),
+      [rgba16, rgba16],
+      "fs_main",
+      constants
+    );
   return {
     frames: Promise.all([
       compute(
@@ -89,10 +99,7 @@ export const createMossPipelines = (
         WAKE_COMPUTE_WGSL,
         layout(device, layouts.wakeComputeLayout)
       ),
-      render(device, clouds, layout(device, layouts.cloudRaymarchLayout), [
-        rgba16,
-        rgba16,
-      ]),
+      sky(),
       render(device, ASCII_REDUCE_WGSL, layouts.twoTexFramePipelineLayout, [
         rgba16,
       ]),
@@ -106,6 +113,9 @@ export const createMossPipelines = (
         { format },
       ]),
       compute(device, clouds, "auto"),
+      // In flight nothing stays put long enough to show the finest steps.
+      sky({ FINE_STEP: 0.55 }),
+      sky({ COVERED: 1, FINE_STEP: 1 }),
     ]),
     mip: render(device, MIPMAP_WGSL, layout(device, layouts.singleTexLayout), [
       rgba8,

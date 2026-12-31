@@ -27,7 +27,9 @@ export interface SharedMossGpu {
   atlas: ReturnType<typeof buildAsciiGlyphAtlas>;
   atlasView: GPUTextureView;
   blankDark: GPUTexture;
+  cloudCoveredPipeline: GPURenderPipeline;
   cloudDetailView: GPUTextureView;
+  cloudFlightPipeline: GPURenderPipeline;
   cloudRaymarchLayout: GPUBindGroupLayout;
   cloudRaymarchPipeline: GPURenderPipeline;
   cloudVolView: GPUTextureView;

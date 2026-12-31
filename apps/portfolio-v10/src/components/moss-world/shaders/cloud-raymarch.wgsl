@@ -332,6 +332,14 @@ fn cs_main(@builtin(global_invocation_id) id: vec3u) {
   textureStore(sunlightOut, id, vec4f(light.x / 6.0, light.y, 0.0, 0.0));
 }
 
+// Set in the pipeline that draws only what the opaque iPad hides. Its glass
+// still mirrors that sky, at a few percent, so a coarse march is enough.
+override COVERED: bool = false;
+
+// A step inside a cloud, as a share of one through clear sky. A constant of
+// the pipeline: worked out per pixel, it made the whole march slower.
+override FINE_STEP: f32 = 0.38;
+
 fn marchClouds(in: VOut, ascii: bool) -> CloudMrtOut {
   let frag = in.pos.xy;
   let cam = frame.viewportCam.zw;
@@ -373,8 +381,12 @@ fn marchClouds(in: VOut, ascii: bool) -> CloudMrtOut {
   let enterDist = max(rayOrigin.z - CLOUD_Z_MAX, 0.0) * invDown;
   let bottom = -EXTRA_DEPTH * persp;
   let slabDist = max(rayOrigin.z - bottom, 0.0) * invDown;
-  let coarseStep = clamp((slabDist - enterDist) / 22.0, 3.0, CLOUD_Z_MAX * invDown / 22.0);
-  let fineStep = coarseStep * 0.38;
+  let coarseStep = select(
+    clamp((slabDist - enterDist) / 22.0, 3.0, CLOUD_Z_MAX * invDown / 22.0),
+    (slabDist - enterDist) / 10.0,
+    COVERED,
+  );
+  let fineStep = coarseStep * FINE_STEP;
 
   let wake = sampleWake(world);
   let cosTheta = dot(-rayDir, sun3);
@@ -423,7 +435,7 @@ fn marchClouds(in: VOut, ascii: bool) -> CloudMrtOut {
   var dist = rayStart + jitter * coarseStep;
   var inCloud = false;
   var zeroRun = 0;
-  let maxSteps = select(48, 72, persp > 0.001);
+  let maxSteps = select(select(48, 72, persp > 0.001), 14, COVERED);
 
   for (var i = 0; i < maxSteps; i++) {
     if (dist >= slabDist || transmittance < 0.012) {
@@ -437,7 +449,7 @@ fn marchClouds(in: VOut, ascii: bool) -> CloudMrtOut {
 
     // Coarse and fine lanes share the base density fetches; only fine
     // lanes need the erosion octaves.
-    let density = sampleCloudDensity(p, t, wake, inCloud, edgeRush, ascentZ);
+    let density = sampleCloudDensity(p, t, wake, inCloud && !COVERED, edgeRush, ascentZ);
     if (!inCloud) {
       if (density > 0.002) {
         inCloud = true;

@@ -14,11 +14,13 @@ import {
 } from "./moss-world-environment";
 import type { MossWorldRefs } from "./moss-world-refs";
 import { createMossRenderer } from "./renderer/moss-renderer";
+import { useMossScreenPlace } from "./screen/moss-screen-place";
 
 interface SetupOptions {
   activeIndex: number;
   activeSlide: number;
   captureForSweepRef: RefObject<() => void>;
+  hudMounted: boolean;
   loadSelectedVideo: () => void;
   measureGlassLenses: () => void;
   pushActiveMedia: () => void;
@@ -35,6 +37,7 @@ export const useMossRendererSetup = ({
   activeIndex,
   activeSlide,
   captureForSweepRef,
+  hudMounted,
   loadSelectedVideo,
   measureGlassLenses,
   pushActiveMedia,
@@ -43,13 +46,14 @@ export const useMossRendererSetup = ({
   setIsFallback,
   wakeLoop,
 }: SetupOptions) => {
+  useMossScreenPlace(refs, hudMounted);
   // Runs again for each project and slide: both change what the lenses cover.
   useLayoutEffect(() => {
     measureGlassLenses();
     wakeLoop();
-  }, [activeIndex, activeSlide, measureGlassLenses, wakeLoop]);
+  }, [activeIndex, activeSlide, hudMounted, measureGlassLenses, wakeLoop]);
   useEffect(() => {
-    if (typeof ResizeObserver === "undefined") {
+    if (!hudMounted || typeof ResizeObserver === "undefined") {
       return;
     }
     const observer = new ResizeObserver(() => {
@@ -63,7 +67,7 @@ export const useMossRendererSetup = ({
       observer.observe(refs.backButtonRef.current);
     }
     return () => observer.disconnect();
-  }, [measureGlassLenses, refs, wakeLoop]);
+  }, [hudMounted, measureGlassLenses, refs, wakeLoop]);
   useEffect(() => {
     const canvas = refs.canvasRef.current;
     if (!canvas) {

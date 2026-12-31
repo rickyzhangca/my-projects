@@ -5,6 +5,7 @@ import {
 } from "./plane-renderer-bindings";
 import {
   fitRegion,
+  isWorthKeeping,
   type PlaneBounds,
   type PlaneRegion,
 } from "./plane-renderer-bounds";
@@ -75,7 +76,9 @@ export const createPlaneBody = (gpu: Gpu, layout: GPUBindGroupLayout) => {
     fit: (bounds: PlaneBounds, view: PlaneView) => {
       const canvas = `${view.pixelWidth}x${view.pixelHeight}`;
       if (canvas !== madeFor) {
-        release();
+        if (targets && !isWorthKeeping(bounds, view, targets)) {
+          release();
+        }
         madeFor = canvas;
       }
       const region = fitRegion(

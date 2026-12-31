@@ -33,7 +33,7 @@ test.skip(
   "requires desktop WebGPU"
 );
 
-test("Moss changes only cloud resolution in flight and skips the clear-air march", async ({
+test("Moss flies and rests at one cloud resolution, lowers only that when slow and skips the clear-air march", async ({
   page,
 }) => {
   await page.addInitScript((offsets) => {
@@ -126,7 +126,7 @@ test("Moss changes only cloud resolution in flight and skips the clear-air march
   await expect.poll(targets, { timeout: 15_000 }).toEqual({
     ...fixed,
     ascii: 1,
-    cloudWidths: [648, 1224, 1008],
+    cloudWidths: [360, 296],
     // The dock's and Close's glass blur what they bend: half + two quarters.
     frost: 3,
     sunlight: 1,
@@ -146,7 +146,7 @@ test("Moss changes only cloud resolution in flight and skips the clear-air march
   expect(await targets()).toEqual({
     ...fixed,
     ascii: 0,
-    cloudWidths: [648, 1224, 1008, 648],
+    cloudWidths: [360, 296, 360],
     frost: 0,
     sunlight: 0,
   });

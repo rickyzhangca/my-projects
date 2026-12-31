@@ -79,6 +79,7 @@ export default function Root() {
     handleMossAscentComplete,
     handleMossDescentStart,
     handleMossRequestClose,
+    mossDeskState,
     mossWorldState,
     openMossWorld,
   } = useRootMossWorld();
@@ -88,6 +89,8 @@ export default function Root() {
     isTimeMachineOpen && TimeMachine !== null && location.pathname === "/";
   const showMossWorld =
     mossWorldState !== null && MossWorld !== null && location.pathname === "/";
+  const mossHoldsDesk =
+    mossDeskState !== null && MossWorld !== null && location.pathname === "/";
   const mossCoversDesk = showMossWorld && mossWorldState?.phase === "open";
   const session = useRootSession({
     articleLocales,
@@ -97,15 +100,15 @@ export default function Root() {
     hasCanvas,
     isTimeMachineLanding,
     isTimeMachineReturning,
-    mossHidesControls: showMossWorld,
-    mossPhase: mossWorldState?.phase,
+    mossHidesControls: mossHoldsDesk,
+    mossPhase: mossDeskState?.phase,
     openArticle,
     openItemId,
     openMossWorld,
     openTimeMachine,
     restoreArticleFocus,
     showCanvas,
-    showMossWorld,
+    showMossWorld: mossHoldsDesk,
     showTimeMachine,
     source,
     suppressArticleFocusRing,
@@ -129,7 +132,7 @@ export default function Root() {
             canvasWindowRef,
             mossCoversDesk,
             showCanvas,
-            showMossWorld,
+            showMossWorld: mossHoldsDesk,
             showTimeMachine,
           })
         : null}

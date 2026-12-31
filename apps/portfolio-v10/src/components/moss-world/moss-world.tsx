@@ -1,5 +1,5 @@
 import { useAtomValue } from "jotai";
-import { useState } from "react";
+import { useDeferredValue, useState } from "react";
 
 import { lightingModeAtom } from "@/context/atoms";
 import { clampStationIndex, MOSS_STATION_COUNT } from "@/lib/moss/moss-project";
@@ -48,6 +48,9 @@ export const MossWorld = ({
   const [hudShown, setHudShown] = useState(deskHidden);
   // The project the strip names; null until a picture is on the screen.
   const [stripIndex, setStripIndex] = useState<number | null>(null);
+  // Unseen until the camera is above the cloud, so it mounts in a task of its
+  // own, after the one that starts the flight.
+  const hudMounted = useDeferredValue(true, deskHidden);
   const night = useAtomValue(lightingModeAtom) === "nocturne";
   const refs = useMossWorldRefs(
     {
@@ -106,6 +109,7 @@ export const MossWorld = ({
     activeIndex,
     activeSlide: activeSlideIndex,
     captureForSweepRef,
+    hudMounted,
     loadSelectedVideo,
     measureGlassLenses,
     pushActiveMedia,
@@ -172,6 +176,7 @@ export const MossWorld = ({
       dockRef={refs.dockRef}
       fallbackScreenRef={refs.fallbackScreenRef}
       hudCardRef={refs.hudCardRef}
+      hudMounted={hudMounted}
       hudShown={hudShown}
       isDragging={isDragging}
       isFallback={isFallback}

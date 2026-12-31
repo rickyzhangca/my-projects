@@ -20,7 +20,6 @@ import { advanceMossMotion, isMossSettled } from "./moss-world-motion";
 import type { MossWorldRefs } from "./moss-world-refs";
 import { AMBIENT_FRAME_MS } from "./renderer/moss-cloud-cadence";
 import type { MossRenderFrameState } from "./renderer/moss-renderer-types";
-import { useMossScreenPlace } from "./screen/moss-screen-place";
 import { syncMossScreenLayer, syncMossStrip } from "./screen/moss-screen-sync";
 
 /** How long before a settled frame is due the loop asks for it. */
@@ -98,7 +97,6 @@ export const useMossLoop = ({
     resetDeskStyle(refs.canvasWindowRef.current?.current);
   }, [refs]);
   useEffect(() => resetDeskWindowStyle, [resetDeskWindowStyle]);
-  useMossScreenPlace(refs);
   useEffect(() => {
     refs.nightRef.current = night;
     wakeLoop();
