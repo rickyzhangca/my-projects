@@ -90,6 +90,42 @@ export const getPlaneTransform = (
   return `matrix3d(${values.join(",")})`;
 };
 
+/**
+ * How the plane's own px run on screen round the point seen at `at`: the
+ * linear part of the homography there. Its matrix's own `a` to `d` are not
+ * that, since in perspective it changes from place to place.
+ */
+export const getPlaneLinear = (
+  viewport: Size,
+  { down, eye, focal, forward, right }: Lens,
+  at: Point
+) => {
+  const x = at.x - viewport.width / 2;
+  const y = at.y - viewport.height / 2;
+  const depth =
+    (-eye[2] * focal) / (right[2] * x + down[2] * y + forward[2] * focal);
+  return {
+    a: (focal * right[0] - x * forward[0]) / depth,
+    b: (focal * down[0] - y * forward[0]) / depth,
+    c: (focal * right[1] - x * forward[1]) / depth,
+    d: (focal * down[1] - y * forward[1]) / depth,
+  };
+};
+
+/** The point of the plane seen at `at` on screen. */
+export const getPlanePoint = (
+  viewport: Size,
+  { down, eye, focal, forward, right }: Lens,
+  at: Point
+): Point => {
+  const x = at.x - viewport.width / 2;
+  const y = at.y - viewport.height / 2;
+  const toRay = (axis: 0 | 1 | 2) =>
+    right[axis] * x + down[axis] * y + forward[axis] * focal;
+  const far = -eye[2] / toRay(2);
+  return { x: eye[0] + far * toRay(0), y: eye[1] + far * toRay(1) };
+};
+
 /** A point of the plane's distance from the camera over the target's. */
 export const getDepth = ({ eye, forward, reach }: Lens, point: Point) =>
   dot(subtract([point.x, point.y, 0], eye), forward) / reach;

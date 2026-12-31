@@ -4,6 +4,8 @@ import { toScreen } from "@/lib/time-machine/time-machine-camera";
 import {
   getDepth,
   getLens,
+  getPlaneLinear,
+  getPlanePoint,
   getPlaneTransform,
   isTurned,
   type TurnedCamera,
@@ -47,6 +49,27 @@ describe("time machine projection", () => {
 
     expect(getDepth(getLens(LAPTOP, SQUARE), origin)).toBeCloseTo(1, 9);
     expect(isTurned(SQUARE)).toBe(false);
+  });
+
+  it("finds the plane's point, and how it runs there, from the screen", () => {
+    const lens = getLens(LAPTOP, { ...SQUARE, pitch: -0.2, yaw: 0.3 });
+    const transform = getPlaneTransform(LAPTOP, lens, { x: 0, y: 0 });
+    const at = apply(transform, 900, 250);
+    const point = getPlanePoint(LAPTOP, lens, at);
+
+    expect(point.x).toBeCloseTo(900, 2);
+    expect(point.y).toBeCloseTo(250, 2);
+
+    const { a, b, c, d } = getPlaneLinear(LAPTOP, lens, at);
+    const right = apply(transform, 900.5, 250);
+    const left = apply(transform, 899.5, 250);
+    const below = apply(transform, 900, 250.5);
+    const above = apply(transform, 900, 249.5);
+
+    expect(a).toBeCloseTo(right.x - left.x, 4);
+    expect(b).toBeCloseTo(right.y - left.y, 4);
+    expect(c).toBeCloseTo(below.x - above.x, 4);
+    expect(d).toBeCloseTo(below.y - above.y, 4);
   });
 
   it("holds the point it looks at still while it turns", () => {

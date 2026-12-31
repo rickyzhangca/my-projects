@@ -143,3 +143,25 @@ export const setLampFlare = (next: LampFlare | null) => {
   updateStudioRig();
   state.wake();
 };
+
+/**
+ * Moves the light the flare has pulled off the lamp to where `move` puts it.
+ * The flare is moved for both, as the lamp stays with the pointer.
+ */
+export const moveLampFlare = (move: (at: LampPosition) => LampPosition) => {
+  const { flare, lamp } = state;
+  const weight = Math.min(1, flare?.weight ?? 0);
+  if (!flare || weight <= 0) {
+    return;
+  }
+  const at = {
+    x: lamp.x + (flare.x - lamp.x) * weight,
+    y: lamp.y + (flare.y - lamp.y) * weight,
+  };
+  const { x, y } = move(at);
+  setLampFlare({
+    ...flare,
+    x: flare.x + (x - at.x) / weight,
+    y: flare.y + (y - at.y) / weight,
+  });
+};

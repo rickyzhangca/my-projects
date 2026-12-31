@@ -1,4 +1,6 @@
+import { getDeskLean } from "@/lib/desk/desk-lean";
 import type { Linear2D } from "@/lib/lamp/lamp-shadow";
+import { getPlaneLinear } from "@/lib/time-machine/time-machine-projection";
 
 /**
  * Where elements sit on screen and how their CSS transforms rotate and scale
@@ -25,6 +27,8 @@ const toLinear = (matrix: DOMMatrix): Linear => ({
 
 export const createTransformCache = () => ({
   bounds: new Map<Element, DOMRect>(),
+  /** The desk leaning in on the charging car (desk-lean.ts). */
+  lean: getDeskLean(),
   linear: new Map<Element, Linear>(),
   styles: new Map<Element, CSSStyleDeclaration>(),
 });
@@ -106,15 +110,9 @@ const ownLinear = (element: Element, cache: TransformCache): Linear => {
   return linear;
 };
 
-/**
- * Maps a vector in the element's own CSS px to screen px. `cache` memoizes
- * shared ancestors within one frame.
- */
-export const screenLinear = (
-  element: Element | null,
-  cache: TransformCache
-): Linear => {
-  if (!element) {
+/** As far up as the page, or the desk that leans on it. */
+const flatLinear = (element: Element | null, cache: TransformCache): Linear => {
+  if (!element || element === cache.lean?.content) {
     return IDENTITY;
   }
   const cached = cache.linear.get(element);
@@ -122,11 +120,38 @@ export const screenLinear = (
     return cached;
   }
   const linear = multiply(
-    screenLinear(element.parentElement, cache),
+    flatLinear(element.parentElement, cache),
     ownLinear(element, cache)
   );
   cache.linear.set(element, linear);
   return linear;
+};
+
+const clamp = (value: number, most: number) =>
+  Math.min(most, Math.max(0, value));
+
+/**
+ * Maps a vector in the element's own CSS px to screen px. `cache` memoizes
+ * shared ancestors within one frame. The leaning desk is seen in perspective,
+ * so there it is as at the element's middle: read off the desk's matrix, all
+ * outlines were a few px too large, and every shadow shrank at the click,
+ * when the time machine measures the desk flat.
+ */
+export const screenLinear = (
+  element: Element | null,
+  cache: TransformCache
+): Linear => {
+  const linear = flatLinear(element, cache);
+  const { lean } = cache;
+  if (!(element && lean?.content.contains(element))) {
+    return linear;
+  }
+  const { height, width, x, y } = screenBounds(element, cache);
+  const at = {
+    x: clamp(x + width / 2, lean.viewport.width),
+    y: clamp(y + height / 2, lean.viewport.height),
+  };
+  return multiply(getPlaneLinear(lean.viewport, lean.lens, at), linear);
 };
 
 /**

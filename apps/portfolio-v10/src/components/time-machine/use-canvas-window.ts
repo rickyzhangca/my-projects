@@ -1,7 +1,16 @@
 import { type RefObject, useLayoutEffect, useRef } from "react";
 
-import { pauseLamp } from "@/components/lighting/lamp/desk-lamp";
-import { holdDeskLean, releaseDeskLean } from "@/lib/desk/desk-lean";
+import {
+  moveLampFlare,
+  pauseLamp,
+  setLampFlare,
+} from "@/components/lighting/lamp/desk-lamp";
+import {
+  getHeldLean,
+  holdDeskLean,
+  releaseDeskLean,
+} from "@/lib/desk/desk-lean";
+import { getPlanePoint } from "@/lib/time-machine/time-machine-projection";
 
 import { lowerDeskItems } from "./desk/desk-items";
 import { releaseLane } from "./journey/journey";
@@ -36,7 +45,12 @@ export const useCanvasWindow = (
     // The shadows on the desk were drawn for a desk that leaned in under
     // them; from here they lean with it. Painted once before they are redrawn
     // flat, they lean twice, and flash up longer and darker. The light stays
-    // where the charging car has it.
+    // where the charging car has it on the desk, not where that was on screen.
+    const viewport = { height: window.innerHeight, width: window.innerWidth };
+    const lean = getHeldLean(viewport);
+    if (lean) {
+      moveLampFlare((at) => getPlanePoint(viewport, lean.lens, at));
+    }
     syncDeskLight(element, false);
     return () => {
       if (previousStyle === null) {
@@ -52,6 +66,8 @@ export const useCanvasWindow = (
       queueMicrotask(() => {
         if (!isStandingRef.current) {
           releaseLane();
+          // The car's light, if it never got as far as the room with it.
+          setLampFlare(null);
         }
       });
       releaseDeskLean();

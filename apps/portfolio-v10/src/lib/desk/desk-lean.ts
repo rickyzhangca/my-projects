@@ -77,6 +77,18 @@ export const leanDesk = (button: HTMLElement | null, charged: number) => {
   write();
 };
 
+/** The desk as it leans on the page now, if it does, and how it is seen. */
+export const getDeskLean = () => {
+  if (!content || charge <= 0) {
+    return null;
+  }
+  const viewport = {
+    height: content.clientHeight,
+    width: content.clientWidth,
+  };
+  return { content, lens: getLeanLens(viewport, car, charge), viewport };
+};
+
 /** Hands the lean over: the desk itself lies flat until it is let go. */
 export const holdDeskLean = () => {
   isHeld = true;

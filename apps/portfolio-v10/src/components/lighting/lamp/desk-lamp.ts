@@ -22,6 +22,7 @@ export {
   getNocturneMix,
   getRenderPass,
   getStudioRig,
+  moveLampFlare,
   setLampConfig,
   setLampFlare,
   setLightingMode,

@@ -41,7 +41,9 @@ export const hideLampScene = (hidden: boolean) => {
 };
 
 export const isLampSceneHidden = () => state.sceneHidden;
-export const isLampPaused = () => state.pauses.size > 0;
+/** Paused at all, or for `reason` (`pauseLamp`). */
+export const isLampPaused = (reason?: string) =>
+  reason === undefined ? state.pauses.size > 0 : state.pauses.has(reason);
 export const getLampResumeGeneration = () => state.resumeGeneration;
 export const isLampCatchingUp = () =>
   state.catchingUp ||

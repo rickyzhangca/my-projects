@@ -132,7 +132,8 @@ describe(TimecarCard, () => {
     frames.advance(approach);
 
     expect(wrapper.hasAttribute("data-time-travel")).toBe(true);
-    expect(setFlare).toHaveBeenLastCalledWith(null);
+    // Its flashes leave the desk's light to the time machine.
+    expect(setFlare).not.toHaveBeenCalled();
 
     rerender(renderScene(false, true));
     frames.advance(approach + RETURN_MS);

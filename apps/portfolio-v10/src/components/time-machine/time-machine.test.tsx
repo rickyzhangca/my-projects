@@ -25,7 +25,9 @@ import { TIMELINE, WINDOW_COUNT } from "./time-machine-constants";
 const SCALE_PATTERN = /scale\(([\d.]+)\)/u;
 
 vi.mock("@/components/lighting/lamp/desk-lamp", () => ({
+  moveLampFlare: vi.fn(),
   pauseLamp: vi.fn(),
+  setLampFlare: vi.fn(),
   syncPausedLampNow: vi.fn(),
 }));
 vi.mock("@my-projects/liquid-glass/engine", async (importOriginal) => {

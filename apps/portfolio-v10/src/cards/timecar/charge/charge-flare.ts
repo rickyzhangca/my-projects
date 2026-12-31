@@ -16,6 +16,12 @@ export const writeFlare = (
   width: number,
   height: number
 ) => {
+  if (isLampPaused("time-machine")) {
+    // The time machine has the desk, and its light with it (`startTravel`).
+    // Put out here, the lamp jumped back to the pointer at the next redraw,
+    // and every shadow on the desk with it, a moment after the click.
+    return;
+  }
   const rect = bodyRef.current?.parentElement?.getBoundingClientRect();
   const zoom = rect ? rect.width / width : 0;
   if (!(rect && zoom > 0 && plasma.energy >= 0.01) || isLampPaused()) {

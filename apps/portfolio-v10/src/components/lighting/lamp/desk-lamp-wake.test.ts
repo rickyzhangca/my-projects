@@ -95,6 +95,16 @@ describe("demand-driven lamp waking and sleeping", () => {
     expect(lamp.isLampCatchingUp()).toBe(false);
   });
 
+  it("tells what it is paused for", () => {
+    lamp.pauseLamp(true, "canvas");
+
+    expect(lamp.isLampPaused()).toBe(true);
+    expect(lamp.isLampPaused("canvas")).toBe(true);
+    expect(lamp.isLampPaused("time-machine")).toBe(false);
+
+    lamp.pauseLamp(false, "canvas");
+  });
+
   it("sleeps in a hidden tab and wakes on return", () => {
     cleanups.push(lamp.subscribeLamp(() => undefined));
     vi.spyOn(document, "hidden", "get").mockReturnValue(true);

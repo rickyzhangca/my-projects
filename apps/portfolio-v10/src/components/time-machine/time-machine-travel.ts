@@ -1,5 +1,6 @@
 import type { RefObject } from "react";
 
+import { setLampFlare } from "@/components/lighting/lamp/desk-lamp";
 import { dropDeskLean } from "@/lib/desk/desk-lean";
 import { fadeDeskStage, holdDeskStage } from "@/lib/desk/desk-stage";
 import type { TimelineGeometry } from "@/lib/time-machine/time-machine";
@@ -110,6 +111,7 @@ export const startTravel = (options: TravelOptions): JourneyMove | null => {
   }
   const shot = getShot(camera, phase);
   if (!shot) {
+    setLampFlare(null);
     return null;
   }
   const isOpening = shot === OPENING_SHOT;
@@ -132,6 +134,7 @@ export const startTravel = (options: TravelOptions): JourneyMove | null => {
         // The car has taken its light along: the desk in the row is without
         // it. Run back over the desk, what lay there is aside for it again.
         isRelit = isInRoom;
+        setLampFlare(null);
         syncDeskLight(canvasWindow.current, isInRoom);
       } else if (canvasWindow.current && !isInRoom && lane.hasMoved) {
         // What slides back behind it takes its shadow along.
@@ -167,6 +170,8 @@ export const startTravel = (options: TravelOptions): JourneyMove | null => {
     showDeskPicture(canvasWindow.current, geometry);
   }
   if (!journey) {
+    // Nothing takes the car's light along, so it goes out here.
+    setLampFlare(null);
     return null;
   }
   if (isOpening) {
