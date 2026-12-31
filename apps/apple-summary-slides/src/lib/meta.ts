@@ -1,11 +1,11 @@
 import type { MetaDescriptor } from "react-router";
 
-import { CDN_URL, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "./site";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "./site";
 
 const KEYWORDS =
   "apple, summary, slides, products, events, wwdc, tiles, cards, iphone, ipad, mac, macbook, vision, bento, wrapped, keynote, announcements, archive";
 
-const SHARE_IMAGE = `${CDN_URL}/og.webp`;
+const SHARE_IMAGE = `${SITE_URL}/og.webp`;
 
 // React Router renders only the deepest route's meta, so every page repeats these.
 const SHARED: MetaDescriptor[] = [

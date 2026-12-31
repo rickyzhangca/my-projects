@@ -29,7 +29,7 @@ export const SlideCard = ({ slide, link }: SlideCardProps) => {
         </Link>
       </div>
       <img
-        alt={slide.title}
+        alt={slide.alt}
         className="h-auto w-full overflow-hidden border border-zinc-200"
         height={1080}
         loading="lazy"

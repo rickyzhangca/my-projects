@@ -2,7 +2,7 @@ import type { MetaArgs } from "react-router";
 import { useParams } from "react-router";
 
 import { SlideList } from "@/components/slide-list";
-import { events, slidesOfEvent } from "@/data/slides";
+import { events, slidesOfEvent, summaryOfEvent } from "@/data/slides";
 import { pageMeta } from "@/lib/meta";
 
 import NotFoundRoute from "./not-found";
@@ -15,7 +15,8 @@ export const meta = ({ params }: MetaArgs) => {
     ? [{ title: "Not Found - Apple Summary Slides" }]
     : pageMeta(
         event.name,
-        `A collection of the "bento" summary slides created by Apple for ${event.name}`,
+        summaryOfEvent(event.name)?.lead ??
+          `A collection of the "bento" summary slides created by Apple for ${event.name}`,
         `/events/${event.slug}`
       );
 };
@@ -31,6 +32,7 @@ export default function EventRoute() {
       heading={`Slides from ${event.name}`}
       link="event"
       slides={slidesOfEvent(event.slug)}
+      summary={summaryOfEvent(event.name)}
     />
   );
 }

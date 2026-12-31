@@ -3,14 +3,14 @@
 The "bento" summary slides Apple shows at the end of WWDC and its events, by event and by product. Served at https://apple-summary-slides.rickyzhang.me.
 
 ```sh
-pnpm dev                                  # the site at http://localhost:5173
-pnpm slides ~/Downloads/*.webp            # upload new slides, then rewrite src/data/slides.json
-pnpm slides --to events "WWDC 2027.webp"  # upload a thumbnail (or --to products)
-pnpm slides                               # rewrite src/data/slides.json from the CDN
-pnpm build                                # prerender every page into dist/client
-pnpm deploy                               # build, then upload dist/client to Cloudflare Pages
+pnpm dev         # the site at http://localhost:5173
+pnpm slides      # rewrite src/data/slides.json from public/slides, and list what is missing
+pnpm build       # prerender every page into dist/client
+pnpm run deploy  # build, then upload dist/client to Cloudflare Pages
 ```
 
-Adding slides: name each `[Event]-[Product]-[Title].webp`, run `pnpm slides` on them, add a thumbnail if it says one is missing, then commit `src/data/slides.json`.
+Adding slides: put each in `public/slides/` as `[Event]-[Product]-[Title].webp`, run `pnpm slides`, add the thumbnails (`public/events/`, `public/products/`) and text it says are missing, then commit it all. Browsers keep an image for 30 days, so give a replaced one a new name.
 
-The images are Apple's and are not in this repository. They live on Bunny Storage (zone `apple-summary-slides-images`), which `pnpm slides` reaches with the `bunny` CLI (`bunny login` once).
+Two files in `src/data/` are written by hand, for search engines and people who cannot see the images: `alts.json` has what each slide shows (its alt text, keyed `<Event>/<Title>`), and `summaries.json` has the text at the top of each event page. An event's `lead` is also the page's meta description, so keep it one sentence under about 165 characters.
+
+The images are Apple's. They are committed here and served with the site.

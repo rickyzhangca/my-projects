@@ -77,7 +77,7 @@ Run from the repository root unless noted.
 
 ## Apple's material
 
-Both Apple apps show Apple's artwork, which never goes in git, history included: not an icon, slide, screenshot or any other file extracted from macOS or an Apple event, and no picture made from them (the slides' share image is one). It lives on a CDN, or on the machine that builds and deploys, ignored in the root `.gitignore`.
+The icon sites and `apple-summary-slides` show Apple's artwork. The icons never go in git, history included: not an icon, screenshot or any other file extracted from macOS or iOS, and no picture made from them. They live on the machine that builds and deploys, ignored in the root `.gitignore`. The slides are the exception: the owner chose to commit them, with their thumbnails and share image.
 
 ## macos-icons-history data
 
@@ -91,7 +91,7 @@ The same site and layout as the Mac's: `icons/`, `skeletons/`, `installers/` and
 
 ## apple-summary-slides data
 
-The slide images, the event and product thumbnails and the share image `og.webp` live only on Bunny Storage (zone `apple-summary-slides-images`, served at `apple-summary-slides-images.b-cdn.net`), so the repository builds anywhere. `src/data/slides.json` is generated from the zone's `slides/` folder, never edited by hand: `pnpm --filter apple-summary-slides slides` rewrites it, and given files uploads them first (`--to events` or `--to products` for thumbnails). It uses the `bunny` CLI's login and fails when an event or product has no thumbnail. Slides are named `[Event]-[Product]-[Title].webp`. `pnpm --filter apple-summary-slides run deploy` uploads a build to Cloudflare Pages by hand.
+The slide images, the event and product thumbnails and the share image are in `public/`, committed and served with the site, so the repository builds anywhere. Slides are named `[Event]-[Product]-[Title].webp`. `src/data/slides.json` is generated from those names, never edited by hand: `pnpm --filter apple-summary-slides slides` rewrites it, and fails when an event or product has no thumbnail, a slide has no description in `src/data/alts.json` or an event has no summary in `src/data/summaries.json`; those two are written by hand. `pnpm --filter apple-summary-slides run deploy` uploads a build to Cloudflare Pages by hand.
 
 ## Commits
 

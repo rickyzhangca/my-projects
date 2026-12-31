@@ -7,7 +7,7 @@ export interface RawSlide {
   title: string;
 }
 
-const FILENAME = /^\[(.*?)\]-\[(.*?)\]-\[(.*?)\]\.webp$/u;
+const FILENAME = /^\[([^[\]]+)\]-\[([^[\]]+)\]-\[([^[\]]+)\]\.webp$/u;
 const YEAR = /\d{4}/u;
 const MONTHS = [
   "january",
@@ -37,20 +37,12 @@ const eventTime = (event: string): number => {
   return new Date(year, month).getTime();
 };
 
-export const slidesFromNames = (
-  names: string[],
-  { strict = false } = {}
-): RawSlide[] => {
+export const slidesFromNames = (names: string[]): RawSlide[] => {
   const byEvent = new Map<string, RawSlide[]>();
   for (const name of names.toSorted()) {
     const match = FILENAME.exec(name);
     if (match === null) {
-      const problem = `${name} is not named "[Event]-[Product]-[Title].webp"`;
-      if (strict) {
-        throw new Error(problem);
-      }
-      console.warn(`Skipping ${problem}`);
-      continue;
+      throw new Error(`${name} is not named "[Event]-[Product]-[Title].webp"`);
     }
     const [, event = "", product = "", title = ""] = match;
     byEvent.set(event, [

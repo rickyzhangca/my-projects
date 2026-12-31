@@ -1,99 +1,60 @@
-// The slide images live only on Bunny Storage, which the CDN serves. This
-// uploads new ones with the `bunny` CLI (logged in with `bunny login`), then
-// rewrites src/data/slides.json from what the zone holds, so the two always
-// agree. Every event and product also needs a thumbnail in events/ or products/.
+// Rewrites src/data/slides.json from the images in public/slides, then says
+// what is still missing: a thumbnail for every event and product
+// ("<Name>.webp" in public/events or public/products), a description of every
+// slide in src/data/alts.json and a summary of every event in
+// src/data/summaries.json, both written by hand.
 //
-//   pnpm slides                              sync slides.json from the zone
-//   pnpm slides <file.webp...>               upload slides, then sync
-//   pnpm slides --to events <file.webp...>   upload thumbnails, then sync
-//
-// Slides are named "[Event]-[Product]-[Title].webp"; thumbnails "<Name>.webp".
-import { execFileSync } from "node:child_process";
-import { writeFileSync } from "node:fs";
-import path from "node:path";
-import { parseArgs } from "node:util";
+// Slides are named "[Event]-[Product]-[Title].webp".
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 
 import { slidesFromNames } from "./slide-names.ts";
 
-const ZONE = "apple-summary-slides-images";
-const FOLDERS = ["slides", "events", "products"] as const;
-type Folder = (typeof FOLDERS)[number];
+const list = (folder: string) =>
+  readdirSync(`public/${folder}`).filter((name) => !name.startsWith("."));
 
-const bunny = (...args: string[]) =>
-  execFileSync("bunny", [...args, "--zone", ZONE], { encoding: "utf-8" });
-
-interface Entry {
-  isDirectory: boolean;
-  objectName: string;
-}
-
-const isEntry = (value: unknown): value is Entry =>
-  typeof value === "object" &&
-  value !== null &&
-  "objectName" in value &&
-  typeof value.objectName === "string" &&
-  "isDirectory" in value &&
-  typeof value.isDirectory === "boolean";
-
-const list = (folder: Folder): string[] => {
-  const entries: unknown = JSON.parse(
-    bunny("storage", "files", "list", `${folder}/`, "-o", "json")
-  );
-  if (!Array.isArray(entries)) {
-    throw new TypeError(
-      `bunny listed ${folder}/ as something other than a list`
-    );
-  }
-  return entries
-    .filter((entry) => isEntry(entry) && !entry.isDirectory)
-    .map((entry: Entry) => entry.objectName);
+const written = (file: string) => {
+  const text: unknown = JSON.parse(readFileSync(`src/data/${file}`, "utf-8"));
+  return Object.keys(text ?? {});
 };
-
-const { positionals: files, values } = parseArgs({
-  allowPositionals: true,
-  options: { to: { default: "slides", type: "string" } },
-});
-const to = FOLDERS.find((folder) => folder === values.to);
-if (to === undefined) {
-  throw new Error(`--to must be one of ${FOLDERS.join(", ")}`);
-}
-
-if (to === "slides") {
-  // Check every name before uploading any.
-  slidesFromNames(
-    files.map((file) => path.basename(file)),
-    { strict: true }
-  );
-}
-for (const file of files) {
-  bunny("storage", "files", "upload", file, "--to", `${to}/`, "--checksum");
-  console.log(`Uploaded ${to}/${path.basename(file)}`);
-}
 
 const slides = slidesFromNames(list("slides"));
 writeFileSync("src/data/slides.json", `${JSON.stringify(slides, null, 2)}\n`);
 console.log(`Wrote ${slides.length} slides to src/data/slides.json`);
 
-// The CDN ignores case, so mac.webp serves /products/Mac.webp.
-const missing = (folder: Folder, names: string[]) => {
-  const have = new Set(list(folder).map((name) => name.toLowerCase()));
-  return [...new Set(names)]
-    .filter((name) => !have.has(`${name}.webp`.toLowerCase()))
-    .map((name) => `${folder}/${name}.webp`);
+// Both ways round, so text or a thumbnail left behind by a rename shows up too.
+const compare = (place: string, have: string[], want: string[]) => {
+  const haveSet = new Set(have);
+  const wantSet = new Set(want);
+  return [
+    ...[...wantSet]
+      .filter((name) => !haveSet.has(name))
+      .map((name) => `${place} is missing "${name}"`),
+    ...[...haveSet]
+      .filter((name) => !wantSet.has(name))
+      .map((name) => `${place} has "${name}", which no slide uses`),
+  ];
 };
-const gaps = [
-  ...missing(
-    "events",
-    slides.map((slide) => slide.event)
+
+const events = slides.map((slide) => slide.event);
+const problems = [
+  ...compare(
+    "public/events",
+    list("events"),
+    events.map((name) => `${name}.webp`)
   ),
-  ...missing(
-    "products",
-    slides.map((slide) => slide.product)
+  ...compare(
+    "public/products",
+    list("products"),
+    slides.map((slide) => `${slide.product}.webp`)
   ),
+  ...compare(
+    "src/data/alts.json",
+    written("alts.json"),
+    slides.map((slide) => `${slide.event}/${slide.title}`)
+  ),
+  ...compare("src/data/summaries.json", written("summaries.json"), events),
 ];
-if (gaps.length > 0) {
-  console.error(
-    `Missing thumbnails, upload with --to:\n  ${gaps.join("\n  ")}`
-  );
+if (problems.length > 0) {
+  console.error(problems.join("\n"));
   process.exitCode = 1;
 }

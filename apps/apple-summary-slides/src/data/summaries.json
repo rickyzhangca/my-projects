@@ -1,0 +1,98 @@
+{
+  "Apple Event September 2026": {
+    "lead": "Apple introduced iPhone 18 Pro, the folding iPhone Duo, Apple Watch Series 12, Apple Watch Ultra 4 and AirPods 5 at its September 2026 event.",
+    "detail": "iPhone Duo opens to a 7.6-inch display, the largest on an iPhone, while iPhone 18 Pro has a main camera with variable aperture. Both run the A20 Pro chip. The watches gain a new Health Sensing System, Readiness and Health Age, and a separate slide covers the health and fitness features that use them."
+  },
+  "WWDC 2026": {
+    "lead": "Apple Intelligence was the subject of the summary slides at WWDC 2026, led by Siri AI and a dedicated Siri app.",
+    "detail": "One slide covers the main features: more expressive Siri voices, personal context, Visual Intelligence across platforms and new photo editing tools. The other lists 32 smaller additions across Messages, Mail, Shortcuts, Calendar, Safari and other apps."
+  },
+  "Apple Event September 2025": {
+    "lead": "Apple introduced iPhone 17, iPhone Air, iPhone 17 Pro, AirPods Pro 3 and three Apple Watch models at its September 2025 event.",
+    "detail": "iPhone 17 gained ProMotion and a Center Stage front camera, iPhone Air is the thin model with the A19 Pro chip, and iPhone 17 Pro has three 48MP cameras and a vapor chamber. Apple Watch Series 11, SE 3 and Ultra 3 all added 5G and a sleep score, and AirPods Pro 3 added heart rate sensing and Live Translation."
+  },
+  "WWDC 2025": {
+    "lead": "WWDC 2025 brought the Liquid Glass design to every Apple platform, along with a shared version number: iOS, iPadOS, macOS, watchOS, tvOS and visionOS 26.",
+    "detail": "iPadOS 26 added a new windowing system and a menu bar, macOS 26 added Spotlight actions and the Phone app, and iOS 26 added call screening and Live Translation. The Platforms State of the Union slide covers the developer side, including the Foundation Models framework and Xcode 26."
+  },
+  "Apple Announcement February 2025": {
+    "lead": "Apple announced iPhone 16e in February 2025, with the A18 chip and C1, the first modem Apple designed.",
+    "detail": "Its single summary slide shows a 48MP Fusion camera, Face ID, the Action button, USB-C, satellite services and support for Apple Intelligence."
+  },
+  "Apple Announcement October 2024": {
+    "lead": "Apple moved the Mac to the M4 family in October 2024, with a new iMac, a much smaller Mac mini and new MacBook Pro models.",
+    "detail": "Mac mini shrank to a 5-inch square and became the first Mac Apple called carbon neutral. MacBook Pro came with M4, M4 Pro or M4 Max and a nano-texture display option, and iMac kept its 24-inch 4.5K display in a new set of colors."
+  },
+  "Apple Event September 2024": {
+    "lead": "Apple introduced iPhone 16, iPhone 16 Pro, Apple Watch Series 10 and AirPods 4 at its September 2024 event.",
+    "detail": "Every iPhone 16 model has the Camera Control button and was built for Apple Intelligence. Apple Watch Series 10 has a larger, thinner design with sleep apnea detection, Apple Watch Ultra 2 came in black titanium, and AirPods Pro 2 gained a hearing test and a hearing aid feature."
+  },
+  "WWDC 2024": {
+    "lead": "Apple Intelligence made its debut at WWDC 2024, next to iPadOS 18, macOS Sequoia, watchOS 11 and visionOS 2.",
+    "detail": "The slides cover Writing Tools, Genmoji and a more personal Siri, then iPhone Mirroring on the Mac, Math Notes on iPad, the Vitals app on Apple Watch and spatial photos on Vision Pro. Four more slides are for developers: the Platforms State of the Union and three on SwiftUI."
+  },
+  "Apple Event May 2024": {
+    "lead": "Apple introduced a thinner iPad Pro with the M4 chip, iPad Air in two sizes and Apple Pencil Pro at its May 2024 event.",
+    "detail": "iPad Pro was the first device with M4 and moved to an Ultra Retina XDR display with a nano-texture glass option. iPad Air added a 13-inch size and the M2 chip, and Apple Pencil Pro added squeeze, barrel roll and haptic feedback."
+  },
+  "Apple Event October 2023": {
+    "lead": "Apple introduced the M3, M3 Pro and M3 Max chips at its October 2023 event, in new MacBook Pro models and a new iMac.",
+    "detail": "The chips are built with 3-nanometer technology and add Dynamic Caching and hardware-accelerated ray tracing. MacBook Pro came in space black with up to 22 hours of battery life, and iMac was updated from M1 to M3 in the same seven colors."
+  },
+  "Apple Event September 2023": {
+    "lead": "Apple introduced iPhone 15, iPhone 15 Pro, Apple Watch Series 9 and Apple Watch Ultra 2 at its September 2023 event.",
+    "detail": "All four iPhone models moved to USB-C and the Dynamic Island. iPhone 15 Pro added a titanium body, the A17 Pro chip and the Action button, and both watches added the S9 chip and the double tap gesture."
+  },
+  "WWDC 2023": {
+    "lead": "WWDC 2023 covered iOS 17, iPadOS 17, macOS Sonoma and watchOS 10, and new Macs: the 15-inch MacBook Air, Mac Studio and Mac Pro.",
+    "detail": "The M2 Ultra chip completed the Mac's move to Apple silicon in Mac Pro. On the software side the slides show StandBy and Contact Posters on iPhone, desktop widgets on the Mac and the Smart Stack on Apple Watch, with two more slides on SwiftUI."
+  },
+  "Apple Event September 2022": {
+    "lead": "Apple introduced iPhone 14, iPhone 14 Pro, the first Apple Watch Ultra and the second AirPods Pro at its September 2022 event.",
+    "detail": "iPhone 14 Pro brought the Dynamic Island, an Always-On display and a 48MP main camera. Crash Detection came to every new iPhone and Apple Watch, including Series 8 and the new SE, and two slides cover the environmental goals behind AirPods Pro and iPhone 14 Pro."
+  },
+  "WWDC 2022": {
+    "lead": "WWDC 2022 covered iOS 16, iPadOS 16 and watchOS 9, and introduced the M2 chip with a redesigned MacBook Air.",
+    "detail": "iOS 16 made the Lock Screen customizable, iPadOS 16 added Stage Manager and watchOS 9 added sleep stages and the Medications app. The M2 chip also went into the 13-inch MacBook Pro, and one slide covers the environmental goals for both laptops."
+  },
+  "Apple Event March 2022": {
+    "lead": "Apple introduced Mac Studio, Studio Display, iPad Air with M1 and the third iPhone SE at its March 2022 event.",
+    "detail": "Mac Studio came with the new M1 Ultra chip, which joins two M1 Max chips with the UltraFusion architecture. iPhone SE added 5G and the A15 Bionic chip, and three slides cover the environmental goals for Mac Studio, Studio Display and iPhone SE."
+  },
+  "Apple Event October 2021": {
+    "lead": "Apple introduced the 14-inch and 16-inch MacBook Pro with M1 Pro and M1 Max, and the third AirPods, at its October 2021 event.",
+    "detail": "MacBook Pro brought back HDMI, the SD card slot and MagSafe, and added a Liquid Retina XDR display with ProMotion. AirPods got a new design with spatial audio and Adaptive EQ. The third slide covers the environmental goals for MacBook Pro."
+  },
+  "Apple Event September 2021": {
+    "lead": "Apple introduced iPhone 13, iPhone 13 Pro, a redesigned iPad mini, a new iPad and Apple Watch Series 7 at its September 2021 event.",
+    "detail": "iPhone 13 Pro added ProMotion, macro photography and ProRes video, and Cinematic mode came to every iPhone 13. iPad mini moved to an 8.3-inch display with 5G and USB-C. Other slides cover iPadOS 15, Apple Fitness+ and the environmental goals for iPad."
+  },
+  "WWDC 2021": {
+    "lead": "WWDC 2021 covered iOS 15, iPadOS 15, macOS Monterey and watchOS 8, with SharePlay, Focus and Live Text across them.",
+    "detail": "macOS Monterey added Universal Control and Shortcuts, iPadOS 15 added Quick Note and widgets on the Home Screen, and watchOS 8 added the Portraits face and the Mindfulness app. Separate slides cover health, the home and AirPods."
+  },
+  "Apple Event April 2021": {
+    "lead": "Apple introduced the colorful 24-inch iMac, iPad Pro with M1, AirTag and a new Apple TV 4K at its April 2021 event.",
+    "detail": "iMac came in seven colors with the M1 chip and a 4.5K display. The 12.9-inch iPad Pro got the Liquid Retina XDR display, which has a slide of its own, and Apple TV 4K came with a redesigned Siri Remote. Three slides cover environmental goals."
+  },
+  "Apple Event November 2020": {
+    "lead": "Apple introduced M1, its first chip for the Mac, at its November 2020 event, in MacBook Air, the 13-inch MacBook Pro and Mac mini.",
+    "detail": "M1 has 16 billion transistors, an 8-core CPU and a 16-core Neural Engine. It let MacBook Air go without a fan and gave MacBook Pro up to 20 hours of battery life. The slides also cover the three Macs together and their environmental goals."
+  },
+  "Apple Event October 2020": {
+    "lead": "Apple introduced iPhone 12, iPhone 12 mini, iPhone 12 Pro, iPhone 12 Pro Max and HomePod mini at its October 2020 event.",
+    "detail": "The iPhone 12 models were the first iPhones with 5G and brought a flat-edged design, Ceramic Shield and MagSafe. The Pro models added LiDAR and Apple ProRAW. HomePod mini is a small speaker with stereo pairs, Intercom and multiroom audio."
+  },
+  "Apple Event September 2020": {
+    "lead": "Apple introduced Apple Watch Series 6, the first Apple Watch SE, a redesigned iPad Air and a new iPad at its September 2020 event.",
+    "detail": "Apple Watch Series 6 added a blood oxygen sensor. iPad Air moved to a 10.9-inch edge-to-edge display with Touch ID in the top button and was the first device with the A14 chip, which has its own slide. Other slides cover iPadOS 14 and the environmental goals for iPad."
+  },
+  "WWDC 2020": {
+    "lead": "WWDC 2020 announced the Mac's move to Apple silicon and covered iOS 14, iPadOS 14, macOS Big Sur and watchOS 7.",
+    "detail": "iOS 14 added widgets on the Home Screen and the App Library, iPadOS 14 added Scribble for Apple Pencil, macOS Big Sur brought a new design with Control Center, and watchOS 7 added sleep tracking and handwashing detection. One more slide covers features for the home."
+  },
+  "Apple Event September 2019": {
+    "lead": "Apple introduced iPhone 11, iPhone 11 Pro, Apple Watch Series 5 and a 10.2-inch iPad at its September 2019 event.",
+    "detail": "The new iPhones added an Ultra Wide camera and Night mode, and iPhone 11 Pro was the first iPhone with three rear cameras. Apple Watch Series 5 added the Always-On display and a compass. These slides were shown on stage, so most of them include the presenter."
+  }
+}

@@ -7,17 +7,17 @@
   {
     "event": "Apple Event September 2026",
     "product": "Apple Watch",
+    "title": "Apple Watch Series 12"
+  },
+  {
+    "event": "Apple Event September 2026",
+    "product": "Apple Watch",
     "title": "Apple Watch Ultra 4"
   },
   {
     "event": "Apple Event September 2026",
     "product": "Apple Watch",
     "title": "Health and Fitness"
-  },
-  {
-    "event": "Apple Event September 2026",
-    "product": "Apple Watch",
-    "title": "[Apple Event September 2025]-[Apple Watch]-[Apple Watch Series 12"
   },
   {
     "event": "Apple Event September 2026",
@@ -62,22 +62,22 @@
   {
     "event": "Apple Event September 2025",
     "product": "iPhone",
-    "title": "iPhone 17 Air Camera"
-  },
-  {
-    "event": "Apple Event September 2025",
-    "product": "iPhone",
-    "title": "iPhone 17 Air"
-  },
-  {
-    "event": "Apple Event September 2025",
-    "product": "iPhone",
     "title": "iPhone 17 Pro"
   },
   {
     "event": "Apple Event September 2025",
     "product": "iPhone",
     "title": "iPhone 17"
+  },
+  {
+    "event": "Apple Event September 2025",
+    "product": "iPhone",
+    "title": "iPhone Air Camera"
+  },
+  {
+    "event": "Apple Event September 2025",
+    "product": "iPhone",
+    "title": "iPhone Air"
   },
   {
     "event": "WWDC 2025",
@@ -122,7 +122,7 @@
   {
     "event": "Apple Announcement October 2024",
     "product": "Mac",
-    "title": "Mac Mini M4"
+    "title": "Mac mini M4"
   },
   {
     "event": "Apple Announcement October 2024",
@@ -152,7 +152,7 @@
   {
     "event": "Apple Event September 2024",
     "product": "Apple Watch",
-    "title": "Apple Watch Ultra 3"
+    "title": "Apple Watch Ultra 2 Black"
   },
   {
     "event": "Apple Event September 2024",
@@ -187,17 +187,17 @@
   {
     "event": "WWDC 2024",
     "product": "Developers",
-    "title": "Swift UI - Crafting Expereinces"
+    "title": "SwiftUI - Crafting Experiences"
   },
   {
     "event": "WWDC 2024",
     "product": "Developers",
-    "title": "Swift UI - Fresh Apps"
+    "title": "SwiftUI - Fresh Apps"
   },
   {
     "event": "WWDC 2024",
     "product": "Developers",
-    "title": "Swift UI - Windowing"
+    "title": "SwiftUI - Windowing"
   },
   {
     "event": "WWDC 2024",
@@ -247,7 +247,7 @@
   {
     "event": "Apple Event October 2023",
     "product": "Mac",
-    "title": "Macbook Pro 14 and 16 (2023)"
+    "title": "MacBook Pro 14 and 16 (2023)"
   },
   {
     "event": "Apple Event October 2023",
@@ -287,12 +287,12 @@
   {
     "event": "WWDC 2023",
     "product": "Developers",
-    "title": "New in Swift UI 1"
+    "title": "New in SwiftUI 1"
   },
   {
     "event": "WWDC 2023",
     "product": "Developers",
-    "title": "New in Swift UI 2"
+    "title": "New in SwiftUI 2"
   },
   {
     "event": "WWDC 2023",
@@ -312,12 +312,12 @@
   {
     "event": "WWDC 2023",
     "product": "Mac",
-    "title": "Macbook Air 15"
+    "title": "MacBook Air 15"
   },
   {
     "event": "WWDC 2023",
     "product": "Mac",
-    "title": "macOS 13"
+    "title": "macOS 14"
   },
   {
     "event": "WWDC 2023",
@@ -392,17 +392,17 @@
   {
     "event": "WWDC 2022",
     "product": "Mac",
-    "title": "Macbook Air (2022)"
+    "title": "MacBook Air (2022)"
   },
   {
     "event": "WWDC 2022",
     "product": "Mac",
-    "title": "Macbook Environmental Goals"
+    "title": "MacBook Environmental Goals"
   },
   {
     "event": "WWDC 2022",
     "product": "Mac",
-    "title": "Macbook Pro 13 (2022)"
+    "title": "MacBook Pro 13 (2022)"
   },
   {
     "event": "WWDC 2022",
@@ -462,12 +462,12 @@
   {
     "event": "Apple Event October 2021",
     "product": "Mac",
-    "title": "Macbook 14 and 16 (2021)"
+    "title": "MacBook Pro 14 and 16 (2021)"
   },
   {
     "event": "Apple Event October 2021",
     "product": "Mac",
-    "title": "Macbook 14 and 16 Environmental Goals"
+    "title": "MacBook Pro 14 and 16 Environmental Goals"
   },
   {
     "event": "Apple Event September 2021",
@@ -492,7 +492,7 @@
   {
     "event": "Apple Event September 2021",
     "product": "iPad",
-    "title": "iPad Mini (2021)"
+    "title": "iPad mini (2021)"
   },
   {
     "event": "Apple Event September 2021",
@@ -512,7 +512,7 @@
   {
     "event": "WWDC 2021",
     "product": "AirPods",
-    "title": "New features Coming to AirPods Family"
+    "title": "New Features Coming to AirPods Family"
   },
   {
     "event": "WWDC 2021",
@@ -567,7 +567,7 @@
   {
     "event": "Apple Event April 2021",
     "product": "iPad",
-    "title": "Liquid XDR Display"
+    "title": "Liquid Retina XDR Display"
   },
   {
     "event": "Apple Event April 2021",
@@ -597,17 +597,17 @@
   {
     "event": "Apple Event November 2020",
     "product": "Mac",
-    "title": "Mac Mini (2021)"
+    "title": "Mac mini (2020)"
   },
   {
     "event": "Apple Event November 2020",
     "product": "Mac",
-    "title": "Macbook Air (2021)"
+    "title": "MacBook Air (2020)"
   },
   {
     "event": "Apple Event November 2020",
     "product": "Mac",
-    "title": "Macbook Pro 13 (2021)"
+    "title": "MacBook Pro 13 (2020)"
   },
   {
     "event": "Apple Event November 2020",
@@ -622,7 +622,7 @@
   {
     "event": "Apple Event October 2020",
     "product": "TV and Home",
-    "title": "HomePod Mini"
+    "title": "HomePod mini"
   },
   {
     "event": "Apple Event October 2020",
@@ -632,7 +632,7 @@
   {
     "event": "Apple Event October 2020",
     "product": "iPhone",
-    "title": "iPhone 12 and 12 Mini"
+    "title": "iPhone 12 and 12 mini"
   },
   {
     "event": "Apple Event September 2020",

@@ -1,0 +1,6 @@
+/slides/*
+  Cache-Control: public, max-age=2592000
+/events/*.webp
+  Cache-Control: public, max-age=2592000
+/products/*.webp
+  Cache-Control: public, max-age=2592000

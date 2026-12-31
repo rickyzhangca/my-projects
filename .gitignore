@@ -38,9 +38,6 @@ apps/ios-icons-history/tools/extract-icons
 __pycache__
 .react-router
 
-# apple-summary-slides: Apple's slides live on Bunny Storage; keep any local copies here.
-apps/apple-summary-slides/slides
-
 # Agent tools' own files stay local (see AGENTS.md, "Agent footprint").
 .claude/
 .codex/
