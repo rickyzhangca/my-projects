@@ -3,6 +3,12 @@ import { useEffect, useState } from "react";
 import type { Data } from "./catalog.ts";
 import { routeFromLocation } from "./navigation.ts";
 
+// The page preloads the data by an address that names its version (`versionedData` in build/vite.ts).
+const dataUrl = () =>
+  document
+    .querySelector('link[rel="preload"][as="fetch"]')
+    ?.getAttribute("href") ?? `${import.meta.env.BASE_URL}data/icons.json`;
+
 /** The archive's data, once loaded, and the app the address names. */
 export const useArchive = () => {
   const [data, setData] = useState<Data | null>(null);
@@ -15,8 +21,8 @@ export const useArchive = () => {
   const [reveal, setReveal] = useState(0);
 
   useEffect(() => {
-    // The page preloads it (index.html); the host has it revalidated (public/_headers).
-    fetch(`${import.meta.env.BASE_URL}data/icons.json`)
+    // The host has it revalidated (build/prerender/_headers).
+    fetch(dataUrl())
       .then((r) => {
         if (!r.ok) throw new Error(`${r.status}`);
         return r.json() as Promise<Data>;

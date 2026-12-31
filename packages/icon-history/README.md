@@ -5,7 +5,7 @@ The site an archive of Apple's icons is shown on: everything `macos-icons-histor
 - `src/`: the React app (sidebar, release grid, popovers, release pages, addresses) and its styles.
 - `build/data.mjs`: makes the app's `public/` (`data/icons.json`, `thumbs`, `mini`, `layers`) from the extracted `../icons`.
 - `build/prerender.mjs`: writes a static page per app and per release, link previews, the sitemap, the response headers and the PNG icons into `dist/`.
-- `build/vite.ts`: what the apps' `vite.config.ts` share (how the scripts are split, analytics).
+- `build/vite.ts`: what the apps' `vite.config.ts` share (how the scripts are split, analytics, the version in the data's address).
 
 ## In an app
 

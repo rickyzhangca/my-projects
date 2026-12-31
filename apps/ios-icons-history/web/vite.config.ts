@@ -1,4 +1,9 @@
-import { analytics, build, server } from "@my-projects/icon-history/build/vite";
+import {
+  analytics,
+  build,
+  server,
+  versionedData,
+} from "@my-projects/icon-history/build/vite";
 import babel from "@rolldown/plugin-babel";
 import tailwindcss from "@tailwindcss/vite";
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";
@@ -11,6 +16,7 @@ export default defineConfig({
     babel({ presets: [reactCompilerPreset()] }),
     tailwindcss(),
     analytics("GTM-MXTVZB6L"),
+    versionedData(),
   ]),
   server,
 });

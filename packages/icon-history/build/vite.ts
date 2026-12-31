@@ -1,4 +1,35 @@
 // What every archive's vite.config.ts shares.
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
+const DATA = "/data/icons.json";
+
+/**
+ * Has the page name its data by contents (/data/icons.json?v=<hash>), which the app reads back from
+ * the preload link. Google keeps what a page fetches for days whatever its headers say, and would
+ * otherwise draw a new page with data from before it, which does not know the page.
+ */
+export const versionedData = () => {
+  let file = "";
+  return {
+    name: "versioned-data",
+    apply: "build" as const,
+    configResolved: (config: { publicDir: string }) => {
+      file = path.join(config.publicDir, DATA);
+    },
+    transformIndexHtml: {
+      order: "post" as const,
+      handler: (html: string) => {
+        if (!html.includes(`href="${DATA}"`))
+          throw new Error(`index.html does not preload ${DATA}`);
+        const hash = createHash("sha256").update(readFileSync(file));
+        const version = hash.digest("hex").slice(0, 12);
+        return html.replace(`href="${DATA}"`, `href="${DATA}?v=${version}"`);
+      },
+    },
+  };
+};
 
 /**
  * Google Tag Manager (which loads Google Analytics), in built pages only, and not run on a local
