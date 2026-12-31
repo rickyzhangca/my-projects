@@ -49,8 +49,9 @@ test("reduced motion presents video over a cached sky until zoom changes", async
     const { beginRenderPass } = GPUCommandEncoder.prototype;
     GPUCommandEncoder.prototype.beginRenderPass = function (descriptor) {
       const [first] = descriptor.colorAttachments;
-      const label =
-        first?.view instanceof GPUTextureView && labels.get(first.view);
+      // The scene's samples resolve into it.
+      const view = first?.resolveTarget ?? first?.view;
+      const label = view instanceof GPUTextureView && labels.get(view);
       if (label === "Moss cloud color") {
         window.__mossPasses.clouds += 1;
       } else if (label === "Moss scene") {

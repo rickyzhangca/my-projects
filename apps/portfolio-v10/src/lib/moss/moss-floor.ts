@@ -10,6 +10,7 @@ export {
 } from "./moss-floor-camera";
 export {
   hitTestMossIpadScreen,
+  isOnMossIpadBody,
   toIpadLocal,
   viewportToWorld,
   worldToViewport,

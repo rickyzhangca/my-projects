@@ -1,9 +1,6 @@
 {
-  "spriteHalf": [364, 285],
-  "screenHalf": [326.2, 246.62],
-  "glassHalf": [346.59, 267.18],
-  "bodyHalf": [349.57, 270.21],
-  "screenCornerPx": 8.7,
-  "glassCornerPx": 29.2,
-  "texSize": [1747, 1368]
+  "vertices": 33591,
+  "triangles": 44185,
+  "bodyDepth": 16.38,
+  "depth": 21.3
 }

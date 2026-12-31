@@ -69,7 +69,7 @@ def _plane(model):
     ]
 
 
-IPAD_FRAME = {"space": "world px, straight down; ipad-pro.json gives the sprite and screen rects"}
+IPAD_FRAME = {"space": "world px about the body's centre, the cover glass at z = 0"}
 IPAD_SOURCE = {"model": "ipad-pro-pre-2025/*.usdz (12.9-inch, 6th generation)", "from": "$BAKE_SOURCES"}
 
 ASSETS = dict(
@@ -210,34 +210,14 @@ ASSETS = dict(
             for name in ("id1-chassis", "id1-keys")
         ],
         (
-            "src/assets/moss-world/ipad-pro.webp",
+            "src/assets/moss-world/ipad-pro.mesh",
             {
                 "bake": "tools/blender/ipad-pro-bake.py",
-                "encoding": "webp-lossy",
-                "channels": {"rgba": "Cycles studio render, straight alpha"},
-                "frame": IPAD_FRAME,
-                "source": IPAD_SOURCE,
-            },
-        ),
-        (
-            "src/assets/moss-world/ipad-pro-albedo.webp",
-            {
-                "bake": "tools/blender/ipad-pro-bake.py",
-                "encoding": "webp-lossless",
-                "channels": {"rgb": "base colour, sRGB", "a": "ambient occlusion (4mm)"},
-                "frame": IPAD_FRAME,
-                "source": IPAD_SOURCE,
-            },
-        ),
-        (
-            "src/assets/moss-world/ipad-pro-surface.webp",
-            {
-                "bake": "tools/blender/ipad-pro-bake.py",
-                "encoding": "webp-lossless",
+                "encoding": "gzip, 16-bit differences (see `pack` in the bake)",
                 "channels": {
-                    "rg": "shading normal xy, x right and y down, * 0.5 + 0.5",
-                    "b": "roughness",
-                    "a": "metallic",
+                    "position": "1/64 world px, x right, y down, z to the viewer",
+                    "material": "MATERIALS index * 256 + ambient occlusion",
+                    "normal": "octahedral, 12 bits a side",
                 },
                 "frame": IPAD_FRAME,
                 "source": IPAD_SOURCE,

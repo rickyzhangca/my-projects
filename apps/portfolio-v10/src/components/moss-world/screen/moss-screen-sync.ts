@@ -1,5 +1,10 @@
 import { clampMossCamera, getBaseMossScale } from "@/lib/moss/moss-floor";
 import {
+  getMossTurnMatrix,
+  isMossScreenFacing,
+} from "@/lib/moss/moss-ipad-plane";
+import { isMossTurned } from "@/lib/moss/moss-ipad-turn";
+import {
   getMossScreenPlacement,
   MOSS_SCREEN_TEXT_PX,
 } from "@/lib/moss/moss-screen-layout";
@@ -22,7 +27,7 @@ export const syncMossScreenLayer = (
   }
   // Without a renderer (the DOM fallback) there is no flight: the screen rests.
   const tr = refs.rendererRef.current ? refs.transitionStateRef.current : null;
-  const { scale, x, y } = getMossScreenPlacement(
+  const place = getMossScreenPlacement(
     refs.currentCameraRef.current,
     vw,
     vh,
@@ -32,9 +37,14 @@ export const syncMossScreenLayer = (
       scale: tr.ipadScale,
     }
   );
-  const transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(5)})`;
+  const { scale, x, y } = place;
+  const turn = refs.turnRef.current;
+  const transform = isMossTurned(turn)
+    ? getMossTurnMatrix(place, turn.rotation)
+    : `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(5)})`;
   if (el.style.transform !== transform) {
     el.style.transform = transform;
+    el.style.visibility = isMossScreenFacing(turn.rotation) ? "" : "hidden";
   }
 };
 

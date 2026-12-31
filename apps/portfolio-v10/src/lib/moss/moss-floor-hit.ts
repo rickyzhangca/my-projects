@@ -98,3 +98,22 @@ export const hitTestMossIpadScreen = (
     v: clamp((local.y + halfH) / (2 * halfH), 0, 1),
   };
 };
+
+/** World px around the body that still take hold of it. */
+const BODY_GRAB_SLACK = 8;
+
+/** Whether a world point lies on the iPad's body, around its screen if it shows. */
+export const isOnMossIpadBody = (
+  worldX: number,
+  worldY: number,
+  hasScreen = true,
+  floor: MossFloor = MOSS_FLOOR
+): boolean => {
+  const { ipad } = floor;
+  const { x, y } = toIpadLocal(ipad, worldX, worldY);
+  const [halfW, halfH] = ipad.bodyHalf;
+  return (
+    sdRoundRect(x, y, halfW, halfH, ipad.glassCornerPx) <= BODY_GRAB_SLACK &&
+    !(hasScreen && hitTestMossIpadScreen(worldX, worldY, floor))
+  );
+};

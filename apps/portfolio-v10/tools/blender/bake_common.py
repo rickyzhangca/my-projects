@@ -133,14 +133,13 @@ def write_manifest(asset, entry, extra_frame=None):
     """Writes `<asset>.bake.json` beside a baked picture (`asset` relative to
     the repository), from its `bake_registry` entry."""
     path = repo_path(asset)
-    width, height = image_size(path)
+    size = {} if asset.endswith(".mesh") else dict(zip(("width", "height"), image_size(path)))
     manifest = {
         "version": MANIFEST_VERSION,
         "bake": entry["bake"],
         "asset": os.path.basename(asset),
         "sha256": sha256(path),
-        "width": width,
-        "height": height,
+        **size,
         "encoding": entry["encoding"],
         "channels": entry["channels"],
         "frame": {**entry["frame"], **(extra_frame or {})},

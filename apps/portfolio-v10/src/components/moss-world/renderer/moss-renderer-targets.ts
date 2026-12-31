@@ -1,6 +1,9 @@
 import type { SharedMossGpu } from "./moss-renderer-gpu-types";
+import { getMipCount } from "./moss-renderer-media";
 
 export const MOSS_TARGET_USAGE = 0x14;
+/** Blurred copies of the clouds the iPad mirrors, each half the one before. */
+const CLOUD_MIPS = 5;
 
 export const bindMossTextures = (
   shared: SharedMossGpu,
@@ -17,31 +20,6 @@ export const bindMossTextures = (
     ],
     layout: shared.twoTexFrameLayout,
   });
-
-export const createSceneTarget = (
-  shared: SharedMossGpu,
-  frameBuffer: GPUBuffer,
-  width: number,
-  height: number
-) => {
-  const sceneTex = shared.device.createTexture({
-    format: "rgba8unorm",
-    label: "Moss scene",
-    size: [width, height],
-    usage: MOSS_TARGET_USAGE,
-  });
-  const sceneView = sceneTex.createView();
-  return {
-    compositeBindGroup: bindMossTextures(
-      shared,
-      frameBuffer,
-      sceneView,
-      sceneView
-    ),
-    sceneTex,
-    sceneView,
-  };
-};
 
 interface CloudDimensions {
   cellCols: number;
@@ -110,10 +88,17 @@ export const createCloudTargets = (
   const cloudColTex = device.createTexture({
     format: "rgba16float",
     label: "Moss cloud color",
+    mipLevelCount: Math.min(
+      CLOUD_MIPS,
+      getMipCount(dimensions.cloudWidth, dimensions.cloudHeight)
+    ),
     size: [dimensions.cloudWidth, dimensions.cloudHeight],
     usage: MOSS_TARGET_USAGE,
   });
-  const cloudColView = cloudColTex.createView();
+  const levels = Array.from({ length: cloudColTex.mipLevelCount }, (_, mip) =>
+    cloudColTex.createView({ baseMipLevel: mip, mipLevelCount: 1 })
+  );
+  const [cloudColView] = levels;
   let ascii: ReturnType<typeof createAsciiTargets> | null = null;
   return {
     ...dimensions,
@@ -132,6 +117,19 @@ export const createCloudTargets = (
       ascii = null;
     },
     cloudColView,
+    /** Every size of it, for the iPad's reflections. */
+    cloudMipView: cloudColTex.createView(),
+    /** What each smaller size is drawn into, from the one before. */
+    cloudMips: levels.slice(1).map((view, i) => ({
+      bindGroup: device.createBindGroup({
+        entries: [
+          { binding: 0, resource: levels[i] },
+          { binding: 1, resource: shared.linSampler },
+        ],
+        layout: shared.singleTexLayout,
+      }),
+      view,
+    })),
     cloudPresentBindGroup: device.createBindGroup({
       entries: [
         { binding: 0, resource: { buffer: frameBuffer } },

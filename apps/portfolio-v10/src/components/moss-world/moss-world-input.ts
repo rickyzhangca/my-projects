@@ -10,7 +10,7 @@ import {
   normalizeWheelDeltaY,
 } from "./moss-world-input-types";
 import { handleMossPointerMove } from "./moss-world-pointer-move";
-import { endMossSwipe } from "./moss-world-swipe";
+import { beginMossTurn, endMossDrag } from "./moss-world-turn";
 
 const WHEEL_ZOOM_SENSITIVITY = 0.0014;
 const PINCH_WHEEL_MULTIPLIER = 3;
@@ -67,10 +67,11 @@ export const useMossInput = ({
           pointerId: event.pointerId,
           travel: 0,
         };
+        beginMossTurn(refs, event.clientX, event.clientY);
       } else {
         // A second finger turns the swipe into a pinch.
         refs.dragStateRef.current.moved = true;
-        endMossSwipe(refs, selectProject, wakeLoop);
+        endMossDrag(refs, selectProject, wakeLoop);
       }
     };
     const pointerOptions = {
@@ -111,7 +112,7 @@ export const useMossInput = ({
         drag.active = false;
         drag.pointerId = -1;
         setIsDragging(false);
-        endMossSwipe(refs, selectProject, wakeLoop);
+        endMossDrag(refs, selectProject, wakeLoop);
       }
       if (!wasPrimaryTap) {
         return;

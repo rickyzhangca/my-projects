@@ -139,6 +139,7 @@ const getMossFrameState = (
     slideMix: refs.slideMixRef.current,
     timeSeconds: refs.timeSecondsRef.current,
     transition: tr,
+    turn: refs.turnRef.current.rotation,
   };
 };
 

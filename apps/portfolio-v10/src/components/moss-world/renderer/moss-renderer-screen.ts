@@ -21,24 +21,21 @@ export const createMossScreen = (
     ipadBindGroup = device.createBindGroup({
       entries: [
         { binding: 0, resource: { buffer: frameBuffer } },
-        { binding: 1, resource: shared.ipadChassisTex.createView() },
         {
-          binding: 2,
+          binding: 1,
           resource: (curSlot.texture ?? shared.blankDark).createView(),
         },
         {
-          binding: 3,
+          binding: 2,
           resource: (
             prevSlot.texture ??
             curSlot.texture ??
             shared.blankDark
           ).createView(),
         },
-        { binding: 4, resource: shared.anisoSampler },
-        { binding: 5, resource: shared.linSampler },
-        { binding: 6, resource: cloudView ?? shared.blankDark.createView() },
-        { binding: 7, resource: shared.ipadAlbedoTex.createView() },
-        { binding: 8, resource: shared.ipadSurfaceTex.createView() },
+        { binding: 3, resource: shared.anisoSampler },
+        { binding: 4, resource: shared.linSampler },
+        { binding: 5, resource: cloudView ?? shared.blankDark.createView() },
       ],
       layout: shared.ipadProLayout,
     });

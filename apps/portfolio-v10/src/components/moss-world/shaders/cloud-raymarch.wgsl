@@ -49,10 +49,9 @@ fn sampleWake(world: vec2f) -> vec2f {
   return mix(mix(w00, w10, f.x), mix(w01, w11, f.x), f.y);
 }
 
-// Colossal close-up cloud deck far beneath the floating iPad (z in [0, 420], iPad high above at z = 560!).
+// Colossal close-up cloud deck far beneath the floating iPad (z in [0, 420]), too far for its shadow to reach.
 const EXTRA_DEPTH = MOSS_EXTRA_DEPTH;
 const CLOUD_Z_MAX = MOSS_CLOUD_TOP_Z;
-const IPAD_ALT_Z = MOSS_IPAD_ALTITUDE;
 const FLIGHT_EYE_DIST = MOSS_FLIGHT_EYE_DISTANCE;
 // Within this distance of the eye the vapour thins into eddies (world px), so
 // flying through a crown shows structured mist instead of a flat white wall.
@@ -160,21 +159,6 @@ fn sampleCloudDensity(p: vec3f, t: f32, wake: vec2f, detailLevel: bool, edgeRush
   }
 
   return max(d, 0.0);
-}
-
-// Height-aware aerial shadow cast by the floating iPad onto the rolling cumulus clouds below!
-fn ipadCloudShadow(p: vec3f, sun3: vec3f) -> f32 {
-  let dz = IPAD_ALT_Z - p.z;
-  if (dz <= 0.0) {
-    return 1.0;
-  }
-  let tHit = dz / max(sun3.z, 0.25);
-  let hitWorld = p.xy + sun3.xy * (tHit * 0.36);
-  let local = toIpadLocal(hitWorld);
-  // Taller cloud crowns closer to the iPad catch a crisper shadow; deeper troughs catch a softer penumbra.
-  let soft = 28.0 + dz * 0.14;
-  let dBody = sdRoundBox(local, frame.ipadBody.xy * 0.84, frame.ipadBody.w * 0.84);
-  return smoothstep(-soft * 0.35, soft, dBody);
 }
 
 // The paper plane glides lower than the iPad. The sun is no point, so
@@ -395,7 +379,6 @@ fn marchClouds(in: VOut, ascii: bool) -> CloudMrtOut {
   let sunLightCol = mix(vec3f(2.68, 2.60, 2.48), vec3f(0.085, 0.125, 0.24), night);
   let skyAmbientTop = mix(vec3f(0.24, 0.48, 0.92), vec3f(0.012, 0.024, 0.065), night);
   let skyAmbientBot = mix(vec3f(0.045, 0.15, 0.44), vec3f(0.002, 0.004, 0.016), night);
-  let ipadShadowActive = frame.ipadTilt.w;
   let planeShade = frame.planeShape.y;
 
   let gridSpan = lightSpan();
@@ -482,10 +465,9 @@ fn marchClouds(in: VOut, ascii: bool) -> CloudMrtOut {
       let skyOccl = visibility.y;
       let skyVis = exp(-skyOccl * water * 2.6) * (0.34 + 0.66 * exp(-shadowOptical * 0.75));
 
-      let ipadShad = mix(1.0, ipadCloudShadow(p, sun3), ipadShadowActive);
       let planeShad = mix(1.0, planeCloudShadow(p, sun3), planeShade);
-      let direct = sunLightCol * msSun * mix(0.52, 1.0, ipadShad) * mix(0.42, 1.0, planeShad);
-      let ambient = mix(skyAmbientBot, skyAmbientTop, pow(h, 0.80)) * skyVis * mix(0.74, 1.0, ipadShad) * mix(0.86, 1.0, planeShad);
+      let direct = sunLightCol * msSun * mix(0.42, 1.0, planeShad);
+      let ambient = mix(skyAmbientBot, skyAmbientTop, pow(h, 0.80)) * skyVis * mix(0.86, 1.0, planeShad);
       var stepLight = mix(direct + ambient, paleHaze * 0.55, (1.0 - h) * 0.12);
 
       // Deep in the deck the sun arrives only through the gaps between banks.
@@ -542,7 +524,6 @@ fn marchClouds(in: VOut, ascii: bool) -> CloudMrtOut {
     scattered += transmittance * (1.0 - wispTrans) * wispLight;
     transmittance *= wispTrans;
   }
-  let skyIpadShad = mix(1.0, ipadCloudShadow(vec3f(world, 80.0), sun3), ipadShadowActive);
   let cloudAlpha = 1.0 - transmittance;
   // Below the cloud deck (over the live shrinking/expanding whole desk), composite pure sunlit
   // cloud radiance with soft white wispy fringes (zero dark outline or blue sky halo).
@@ -552,7 +533,7 @@ fn marchClouds(in: VOut, ascii: bool) -> CloudMrtOut {
     scattered / max(cloudAlpha, 0.12),
     smoothstep(0.02, 0.35, cloudAlpha)
   );
-  let skyCompositedLin = scattered + transmittance * skyCol * mix(0.84, 1.0, skyIpadShad);
+  let skyCompositedLin = scattered + transmittance * skyCol;
   var finalLin = mix(pureCloudLin, skyCompositedLin, skyBlend);
   // Preserve full 3D cumulus tonal depth while keeping sunlit peaks dazzling snow-white!
   let graded = clamp(agx(finalLin * frame.windDt.w) * 1.03, vec3f(0.0), vec3f(1.0));

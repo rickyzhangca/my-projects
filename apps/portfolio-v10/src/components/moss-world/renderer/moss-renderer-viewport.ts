@@ -4,6 +4,10 @@ import {
   MOSS_FLOOR,
   viewportToWorld,
 } from "@/lib/moss/moss-floor";
+import {
+  isMossScreenFacing,
+  unturnMossPoint,
+} from "@/lib/moss/moss-ipad-plane";
 
 import { createMossBlurTargets } from "./moss-renderer-blur";
 import type {
@@ -12,8 +16,9 @@ import type {
   SceneTarget,
   SharedMossGpu,
 } from "./moss-renderer-gpu-types";
-import { createCloudTargets, createSceneTarget } from "./moss-renderer-targets";
+import { createCloudTargets } from "./moss-renderer-targets";
 import type { MossRenderFrameState } from "./moss-renderer-types";
+import { createSceneTarget } from "./moss-scene-target";
 
 const MAX_RENDER_DPR = 2;
 /**
@@ -39,7 +44,7 @@ export const createMossViewport = (
   const destroyScene = () => {
     blur?.destroy();
     blur = null;
-    scene?.sceneTex.destroy();
+    scene?.destroy();
     scene = null;
   };
   const ensureScene = () => {
@@ -161,7 +166,11 @@ export const createMossViewport = (
         cssHeight,
         MOSS_FLOOR
       );
-      return hitTestMossIpadScreen(world.x, world.y, MOSS_FLOOR);
+      if (state.turn && !isMossScreenFacing(state.turn)) {
+        return null;
+      }
+      const { x, y } = state.turn ? unturnMossPoint(world, state.turn) : world;
+      return hitTestMossIpadScreen(x, y, MOSS_FLOOR);
     },
     resize,
   };

@@ -46,13 +46,6 @@ fn sdRoundBoxNormal(p: vec2f, b: vec2f, r: f32, eps: f32) -> vec2f {
   return select(vec2f(0.0, -1.0), g / len, len > 1e-5);
 }
 
-fn toIpadLocal(world: vec2f) -> vec2f {
-  let rel = world - frame.ipadTransform.xy;
-  let c = frame.ipadTransform.z;
-  let s = frame.ipadTransform.w;
-  return vec2f(rel.x * c + rel.y * s, -rel.x * s + rel.y * c);
-}
-
 fn worldToNdc(world: vec2f) -> vec2f {
   let cam = frame.viewportCam.zw;
   let halfVp = frame.viewportCam.xy * 0.5;

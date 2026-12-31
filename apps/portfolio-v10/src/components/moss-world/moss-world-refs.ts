@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { getDefaultMossCamera, type MossCamera } from "@/lib/moss/moss-floor";
+import { createMossTurn } from "@/lib/moss/moss-ipad-turn";
 import type { MossProjectSlide } from "@/lib/moss/moss-project";
 import { mossProjects } from "@/scenes/data/moss-projects";
 
@@ -171,6 +172,7 @@ const createRefs = (
             skyProgress: 0,
           }
     ),
+    turnRef: ref(createMossTurn()),
     videoCacheRef: ref(new Map<string, HTMLVideoElement>()),
   };
 };

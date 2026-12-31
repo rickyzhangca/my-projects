@@ -1,28 +1,28 @@
 """
-Offline Cycles bake of the real 3D Apple iPad Pro (12.9-inch, 6th generation,
-the USDZ in `ipad-pro-pre-2025/` under `$BAKE_SOURCES`, default ~/Downloads)
-in true 90° top-down orthographic landscape view for Moss World. Only the
-iPad is kept (the Magic Keyboard is dropped) and every part gets our own
-Space Black materials.
+Packs the real 3D iPad Pro (12.9-inch, 6th generation, the USDZ in
+`ipad-pro-pre-2025/` under `$BAKE_SOURCES`, default ~/Downloads) into the mesh
+Moss World draws and lights live. Only the iPad is kept (the Magic Keyboard is
+dropped), and only what can be seen from outside: each triangle no ray leaves
+is left out. Every vertex carries its part's material (`MATERIALS`, shaded in
+ipad-pro.wgsl) and its ambient occlusion.
 
-Outputs (one framing, sprite rect in ipad-pro.json):
-  src/assets/moss-world/ipad-pro.webp          studio beauty, straight alpha
-  src/assets/moss-world/ipad-pro-albedo.webp   rgb base colour (sRGB), a ambient occlusion
-  src/assets/moss-world/ipad-pro-surface.webp  rg shading normal xy (x right, y down, *0.5+0.5),
-                                               b roughness, a metallic
-  src/assets/moss-world/ipad-pro.json          sprite, body, glass and screen rects in world px
+Outputs:
+  src/assets/moss-world/ipad-pro.mesh  gzip: see `pack`; read by moss-ipad-mesh.ts
+  src/assets/moss-world/ipad-pro.json  its counts and depth (world px)
 and rewrites the iPad's geometry in floor.json to match.
 
-Usage:
+Local axes are the shader's: x right, y down, z towards the viewer, the cover
+glass at z = 0, in world px (0.4 mm).
+
+Usage (~20s):
   blender -b --factory-startup --python tools/blender/ipad-pro-bake.py -- [--usdz path]
 """
 
+import gzip
 import json
 import math
 import os
 import re
-import shutil
-import subprocess
 import sys
 import time
 
@@ -30,43 +30,68 @@ import bmesh
 import bpy
 import numpy as np
 from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bake_common  # noqa: E402
+from bake_common import opt  # noqa: E402
 
-ARGS = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
-
-
-def opt(flag, default):
-    if flag in ARGS:
-        idx = ARGS.index(flag)
-        if idx + 1 < len(ARGS):
-            return ARGS[idx + 1]
-    return default
-
-
-SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-REPO_ROOT = os.path.abspath(os.path.join(SCRIPT_DIR, "..", ".."))
 SOURCE_DIR = "ipad-pro-pre-2025"
-OUT_DIR = opt("--out", os.path.join(REPO_ROOT, "src/assets/moss-world"))
-FLOOR_JSON = os.path.join(REPO_ROOT, "src/assets/moss-world/floor.json")
-TMP_DIR = opt("--tmp", os.path.join(SCRIPT_DIR, ".ipad-pro-tmp"))
-SAMPLES = int(opt("--samples", "192"))
-TEXELS_PER_PX = float(opt("--tpp", "2.4"))
+REPO_ROOT = bake_common.REPO
+OUT_DIR = opt("--out", bake_common.repo_path("src/assets/moss-world"))
+FLOOR_JSON = bake_common.repo_path("src/assets/moss-world/floor.json")
 M_PER_PX = 0.0004  # 0.40 mm / world px (matches Moss World 1:1 physical scale)
-PAD_PX = 14.0
-AO_DISTANCE_M = 0.004
-CWEBP = shutil.which("cwebp") or "/opt/homebrew/bin/cwebp"
+UNITS_PER_PX = 64  # position steps, 6 micrometres
+NORMAL_STEPS = 2047  # octahedral normals, 12 bits a side
+AO_RAYS = 128
+AO_DISTANCE_M = 0.006
+RAY_OFFSET_M = 0.00002
+DECAL_LIFT_M = 0.00002
+# Triangles are split until the shade between their corners is this close to
+# the shade cast there, or their sides this short.
+AO_ERROR = 0.06
+AO_MIN_SIDE_M = 0.0016
+AO_ROUNDS = 10
+# The sheets inside the body: how deep under the cover glass, how far in from
+# its sides, their corners' radius (the body's own is 13.4 mm: they must stay
+# clear of its outline) and the points to a corner.
+LINING_DEPTHS_M = (0.0011, 0.0055)
+LINING_INSET_M = 0.0008
+LINING_CORNER_M = 0.0128
+LINING_STEPS = 7
 
 # Parts of the USDZ, by its object names.
 ROOT_OBJ = "aUIAxSkrLcAdaqB"
+CONTACTS_OBJ = "wHsHHOTaFGImrlA"
+STRIPS_OBJ = "xIOBrSKzoWmYkes"
+CAMERA_OBJ = "mLVaMuEpZOxzPwm"
 SCREEN_OBJ = "lINRlMVQacpcRLy"
 BEZEL_FACE_OBJ = "DaWDmGLdiPSnUbV"
 GLASS_OBJS = {"CsqdDbKscLBeQFE", BEZEL_FACE_OBJ}
-CAMERA_WINDOW_OBJS = {"IRhJJSUWmRqMzGD", "mDSmmcFvtcdEoTg"}
-ALU_OBJS = {"advDPwlutjQnSHE", "wHsHHOTaFGImrlA", "VYzTpdUYwWOxEYx"}
-TRIM_OBJS = {"FyRaSrDeuYIkjJL", "QAWcqwRspDYoCIq", "ZvydWRzSzWuHhsj", "UtyuNUeAgDvRPko", "XPCjmHkDIAmsVdN"}
-GASKET_OBJS = {"yWnXVyDNXOVGNqp", "xIOBrSKzoWmYkes"}
+
+# Material indices, as `MAT_*` in ipad-pro.wgsl.
+MATERIALS = ["alu", "front", "polished", "plastic", "dark", "lens", "barrel", "camera", "lidar", "flash", "etch"]
+PARTS = {
+    "alu": {"advDPwlutjQnSHE"},
+    # The TrueDepth sensors sit under the cover glass: show only the glass.
+    "front": {SCREEN_OBJ, *GLASS_OBJS, "IRhJJSUWmRqMzGD", "mDSmmcFvtcdEoTg"},
+    "polished": {"FyRaSrDeuYIkjJL", "QAWcqwRspDYoCIq", "ZvydWRzSzWuHhsj", "wHsHHOTaFGImrlA"},
+    "plastic": {STRIPS_OBJ},
+    "lens": {"NERAdLkeOBXBSqD", "YaFUWwcdKQqKvuV", "DLUSVhlXgeXAAJV", "tpZdvfXBAaQFfJt",
+             "dBPwXkQxupTERku", "nqsFsgnVgNoWqkG", "GsfqPianiVlzFMx", "LFmDqKFdxroPsQS"},
+    "barrel": {"ApfCNyUqlGrodqF"},
+    "camera": {CAMERA_OBJ},
+    "lidar": {"GqGYcCgmPHmzPDM"},
+    "flash": {"rnlmOzcmhACYThI", "UtyuNUeAgDvRPko"},
+    "etch": {"VYzTpdUYwWOxEYx"},
+}
+# Flush with the back: lifted off it so the depth test can tell them apart.
+# The antenna strips are not: they fill slots cut through the body, and lifted
+# they would leave the slot open along one side.
+DECAL_OBJS = {"FyRaSrDeuYIkjJL", "wHsHHOTaFGImrlA", "VYzTpdUYwWOxEYx"}
+# The lenses' cover glass, black in the USDZ: the shader adds its reflection
+# to the lenses beneath instead.
+DROPPED_OBJS = {"cRjFgDcqHNBHOBf", "ghOmMtovfiiDayv"}
 
 
 def log(*a):
@@ -83,253 +108,6 @@ def find_usdz():
             if f.endswith(".usdz"):
                 return os.path.join(root_dir, f)
     raise SystemExit(f"No .usdz inside {folder}")
-
-
-def filmic_srgb(rgb_lin):
-    """The studio render's tone curve (ACES fit, then sRGB), unchanged."""
-    x = np.maximum(rgb_lin, 0.0) * 1.05
-    mapped = np.clip((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0)
-    return linear_to_srgb(mapped)
-
-
-def linear_to_srgb(v):
-    v = np.clip(v, 0.0, 1.0)
-    return np.where(v <= 0.0031308, v * 12.92, 1.055 * (v ** (1.0 / 2.4)) - 0.055)
-
-
-def to_u8(v):
-    return np.clip(np.round(v * 255.0), 0, 255).astype(np.uint8)
-
-
-def configure_cycles(scene):
-    scene.render.engine = "CYCLES"
-    prefs = bpy.context.preferences.addons["cycles"].preferences
-    scene.cycles.device = "CPU"
-    for kind in ("METAL", "OPTIX", "CUDA", "HIP"):
-        try:
-            prefs.compute_device_type = kind
-        except TypeError:
-            continue
-        prefs.get_devices()
-        if any(d.type == kind for d in prefs.devices):
-            for d in prefs.devices:
-                d.use = d.type == kind
-            scene.cycles.device = "GPU"
-            break
-    log("device:", scene.cycles.device, "samples:", SAMPLES)
-
-    scene.cycles.samples = SAMPLES
-    scene.cycles.use_adaptive_sampling = True
-    scene.cycles.adaptive_threshold = 0.008
-    scene.cycles.use_denoising = True
-    scene.cycles.denoiser = "OPENIMAGEDENOISE"
-    scene.cycles.denoising_input_passes = "RGB_ALBEDO_NORMAL"
-    if hasattr(scene.cycles, "denoising_prefilter"):
-        scene.cycles.denoising_prefilter = "ACCURATE"
-    if hasattr(scene.cycles, "denoising_use_gpu"):
-        scene.cycles.denoising_use_gpu = scene.cycles.device == "GPU"
-
-    scene.cycles.pixel_filter_type = "BLACKMAN_HARRIS"
-    scene.cycles.filter_width = 1.2
-    scene.cycles.max_bounces = 8
-    scene.cycles.diffuse_bounces = 3
-    scene.cycles.glossy_bounces = 4
-    scene.cycles.transmission_bounces = 6
-    scene.cycles.transparent_max_bounces = 8
-    scene.cycles.sample_clamp_direct = 18.0
-    scene.cycles.sample_clamp_indirect = 8.0
-
-    scene.render.film_transparent = True
-    scene.render.image_settings.file_format = "OPEN_EXR"
-    scene.render.image_settings.color_mode = "RGBA"
-    scene.render.image_settings.color_depth = "32"
-    scene.view_settings.view_transform = "Standard"
-
-
-def make_space_black_alu():
-    """Space Black / Space Gray bead-blasted anodized CNC aluminum with a bright
-    diamond-cut chamfer edge catching overhead meadow sky & afternoon sun."""
-    m = bpy.data.materials.new("ipad-space-black-alu")
-    nt = m.node_tree
-    nt.nodes.clear()
-    out = nt.nodes.new("ShaderNodeOutputMaterial")
-    bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
-    nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
-
-    geom = nt.nodes.new("ShaderNodeNewGeometry")
-    sep_n = nt.nodes.new("ShaderNodeSeparateXYZ")
-    nt.links.new(geom.outputs["Normal"], sep_n.inputs["Vector"])
-
-    # Highlight angled 45-degree perimeter CNC chamfer
-    mr1 = nt.nodes.new("ShaderNodeMapRange")
-    mr1.inputs["From Min"].default_value = 0.14
-    mr1.inputs["From Max"].default_value = 0.36
-    mr1.clamp = True
-    nt.links.new(sep_n.outputs["Z"], mr1.inputs["Value"])
-
-    mr2 = nt.nodes.new("ShaderNodeMapRange")
-    mr2.inputs["From Min"].default_value = 0.85
-    mr2.inputs["From Max"].default_value = 0.97
-    mr2.inputs["To Min"].default_value = 1.0
-    mr2.inputs["To Max"].default_value = 0.0
-    mr2.clamp = True
-    nt.links.new(sep_n.outputs["Z"], mr2.inputs["Value"])
-
-    chamfer = nt.nodes.new("ShaderNodeMath")
-    chamfer.operation = "MULTIPLY"
-    nt.links.new(mr1.outputs["Result"], chamfer.inputs[0])
-    nt.links.new(mr2.outputs["Result"], chamfer.inputs[1])
-
-    tc = nt.nodes.new("ShaderNodeTexCoord")
-    noise = nt.nodes.new("ShaderNodeTexNoise")
-    noise.inputs["Scale"].default_value = 2200.0
-    noise.inputs["Detail"].default_value = 4.0
-    nt.links.new(tc.outputs["Object"], noise.inputs["Vector"])
-
-    bump = nt.nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.02
-    bump.inputs["Distance"].default_value = 0.0001
-    nt.links.new(noise.outputs["Fac"], bump.inputs["Height"])
-
-    col_mix = nt.nodes.new("ShaderNodeMix")
-    col_mix.data_type = "RGBA"
-    col_mix.inputs["A"].default_value = (0.14, 0.15, 0.168, 1.0)
-    # This model's sides are rounded and show from above: a duller, greyer
-    # edge than a polished chamfer keeps them from reading as a white line.
-    col_mix.inputs["B"].default_value = (0.30, 0.32, 0.36, 1.0)
-    nt.links.new(chamfer.outputs["Value"], col_mix.inputs["Factor"])
-
-    rgh_mix = nt.nodes.new("ShaderNodeMapRange")
-    rgh_mix.inputs["To Min"].default_value = 0.22
-    rgh_mix.inputs["To Max"].default_value = 0.2
-    nt.links.new(chamfer.outputs["Value"], rgh_mix.inputs["Value"])
-
-    nt.links.new(col_mix.outputs["Result"], bsdf.inputs["Base Color"])
-    bsdf.inputs["Metallic"].default_value = 0.96
-    nt.links.new(rgh_mix.outputs["Result"], bsdf.inputs["Roughness"])
-    nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
-    return m
-
-
-def make_mat(name, color, metallic=0.0, roughness=0.2, coat=0.0, coat_rough=0.015, ior=1.5, spec=0.5):
-    m = bpy.data.materials.new(name)
-    b = m.node_tree.nodes["Principled BSDF"]
-    b.inputs["Base Color"].default_value = (*color, 1.0)
-    b.inputs["Metallic"].default_value = metallic
-    b.inputs["Roughness"].default_value = roughness
-    b.inputs["IOR"].default_value = ior
-    if "Specular IOR Level" in b.inputs:
-        b.inputs["Specular IOR Level"].default_value = spec
-    if coat > 0.0:
-        b.inputs["Coat Weight"].default_value = coat
-        b.inputs["Coat Roughness"].default_value = coat_rough
-    return m
-
-
-def make_camera_lens_glass():
-    m = bpy.data.materials.new("ipad-cam-lens")
-    b = m.node_tree.nodes["Principled BSDF"]
-    b.inputs["Base Color"].default_value = (0.012, 0.024, 0.048, 1.0)
-    b.inputs["Metallic"].default_value = 0.25
-    b.inputs["Roughness"].default_value = 0.03
-    b.inputs["IOR"].default_value = 1.62
-    b.inputs["Coat Weight"].default_value = 0.85
-    b.inputs["Coat Roughness"].default_value = 0.015
-    if "Coat Tint" in b.inputs:
-        b.inputs["Coat Tint"].default_value = (0.55, 0.72, 1.0, 1.0)
-    return m
-
-
-def setup_meadow_studio_world(scene):
-    """Natural outdoor afternoon meadow lighting:
-    - Overhead zenith is soft dark foliage/deep-blue sky so flat obsidian glass stays deep black
-    - Mid-elevation rings give crisp directional sky reflections on the 45° CNC chamfer & curved glass rim
-    - Subtle warm upper-left sun + gentle verdant meadow ground bounce below the horizon
-    """
-    world = bpy.data.worlds.new("meadow-ipad-studio")
-    scene.world = world
-    nt = world.node_tree
-    nt.nodes.clear()
-    out = nt.nodes.new("ShaderNodeOutputWorld")
-    bg = nt.nodes.new("ShaderNodeBackground")
-    bg.inputs["Strength"].default_value = 1.0
-    nt.links.new(bg.outputs["Background"], out.inputs["Surface"])
-
-    tc = nt.nodes.new("ShaderNodeTexCoord")
-    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
-    nt.links.new(tc.outputs["Generated"], sep.inputs["Vector"])
-
-    # Upper-left directional sky brilliance
-    dot_ul = nt.nodes.new("ShaderNodeVectorMath")
-    dot_ul.operation = "DOT_PRODUCT"
-    dot_ul.inputs[1].default_value = (-0.68, 0.73, 0.0)
-    nt.links.new(tc.outputs["Generated"], dot_ul.inputs[0])
-
-    dir_gain = nt.nodes.new("ShaderNodeMapRange")
-    dir_gain.inputs["From Min"].default_value = -0.8
-    dir_gain.inputs["From Max"].default_value = 0.85
-    dir_gain.inputs["To Min"].default_value = 0.65
-    dir_gain.inputs["To Max"].default_value = 1.85
-    dir_gain.clamp = True
-    nt.links.new(dot_ul.outputs["Value"], dir_gain.inputs["Value"])
-
-    # Mid-sky cool luminous ring
-    sky_scale = nt.nodes.new("ShaderNodeVectorMath")
-    sky_scale.operation = "SCALE"
-    sky_scale.inputs[0].default_value = (1.65, 1.82, 1.98)
-    nt.links.new(dir_gain.outputs["Result"], sky_scale.inputs["Scale"])
-
-    # Lower horizon cool alpine-sky bounce (gives metallic chamfer & side buttons authentic sky reflection!)
-    hor_fac = nt.nodes.new("ShaderNodeMapRange")
-    hor_fac.inputs["From Min"].default_value = -0.05
-    hor_fac.inputs["From Max"].default_value = 0.24
-    hor_fac.clamp = True
-    nt.links.new(sep.outputs["Z"], hor_fac.inputs["Value"])
-
-    low_mid = nt.nodes.new("ShaderNodeMix")
-    low_mid.data_type = "RGBA"
-    low_mid.inputs["A"].default_value = (0.28, 0.48, 0.78, 1.0)
-    nt.links.new(hor_fac.outputs["Result"], low_mid.inputs["Factor"])
-    nt.links.new(sky_scale.outputs["Vector"], low_mid.inputs["B"])
-
-    # Darker zenith so flat cover glass stays deep obsidian black
-    zen_fac = nt.nodes.new("ShaderNodeMapRange")
-    zen_fac.inputs["From Min"].default_value = 0.82
-    zen_fac.inputs["From Max"].default_value = 0.94
-    zen_fac.clamp = True
-    nt.links.new(sep.outputs["Z"], zen_fac.inputs["Value"])
-
-    final_col = nt.nodes.new("ShaderNodeMix")
-    final_col.data_type = "RGBA"
-    final_col.inputs["B"].default_value = (0.014, 0.020, 0.028, 1.0)
-    nt.links.new(zen_fac.outputs["Result"], final_col.inputs["Factor"])
-    nt.links.new(low_mid.outputs["Result"], final_col.inputs["A"])
-    nt.links.new(final_col.outputs["Result"], bg.inputs["Color"])
-
-    # Soft directional upper-left afternoon sun key
-    sun_d = bpy.data.lights.new("afternoon-sun", "SUN")
-    sun_d.energy = 4.2
-    sun_d.angle = math.radians(3.5)
-    sun_d.color = (1.0, 0.96, 0.88)
-    sun = bpy.data.objects.new("afternoon-sun", sun_d)
-    az = math.radians(132.0)
-    el = math.radians(48.0)
-    sv = Vector((math.cos(az) * math.cos(el), math.sin(az) * math.cos(el), math.sin(el))).normalized()
-    sun.rotation_euler = sv.to_track_quat("Z", "Y").to_euler()
-    scene.collection.objects.link(sun)
-
-    # Crisp raking rim strip light from upper-left to make the CNC bevel & side buttons gleam
-    rim_d = bpy.data.lights.new("chamfer-rim", "AREA")
-    rim_d.shape = "RECTANGLE"
-    rim_d.size = 0.45
-    rim_d.size_y = 0.08
-    rim_d.energy = 14.0
-    rim_d.color = (0.94, 0.98, 1.0)
-    rim = bpy.data.objects.new("chamfer-rim", rim_d)
-    rim.location = (-0.26, 0.24, 0.20)
-    rim.rotation_euler = (Vector((0.0, 0.0, 0.0)) - rim.location).to_track_quat("-Z", "Y").to_euler()
-    scene.collection.objects.link(rim)
-
 
 
 def descendants(ob):
@@ -384,6 +162,11 @@ def import_ipad():
     cy = 0.5 * (min(p.y for p in apts) + max(p.y for p in apts))
     root.matrix_world = Matrix.Translation((-cx, -cy, 0.0)) @ root.matrix_world
     bpy.context.view_layer.update()
+    # The corner with the power and volume buttons goes top left, as people
+    # hold it: the cameras stand behind that corner, the port is on the right.
+    if points([bpy.data.objects[CAMERA_OBJ]])[0].x > 0:
+        root.matrix_world = Matrix.Rotation(math.pi, 4, "Z") @ root.matrix_world
+        bpy.context.view_layer.update()
     return meshes
 
 
@@ -414,7 +197,7 @@ def corner_radius(pts, hw, hh):
 
 def close_bezel_pinhole(bezel):
     """Continue the flat cover glass across the USDZ's chamfered pinhole."""
-    center = Vector((0.13532, -0.00659))  # metres, after import_ipad lays the iPad flat
+    center = Vector((-0.13532, 0.00659))  # metres, after import_ipad lays the iPad flat
     world = bezel.matrix_world
     bm = bmesh.new()
     try:
@@ -432,163 +215,229 @@ def close_bezel_pinhole(bezel):
         bm.free()
 
 
-def assign_materials(meshes):
-    alu = make_space_black_alu()
-    glass = make_mat(
-        "ipad-obsidian-bezel",
-        (0.0025, 0.003, 0.0038),
-        metallic=0.0,
-        roughness=0.025,
-        coat=0.38,
-        coat_rough=0.012,
-        ior=1.50,
-        spec=0.22,
-    )
-    display = make_mat("ipad-display-black", (0.002, 0.0024, 0.003), roughness=0.08, spec=0.02)
-    trim = make_mat("ipad-trim", (0.28, 0.30, 0.33), metallic=0.95, roughness=0.14)
-    gasket = make_mat("ipad-gasket", (0.010, 0.011, 0.014), roughness=0.55)
-    dark = make_mat("ipad-dark", (0.02, 0.022, 0.026), metallic=0.25, roughness=0.40)
-    for o in meshes:
-        if o.name == SCREEN_OBJ:
-            mat = display
-        elif o.name in GLASS_OBJS or o.name in CAMERA_WINDOW_OBJS:
-            # The TrueDepth sensors sit under the cover glass: show only the glass.
-            mat = glass
-        elif o.name in ALU_OBJS:
-            mat = alu
-        elif o.name in TRIM_OBJS:
-            mat = trim
-        elif o.name in GASKET_OBJS:
-            mat = gasket
-        else:
-            mat = dark
-        o.data.materials.clear()
-        o.data.materials.append(mat)
-        for p in o.data.polygons:
-            p.use_smooth = True
+def is_contact_ring(ob, points_):
+    """The insulating rings round the back's three contacts, part of the
+    antenna strips' mesh: in the body's colour, or they outline the contacts."""
+    contacts = points([bpy.data.objects[CONTACTS_OBJ]])
+    low = [min(p[i] for p in contacts) - 0.0006 for i in range(2)]
+    high = [max(p[i] for p in contacts) + 0.0006 for i in range(2)]
+    return ob.name == STRIPS_OBJ and all(low[i] < p[i] < high[i] for p in points_ for i in range(2))
 
 
-def unpremultiply(v, alpha):
-    a = alpha[..., None] if v.ndim == 3 else alpha
-    return np.where(a > 1e-4, v / np.maximum(a, 1e-4), 0.0)
+def material_of(name):
+    for index, material in enumerate(MATERIALS):
+        if name in PARTS.get(material, ()):
+            return index
+    return MATERIALS.index("dark")
 
 
-def encode(rgba_u8, name, lossless):
-    out = os.path.join(OUT_DIR, name)
-    bake_common.encode_webp(rgba_u8, out, lossless=lossless, quality=94)
-    log(f"wrote {os.path.relpath(out, REPO_ROOT)} ({os.path.getsize(out) / 1024:.0f} KB)")
-
-
-def load_exr(path):
-    img = bpy.data.images.load(path)
-    w, h = img.size
-    px = np.empty(w * h * 4, dtype=np.float32)
-    img.pixels.foreach_get(px)
-    bpy.data.images.remove(img)
-    return px.reshape(h, w, 4)[::-1]
-
-
-def render(scene, name):
-    path = os.path.join(TMP_DIR, f"ipad-pro-{name}.exr")
-    scene.render.filepath = path
-    t0 = time.time()
-    bpy.ops.render.render(write_still=True)
-    log(f"rendered {name} in {time.time() - t0:.1f}s")
-    return load_exr(path)
-
-
-def source_of(bsdf, socket):
-    """What feeds a BSDF input: its link, or a constant."""
-    inp = bsdf.inputs[socket]
-    return inp.links[0].from_socket if inp.is_linked else inp.default_value
-
-
-def emit_everywhere(kind):
-    """Swap every material's surface for an emission of one quantity: Cycles
-    5 writes only the combined pass from a script render, so each pass is
-    rendered on its own as plain emitted values."""
-    for mat in bpy.data.materials:
-        nt = mat.node_tree
-        if nt is None:
+def collect(meshes):
+    """Every triangle's corners: positions and normals (metres, Blender's
+    axes), its material, and whether it lies flush on the back."""
+    positions, normals, materials, flush = [], [], [], []
+    for ob in meshes:
+        if ob.name in DROPPED_OBJS:
             continue
-        bsdf = next((n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"), None)
-        out = next((n for n in nt.nodes if n.type == "OUTPUT_MATERIAL"), None)
-        if bsdf is None or out is None:
-            continue
-        emit = nt.nodes.new("ShaderNodeEmission")
-        emit.inputs["Strength"].default_value = 1.0
-        color = emit.inputs["Color"]
-        if kind == "albedo":
-            src = source_of(bsdf, "Base Color")
-            if isinstance(src, bpy.types.NodeSocket):
-                nt.links.new(src, color)
+        mesh, world = ob.data, ob.matrix_world
+        for polygon in mesh.polygons:
+            polygon.use_smooth = True
+        mesh.calc_loop_triangles()
+        turn = world.to_3x3().inverted_safe().transposed()
+        is_front = ob.name in PARTS["front"]
+        lift = Vector((0, 0, -DECAL_LIFT_M if ob.name in DECAL_OBJS else 0))
+        points_ = [world @ v.co + lift for v in mesh.vertices]
+        corner_normals = [(turn @ n.vector).normalized() for n in mesh.corner_normals]
+        for tri in mesh.loop_triangles:
+            p = [points_[i] for i in tri.vertices]
+            face = (p[1] - p[0]).cross(p[2] - p[0])
+            if face.length < 1e-14:
+                continue
+            face.normalize()
+            n = [corner_normals[i] for i in tri.loops]
+            if face.dot(n[0] + n[1] + n[2]) < 0:
+                p, n = [p[0], p[2], p[1]], [n[0], n[2], n[1]]
+            if is_front and face.z ** 2 > 0.98:
+                n = [Vector((0, 0, math.copysign(1, n[0].z)))] * 3
+            positions.append(p)
+            normals.append(n)
+            ring = is_contact_ring(ob, p) if ob.name == STRIPS_OBJ else False
+            materials.append(MATERIALS.index("alu") if ring else material_of(ob.name))
+            flush.append(ob.name in DECAL_OBJS or ring)
+    return positions, normals, materials, flush
+
+
+def hemisphere(count):
+    """Cosine-weighted directions about +Z, evenly spread."""
+    golden = math.pi * (3 - math.sqrt(5))
+    out = []
+    for i in range(count):
+        r = math.sqrt((i + 0.5) / count)
+        out.append(Vector((r * math.cos(i * golden), r * math.sin(i * golden), math.sqrt(1 - r * r))))
+    return out
+
+
+def is_plate(material, normals):
+    """The cover glasses' flat faces: a few long triangles, which would smear
+    the shade of whatever stands at their corners across the glass."""
+    glass = (MATERIALS.index("front"), MATERIALS.index("camera"))
+    return material in glass and all(abs(n.z) > 0.98 for n in normals)
+
+
+def split(cut):
+    """A triangle's corners (0-2) and the middles of its cut sides (3-5, side i
+    running from corner i to the next) as smaller triangles."""
+    if len(cut) == 3:
+        return [(0, 3, 5), (3, 1, 4), (5, 4, 2), (3, 4, 5)]
+    if len(cut) == 1:
+        a, b, c = cut[0], (cut[0] + 1) % 3, (cut[0] + 2) % 3
+        return [(a, 3 + a, c), (3 + a, b, c)]
+    a = next(i for i in range(3) if i not in cut)
+    b, c = (a + 1) % 3, (a + 2) % 3
+    return [(3 + b, c, 3 + c), (a, b, 3 + b), (a, 3 + b, 3 + c)]
+
+
+def refine(positions, normals, materials, openness):
+    """Split the triangles whose shade a straight blend of their corners gets
+    wrong. Both sides of an edge split it at one point, so no crack opens."""
+    bright = {MATERIALS.index(name) for name in ("alu", "plastic", "polished")}
+    for _ in range(AO_ROUNDS):
+        cuts = set()
+        key = lambda p, q: tuple(sorted((tuple(round(c, 7) for c in p), tuple(round(c, 7) for c in q))))  # noqa: E731
+        for p, n, material in zip(positions, normals, materials):
+            if material not in bright:
+                continue
+            sides = [(p[(i + 1) % 3] - p[i]).length for i in range(3)]
+            if max(sides) <= AO_MIN_SIDE_M:
+                continue
+            middle, is_seen = openness((p[0] + p[1] + p[2]) / 3, (n[0] + n[1] + n[2]).normalized())
+            known_corners = [openness(p[i], n[i]) for i in range(3)]
+            if not is_seen and not any(c[1] for c in known_corners):
+                continue
+            corners = [c[0] for c in known_corners]
+            for i in range(3):
+                j = (i + 1) % 3
+                shade = openness((p[i] + p[j]) / 2, (n[i] + n[j]).normalized())[0]
+                if sides[i] > AO_MIN_SIDE_M and abs(shade - (corners[i] + corners[j]) / 2) > AO_ERROR:
+                    cuts.add(key(p[i], p[j]))
+            longest = max(range(3), key=lambda i: sides[i])
+            if abs(middle - sum(corners) / 3) > AO_ERROR:
+                cuts.add(key(p[longest], p[(longest + 1) % 3]))
+        if not cuts:
+            break
+        out = ([], [], [])
+        for p, n, material in zip(positions, normals, materials):
+            cut = [i for i in range(3) if key(p[i], p[(i + 1) % 3]) in cuts]
+            if not cut:
+                pieces = [(0, 1, 2)]
             else:
-                color.default_value = src
-        elif kind == "normal":
-            geo = nt.nodes.new("ShaderNodeNewGeometry")
-            normal = bsdf.inputs["Normal"].links[0].from_socket if bsdf.inputs["Normal"].is_linked else geo.outputs["Normal"]
-            half = nt.nodes.new("ShaderNodeVectorMath")
-            half.operation = "MULTIPLY_ADD"
-            half.inputs[1].default_value = (0.5, 0.5, 0.5)
-            half.inputs[2].default_value = (0.5, 0.5, 0.5)
-            nt.links.new(normal, half.inputs[0])
-            nt.links.new(half.outputs["Vector"], color)
-        else:  # params: roughness, metallic, ambient occlusion
-            combine = nt.nodes.new("ShaderNodeCombineXYZ")
-            for axis, socket in (("X", "Roughness"), ("Y", "Metallic")):
-                src = source_of(bsdf, socket)
-                if isinstance(src, bpy.types.NodeSocket):
-                    nt.links.new(src, combine.inputs[axis])
+                p = [*p, *((p[i] + p[(i + 1) % 3]) / 2 for i in range(3))]
+                n = [*n, *((n[i] + n[(i + 1) % 3]).normalized() for i in range(3))]
+                pieces = split(cut)
+            for piece in pieces:
+                out[0].append([p[i] for i in piece])
+                out[1].append([n[i] for i in piece])
+                out[2].append(material)
+        positions, normals, materials = out
+        log(f"split {len(cuts)} sides: {len(positions)} triangles")
+    return positions, normals, materials
+
+
+def bake_openness(positions, normals, materials, flush):
+    """The triangles, split where their shade needs it, each corner's ambient
+    occlusion, and which triangles are ever seen."""
+    # What lies flush on the back shades nothing.
+    flat = [p for tri, is_flush in zip(positions, flush) if not is_flush for p in tri]
+    tree = BVHTree.FromPolygons(flat, [(i, i + 1, i + 2) for i in range(0, len(flat), 3)])
+    rays = hemisphere(AO_RAYS)
+    known = {}
+
+    def openness(point, normal):
+        key = (*(round(c, 7) for c in point), *(round(c, 3) for c in normal))
+        if key not in known:
+            turn = normal.to_track_quat("Z", "Y")
+            start = point + normal * RAY_OFFSET_M
+            near, free = 0.0, False
+            for ray in rays:
+                distance = tree.ray_cast(start, turn @ ray)[3]
+                if distance is None:
+                    near += 1
+                    free = True
                 else:
-                    combine.inputs[axis].default_value = src
-            ao = nt.nodes.new("ShaderNodeAmbientOcclusion")
-            ao.inputs["Distance"].default_value = AO_DISTANCE_M
-            ao.samples = 32
-            nt.links.new(ao.outputs["AO"], combine.inputs["Z"])
-            nt.links.new(combine.outputs["Vector"], color)
-        nt.links.new(emit.outputs["Emission"], out.inputs["Surface"])
+                    near += min(1.0, distance / AO_DISTANCE_M) ** 2
+            known[key] = (near / len(rays), free)
+        return known[key]
+
+    positions, normals, materials = refine(positions, normals, materials, openness)
+    occlusion, seen = [], []
+    for p, n, material in zip(positions, normals, materials):
+        corners = [openness(p[i], n[i]) for i in range(3)]
+        middle = openness((p[0] + p[1] + p[2]) / 3, (n[0] + n[1] + n[2]).normalized())
+        occlusion.append([1.0] * 3 if is_plate(material, n) else [c[0] for c in corners])
+        seen.append(middle[1] or any(c[1] for c in corners))
+    return positions, normals, materials, occlusion, seen
 
 
-def data_render_settings(scene):
-    scene.cycles.samples = 64
-    scene.cycles.use_adaptive_sampling = False
-    scene.cycles.use_denoising = False
-    scene.cycles.sample_clamp_direct = 0.0
-    scene.cycles.sample_clamp_indirect = 0.0
-    for ob in scene.objects:
-        if ob.type == "LIGHT":
-            ob.hide_render = True
+def octahedral(n):
+    x, y, z = n
+    total = abs(x) + abs(y) + abs(z)
+    u, v = x / total, y / total
+    if z < 0:
+        u, v = (1 - abs(v)) * math.copysign(1, u), (1 - abs(u)) * math.copysign(1, v)
+    return round(u * NORMAL_STEPS), round(v * NORMAL_STEPS)
 
 
-def write_maps(scene):
-    beauty = render(scene, "beauty")
-    alpha = np.clip(beauty[..., 3], 0.0, 1.0)
-    rgb = filmic_srgb(unpremultiply(beauty[..., :3], alpha))
-    encode(to_u8(np.concatenate([rgb, alpha[..., None]], axis=-1)), "ipad-pro.webp", False)
+def lining(half, glass_z):
+    """Two sheets inside the body, one behind each face: between the parts are
+    hairline gaps, and the sky would show right through them."""
+    w, h, r = half[0] - LINING_INSET_M, half[1] - LINING_INSET_M, LINING_CORNER_M
+    ring = []
+    for k in range(4 * LINING_STEPS):
+        angle = math.radians((k // LINING_STEPS) * 90 + (k % LINING_STEPS) * 90 / (LINING_STEPS - 1))
+        x, y = math.cos(angle), math.sin(angle)
+        middle = math.radians((k // LINING_STEPS) * 90 + 45)
+        ring.append((math.copysign(w - r, math.cos(middle)) + r * x, math.copysign(h - r, math.sin(middle)) + r * y))
+    positions, normals = [], []
+    for depth, side in zip(LINING_DEPTHS_M, (1, -1)):
+        corners = [Vector((x, y, glass_z - depth)) for x, y in ring]
+        for i in range(1, len(corners) - 1):
+            tri = [corners[0], corners[i], corners[i + 1]]
+            positions.append(tri if side > 0 else [tri[0], tri[2], tri[1]])
+            normals.append([Vector((0, 0, side))] * 3)
+    return positions, normals
 
-    data_render_settings(scene)
-    passes = {}
-    for kind in ("albedo", "normal", "params"):
-        emit_everywhere(kind)
-        img = render(scene, kind)
-        passes[kind] = unpremultiply(img[..., :3], np.clip(img[..., 3], 0.0, 1.0))
-    covered = alpha > 1e-4
-    albedo = linear_to_srgb(passes["albedo"])
-    ao = np.clip(passes["params"][..., 2], 0.0, 1.0)
-    albedo_rgba = np.concatenate([albedo, ao[..., None]], axis=-1)
-    albedo_rgba[~covered] = 0.0
-    encode(to_u8(albedo_rgba), "ipad-pro-albedo.webp", True)
 
-    n = passes["normal"] * 2.0 - 1.0
-    n = n / np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-6)
-    rough = np.clip(passes["params"][..., 0], 0.0, 1.0)
-    metal = np.clip(passes["params"][..., 1], 0.0, 1.0)
-    # World +Y is up on screen; the shader's local y runs down.
-    surface = np.stack([n[..., 0] * 0.5 + 0.5, -n[..., 1] * 0.5 + 0.5, rough, metal], axis=-1)
-    surface[~covered] = (0.5, 0.5, 0.0, 0.0)
-    encode(to_u8(surface), "ipad-pro-surface.webp", True)
-    solid = alpha > 0.99
-    return {"aoMean": round(float(ao[solid].mean()), 4), "roughMean": round(float(rough[solid].mean()), 4)}
+def pack(positions, normals, materials, occlusion, seen, glass_z):
+    """Little-endian u32 vertex and index counts, then the values as 16-bit
+    differences from the one before (zigzag; low bytes, then high bytes): the
+    vertices' x, y, z (1/64 px), material * 256 + occlusion, normal u, v, then
+    the indices."""
+    vertices, order, indices = {}, [], []
+    for p, n, material, ao, keep in zip(positions, normals, materials, occlusion, seen):
+        if not keep:
+            continue
+        # Mirroring y turns the winding round.
+        for i in (0, 2, 1):
+            at = [p[i].x, -p[i].y, p[i].z - glass_z]
+            if material == MATERIALS.index("front") and n[i].z > 0.99:
+                at[2] = 0.0
+            vertex = (
+                *(round(c / M_PER_PX * UNITS_PER_PX) for c in at),
+                material * 256 + round(ao[i] * 255),
+                *octahedral((n[i].x, -n[i].y, n[i].z)),
+            )
+            if vertex not in vertices:
+                vertices[vertex] = len(order)
+                order.append(vertex)
+            indices.append(vertices[vertex])
+    if len(order) > 65535:
+        raise RuntimeError(f"{len(order)} vertices do not fit 16-bit indices")
+    data = b"".join(np.array([n], "<u4").tobytes() for n in (len(order), len(indices)))
+    for column in [*np.array(order, np.int64).T, np.array(indices, np.int64)]:
+        delta = np.diff(column, prepend=0)
+        delta = (delta + 32768) % 65536 - 32768
+        zigzag = np.where(delta < 0, -2 * delta - 1, 2 * delta).astype("<u2")
+        data += (zigzag & 255).astype("u1").tobytes() + (zigzag >> 8).astype("u1").tobytes()
+    return gzip.compress(data, 9, mtime=0), np.array(order), len(indices) // 3
 
 
 def patch_floor(geometry):
@@ -611,65 +460,54 @@ def patch_floor(geometry):
 
 
 def main():
-    os.makedirs(TMP_DIR, exist_ok=True)
-    os.makedirs(OUT_DIR, exist_ok=True)
+    start = time.time()
     meshes = import_ipad()
     close_bezel_pinhole(bpy.data.objects[BEZEL_FACE_OBJ])
-    assign_materials(meshes)
-
     screen_pts = points([bpy.data.objects[SCREEN_OBJ]])
     glass_pts = points([bpy.data.objects[n] for n in GLASS_OBJS])
     body_pts = points([bpy.data.objects["advDPwlutjQnSHE"]])
     scr_hw, scr_hh = half_extent(screen_pts)
     glass_hw, glass_hh = half_extent(glass_pts)
-    body_hw, body_hh = half_extent(body_pts)
-    all_pts = points(meshes)
-    ext_hw = max(abs(p.x) for p in all_pts)
-    ext_hh = max(abs(p.y) for p in all_pts)
-    sprite_hw = math.ceil(ext_hw / M_PER_PX + PAD_PX)
-    sprite_hh = math.ceil(ext_hh / M_PER_PX + PAD_PX)
     px = lambda m: round(m / M_PER_PX, 2)  # noqa: E731
     geometry = {
         "screenHalf": [px(scr_hw), px(scr_hh)],
         "glassHalf": [px(glass_hw), px(glass_hh)],
-        "bodyHalf": [px(body_hw), px(body_hh)],
+        "bodyHalf": [px(v) for v in half_extent(body_pts)],
         "screenCornerPx": round(px(corner_radius(screen_pts, scr_hw, scr_hh)), 1),
         "glassCornerPx": round(px(corner_radius(glass_pts, glass_hw, glass_hh)), 1),
     }
-    log("measured (world px):", geometry, f"sprite=({2 * sprite_hw}x{2 * sprite_hh})")
+    log("measured (world px):", geometry)
 
-    scene = bpy.context.scene
-    configure_cycles(scene)
-    setup_meadow_studio_world(scene)
-
-    cam_d = bpy.data.cameras.new("ipad-ortho")
-    cam_d.type = "ORTHO"
-    cam_d.clip_start = 0.01
-    cam_d.clip_end = 5.0
-    cam_d.ortho_scale = 2 * max(sprite_hw, sprite_hh) * M_PER_PX
-    cam = bpy.data.objects.new("ipad-ortho", cam_d)
-    cam.location = (0.0, 0.0, 1.0)
-    scene.collection.objects.link(cam)
-    scene.camera = cam
-    res_x = int(round(2 * sprite_hw * TEXELS_PER_PX))
-    res_y = int(round(2 * sprite_hh * TEXELS_PER_PX))
-    scene.render.resolution_x = res_x
-    scene.render.resolution_y = res_y
-    scene.render.resolution_percentage = 100
-    scene.render.pixel_aspect_x = scene.render.pixel_aspect_y = 1
-
-    stats = write_maps(scene)
-
-    manifest = {"spriteHalf": [sprite_hw, sprite_hh], **geometry, "texSize": [res_x, res_y]}
-    text = json.dumps(manifest, indent=2)
-    # Number pairs on one line, as Biome formats them.
-    text = re.sub(r"\[\s*([-\d.]+),\s*([-\d.]+)\s*\]", r"[\1, \2]", text)
+    positions, normals, materials, flush = collect(meshes)
+    log(f"{len(positions)} triangles; casting rays")
+    positions, normals, materials, occlusion, seen = bake_openness(positions, normals, materials, flush)
+    glass_z = max(p.z for p in points([bpy.data.objects[BEZEL_FACE_OBJ]]))
+    lined, facing = lining(half_extent(body_pts), glass_z)
+    positions += lined
+    normals += facing
+    # The back one passes for the antenna strips, whose seams it stands behind.
+    behind = [n[0].z < 0 for n in facing]
+    materials += [MATERIALS.index("plastic" if back else "dark") for back in behind]
+    occlusion += [[1.0 if back else 0.0] * 3 for back in behind]
+    seen += [True] * len(lined)
+    data, vertices, triangles = pack(positions, normals, materials, occlusion, seen, glass_z)
+    mesh = os.path.join(OUT_DIR, "ipad-pro.mesh")
+    with open(mesh, "wb") as f:
+        f.write(data)
+    meta = {
+        "vertices": len(vertices),
+        "triangles": triangles,
+        "bodyDepth": round(float(-vertices[(vertices[:, 3] // 256) == MATERIALS.index("polished")][:, 2].min()) / UNITS_PER_PX, 2),
+        "depth": round(float(-vertices[:, 2].min()) / UNITS_PER_PX, 2),
+    }
     with open(os.path.join(OUT_DIR, "ipad-pro.json"), "w") as f:
-        f.write(text + "\n")
-    patch_floor(geometry)
-    return stats
+        json.dump(meta, f, indent=2)
+        f.write("\n")
+    log(meta, f"{len(data) / 1024:.0f} KB in {time.time() - start:.0f}s")
+    if "--out" not in bake_common.ARGS:
+        patch_floor(geometry)
+        bake_common.write_manifests(__file__)
 
 
 if __name__ == "__main__":
-    bake_stats = main()
-    bake_common.write_manifests(__file__, extra_frame=bake_stats)
+    main()

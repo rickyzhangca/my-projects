@@ -1,0 +1,20 @@
+{
+  "asset": "ipad-pro.mesh",
+  "bake": "tools/blender/ipad-pro-bake.py",
+  "channels": {
+    "material": "MATERIALS index * 256 + ambient occlusion",
+    "normal": "octahedral, 12 bits a side",
+    "position": "1/64 world px, x right, y down, z to the viewer"
+  },
+  "encoding": "gzip, 16-bit differences (see `pack` in the bake)",
+  "frame": {
+    "space": "world px about the body's centre, the cover glass at z = 0"
+  },
+  "sha256": "19a8420295310984620f43f3e63a5bea6b3ab4b61a4f5e0db95fc1326b67616a",
+  "shared": {},
+  "source": {
+    "from": "$BAKE_SOURCES",
+    "model": "ipad-pro-pre-2025/*.usdz (12.9-inch, 6th generation)"
+  },
+  "version": 1
+}

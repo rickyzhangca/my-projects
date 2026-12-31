@@ -1,9 +1,10 @@
 import { MOSS_FLIGHT_EYE } from "../moss-flight-mode";
 import { createCloudCadence } from "./moss-cloud-cadence";
 import { createMossCloudTimer } from "./moss-cloud-timer";
+import { renderCloudPass } from "./moss-renderer-cloud-pass";
 import { writeMossFrame } from "./moss-renderer-frame";
 import type { SharedMossGpu } from "./moss-renderer-gpu-types";
-import { renderCloudPass, renderScenePasses } from "./moss-renderer-passes";
+import { renderScenePasses } from "./moss-renderer-passes";
 import { requestOnDemand } from "./moss-renderer-pipelines";
 import type { createMossScreen } from "./moss-renderer-screen";
 import type {
@@ -130,7 +131,7 @@ export const createMossDraw = ({
       frostTargets && frostPipelines
         ? { pipelines: frostPipelines, targets: frostTargets }
         : null;
-    const ipadBindGroup = screen.sync(rt.cloudColView);
+    const ipadBindGroup = screen.sync(rt.cloudMipView);
     const sceneBackingScale = writeMossFrame({
       cssHeight: viewport.cssHeight,
       cssWidth: viewport.cssWidth,

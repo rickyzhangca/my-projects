@@ -1,4 +1,3 @@
-import ipadProMeta from "@/assets/moss-world/ipad-pro.json";
 import { getMossEyeZ } from "@/lib/moss/moss-flight";
 import { getMossCameraScale, MOSS_FLOOR } from "@/lib/moss/moss-floor";
 import {
@@ -7,6 +6,7 @@ import {
 } from "@/lib/moss/moss-screen-layout";
 
 import { MOSS_FLIGHT_EYE } from "../moss-flight-mode";
+import { writeIpad } from "./moss-ipad-frame";
 import type { CloudTargets, SharedMossGpu } from "./moss-renderer-gpu-types";
 import { writeLabel, writeLens } from "./moss-renderer-lens";
 import type { SlideSlot } from "./moss-renderer-media";
@@ -59,11 +59,7 @@ export const writeMossFrame = ({
   targets: rt,
 }: FrameOptions) => {
   const floor = MOSS_FLOOR;
-  const { ipad, sun } = floor;
-  const ipadRad = (ipad.rotationDeg * Math.PI) / 180;
-  const [screenHalfW, screenHalfH] = ipad.screenHalf;
-  const [glassHalfW, glassHalfH] = ipad.glassHalf;
-  const [bodyHalfW, bodyHalfH] = ipad.bodyHalf;
+  const { sun } = floor;
   const cameraScale = getMossCameraScale(
     state.camera,
     cssWidth,
@@ -78,9 +74,6 @@ export const writeMossFrame = ({
   );
   const tr = state.transition;
   const skyProgress = tr ? tr.skyProgress : 1;
-  const ipadOpacity = tr ? tr.ipadOpacity : 1;
-  const tiltX = reduced ? 0 : (tr?.ipadExtraPitch ?? 0);
-  const tiltY = 0;
   f[FRAME.viewportCam] = rt.cloudWidth;
   f[FRAME.viewportCam + 1] = rt.cloudHeight;
   f[FRAME.viewportCam + 2] = state.camera.centerX;
@@ -112,26 +105,7 @@ export const writeMossFrame = ({
   f[FRAME.ripple + 1] = ripple ? ripple.y : 0;
   f[FRAME.ripple + 2] = ripple ? ripple.ageSeconds : 10;
   f[FRAME.ripple + 3] = ripple ? ripple.strength : 0;
-  f[FRAME.ipadTransform] = ipad.x;
-  f[FRAME.ipadTransform + 1] = ipad.y;
-  f[FRAME.ipadTransform + 2] = Math.cos(ipadRad);
-  f[FRAME.ipadTransform + 3] = Math.sin(ipadRad);
-  f[FRAME.ipadHalf] = screenHalfW;
-  f[FRAME.ipadHalf + 1] = screenHalfH;
-  f[FRAME.ipadHalf + 2] = glassHalfW;
-  f[FRAME.ipadHalf + 3] = glassHalfH;
-  f[FRAME.ipadBody] = bodyHalfW;
-  f[FRAME.ipadBody + 1] = bodyHalfH;
-  f[FRAME.ipadBody + 2] = ipad.screenCornerPx;
-  f[FRAME.ipadBody + 3] = ipad.glassCornerPx;
-  f[FRAME.ipadSprite] = ipadProMeta.spriteHalf[0] ?? bodyHalfW + 16;
-  f[FRAME.ipadSprite + 1] = ipadProMeta.spriteHalf[1] ?? bodyHalfH + 16;
-  f[FRAME.ipadSprite + 2] = reduced ? 0 : (tr?.ipadOffsetX ?? 0);
-  f[FRAME.ipadSprite + 3] = 0;
-  f[FRAME.ipadTilt] = tiltX;
-  f[FRAME.ipadTilt + 1] = tiltY;
-  f[FRAME.ipadTilt + 2] = tr ? tr.ipadScale : 1;
-  f[FRAME.ipadTilt + 3] = ipadOpacity;
+  writeIpad(f, state, reduced);
   f[FRAME.transition] = skyProgress;
   f[FRAME.transition + 1] = tr ? tr.cloudRush : 0;
   f[FRAME.transition + 2] = tr ? tr.ascentZ : 0;
@@ -149,7 +123,6 @@ export const writeMossFrame = ({
   f[FRAME.screenStyle] = SCREEN_BRIGHTNESS;
   f[FRAME.screenStyle + 1] = WAKE_GRID_W;
   f[FRAME.screenStyle + 2] = WAKE_GRID_H;
-  f[FRAME.screenStyle + 3] = shared.ipadTexReady;
   f[FRAME.asciiGrid] = rt.cellCols;
   f[FRAME.asciiGrid + 1] = rt.cellRows;
   f[FRAME.asciiGrid + 2] = shared.atlas.glyphCount;

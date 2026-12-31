@@ -1,5 +1,6 @@
 import { clamp } from "@/lib/math";
 import { clampMossCamera } from "@/lib/moss/moss-floor";
+import { isMossTurnSettled, stepMossTurn } from "@/lib/moss/moss-ipad-turn";
 
 import type { MossWorldRefs } from "./moss-world-refs";
 
@@ -33,6 +34,10 @@ export const advanceMossMotion = (
     slideMixRef,
     targetCameraRef,
   } = refs;
+  const turn = refs.turnRef.current;
+  // The flight takes the iPad out of the hand.
+  turn.active &&= refs.transitionPhaseRef.current === "open";
+  stepMossTurn(turn, reduced, dt);
   if (reduced) {
     currentCameraRef.current = clampMossCamera(targetCameraRef.current, vw, vh);
     if (!refs.swipeRef.current.active) {
@@ -109,6 +114,7 @@ export const isMossSettled = (
         Math.abs(
           refs.backPressTargetRef.current - refs.backPressCurRef.current
         ) < 0.002)) &&
+    isMossTurnSettled(refs.turnRef.current) &&
     refs.slideAnimStartRef.current === null &&
     refs.transitionPhaseRef.current === "open" &&
     !videoPlaying

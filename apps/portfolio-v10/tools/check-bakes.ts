@@ -18,11 +18,12 @@ export interface SharedConstant {
 export interface BakeManifest {
   asset: string;
   bake: string;
-  height: number;
+  /** Pictures only. */
+  height?: number;
   sha256: string;
   shared: Record<string, SharedConstant>;
   version: number;
-  width: number;
+  width?: number;
 }
 
 const PNG_SIGNATURE = "89504e470d0a1a0a";
@@ -104,7 +105,7 @@ export const checkManifest = (root: string, path: string) => {
       `${at}: ${manifest.asset} is not the picture baked (rebake it, or rerun python3 tools/blender/bake_manifests.py)`
     );
   }
-  const size = readImageSize(bytes);
+  const size = manifest.width === undefined ? manifest : readImageSize(bytes);
   if (size.width !== manifest.width || size.height !== manifest.height) {
     problems.push(
       `${at}: ${size.width} x ${size.height}, manifest says ${manifest.width} x ${manifest.height}`

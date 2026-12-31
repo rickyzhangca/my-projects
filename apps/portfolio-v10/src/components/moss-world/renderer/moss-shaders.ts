@@ -2,7 +2,7 @@
  * WGSL shaders for Moss World's Real-Time WebGPU 3D Volumetric Rolling Cloud Sea
  * (Nubis 3D Perlin-Worley raymarching in 90-deg straight-down close-up view) +
  * Crisp 5x7 ASCII Clouds (default) / Pure Volumetric Clouds (`M` toggle) +
- * Cycles-baked Space Black Apple iPad Pro + Native GPU Liquid Glass HUD:
+ * a real 3D Space Black Apple iPad Pro + Native GPU Liquid Glass HUD:
  *
  * Startup Compute Bake (`CLOUD_NOISE_3D_WGSL`): One-time tileable 128x128x128
  *   3D Perlin-Worley cumulus shape & detail volume texture (`cloudVolTex`).
@@ -20,8 +20,8 @@
  * Pass 2B (Toggle via `M` — `CLOUD_PRESENT_WGSL` -> `sceneTex`):
  *   Pure luminous 3D volumetric rolling cumulus cloud sea.
  * Pass 2C (`IPAD_PRO_WGSL` -> `sceneTex`):
- *   Tack-sharp Cycles-baked Space Black Apple iPad Pro with 3D elevation
- *   parallax and 100% color-accurate sRGB Retina XDR screen.
+ *   The iPad Pro's own mesh, lit live by the sun, the sky and the clouds
+ *   around it, with a 100% color-accurate sRGB Retina XDR screen.
  * Pass 3 (`DOWNSAMPLE_WGSL`, `BLUR_WGSL`): Quarter-res frosted
  *   backdrop (`frostedTex`).
  * Pass 4 (`COMPOSITE_WGSL`): Swapchain composite + Native GPU Liquid Glass HUD.
@@ -36,6 +36,9 @@ export const CLOUD_DETAIL_SIZE = 32;
 export const FRAME = {
   asciiGrid: 64,
   cloudFlags: 16,
+  ipadAxisX: 108,
+  ipadAxisY: 112,
+  ipadAxisZ: 116,
   ipadBody: 36,
   ipadHalf: 32,
   ipadSprite: 40,
@@ -63,4 +66,4 @@ export const FRAME = {
   worldSun: 8,
 } as const;
 
-export const FRAME_FLOATS = 108;
+export const FRAME_FLOATS = 120;

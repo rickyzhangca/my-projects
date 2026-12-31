@@ -40,7 +40,8 @@ export const MossScreenInfo = ({
   const project = projects[index] ?? projects[0];
   return (
     <div
-      className="absolute inset-x-0 bottom-0 flex items-center"
+      // Dimmed at night as white is in the screenshot (`screenLight`).
+      className="absolute inset-x-0 bottom-0 flex items-center dark:opacity-85"
       data-moss-strip=""
       style={{
         columnGap: restPx(8),

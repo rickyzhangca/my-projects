@@ -1,14 +1,13 @@
 import type { buildAsciiGlyphAtlas } from "@/lib/moss/ascii-meadow";
 
+import type { IpadMesh } from "./moss-ipad-mesh";
 import type { createMossBlurTargets } from "./moss-renderer-blur";
 import type {
   createMossBlurPipelines,
   createMossVolumePipelines,
 } from "./moss-renderer-pipelines";
-import type {
-  createCloudTargets,
-  createSceneTarget,
-} from "./moss-renderer-targets";
+import type { createCloudTargets } from "./moss-renderer-targets";
+import type { createSceneTarget } from "./moss-scene-target";
 
 export type CloudTargets = ReturnType<typeof createCloudTargets>;
 export type AsciiTargets = ReturnType<CloudTargets["ensureAscii"]>;
@@ -29,6 +28,7 @@ export interface SharedMossGpu {
   blankDark: GPUTexture;
   cloudCoveredPipeline: GPURenderPipeline;
   cloudDetailView: GPUTextureView;
+  cloudMipPipeline: GPURenderPipeline;
   cloudFlightPipeline: GPURenderPipeline;
   cloudRaymarchLayout: GPUBindGroupLayout;
   cloudRaymarchPipeline: GPURenderPipeline;
@@ -40,12 +40,10 @@ export interface SharedMossGpu {
   generateMips: (texture: GPUTexture, levels: number) => void;
   getBlurPipelines: () => Promise<BlurPipelines>;
   getVolumePipelines: () => Promise<VolumePipelines>;
-  ipadAlbedoTex: GPUTexture;
-  ipadChassisTex: GPUTexture;
+  ipadDepthPipeline: GPURenderPipeline;
+  ipadMesh: IpadMesh;
   ipadProLayout: GPUBindGroupLayout;
   ipadProPipeline: GPURenderPipeline;
-  ipadSurfaceTex: GPUTexture;
-  ipadTexReady: number;
   lightPipeline: GPUComputePipeline;
   linSampler: GPUSampler;
   nearSampler: GPUSampler;

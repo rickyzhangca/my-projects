@@ -19,7 +19,7 @@ export const MossFallbackMedia = ({
   title,
 }: MossFallbackMediaProps) => (
   <div
-    className="absolute inset-x-0 top-0 overflow-hidden dark:brightness-70"
+    className="absolute inset-x-0 top-0 overflow-hidden dark:brightness-90"
     data-moss-fallback-screen=""
     data-tap-pulse={tapPulse}
     ref={screenRef}

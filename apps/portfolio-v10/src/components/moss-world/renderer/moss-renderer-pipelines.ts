@@ -9,9 +9,9 @@ import CLOUD_PRESENT_WGSL from "../shaders/cloud-present.wgsl?shader";
 import CLOUD_RAYMARCH_WGSL from "../shaders/cloud-raymarch.wgsl?shader";
 import COMPOSITE_WGSL from "../shaders/composite.wgsl?shader";
 import DOWNSAMPLE_WGSL from "../shaders/downsample.wgsl?shader";
-import IPAD_PRO_WGSL from "../shaders/ipad-pro.wgsl?shader";
 import MIPMAP_WGSL from "../shaders/mipmap.wgsl?shader";
 import WAKE_COMPUTE_WGSL from "../shaders/wake-compute.wgsl?shader";
+import { createIpadPipelines } from "./moss-ipad-pipelines";
 import type { createMossLayouts } from "./moss-renderer-layouts";
 
 type MossLayouts = ReturnType<typeof createMossLayouts>;
@@ -37,6 +37,20 @@ export const requestOnDemand = <T>(
   };
 };
 
+/** The scene is drawn with four samples a pixel, for the iPad's edges. */
+export const SCENE_SAMPLES = 4;
+export const SCENE_DEPTH = "depth24plus";
+
+/** Drawn beneath the iPad, in its pass. */
+const beneath = {
+  depthStencil: {
+    depthCompare: "always",
+    depthWriteEnabled: false,
+    format: SCENE_DEPTH,
+  },
+  multisample: { count: SCENE_SAMPLES },
+} satisfies Partial<GPURenderPipelineDescriptor>;
+
 const rgba8 = { format: "rgba8unorm" } satisfies GPUColorTargetState;
 const rgba16 = { format: "rgba16float" } satisfies GPUColorTargetState;
 
@@ -49,7 +63,8 @@ const render = async (
   pipelineLayout: GPUPipelineLayout,
   targets: GPUColorTargetState[],
   entryPoint = "fs_main",
-  constants?: Record<string, number>
+  constants?: Record<string, number>,
+  state?: Partial<GPURenderPipelineDescriptor>
 ) => {
   const module = await (typeof shader === "string"
     ? compileShader(device, shader)
@@ -59,6 +74,7 @@ const render = async (
     layout: pipelineLayout,
     primitive: { topology: "triangle-list" },
     vertex: { entryPoint: "vs_main", module },
+    ...state,
   });
 };
 
@@ -81,7 +97,7 @@ export const createMossPipelines = (
   format: GPUTextureFormat,
   layouts: MossLayouts
 ) => {
-  const blend = { dstFactor: "one-minus-src-alpha", srcFactor: "one" } as const;
+  const ipad = createIpadPipelines(device, layouts.ipadProLayout);
   const clouds = compileShader(device, CLOUD_RAYMARCH_WGSL);
   const sky = (constants?: Record<string, number>) =>
     render(
@@ -103,12 +119,16 @@ export const createMossPipelines = (
       render(device, ASCII_REDUCE_WGSL, layouts.twoTexFramePipelineLayout, [
         rgba16,
       ]),
-      render(device, ASCII_DRAW_WGSL, layout(device, layouts.asciiDrawLayout), [
-        rgba8,
-      ]),
-      render(device, IPAD_PRO_WGSL, layout(device, layouts.ipadProLayout), [
-        { blend: { alpha: blend, color: blend }, format: rgba8.format },
-      ]),
+      render(
+        device,
+        ASCII_DRAW_WGSL,
+        layout(device, layouts.asciiDrawLayout),
+        [rgba8],
+        "fs_main",
+        undefined,
+        beneath
+      ),
+      ipad.then(({ lit }) => lit),
       render(device, COMPOSITE_WGSL, layouts.twoTexFramePipelineLayout, [
         { format },
       ]),
@@ -116,6 +136,10 @@ export const createMossPipelines = (
       // In flight nothing stays put long enough to show the finest steps.
       sky({ FINE_STEP: 0.55 }),
       sky({ COVERED: 1, FINE_STEP: 1 }),
+      ipad.then(({ depth }) => depth),
+      render(device, MIPMAP_WGSL, layout(device, layouts.singleTexLayout), [
+        rgba16,
+      ]),
     ]),
     mip: render(device, MIPMAP_WGSL, layout(device, layouts.singleTexLayout), [
       rgba8,
@@ -141,9 +165,15 @@ export const createMossVolumePipelines = async (
       [rgba16],
       "fs_volume"
     ),
-    render(device, CLOUD_PRESENT_WGSL, layouts.oneTexFramePipelineLayout, [
-      rgba8,
-    ]),
+    render(
+      device,
+      CLOUD_PRESENT_WGSL,
+      layouts.oneTexFramePipelineLayout,
+      [rgba8],
+      "fs_main",
+      undefined,
+      beneath
+    ),
   ]);
   return { present, raymarch };
 };

@@ -1,94 +1,17 @@
-import { MOSS_COARSE_CEILING } from "@/lib/moss/moss-cloud-quality";
 import type { MossFrostBounds } from "@/lib/moss/moss-frost";
 
-import type { MossCloudSample } from "./moss-cloud-timer";
-import { drawAround, drawMossIpad, getIpadCover } from "./moss-ipad-sides";
+import { drawMossIpad } from "./moss-ipad-pipelines";
+import type { CloudPresentation } from "./moss-renderer-cloud-pass";
 import type {
-  AsciiTargets,
   BlurPipelines,
   BlurTargets,
   CloudTargets,
   SceneTarget,
   SharedMossGpu,
-  VolumePipelines,
 } from "./moss-renderer-gpu-types";
 import { getFrostBoxes } from "./moss-renderer-lens";
 import type { MossRenderFrameState } from "./moss-renderer-types";
-import { FRAME, WAKE_GRID_H, WAKE_GRID_W } from "./moss-shaders";
-
-type CloudPresentation =
-  | { ascii: AsciiTargets; volume?: never }
-  | { ascii?: never; volume: VolumePipelines };
-
-interface CloudPassOptions {
-  /** Missing where the march keeps its full precision. */
-  bakeLight?: (pass: GPUComputePassEncoder) => void;
-  cloudBindGroup: GPUBindGroup;
-  frame: Float32Array;
-  presentation: CloudPresentation;
-  sample: MossCloudSample;
-  shared: SharedMossGpu;
-  targets: CloudTargets;
-  wakeBindGroup: GPUBindGroup;
-}
-
-export const renderCloudPass = ({
-  bakeLight,
-  cloudBindGroup,
-  frame,
-  presentation,
-  sample,
-  shared,
-  targets,
-  wakeBindGroup,
-}: CloudPassOptions) => {
-  const { device } = shared;
-  const encoder = device.createCommandEncoder();
-  const computePass = encoder.beginComputePass({
-    timestampWrites: sample?.beginWrites,
-  });
-  computePass.setPipeline(shared.wakePipeline);
-  computePass.setBindGroup(0, wakeBindGroup);
-  computePass.dispatchWorkgroups(
-    Math.ceil(WAKE_GRID_W / 8),
-    Math.ceil(WAKE_GRID_H / 8)
-  );
-  bakeLight?.(computePass);
-  computePass.end();
-  const colorAttachments: GPURenderPassColorAttachment[] = [
-    { loadOp: "clear", storeOp: "store", view: targets.cloudColView },
-  ];
-  if (presentation.ascii) {
-    colorAttachments.push({
-      loadOp: "clear",
-      storeOp: "store",
-      view: presentation.ascii.cloudFlowView,
-    });
-  }
-  const cloudPass = encoder.beginRenderPass({
-    colorAttachments,
-    timestampWrites: sample?.endWrites,
-  });
-  cloudPass.setPipeline(
-    presentation.volume?.raymarch ??
-      (bakeLight && frame[FRAME.transition] < MOSS_COARSE_CEILING
-        ? shared.cloudFlightPipeline
-        : shared.cloudRaymarchPipeline)
-  );
-  cloudPass.setBindGroup(0, cloudBindGroup);
-  const cover = presentation.ascii && bakeLight ? getIpadCover(frame) : null;
-  if (cover) {
-    const { bottom, left, right, top } = cover;
-    drawAround(cloudPass, cover, () => cloudPass.draw(3));
-    cloudPass.setPipeline(shared.cloudCoveredPipeline);
-    cloudPass.setScissorRect(left, top, right - left, bottom - top);
-  }
-  cloudPass.draw(3);
-  cloudPass.end();
-  sample?.resolve(encoder);
-  device.queue.submit([encoder.finish()]);
-  sample?.read();
-};
+import { FRAME } from "./moss-shaders";
 
 interface ScenePassOptions {
   context: GPUCanvasContext;
@@ -149,10 +72,17 @@ export const renderScenePasses = ({
       {
         clearValue: { a: 0, b: 0, g: 0, r: 0 },
         loadOp: "clear",
-        storeOp: "store",
-        view: scene.sceneView,
+        resolveTarget: scene.sceneView,
+        storeOp: "discard",
+        view: scene.samplesView,
       },
     ],
+    depthStencilAttachment: {
+      depthClearValue: 1,
+      depthLoadOp: "clear",
+      depthStoreOp: "discard",
+      view: scene.depthView,
+    },
   });
   if (presentation.volume) {
     scenePass.setPipeline(presentation.volume.present);
@@ -163,9 +93,7 @@ export const renderScenePasses = ({
   }
   scenePass.draw(3);
   if (frame[FRAME.ipadTilt + 3] > 0.002) {
-    scenePass.setPipeline(shared.ipadProPipeline);
-    scenePass.setBindGroup(0, ipadBindGroup);
-    drawMossIpad(scenePass, frame);
+    drawMossIpad(scenePass, shared, ipadBindGroup, frame);
   }
   scenePass.end();
   const clip = frost?.targets.scissors(dpr, getFrostBoxes(state));

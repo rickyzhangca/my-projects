@@ -96,12 +96,9 @@ export const createMossLayouts = (device: GPUDevice) => {
       { binding: 0, buffer: {}, visibility: STAGE_VF },
       { binding: 1, texture: {}, visibility: STAGE_FRAGMENT },
       { binding: 2, texture: {}, visibility: STAGE_FRAGMENT },
-      { binding: 3, texture: {}, visibility: STAGE_FRAGMENT },
+      { binding: 3, sampler: {}, visibility: STAGE_FRAGMENT },
       { binding: 4, sampler: {}, visibility: STAGE_FRAGMENT },
-      { binding: 5, sampler: {}, visibility: STAGE_FRAGMENT },
-      { binding: 6, texture: {}, visibility: STAGE_FRAGMENT },
-      { binding: 7, texture: {}, visibility: STAGE_FRAGMENT },
-      { binding: 8, texture: {}, visibility: STAGE_FRAGMENT },
+      { binding: 5, texture: {}, visibility: STAGE_FRAGMENT },
     ],
   });
   const singleTexLayout = device.createBindGroupLayout({

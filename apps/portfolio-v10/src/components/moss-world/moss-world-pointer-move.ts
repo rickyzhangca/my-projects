@@ -5,7 +5,7 @@ import {
   DRAG_THRESHOLD_PX,
   type MossInputOptions,
 } from "./moss-world-input-types";
-import { beginMossSwipe, moveMossSwipe } from "./moss-world-swipe";
+import { moveMossDrag } from "./moss-world-turn";
 
 export const handleMossPointerMove = (
   {
@@ -52,11 +52,7 @@ export const handleMossPointerMove = (
     if (refs.dragStateRef.current.travel >= DRAG_THRESHOLD_PX) {
       refs.dragStateRef.current.moved = true;
       setIsDragging(true);
-      // Sideways drags page the projects; the camera itself never pans.
-      if (!refs.swipeRef.current.active) {
-        beginMossSwipe(refs);
-      }
-      moveMossSwipe(refs, dx);
+      moveMossDrag(refs, dx, dy);
       wakeLoop();
     }
     return;

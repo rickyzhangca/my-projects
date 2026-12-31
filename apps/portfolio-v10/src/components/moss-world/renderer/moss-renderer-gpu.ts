@@ -1,11 +1,11 @@
 import { getGpu } from "@/components/lighting/gpu/gpu";
 
+import { fetchIpadMesh, uploadIpadMesh } from "./moss-ipad-mesh";
 import {
   createMipGenerator,
   createMossAssets,
 } from "./moss-renderer-gpu-assets";
 import type { SharedMossGpu } from "./moss-renderer-gpu-types";
-import { decodeIpadMaps, loadIpadMaps } from "./moss-renderer-ipad-maps";
 import { createMossLayouts } from "./moss-renderer-layouts";
 import {
   createMossBlurPipelines,
@@ -58,7 +58,7 @@ export const getSharedMossGpu = (): Promise<SharedMossGpu | null> => {
       const { device, format } = await getGpu();
       const assets = createMossAssets(device);
       const layouts = createMossLayouts(device);
-      const ipadImages = decodeIpadMaps();
+      const ipadShape = fetchIpadMesh();
       const pipelines = createMossPipelines(device, format, layouts);
       const mips = pipelines.mip.then((pipeline) =>
         createMipGenerator(
@@ -79,13 +79,15 @@ export const getSharedMossGpu = (): Promise<SharedMossGpu | null> => {
           lightPipeline,
           cloudFlightPipeline,
           cloudCoveredPipeline,
+          ipadDepthPipeline,
+          cloudMipPipeline,
         ],
         generateMips,
-        ipadMaps,
+        ipadMesh,
       ] = await Promise.all([
         pipelines.frames,
         mips,
-        loadIpadMaps(device, assets.blankDark, ipadImages, mips),
+        ipadShape.then((shape) => uploadIpadMesh(device, shape)),
         submitNoise(device, layouts, assets, pipelines.noise),
       ]);
       let blur: ReturnType<typeof createMossBlurPipelines> | undefined;
@@ -103,6 +105,7 @@ export const getSharedMossGpu = (): Promise<SharedMossGpu | null> => {
         blankDark: assets.blankDark,
         cloudCoveredPipeline,
         cloudDetailView: assets.cloudDetailView,
+        cloudMipPipeline,
         cloudFlightPipeline,
         cloudRaymarchLayout: layouts.cloudRaymarchLayout,
         cloudRaymarchPipeline,
@@ -120,7 +123,8 @@ export const getSharedMossGpu = (): Promise<SharedMossGpu | null> => {
           volume ??= pipelines.volume();
           return volume;
         },
-        ...ipadMaps,
+        ipadDepthPipeline,
+        ipadMesh,
         ipadProLayout: layouts.ipadProLayout,
         ipadProPipeline,
         linSampler: assets.linSampler,

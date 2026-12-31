@@ -25,8 +25,8 @@ const getWorldSpan = (cloud: number) =>
 export const MOSS_FLIGHT_EYE_DISTANCE =
   MOSS_CLOUD_TOP_Z / (getWorldSpan(MOSS_CLOUD_SEAL) - getWorldSpan(0));
 const MOSS_FLIGHT_EYE_BASE_Z = -MOSS_FLIGHT_EYE_DISTANCE * getWorldSpan(0);
-/** The iPad's height above the cloud base in world px (the shader's `IPAD_ALT_Z`). */
-export const MOSS_IPAD_ALTITUDE = 560;
+/** The iPad's height above the cloud base in world px. */
+const MOSS_IPAD_ALTITUDE = 560;
 /**
  * Cloud depth at which the eye rises past the iPad. Before it, the iPad is
  * above and behind the eye, so the flight shows only cloud.

@@ -1,4 +1,5 @@
 import type { MossCamera, MossIpadScreenHit } from "@/lib/moss/moss-floor";
+import type { Rotation } from "@/lib/moss/moss-rotation";
 
 export type MossRenderMode = "ascii" | "flow";
 
@@ -96,6 +97,8 @@ export interface MossRenderFrameState {
   timeSeconds: number;
   /** Optional Ascent/Descent cloud transition state (defaults to settled open sky). */
   transition?: MossTransitionState;
+  /** How far the iPad is turned by hand. */
+  turn?: Rotation;
 }
 
 export interface MossRendererOptions {
