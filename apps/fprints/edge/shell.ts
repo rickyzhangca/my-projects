@@ -1,4 +1,5 @@
-// The app ships one index.html. These answer with it, filled in for the page.
+// These answer with the plain app (vite/pages.ts), filled in for the page.
+import { offscreen } from "./html.ts";
 import type { Env } from "./supabase.ts";
 
 interface PageElement {
@@ -14,14 +15,9 @@ declare const HTMLRewriter: new () => {
   transform: (response: Response) => Response;
 };
 
-// Unseen until the app replaces it with the same content, so it never flashes
-// up as an unstyled page.
-const HIDDEN =
-  "position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)";
-
 /** The plain app. A 404 still runs it: it may be the owner's private blueprint. */
 export const shell = async (env: Env, request: Request, status = 200) => {
-  const page = await env.ASSETS.fetch(new URL("/", request.url));
+  const page = await env.ASSETS.fetch(new URL("/app", request.url));
   const headers = new Headers(page.headers);
   // It names the plain page, not what is made of it here.
   headers.delete("etag");
@@ -57,6 +53,6 @@ export const filledShell = async (
       head.includes('property="og:image"') ? removed : { element: () => {} }
     )
     .on("head", appended(head))
-    .on("#root", appended(`<div style="${HIDDEN}">${body}</div>`))
+    .on("#root", appended(offscreen(body)))
     .transform(await shell(env, request));
 };

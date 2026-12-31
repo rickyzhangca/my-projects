@@ -15,7 +15,10 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
 export const isId = (value: string) => UUID.test(value);
 
 /** Public rows of a table or view; throws when Supabase is down, slow or not set up. */
-export const readRows = async <Row>(env: Env, query: string) => {
+export const readRows = async <Row>(
+  env: Omit<Env, "ASSETS">,
+  query: string
+) => {
   const { VITE_SUPABASE_URL: url, VITE_SUPABASE_KEY: key } = env;
   if (url === undefined || key === undefined) {
     throw new Error("VITE_SUPABASE_URL or VITE_SUPABASE_KEY is missing");

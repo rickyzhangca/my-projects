@@ -18,6 +18,13 @@ export const plainText = (markdown: string, max: number) => {
   return text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;
 };
 
+/**
+ * What a page says, for crawlers. Unseen until the app replaces it with the same
+ * content, so it never flashes up as an unstyled page.
+ */
+export const offscreen = (body: string) =>
+  `<div style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">${body}</div>`;
+
 export interface PageHead {
   title: string;
   description: string;

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { blueprintBody, blueprintHead } from "./blueprint-page.ts";
 import type { Blueprint } from "./blueprint-page.ts";
+import { homePage } from "./home-page.ts";
 import { userBody, userHead } from "./user-page.ts";
 
 const id = "52a787cd-4075-401e-946c-de208f4cca37";
@@ -69,5 +70,24 @@ describe(userBody, () => {
     expect(userBody(user, [{ id, title: "Belts" }])).toContain(
       `<a href="/blueprint/${id}">Belts</a>`
     );
+  });
+});
+
+describe(homePage, () => {
+  const app = '<head></head><body><div id="root"></div></body>';
+
+  it("lists the blueprints and names its address", () => {
+    const page = homePage(app, [{ id, title: "Belts <b>$&</b>" }]);
+
+    expect(page).toContain(
+      '<link rel="canonical" href="https://fprints.xyz/" />'
+    );
+    expect(page).toContain(
+      `<a href="/blueprint/${id}">Belts &lt;b&gt;$&amp;&lt;/b&gt;</a>`
+    );
+  });
+
+  it("fails the build when the app's page has no place for them", () => {
+    expect(() => homePage("<head></head>", [])).toThrow("no #root");
   });
 });

@@ -1,17 +1,17 @@
 # The app's own addresses (src/main.tsx), answered with the app: as the build has a
 # 404.html, Cloudflare answers any other with a 404. functions/ has /blueprint and /user.
-/liked / 200
-/my-blueprints / 200
-/search / 200
-/new-profile / 200
-/reset-password / 200
-/lab / 200
-/liked/blueprint/:id / 200
-/liked/user/:id / 200
-/my-blueprints/blueprint/:id / 200
-/my-blueprints/user/:id / 200
-/search/blueprint/:id / 200
-/search/user/:id / 200
-/collection/:collection / 200
-/collection/:collection/blueprint/:id / 200
-/collection/:collection/user/:id / 200
+/liked /app 200
+/my-blueprints /app 200
+/search /app 200
+/new-profile /app 200
+/reset-password /app 200
+/lab /app 200
+/liked/blueprint/:id /app 200
+/liked/user/:id /app 200
+/my-blueprints/blueprint/:id /app 200
+/my-blueprints/user/:id /app 200
+/search/blueprint/:id /app 200
+/search/user/:id /app 200
+/collection/:collection /app 200
+/collection/:collection/blueprint/:id /app 200
+/collection/:collection/user/:id /app 200
