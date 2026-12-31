@@ -13,13 +13,22 @@ import { Background } from "../background";
 import { LikeButton } from "../like-button";
 import { Badges } from "./subcomponents/badges";
 
+const BLANK_IMAGE =
+  "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+
 interface BlueprintCardProps {
   useAbsoluteUrl?: boolean;
+  /** Whether the image waits, blank, for others to load first. */
+  isImageHeld?: boolean;
+  /** Called when the image has loaded, or failed to. */
+  onImageSettled?: () => void;
   blueprint: IBlueprintCard;
 }
 
 export const BlueprintCard = ({
   useAbsoluteUrl,
+  isImageHeld = false,
+  onImageSettled,
   blueprint,
 }: BlueprintCardProps) => {
   if (!blueprint.id) {
@@ -50,7 +59,15 @@ export const BlueprintCard = ({
               )}
               <img
                 ref={previewRef}
-                src={blueprint.image_url}
+                // The classic view gives every image the same height, so a blank
+                // one moves nothing.
+                src={
+                  isImageHeld && view === "classic"
+                    ? BLANK_IMAGE
+                    : blueprint.image_url
+                }
+                onLoad={onImageSettled}
+                onError={onImageSettled}
                 alt="blueprint"
                 className={tw(
                   // #232323 seems to be factorio's background color for blueprints

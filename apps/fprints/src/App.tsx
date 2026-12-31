@@ -9,7 +9,7 @@ import {
 import { Footer, Header, Nav, NewFeature, SignUpDialog } from "@/components";
 import { useGetCollections, useGetProfile } from "@/hooks";
 import { useHead } from "@/lib/head";
-import { useBearStore } from "@/store";
+import { columnsFor, useBearStore } from "@/store";
 
 const App = () => {
   const navigate = useNavigate();
@@ -34,20 +34,7 @@ const App = () => {
   }, [getCollections.data]);
 
   const updateColumns = useCallback(() => {
-    const width = window.innerWidth;
-    if (width < 600) {
-      setColumns(1);
-    } else if (width < 800) {
-      setColumns(2);
-    } else if (width < 1200) {
-      setColumns(3);
-    } else if (width < 1400) {
-      setColumns(4);
-    } else if (width < 1900) {
-      setColumns(5);
-    } else {
-      setColumns(6);
-    }
+    setColumns(columnsFor(window.innerWidth));
   }, [setColumns]);
 
   useEffect(() => {

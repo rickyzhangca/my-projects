@@ -1,4 +1,5 @@
 import { parseAsInteger, useQueryState } from "nuqs";
+import { useState } from "react";
 import { useLocation, useOutlet } from "react-router";
 
 import { BlueprintCard, Paginate } from "@/components";
@@ -11,16 +12,34 @@ const AllBlueprints = () => {
   const getAllBlueprints = useGetAllBlueprints(page);
   const getBlueprintCardsCount = useGetBlueprintCardsCount();
   const columns = useBearStore((state) => state.columns);
+  const blueprints = getAllBlueprints.data;
+
+  // The window opens on the first two rows. The images are large and their host
+  // sends them all at once, so the rest wait until these are in.
+  const opening = blueprints?.slice(0, columns * 2) ?? [];
+  const awaited = opening.filter((b) => b.image_url).length;
+  const [settled, setSettled] = useState(0);
+  const countSettledImage = () => {
+    setSettled((count) => count + 1);
+  };
 
   return (
-    <>
+    // Until the cards arrive, the footer waits below the window: in view, it would jump.
+    <div className={blueprints ? undefined : "min-h-dvh"}>
       <Masonry columns={columns}>
-        {getAllBlueprints.data?.map((b) => (
-          <BlueprintCard key={b.id} blueprint={b} />
+        {blueprints?.map((b, index) => (
+          <BlueprintCard
+            key={b.id}
+            blueprint={b}
+            isImageHeld={index >= opening.length && settled < awaited}
+            onImageSettled={
+              index < opening.length ? countSettledImage : undefined
+            }
+          />
         ))}
       </Masonry>
-      <Paginate count={getBlueprintCardsCount.data ?? 0} />
-    </>
+      {blueprints && <Paginate count={getBlueprintCardsCount.data ?? 0} />}
+    </div>
   );
 };
 

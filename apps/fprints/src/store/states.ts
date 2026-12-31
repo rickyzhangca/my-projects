@@ -51,6 +51,12 @@ export interface BearState extends PersistedState {
   setBlueprintIdForSignUpDialog: (blueprintId: string) => void;
 }
 
+/** How many columns of cards fit a window this wide. */
+export const columnsFor = (width: number) => {
+  const wider = [600, 800, 1200, 1400, 1900].filter((from) => width >= from);
+  return wider.length + 1;
+};
+
 const getOptimalCardsPerPage = () => {
   if (typeof window === "undefined") {
     return 30;
@@ -71,7 +77,8 @@ export const useBearStore = create<BearState>()(
       collections: null,
       sort: sortOptions[0],
       view: "classic",
-      columns: 4,
+      columns:
+        typeof window === "undefined" ? 4 : columnsFor(window.innerWidth),
       showAdvancedFilters: false,
       likesHistory: [],
       blueprintCardsPerPage: getOptimalCardsPerPage(),

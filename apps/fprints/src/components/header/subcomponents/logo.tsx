@@ -8,12 +8,16 @@ export const Logo = () => (
     <img
       src={logo}
       alt="logo"
-      className="hidden h-11 transition duration-75 active:translate-y-1 active:scale-95 sm:block"
+      width={229}
+      height={44}
+      className="hidden h-11 w-auto transition duration-75 active:translate-y-1 active:scale-95 sm:block"
     />
     <img
       src={fav}
       alt="logo"
-      className="h-11 transition duration-75 active:translate-y-1 active:scale-95 sm:hidden"
+      width={38}
+      height={38}
+      className="h-11 w-auto transition duration-75 active:translate-y-1 active:scale-95 sm:hidden"
     />
   </Link>
 );
