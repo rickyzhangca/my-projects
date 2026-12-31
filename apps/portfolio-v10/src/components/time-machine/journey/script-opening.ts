@@ -17,13 +17,13 @@ import {
 /** Held on its brakes, it strains and sits back before it goes. */
 const LAUNCH_MS = 520;
 /** From standing to its nose in the slice. */
-const RUN_MS = 920;
+const RUN_MS = 1500;
 /**
  * It keeps gathering speed, distance growing as time to this power, and hits
  * the slice at its fastest, some 25 metres a second: slower, it seemed to
  * stroll up to a door.
  */
-const RUN_POWER = 2.3;
+const RUN_POWER = 2.1;
 /**
  * The camera is left standing as it goes, and only then comes after it: kept
  * level with the car, it took all of its speed away. As the car gets there,
@@ -36,9 +36,9 @@ const DRAW_BACK = 1.22;
 /** The desk's own car has gone from under it, just before it moves. */
 export const BOARD_MS = 380;
 /** The camera follows it through, without hurry. */
-const THROUGH_MS = 2900;
-const ARRIVE_MS = 5100;
-const ENDS_MS = 9650;
+const THROUGH_MS = 3480;
+const ARRIVE_MS = 5680;
+const ENDS_MS = 10_230;
 /** The burst goes off this long after the nose is in the slice. */
 const BURST_AFTER_MS = 10;
 /**

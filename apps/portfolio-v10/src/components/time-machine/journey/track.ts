@@ -43,10 +43,11 @@ export const PHOTO = {
   width: 248,
 };
 /**
- * From the parked car's middle to the slice it leaves by, photo px: room for
- * it to get up to speed, which is what opens the slice.
+ * From the parked car's middle to the slice it leaves by, photo px: room to
+ * watch it get up to speed, which is what opens the slice. Over 700 it was
+ * gone before anyone had taken in that it was off.
  */
-export const LEAVE_PX = 700;
+export const LEAVE_PX = 1150;
 /** From the slice it comes home by to its spot, photo px. */
 export const ARRIVE_PX = 600;
 /** How far out in front of the windows the road runs. */
