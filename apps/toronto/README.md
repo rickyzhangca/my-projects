@@ -9,7 +9,7 @@ The map's data (tiles, street map, transit, boundaries) is made in a separate pr
 Run from the repository root:
 
 - `pnpm dev:toronto`: the dev server, with a developer toolbar (bottom right) to switch between map builds.
-- `pnpm --filter toronto build`: a build in `dist/`.
+- `pnpm --filter toronto build`: a build in `dist/`. Its `404.html` is the map again, so that an address that names nothing answers 404.
 - `pnpm --filter toronto run deploy`: builds against the live data and uploads it to Cloudflare Pages by hand. Normally not needed, see below.
 
 Dev and preview serve a locally built map if there is one, in a `toronto` folder next to this repository (`MAP_ROOT`: another folder; `MAP_SITE`: another build in it, by default `out/next/site`). Without one they use the live map's data. `VITE_DATA_BASE` (ending in `/`) sets where the data comes from outright; that host has to allow the site's origin (CORS).

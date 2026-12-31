@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsc -b && vp build",
+    "build": "tsc -b && vp build && cp dist/index.html dist/404.html",
     "deploy": "VITE_DATA_BASE=https://tiles.rickyzhang.me/ pnpm build && pnpm dlx wrangler@4 pages deploy dist --project-name toronto --branch main",
     "dev": "vp dev",
     "preview": "vp preview"
