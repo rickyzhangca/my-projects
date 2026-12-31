@@ -46,4 +46,5 @@ export const pageMeta = (
   ];
 };
 
-export const siteMeta = () => pageMeta(null, SITE_DESCRIPTION, "/");
+// The home page leads to /all, so /all is the address to list.
+export const siteMeta = () => pageMeta(null, SITE_DESCRIPTION, "/all");

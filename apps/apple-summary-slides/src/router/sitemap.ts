@@ -7,7 +7,8 @@ const entry = (path: string, priority: number) =>
 // Prerendered to dist/client/sitemap.xml.
 export const loader = () => {
   const urls = [
-    entry("", 1),
+    // The home page only leads here.
+    entry("/all", 1),
     ...events.map((event) => entry(`/events/${event.slug}`, 0.9)),
     ...products.map((product) => entry(`/products/${product.slug}`, 0.6)),
   ];
