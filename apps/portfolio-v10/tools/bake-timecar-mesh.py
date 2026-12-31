@@ -8,15 +8,13 @@ down to one mesh, `delorean-mesh.bin`. What that loses is baked, part by part,
 from the model as it was onto one atlas: its colour, with the shade in its
 narrow gaps (`delorean-color.webp`), and which way it faces, in the car's own
 frame (`delorean-facing.webp`). Per vertex stay the metalness, roughness, what
-glows and the wide occlusion. The windows come last, to be drawn over the cabin
-behind them. The mesh is gzipped; `car-mesh.ts` reads it.
+glows and the wide occlusion (`timecar_shade.py`). The windows come last, to be
+drawn over the cabin behind them. The mesh is gzipped; `car-mesh.ts` reads it.
 """
 
 import array
-import gzip
 import math
 import os
-import struct
 import subprocess
 import sys
 
@@ -24,6 +22,9 @@ import bmesh
 import bpy
 import numpy as np
 from mathutils import Matrix
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from timecar_shade import shade, write_mesh  # noqa: E402
 
 ARGS = sys.argv[sys.argv.index("--") + 1 :]
 SOURCE, OUT = ARGS[0], os.path.abspath(ARGS[1])
@@ -53,7 +54,6 @@ CREASE = 0.6
 DROP = ("map2", "Base_Material1")
 GLASS = "Window"
 GLOW = {"none": 0, "tail": 1, "head": 2, "coil": 3, "amber": 4, "wheel": 5}
-AO_SAMPLES = 64
 # The car's length, metres: the model has a unit of its own.
 LENGTH = 4.216
 # The atlas' side, and how much more of it than its size a part gets.
@@ -230,45 +230,9 @@ def read_surface(part, uv):
     return color, metal, rough, glow, glass
 
 
-def bake_ao(parts):
-    """Ambient occlusion per vertex, by rays against the whole car."""
-    from mathutils import Vector
-    from mathutils.bvhtree import BVHTree
-
-    vertices, polygons = [], []
-    for part in parts:
-        offset = len(vertices)
-        vertices += [v.co.copy() for v in part.data.vertices]
-        polygons += [[offset + i for i in p.vertices] for p in part.data.polygons]
-    tree = BVHTree.FromPolygons(vertices, polygons)
-    rng = np.random.default_rng(7)
-    raw = rng.normal(size=(AO_SAMPLES, 3))
-    directions = [Vector(d / np.linalg.norm(d)) for d in raw]
-    floor = min(v.z for v in vertices)
-    result = []
-    for part in parts:
-        shade = np.zeros(len(part.data.vertices))
-        for vertex in part.data.vertices:
-            origin = vertex.co + vertex.normal * 0.004
-            open_, total = 0.0, 0.0
-            for direction in directions:
-                weight = direction.dot(vertex.normal)
-                if weight < 0:
-                    direction, weight = -direction, -weight
-                total += weight
-                if direction.z < 0 and (floor - origin.z) / direction.z < 0.5:
-                    open_ += weight * 0.35
-                    continue
-                if tree.ray_cast(origin, direction, 0.6)[0] is None:
-                    open_ += weight
-            shade[vertex.index] = open_ / max(total, 1e-6)
-        result.append(shade)
-    return result
-
-
-def collect(parts, shades):
+def collect(parts):
     rows = []
-    for part, shade in zip(parts, shades):
+    for part in parts:
         mesh = part.data
         mesh.calc_loop_triangles()
         corners = np.empty(len(mesh.loop_triangles) * 3, "i4")
@@ -296,7 +260,6 @@ def collect(parts, shades):
                 "normal": normals[corners],
                                 "metal": np.broadcast_to(metal, loops)[corners],
                 "rough": np.broadcast_to(rough, loops)[corners],
-                "ao": shade[vertex_of][corners],
                 "glow": glow[corners],
                 "glass": np.full(len(corners), glass, "u1"),
             }
@@ -309,18 +272,6 @@ def average(values, group, count):
     total = np.zeros((count, values.shape[1]))
     np.add.at(total, group, values)
     return total / np.bincount(group, minlength=count)[:, None]
-
-
-def delta(values):
-    """Differences between neighbours, whose bytes gzip well."""
-    return np.diff(values, axis=0, prepend=np.zeros_like(values[:1]))
-
-
-def split(values):
-    """A 16-bit stream as its low bytes, then its high ones."""
-    assert np.abs(values).max() < 1 << 15, "A step needs more than 16 bits"
-    raw = values.astype("<u2").view("u1").reshape(-1, 2)
-    return raw[:, 0].tobytes() + raw[:, 1].tobytes()
 
 
 def pack(data):
@@ -344,29 +295,16 @@ def pack(data):
     index = rank[group]
     first = first[order]
     count = len(first)
-    surface = np.column_stack(
-        [data["ao"], data["metal"], data["rough"]]
-    )
+    # Its occlusion is timecar_shade's to fill in.
+    surface = np.column_stack([np.ones(len(p)), data["metal"], data["rough"]])
     surface = average(np.clip(surface, 0, 1), index, count)
     surface = np.round(surface * 63).astype("i2") * 4
     kind = data["glow"][first] | (data["glass"][first] << 4)
-    header = struct.pack("<4sIIf", b"CAR3", count, len(index), reach)
-    body = [header]
-    body += [
-        split(delta(np.round(position[first, axis] / reach * 16383).astype("i4")))
-        for axis in range(3)
-    ]
-    body += [delta(normal[first, axis]).astype("u1").tobytes() for axis in range(3)]
-    body += [delta(surface[:, k]).astype("u1").tobytes() for k in range(3)]
-    body += [split(delta(uv[first, axis])) for axis in range(2)]
-    body.append(kind.astype("u1").tobytes())
-    body.append(split(delta(index.astype("i4"))))
-    raw = b"".join(body)
-    packed = gzip.compress(raw, 9, mtime=0)
-    with open(os.path.join(OUT, "delorean-mesh.bin"), "wb") as file:
-        file.write(packed)
-    print("vertices", count, "triangles", len(index) // 3, "size", high - low)
-    print("bytes", len(raw), "gzipped", len(packed))
+    path = os.path.join(OUT, "delorean-mesh.bin")
+    place = np.round(position[first] / reach * 16383).astype("i4")
+    write_mesh(path, reach, (place, normal[first], surface, uv[first], kind, index))
+    print("size", high - low)
+    return path
 
 
 def lay_out(parts):
@@ -491,7 +429,8 @@ for part in parts:
     decimate(part)
     print(short(part["material"]), before, "->", len(part.data.polygons))
 lay_out(parts)
-pack(collect(parts, bake_ao(parts)))
+mesh_path = pack(collect(parts))
+shade(mesh_path, mesh_path)
 facing = bake_atlas(parts, models, "NORMAL")
 # The car's own frame; see pack().
 facing = np.stack([1 - facing[..., 1], facing[..., 0], facing[..., 2], facing[..., 3]], -1)

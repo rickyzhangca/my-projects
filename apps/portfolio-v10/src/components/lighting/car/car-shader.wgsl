@@ -392,6 +392,24 @@ fn carEdgeLitDistance(p: vec2f, dir: vec2f) -> f32 {
   return f32(CAR_EDGE_STEPS) * CAR_EDGE_STEP;
 }
 
+// How much of that light is left at p, from 1 at the edge. Taken over five
+// rays side by side: along one, every texel's step in the outline was drawn
+// the whole way across the hood as a stripe.
+const CAR_EDGE_RAYS = 2;
+const CAR_EDGE_RAY_GAP = 2.5;
+
+fn carEdgeLight(p: vec2f, dir: vec2f) -> f32 {
+  let across = vec2f(-dir.y, dir.x) * CAR_EDGE_RAY_GAP;
+  var light = 0.0;
+  var total = 0.0;
+  for (var i = -CAR_EDGE_RAYS; i <= CAR_EDGE_RAYS; i++) {
+    let weight = exp(-0.25 * f32(i * i));
+    light += weight * exp(-carEdgeLitDistance(p + across * f32(i), dir) / CAR_EDGE_REACH);
+    total += weight;
+  }
+  return light / total;
+}
+
 fn coverageAt(p: vec2f) -> f32 {
   let uv = toUv(p);
   return textureSampleLevel(maps, linearSampler, uv, 0, 0.0).a * inside(uv);
@@ -617,7 +635,7 @@ fn fs(in: VertexOut) -> @location(0) vec4f {
       + max(glow - vec3f(1.0), vec3f(0.0)) * 1.4;
     let stripDir = rigStripDir2D(p, g.rig);
     let edgeEnd = exp(-f32(CAR_EDGE_STEPS) * CAR_EDGE_STEP / CAR_EDGE_REACH);
-    let edgeLit = (exp(-carEdgeLitDistance(p, stripDir) / CAR_EDGE_REACH) - edgeEnd)
+    let edgeLit = (carEdgeLight(p, stripDir) - edgeEnd)
       / (1.0 - edgeEnd) * rShadow.direct;
     let sideLight = baseLin * diffWeight * (RIG_STRIP_MID * rigStripTint(g.rig)) * (edgeLit * 0.22 + edgeLit * edgeLit * 0.20) * aoNorm
       + f0Lin * (RIG_STRIP_MID * rigStripTint(g.rig)) * (edgeLit * edgeLit * edgeLit * 0.10 * steel);
