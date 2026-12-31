@@ -1,4 +1,4 @@
-import { useNavigate, useParams } from "react-router";
+import { useLocation, useNavigate, useParams } from "react-router";
 
 import { BlueprintCard } from "@/components/blueprint-card";
 import { Masonry } from "@/components/masonry";
@@ -10,20 +10,38 @@ import { Dialog, DialogContent, DialogTitle } from "@/ui";
 
 export const UserDialog = () => {
   const navigate = useNavigate();
+  const { key } = useLocation();
   const { userId } = useParams();
   const columns = useBearStore((state) => state.columns);
 
   const { data: profile } = useGetProfileByUserId(userId ?? "");
   const { data: blueprints } = useGetBlueprintsByUserId(userId ?? "");
 
-  useHead({ title: `${userId} - Factorio Blueprint | Fprints` });
+  // As the page is served (edge/user-page.ts).
+  useHead({
+    canonical: `https://fprints.xyz/user/${userId}`,
+    ...(profile && {
+      title: `${profile.handle}'s Factorio blueprints | Fprints`,
+      meta: {
+        description: `Factorio blueprints shared by ${profile.handle} on Fprints.`,
+        "og:title": `${profile.handle}'s Factorio blueprints | Fprints`,
+        "og:description": `Factorio blueprints shared by ${profile.handle} on Fprints.`,
+        "og:type": "profile",
+      },
+    }),
+  });
 
   return (
     <Dialog
       open={!!userId}
       onOpenChange={(open) => {
         if (!open) {
-          navigate(-1);
+          // Opened by its address, there is no page of the site to go back to.
+          if (key === "default") {
+            navigate("/");
+          } else {
+            navigate(-1);
+          }
         }
       }}
     >

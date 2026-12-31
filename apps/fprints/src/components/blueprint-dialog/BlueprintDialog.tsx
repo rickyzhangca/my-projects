@@ -162,7 +162,7 @@ export const BlueprintDialog = () => {
           </div>
           <article className="flex min-w-[320px] flex-col md:max-w-[50%] md:min-w-[360px] lg:max-w-[40%] xl:min-w-[480px]">
             <div className="scrollbar-track-steel-950 scrollbar-thumb-steel-500 flex flex-1 flex-col items-start gap-6 overflow-hidden p-6 md:overflow-auto lg:px-8 lg:pt-8">
-              <h2 className="group text-steel-50 relative text-2xl font-bold 2xl:text-2xl">
+              <h1 className="group text-steel-50 relative text-2xl font-bold 2xl:text-2xl">
                 {blueprint.title}
                 <button
                   className="text-steel-300 hover:text-steel-50 active:text-steel-300 absolute top-0 -left-7 hidden p-1.5 transition-colors duration-75 group-hover:block lg:-left-8"
@@ -178,7 +178,7 @@ export const BlueprintDialog = () => {
                     strokeWidth={1.5}
                   />
                 </button>
-              </h2>
+              </h1>
               <div className="prose prose-invert w-full max-w-full">
                 {blueprint.description && (
                   <Description description={blueprint.description} />

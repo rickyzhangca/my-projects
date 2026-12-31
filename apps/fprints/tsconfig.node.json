@@ -8,6 +8,7 @@
     "vite.config.ts",
     "playwright.config.ts",
     "scripts",
+    "edge",
     "functions",
     "e2e"
   ]
