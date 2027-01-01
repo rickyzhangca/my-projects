@@ -1,22 +1,23 @@
 import type { Version, App, Data } from "./catalog.ts";
+import { versionsOf } from "./columns.ts";
 import { short } from "./names.ts";
 import { BETA_ONLY, isBetaOnly } from "./releases.ts";
 
 let BY_ID = new Map<string, App>();
-const parentOf = (a: App) => BY_ID.get(a.parent ?? "");
 
 // The sections are worked out by the data build (build/data/groups.mjs).
 const groupOf = (a: App, release?: string) =>
   release ? (a.icons[release].group ?? a.groupThen) : a.group;
 
 // The newest icon an app has: what the sidebar shows for it.
-export const latestIcon = (a: App, versions: Version[]) => {
+export const latestIcon = (a: App, releases: Version[]) => {
+  const versions = versionsOf(a, releases);
   for (let i = versions.length - 1; i >= 0; i--)
     if (a.icons[versions[i].key]) return a.icons[versions[i].key];
   return undefined;
 };
-export const spanLabel = (a: App, versions: Version[]) => {
-  const have = versions.filter((v) => a.icons[v.key]);
+export const spanLabel = (a: App, releases: Version[]) => {
+  const have = versionsOf(a, releases).filter((v) => a.icons[v.key]);
   if (!have.length) return "";
   const first = short(have[0]),
     last = short(have.at(-1)!);
@@ -27,7 +28,10 @@ export const spanLabel = (a: App, versions: Version[]) => {
 // "iCloudUserNotificationsd" (what follows the name is not a lowercase letter, so "Mail" would
 // not head "Mailbox"). The shortest such name heads the family; the order stays the list's.
 type Node = { app: App; kids: App[] };
-function familiesOf(list: App[]): Node[] {
+function familiesOf(
+  list: App[],
+  parentOf = (a: App) => BY_ID.get(a.parent ?? "")
+): Node[] {
   const byLength = [...list].sort((a, b) => a.name.length - b.name.length);
   const head = new Map<App, App>();
   const inList = new Set(list);
@@ -40,12 +44,14 @@ function familiesOf(list: App[]): Node[] {
     const p = byLength.find(
       (b) =>
         b !== a &&
+        b.group === a.group &&
         b.name.length >= 3 &&
         b.name.length < a.name.length &&
         a.name.startsWith(b.name) &&
         !/^[a-z]/.test(a.name.slice(b.name.length))
     );
-    if (p) head.set(a, parentOf(p) ?? head.get(p) ?? p);
+    const top = p && (parentOf(p) ?? head.get(p) ?? p);
+    if (top && top !== a) head.set(a, top); // Reggie is under Reggie SE by hand
   }
   return list
     .filter((a) => !head.has(a))
@@ -63,7 +69,12 @@ let ORDER = new Map<string, number>();
 const firstAt = (a: App) =>
   Math.min(...Object.keys(a.icons).map((k) => ORDER.get(k) ?? Infinity));
 
-export type Section = { name: string; nodes: Node[] };
+export type Section = {
+  name: string; // what it is folded by
+  title?: string; // what its heading says, where not its name
+  still?: number[]; // the groups of apps that still ship, among its own
+  nodes: Node[];
+};
 
 /** Indexes a loaded archive for parentOf and firstAt. */
 const indexArchive = (data: Data) => {
@@ -77,10 +88,21 @@ const indexArchive = (data: Data) => {
  */
 export const buildTree = (data: Data): Section[] => {
   indexArchive(data);
-  return data.groups
-    .map((name, i) => ({
-      name,
-      nodes: familiesOf(data.apps.filter((a) => groupOf(a) === i)),
+  const still = data.groups.flatMap((g, i) =>
+    g.startsWith("Current") ? i : []
+  );
+  const sections: NonNullable<Data["sections"]> =
+    data.sections ?? data.groups.map((name) => ({ name, groups: [name] }));
+  return sections
+    .map(({ name, groups, under }) => ({
+      // A release's section can be called the same, and is folded on its own.
+      name: data.sections ? `all/${name}` : name,
+      title: data.sections && name,
+      still,
+      nodes: familiesOf(
+        data.apps.filter((a) => groups.includes(data.groups[a.group])),
+        (a) => BY_ID.get(a.parent ?? under?.[data.groups[a.group]] ?? "")
+      ),
     }))
     .filter((g) => g.nodes.length);
 };
@@ -103,7 +125,7 @@ export const releaseTree = (data: Data, key: string): Section[] => {
 const keep = (tree: Section[], match: (a: App) => boolean) =>
   tree
     .map((g) => ({
-      name: g.name,
+      ...g,
       nodes: g.nodes
         .map((n) => ({
           app: n.app,

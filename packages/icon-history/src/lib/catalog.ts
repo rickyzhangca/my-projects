@@ -54,12 +54,20 @@ export type App = {
   group: number;
   groupThen: number;
   parent?: string; // the app it goes under, by id: set by hand (a helper, a guide)
+  versions?: Version[]; // its own, where its history goes by them and not by the releases (Xcode)
   aliases?: string[]; // earlier bundle identifiers of the same app (merged rows)
 };
 export type Data = {
   versions: Version[];
   apps: App[];
   groups: string[]; // the sidebar's sections, in order
+  // Those over all releases, where they are not the groups: of which groups each is, and the app (id)
+  // that heads a whole group in it.
+  sections?: {
+    name: string;
+    groups: string[];
+    under?: Record<string, string>;
+  }[];
 };
 
 // Appearance styles, offered in an icon's detail view. The first six are the ones the system's Appearance

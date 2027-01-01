@@ -2,6 +2,7 @@ import { IconForbidFilled } from "@tabler/icons-react";
 import { memo, useMemo, useRef, useState } from "react";
 
 import type { Version, App } from "../../lib/catalog.ts";
+import { versionsOf } from "../../lib/columns.ts";
 import { releaseTitle } from "../../lib/names.ts";
 import { ROUND, runsOf, piecesOf } from "../../lib/runs.ts";
 import { useCols } from "../../lib/use-cols.ts";
@@ -20,7 +21,7 @@ export const History = memo(function History({
   app: App;
   versions: Version[];
 }) {
-  return <ReleaseGrid app={app} versions={versions} />;
+  return <ReleaseGrid app={app} versions={versionsOf(app, versions)} />;
 });
 
 function ReleaseGrid({ app, versions }: { app: App; versions: Version[] }) {

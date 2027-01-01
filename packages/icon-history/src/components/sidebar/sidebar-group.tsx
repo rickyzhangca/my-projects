@@ -25,15 +25,14 @@ export const SidebarGroup = memo(function SidebarGroup({
   /** The release filter's release: its icons, and names alone, with no span of releases under them. */
   at?: string;
 }) {
-  const current = g.name.startsWith("Current");
-  const sub = !at && !current;
+  const sub = (a: App) => !at && !g.still?.includes(a.group);
   const rows = g.nodes.map(({ app: a, kids }) => (
     <li key={a.id} role="none" className={BRANCH2}>
       <AppRow
         a={a}
         on={a.id === selected}
         big
-        sub={sub}
+        sub={sub(a)}
         at={at}
         versions={versions}
         onChoose={onChoose}
@@ -49,7 +48,7 @@ export const SidebarGroup = memo(function SidebarGroup({
               <AppRow
                 a={k}
                 on={k.id === selected}
-                sub={sub}
+                sub={sub(k)}
                 at={at}
                 versions={versions}
                 onChoose={onChoose}
@@ -75,7 +74,7 @@ export const SidebarGroup = memo(function SidebarGroup({
       >
         <SectionLabel g={g} open={open} versions={versions} />
       </button>
-      <Fold open={open} label={g.name} className={LEVEL2}>
+      <Fold open={open} label={g.title ?? g.name} className={LEVEL2}>
         {rows}
       </Fold>
     </li>

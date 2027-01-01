@@ -29,6 +29,8 @@ What differs between archives is settled when the data is built, so the app read
 
 An update to a release (27.2, to 27) has `updates` in `versions.json`, the key of that release, and so have its betas. It is shown only for the icons it changed (`build/data/updates.mjs`); one for a single device, which lacks some apps, is `apart` (that device's identifier), and later releases are not measured against it. An app only one device has is in the release like any other, with that device in its icon's `device`. Both are in the data alone: the pages name no device.
 
+An app the system does not come with can go by its own versions rather than by the releases (`ownApps`, `build/data/own-apps.mjs`): it has `versions` of its own in `icons.json`, with keys no release has. One app is one row and one page, even if some releases came with it; those have its icon of the time under their own keys, for their pages. Its betas can be an app beside it, where they have an icon of their own (`betas`, Xcode beta): they show by the same majors, and its own row then leaves out the candidates that only repeat the release's icon.
+
 Betas and icon layers are optional: an archive without them shows neither. So is `pages`, which only the prerender reads. Icons the manifest marks `square` get their corners as the data is built (`build/data/corners.mjs`).
 
 ## On slow phones

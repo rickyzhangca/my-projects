@@ -1,6 +1,6 @@
 import type { Version, Icon, App } from "./catalog.ts";
+import { columnsOf } from "./columns.ts";
 import { short } from "./names.ts";
-import { columnsOf } from "./releases.ts";
 
 // An app's history has a cell for every release, and for each beta whose icon was its own design
 // (columnsOf). Runs of them whose icon didn't change share one cell: no borders between them and one

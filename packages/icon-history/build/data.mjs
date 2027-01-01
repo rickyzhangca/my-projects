@@ -9,6 +9,8 @@
 //   titleOf(version)         a release's `label` and `shortBrand`, where it needs them
 //   apart                    ids never taken for an app of the same name (merge.mjs)
 //   groups, groupOf, parents the sidebar (groups.mjs)
+//   sections                 the sidebar over all releases, where not one section a group
+//   ownApps                  apps that go by their own versions (own-apps.mjs)
 // Paths are from the site's folder.
 //   ../icons/versions.json            [{ key, brand, name, version, build, year, of? }], oldest
 //                                     first; a beta's `of` is the key of the release it led to,
@@ -43,10 +45,11 @@ import { numberDesigns } from "./data/designs.mjs";
 import { fillGaps } from "./data/fill-gaps.mjs";
 import { markFirstBetas } from "./data/first-betas.mjs";
 import { settleFirstBuilds, withFirstBuilds } from "./data/first-builds.mjs";
-import { placeApps } from "./data/groups.mjs";
+import { checkSections, placeApps } from "./data/groups.mjs";
 import { layerSources, publishLayers } from "./data/layers.mjs";
 import { saveMemo } from "./data/memo.mjs";
 import { mergeRenamedRows } from "./data/merge.mjs";
+import { addOwnApp, ownVersions } from "./data/own-apps.mjs";
 import { iconsDir, pub } from "./data/paths.mjs";
 import { publishImages } from "./data/publish-images.mjs";
 import { readArchive } from "./data/read.mjs";
@@ -56,7 +59,10 @@ import { markUpdates } from "./data/updates.mjs";
 const versions = withFirstBuilds(
   JSON.parse(await readFile(path.join(iconsDir, "versions.json"), "utf8"))
 );
-const { apps, shipped } = await readArchive(versions);
+const { apps, own, shipped } = await readArchive(
+  versions,
+  await ownVersions(rules.ownApps)
+);
 
 mergeRenamedRows(apps, shipped, rules.apart);
 await dropDuplicateRows(apps);
@@ -65,20 +71,29 @@ for (const id of rules.repeats)
 
 // Number each app's designs, so the site can merge the releases that kept one and show only the
 // betas whose icon was a design of its own.
-const changes = await numberDesigns(apps, shipped);
-console.log(`${changes} icons changed from the one just before`);
-console.log(`${fillGaps(apps, shipped)} icons taken from their neighbours`);
-await markDefaultLooks(apps, shipped);
-const updated = await markUpdates(apps, shipped, (v) =>
-  releaseTitle({ ...v, ...rules.titleOf(v) })
-);
-await markFirstBetas(apps, shipped);
-if (updated.length) console.log(`changed by an update: ${updated.join(", ")}`);
-const shown = settleFirstBuilds(apps, shipped).map((v) => ({
-  ...v,
-  ...rules.titleOf(v),
-}));
+const settle = async (some, list, { apart } = {}) => {
+  const changes = await numberDesigns(some, list);
+  console.log(`${changes} icons changed from the one just before`);
+  console.log(`${fillGaps(some, list)} icons taken from their neighbours`);
+  await markDefaultLooks(some, list);
+  const updated = await markUpdates(some, list, (v) =>
+    releaseTitle({ ...v, ...rules.titleOf(v) })
+  );
+  // With its betas an app of their own, an icon begins in the release.
+  if (!apart) await markFirstBetas(some, list);
+  if (updated.length)
+    console.log(`changed by an update: ${updated.join(", ")}`);
+  return settleFirstBuilds(some, list).map((v) => ({
+    ...v,
+    ...rules.titleOf(v),
+  }));
+};
+const shown = await settle(apps, shipped);
 placeApps(apps, shown, rules);
+for (const o of own) {
+  const list = await settle(new Map([[o.id, o.app]]), o.versions, o);
+  addOwnApp(apps, { ...o, versions: list }, rules.groups);
+}
 
 for (const a of apps.values()) {
   delete a.names;
@@ -88,7 +103,10 @@ for (const a of apps.values()) {
 const sorted = [...apps.values()].sort((a, b) => a.name.localeCompare(b.name));
 const slugs = slugsFor(sorted);
 for (const a of sorted) a.slug = slugs.get(a.id);
-const layered = layerSources(sorted, shown); // read before the pictures get their addresses
+const layered = layerSources(sorted, [
+  ...shown,
+  ...sorted.flatMap((a) => a.versions ?? []),
+]); // read before the pictures get their addresses
 await publishImages(sorted);
 await mkdir(path.join(pub, "data"), { recursive: true });
 await publishLayers(layered);
@@ -97,6 +115,7 @@ const was = await readFile(file, "utf8").catch(() => undefined);
 const now = JSON.stringify({
   versions: shown,
   groups: rules.groups,
+  sections: checkSections(rules),
   apps: sorted,
 });
 await writeFile(file, now);

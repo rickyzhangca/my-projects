@@ -25,7 +25,7 @@ export function Facts({
   app: App;
   run: Version[];
   before?: Version;
-  /** On the release's own page, which needs no link to itself. */
+  /** On the release's own page, which needs no link to itself; nor has an app's own version one. */
   here: boolean;
 }) {
   const site = useSite();
@@ -68,7 +68,11 @@ export function Facts({
             {run.map((v, i) => (
               <span key={v.key}>
                 {i > 0 && ", "}
-                {here ? releaseTitle(v) : <ReleaseLink version={v} />}
+                {here || app.versions ? (
+                  releaseTitle(v)
+                ) : (
+                  <ReleaseLink version={v} />
+                )}
               </span>
             ))}
           </dd>

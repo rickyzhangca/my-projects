@@ -14,6 +14,12 @@ export const useCollapsed = () => {
       localStorage.setItem("others-seen", "1");
       localStorage.setItem("collapsed", JSON.stringify([...shut]));
     }
+    // So do the sections of what no one opens.
+    if (!localStorage.getItem("system-seen")) {
+      for (const name of ["all/System", "all/Developer"]) shut.add(name);
+      localStorage.setItem("system-seen", "1");
+      localStorage.setItem("collapsed", JSON.stringify([...shut]));
+    }
     return shut;
   });
   // Stable, so the memoised sections below don't re-render for want of it.

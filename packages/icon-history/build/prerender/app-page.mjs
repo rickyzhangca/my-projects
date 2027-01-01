@@ -64,7 +64,9 @@ export async function writeAppPage(a, prev, next) {
       : `<p>Bundle ID: ${esc([a.bundleId, ...(a.aliases ?? [])].join(", "))}</p>`,
     `<ol>`,
     ...h.shipped.map(({ v, icon }, j) => {
-      const label = `<a href="/${releaseSlug(v)}/">${esc(releaseTitle(v))}</a> (${esc(releaseNote(v))})`;
+      const name = esc(releaseTitle(v));
+      // An app's own version has no page.
+      const label = `${a.versions ? name : `<a href="/${releaseSlug(v)}/">${name}</a>`} (${esc(releaseNote(v))})`;
       return !kept(h.shipped, j)
         ? `<li><img src="/${icon.thumb}" alt="${esc(`${a.name} icon in ${releaseTitle(v)}`)}" width="96" height="96" loading="lazy" /> ${label}</li>`
         : `<li>${label}: unchanged</li>`;

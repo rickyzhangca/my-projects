@@ -4,6 +4,7 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 
 import { data as rules } from "../config.mjs";
+import { joinRows } from "./own-apps.mjs";
 import { iconsDir } from "./paths.mjs";
 import { makePictures } from "./pictures.mjs";
 
@@ -26,9 +27,10 @@ const manifestOf = async (key) => {
  * (`also`: [{ key, device }]) are added where the release's own lacks the app.
  */
 const recordsOf = async (v) => {
-  const own = await manifestOf(v.key);
+  const folder = v.folder ?? v.key;
+  const own = await manifestOf(folder);
   if (!own) return undefined;
-  const all = own.map((r) => ({ ...r, key: v.key }));
+  const all = own.map((r) => ({ ...r, key: folder }));
   const has = new Set(own.filter((r) => r.icon).map((r) => r.bundleId));
   for (const { device, key } of v.also ?? []) {
     const more = await manifestOf(key);
@@ -114,40 +116,65 @@ const addRelease = (apps, v, records, pictureOf) => {
 };
 
 /** Extracted, but in no release: a second build kept for the record, or one versions.json forgot. */
-const unlisted = async (versions) => {
-  const listed = new Set(
-    versions.flatMap((v) => [v.key, ...(v.also ?? []).map((b) => b.key)])
-  );
+const unlisted = async (versions, own) => {
+  const listed = new Set([
+    ...versions.flatMap((v) => [v.key, ...(v.also ?? []).map((b) => b.key)]),
+    ...own.map((o) => o.folder),
+  ]);
   const folders = await readdir(iconsDir, { withFileTypes: true });
   return folders
     .filter((f) => f.isDirectory() && !listed.has(f.name))
     .map((f) => f.name);
 };
 
-/** The `apps` of `versions`, and those of the versions the archive has (`shipped`). */
-export const readArchive = async (versions) => {
+/** The versions the archive has, each with its records. */
+const readVersions = async (versions) => {
   const read = [];
   for (const v of versions) {
+    const folder = v.folder ?? v.key;
     const records = await recordsOf(v);
     if (records) {
-      const untagged = await untaggedIn(v.key);
+      const untagged = await untaggedIn(folder);
       for (const r of records)
-        if (r.key === v.key && untagged.has(r.icon))
+        if (r.key === folder && untagged.has(r.icon))
           r.untagged = path.join(iconsDir, r.key, "untagged", r.icon);
       read.push([v, records]);
     } else console.warn(`${v.key}: listed, but not extracted`);
   }
+  return read;
+};
+
+/**
+ * The `apps` of `versions`, and those of the versions the archive has (`shipped`); and `own`'s
+ * (own-apps.mjs), each as its `app` and the `versions` of it the archive has.
+ */
+export const readArchive = async (versions, own = []) => {
+  const read = await readVersions(versions);
+  const ownRead = [];
+  for (const o of own) ownRead.push(await readVersions(o.versions));
   const { made, pictureOf } = await makePictures(
-    read.flatMap(([, records]) => wantedBy(records))
+    [...read, ...ownRead.flat()].flatMap(([, records]) => wantedBy(records))
   );
-  const apps = new Map(); // id -> { id, bundleId, name, icons: { [versionKey]: {...} } }
-  for (const [v, records] of read) addRelease(apps, v, records, pictureOf);
-  const others = await unlisted(versions);
+  const appsOf = (list) => {
+    const apps = new Map(); // id -> { id, bundleId, name, icons: { [versionKey]: {...} } }
+    for (const [v, records] of list) addRelease(apps, v, records, pictureOf);
+    return apps;
+  };
+  const apps = appsOf(read);
+  const others = await unlisted(versions, own);
   const icons = read.reduce((n, [, records]) => n + records.length, 0);
   console.log(
     `${icons} icons in ${read.length} releases (${made} new pictures)`
   );
   if (others.length)
     console.log(`extracted, but on no page: ${others.join(", ")}`);
-  return { apps, shipped: read.map(([v]) => v) };
+  return {
+    apps,
+    shipped: read.map(([v]) => v),
+    own: own.map((o, i) => ({
+      ...o,
+      app: joinRows([...appsOf(ownRead[i]).values()], o.id),
+      versions: ownRead[i].map(([v]) => v),
+    })),
+  };
 };

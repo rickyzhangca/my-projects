@@ -41,3 +41,11 @@ export const placeApps = (apps, versions, { groups, groupOf, parents }) => {
   for (const a of apps.values())
     for (const icon of Object.values(a.icons)) delete icon.place;
 };
+
+/** The archive's `sections`, if it has any: every group must be in one, or its apps would be nowhere. */
+export const checkSections = ({ groups, sections }) => {
+  const placed = sections?.flatMap((s) => s.groups).toSorted();
+  if (placed && placed.join() !== groups.toSorted().join())
+    throw new Error("the sidebar's sections must have every group once");
+  return sections;
+};

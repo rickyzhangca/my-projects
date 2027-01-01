@@ -1,14 +1,10 @@
 import { useEffect } from "react";
 
 import type { Data, Version } from "./catalog.ts";
+import { columnsOf, versionsOf } from "./columns.ts";
 import { appTitle, homeTitle } from "./names.ts";
 import { appFor } from "./navigation.ts";
-import {
-  BETA_ONLY,
-  columnsOf,
-  releasePageTitle,
-  releaseSlug,
-} from "./releases.ts";
+import { BETA_ONLY, releasePageTitle, releaseSlug } from "./releases.ts";
 import { useSite } from "./use-site.ts";
 
 // The tab's title follows the page (an app's, or a release's: `release`), and an old hash link is
@@ -32,7 +28,7 @@ export function usePageTitle(
     } else {
       const { app, named } = appFor(data, route, site.homeApp);
       if (route && !named) return;
-      const years = columnsOf(app, data.versions) // as the static page counts them
+      const years = columnsOf(app, versionsOf(app, data.versions)) // as the static page counts them
         .filter((v) => app.icons[v.key])
         .map((v) => v.year);
       document.title = named

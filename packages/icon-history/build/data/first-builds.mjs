@@ -11,6 +11,7 @@ const BUILD_ONLY = new Set([
   "also",
   "betasBy",
   "devices",
+  "folder",
   "gaps",
   "sameAs",
   "sizedAs",

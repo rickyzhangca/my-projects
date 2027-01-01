@@ -2,8 +2,8 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
+import { columnsOf, versionsOf } from "../../src/lib/columns.ts";
 import { releaseTitle, yearSpan } from "../../src/lib/names.ts";
-import { columnsOf } from "../../src/lib/releases.ts";
 import { pages, site } from "../config.mjs";
 import { pub } from "./paths.mjs";
 
@@ -14,7 +14,7 @@ export const { versions, apps } = JSON.parse(
 // The releases (and betas) an app's history shows it in, oldest first, as its page lists them;
 // and the ones where its icon changed (its designs).
 export const historyOf = (a) => {
-  const shipped = columnsOf(a, versions)
+  const shipped = columnsOf(a, versionsOf(a, versions))
     .filter((v) => a.icons[v.key])
     .map((v) => ({ v, icon: a.icons[v.key] }));
   const designs = shipped.filter((r, i) => !kept(shipped, i));

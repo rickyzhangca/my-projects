@@ -1,8 +1,8 @@
 import { type RefObject, useEffect, useState } from "react";
 
 import type { App, Version } from "./catalog.ts";
+import { shownAt } from "./columns.ts";
 import { cameFrom } from "./navigation.ts";
-import { shownAt } from "./releases.ts";
 
 /**
  * The release an app's history was opened from ("View history" on a release's page), to light up
