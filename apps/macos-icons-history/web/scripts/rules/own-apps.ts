@@ -13,4 +13,10 @@ export const OWN_APPS: OwnApp[] = [
     id: "com.apple.Xcode",
     betas: "com.apple.dt.Xcode-beta", // Xcode-beta.app; its identifier is Xcode's
   },
+  {
+    folder: "sf-symbols",
+    group: "More from Apple",
+    id: "com.apple.SFSymbols",
+    betas: "com.apple.SFSymbols-beta",
+  },
 ];

@@ -96,6 +96,7 @@ const TITLE: Record<string, string> = {
   "com.apple.prerelease.MultipleUsers": "Multiple Users (DP4)",
   "com.apple.airport.diskagent": "AirPort Disk Agent",
   "com.apple.dt.Xcode-beta": "Xcode beta",
+  "com.apple.SFSymbols-beta": "SF Symbols beta",
   "com.apple.spotlightlauncher": "Spotlight (Applications)",
   "com.apple.TransferNow": "Setup Assistant (Transfer)",
 };
