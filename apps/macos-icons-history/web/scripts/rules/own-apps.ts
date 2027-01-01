@@ -19,4 +19,16 @@ export const OWN_APPS: OwnApp[] = [
     id: "com.apple.SFSymbols",
     betas: "com.apple.SFSymbols-beta",
   },
+  // Trials of iWork '06 came with the Macs of 10.4.6 on.
+  {
+    folder: "keynote",
+    group: "More from Apple",
+    id: "com.apple.iWork.Keynote",
+  },
+  { folder: "pages", group: "More from Apple", id: "com.apple.iWork.Pages" },
+  {
+    folder: "numbers",
+    group: "More from Apple",
+    id: "com.apple.iWork.Numbers",
+  },
 ];
