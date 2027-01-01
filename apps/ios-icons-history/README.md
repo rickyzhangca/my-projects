@@ -29,7 +29,7 @@ Both need the pictures `data` makes, which are not in git, so they only work on 
 
 ```sh
 tools/extract-version.sh 9.0                   # download, extract, check
-tools/extract-version.sh --from-skeleton 9.0   # again from the kept files, no download
+tools/extract-version.sh --from-skeleton 9.0   # again from skeletons/9.0, if it is still there
 tools/extract-version.sh 27.0-beta1            # a beta: its line comes before its release's
 tools/extract-version.sh 27.2-rc               # an update's release candidate
 ```
@@ -79,7 +79,7 @@ Drawing the icons of iOS 26 and 27 takes macOS 26 or later, and was only tried o
 
 ## What it makes
 
-- `skeletons/<version>/`: each app's `Info.plist`, icon files and asset catalog, kept for good.
+- `skeletons/<version>/`: each app's `Info.plist`, icon files and asset catalog, until the icons are checked.
 - `icons/<version>/`: the icons as lossless WebP, the layers of those since iOS 26 in `layers/`, `manifest.jsonl` with a record per app, `check.txt`, and `sheet.png` with every home screen icon. Look at the sheet after each new release: the check cannot tell a wrong picture of the right size.
 - `icons/versions.json`: the releases, written by `data`.
 - `installers/` and `work/`: downloads, unfinished runs, and the site's pictures (`work/pictures/`, a cache).

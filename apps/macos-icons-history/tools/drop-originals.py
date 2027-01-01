@@ -3,16 +3,14 @@
 
 usage: drop-originals.py [--dry-run] <skeleton-folder> ...
 
-They take many times the space of the icons, and Apple still serves them: a release whose icons turn
-out wrong is extracted again. Only for macOS 12 and iOS 14 and later; what is older is hard to find
-again and stays. A release without its icons is left alone.
+They take many times the space of the icons: a release whose icons turn out wrong is extracted again.
+A release without its icons is left alone.
 
 Of a macOS release the list of what the system holds stays (all-paths.txt.gz), and its symbolic
 links, in links/: a restore image read by range does not say where a link leads (mtree-paths.py).
 """
 import json
 import os
-import re
 import shutil
 import sys
 
@@ -52,10 +50,8 @@ def writable(remove, path, _):
 
 for skeleton in folders:
     parent, key = os.path.split(os.path.abspath(skeleton))
-    major = re.match(r"\d+", key)
     is_mac = os.path.isdir(f"{skeleton}/root") or os.path.isdir(f"{skeleton}/links")
-    oldest = 12 if is_mac else 14
-    if os.path.basename(parent) != "skeletons" or not major or int(major[0]) < oldest:
+    if os.path.basename(parent) != "skeletons":
         raise SystemExit(f"not a release to do this to: {skeleton}")
     if is_mac and not os.path.isdir(f"{skeleton}/root"):
         continue  # done already
