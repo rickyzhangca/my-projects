@@ -20,11 +20,21 @@ const isOldPanelEditor = (record, version) =>
   /^10\.9-dp[3-5]$/.test(version.key) &&
   record.path.endsWith("/Switch Control Editor.app");
 
-// A PDF on 10.6's disc, with the system's PDF icon.
-const ABOUT_XCODE = "com.apple.AboutXcode";
+// Documents in the shape of an app, with a document's icon: on 10.6's disc, and with iLife and iWork '06.
+const DOCUMENTS = new Set([
+  "com.apple.AboutXcode",
+  "com.apple.GarageBand Getting Started",
+  "com.apple.iDVD Getting Started",
+  "com.apple.iMovie Getting Started",
+  "com.apple.iPhoto Getting Started",
+  "com.apple.iWeb Getting Started",
+  "com.apple.iWork Tour",
+  "com.apple.Keynote User Guide",
+  "com.apple.Pages User Guide",
+]);
 
 export const keep = (record, version) =>
-  record.bundleId !== ABOUT_XCODE &&
+  !DOCUMENTS.has(record.bundleId) &&
   !WIDGET_HOSTS.has(record.path) &&
   !isOldPanelEditor(record, version) &&
   !NOT_FROM_BETAS[version.of]?.includes(record.bundleId);
@@ -50,4 +60,6 @@ export const SAME_AS = {
     "10.13.6": "10.13",
   },
   "com.apple.launchpad.launcher": { "10.7-dp3": "10.7-dp1" }, // 2 px lower
+  // The App Store's picture of it, drawn by another macOS.
+  "com.apple.garageband": { "garageband-10.4.15": "garageband-10.4.14" },
 };

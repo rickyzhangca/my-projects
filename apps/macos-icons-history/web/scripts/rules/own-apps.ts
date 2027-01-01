@@ -3,8 +3,14 @@ import type { Group } from "./sections.ts";
 // Apps that macOS does not come with: their history goes by their own versions, from
 // ../icons/<folder>/versions.json (packages/icon-history/build/data/own-apps.mjs). `id` is the row of
 // the releases that did come with it, if any: they keep it on their pages. `betas` is the row of its
-// betas, where they are an app beside it.
-type OwnApp = { folder: string; group: Group; id: string; betas?: string };
+// betas, where they are an app beside it; `was`, the rows of other identifiers the releases had it under.
+type OwnApp = {
+  folder: string;
+  group: Group;
+  id: string;
+  betas?: string;
+  was?: string[];
+};
 export const OWN_APPS: OwnApp[] = [
   // On the developer discs of 10.3 to 10.6.
   {
@@ -31,4 +37,19 @@ export const OWN_APPS: OwnApp[] = [
     group: "More from Apple",
     id: "com.apple.iWork.Numbers",
   },
+  // iLife came with new Macs, and so with some of 10.1 to 10.4.
+  {
+    folder: "garageband",
+    group: "More from Apple",
+    id: "com.apple.garageband",
+  },
+  {
+    folder: "imovie",
+    group: "More from Apple",
+    id: "com.apple.iMovie3", // 3 and 4
+    was: ["com.apple.iMovie"], // 2, and 5 and 6, which were iMovie HD
+  },
+  { folder: "iphoto", group: "More from Apple", id: "com.apple.iPhoto" },
+  { folder: "idvd", group: "More from Apple", id: "com.apple.iDVD" },
+  { folder: "iweb", group: "More from Apple", id: "com.apple.iWeb" },
 ];

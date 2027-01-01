@@ -7,16 +7,6 @@ export const GONE: Family[] = [
     "com.apple.dashboardlauncher",
     ["com.apple.dashboard.client", "com.apple.dashboard.installer"],
   ],
-  ["com.apple.garageband", ["com.apple.GarageBand Getting Started"]],
-  ["com.apple.iDVD", ["com.apple.iDVD Getting Started"]],
-  ["com.apple.iMovie3", ["com.apple.iMovie Getting Started"]],
-  ["com.apple.iPhoto", ["com.apple.iPhoto Getting Started"]],
-  ["com.apple.iWeb", ["com.apple.iWeb Getting Started"]],
-  [
-    "com.apple.iWork.Keynote",
-    ["com.apple.Keynote User Guide", "com.apple.iWork Tour"],
-  ],
-  ["com.apple.iWork.Pages", ["com.apple.Pages User Guide"]],
   ["com.apple.Dashcode", ["com.apple.DashcodeBrowserSimulator"]],
   [
     "com.apple.InterfaceBuilder3",
