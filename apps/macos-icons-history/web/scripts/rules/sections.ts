@@ -1,8 +1,9 @@
-// Sidebar sections. First every app still in the newest release; the rest, gone from macOS, by
-// where the app lived in its last release (or what it is). Under the release filter, every app of
-// that release by where it lived or what it is, from "Apps" on.
+// What an app is placed as. First every app still in the newest release; the rest, gone from macOS,
+// by where the app lived in its last release (or what it is). Under the release filter these are the
+// sidebar's sections: every app of that release by where it lived or what it is, from "Apps" on.
 export const GROUPS = [
   "Current apps",
+  "More from Apple",
   "Current others",
   "Apps",
   "Utilities",
@@ -15,6 +16,32 @@ export const GROUPS = [
   "Other",
 ] as const;
 export type Group = (typeof GROUPS)[number];
+// The sidebar's sections over all releases: the apps people open, then what runs behind them and what
+// developers had, there or gone. The widgets go under Dashboard.
+export const SECTIONS: {
+  name: string;
+  groups: Group[];
+  under?: Partial<Record<Group, string>>;
+}[] = [
+  { name: "Built-in Apps", groups: ["Current apps"] },
+  { name: "More from Apple", groups: ["More from Apple"] },
+  {
+    name: "Past Built-in Apps",
+    groups: ["Apps", "Utilities", "Dashboard Widgets"],
+    under: { "Dashboard Widgets": "com.apple.dashboardlauncher" },
+  },
+  {
+    name: "System",
+    groups: [
+      "Current others",
+      "System",
+      "Installer & Recovery",
+      "System Icons",
+      "Other",
+    ],
+  },
+  { name: "Developer", groups: ["Developer", "Demos"] },
+];
 
 // Curated by hand, by how people see these apps rather than where they are installed.
 // PLACE: the section an app belongs in, where its path says otherwise.

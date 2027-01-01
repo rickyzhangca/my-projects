@@ -1,0 +1,16 @@
+import type { Group } from "./sections.ts";
+
+// Apps that macOS does not come with: their history goes by their own versions, from
+// ../icons/<folder>/versions.json (packages/icon-history/build/data/own-apps.mjs). `id` is the row of
+// the releases that did come with it, if any: they keep it on their pages. `betas` is the row of its
+// betas, where they are an app beside it.
+type OwnApp = { folder: string; group: Group; id: string; betas?: string };
+export const OWN_APPS: OwnApp[] = [
+  // On the developer discs of 10.3 to 10.6.
+  {
+    folder: "xcode",
+    group: "More from Apple",
+    id: "com.apple.Xcode",
+    betas: "com.apple.dt.Xcode-beta", // Xcode-beta.app; its identifier is Xcode's
+  },
+];

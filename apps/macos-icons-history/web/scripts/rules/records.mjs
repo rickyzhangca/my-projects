@@ -20,7 +20,11 @@ const isOldPanelEditor = (record, version) =>
   /^10\.9-dp[3-5]$/.test(version.key) &&
   record.path.endsWith("/Switch Control Editor.app");
 
+// A PDF on 10.6's disc, with the system's PDF icon.
+const ABOUT_XCODE = "com.apple.AboutXcode";
+
 export const keep = (record, version) =>
+  record.bundleId !== ABOUT_XCODE &&
   !WIDGET_HOSTS.has(record.path) &&
   !isOldPanelEditor(record, version) &&
   !NOT_FROM_BETAS[version.of]?.includes(record.bundleId);

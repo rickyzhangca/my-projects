@@ -17,7 +17,6 @@ export const GONE: Family[] = [
     ["com.apple.Keynote User Guide", "com.apple.iWork Tour"],
   ],
   ["com.apple.iWork.Pages", ["com.apple.Pages User Guide"]],
-  ["com.apple.Xcode", ["com.apple.AboutXcode"]],
   ["com.apple.Dashcode", ["com.apple.DashcodeBrowserSimulator"]],
   [
     "com.apple.InterfaceBuilder3",

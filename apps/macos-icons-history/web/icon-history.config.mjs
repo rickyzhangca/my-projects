@@ -1,10 +1,11 @@
 // What is the Mac's own in this site; the rest is packages/icon-history.
 import { displayName } from "./scripts/rules/names.ts";
+import { OWN_APPS } from "./scripts/rules/own-apps.ts";
 import { ERAS, FAMOUS } from "./scripts/rules/pages.mjs";
 import { PARENT } from "./scripts/rules/parents.ts";
 import { keep, recordOf, SAME_AS, titleOf } from "./scripts/rules/records.mjs";
 import { REPEATS } from "./scripts/rules/repeats.mjs";
-import { groupOf, GROUPS } from "./scripts/rules/sections.ts";
+import { groupOf, GROUPS, SECTIONS } from "./scripts/rules/sections.ts";
 
 export { site } from "./src/site.ts";
 
@@ -26,5 +27,7 @@ export const data = {
   repeats: REPEATS,
   groups: GROUPS,
   groupOf,
+  sections: SECTIONS,
+  ownApps: OWN_APPS,
   parents: PARENT,
 };

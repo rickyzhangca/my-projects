@@ -2,6 +2,7 @@
 """Copies of the icons with their colour profile ignored, for the site's data to compare.
 
 usage: untagged.py <versionKey>...      write icons/<key>/untagged/<icon>.webp, from skeletons/<key>
+       untagged.py --root <root> <iconsDir>      the same for any extracted root and its icons
 
 Apple went back and forth between tagging the same pixels Generic RGB and sRGB (10.11 to 10.14 above
 all). Each is drawn as tagged, so one is a little darker, and it would pass for another design. An icon
@@ -74,8 +75,12 @@ def copy(root, record, out):
 
 
 def main():
-    for key in sys.argv[1:]:
-        icons, root = f"{PROJECT}/icons/{key}", f"{PROJECT}/skeletons/{key}/root"
+    if sys.argv[1:2] == ["--root"]:
+        _, _, root, icons = sys.argv
+        jobs = [(os.path.basename(icons), icons, root)]
+    else:
+        jobs = [(k, f"{PROJECT}/icons/{k}", f"{PROJECT}/skeletons/{k}/root") for k in sys.argv[1:]]
+    for key, icons, root in jobs:
         if not os.path.isdir(root):
             sys.exit(f"no skeleton for {key}")
         with open(f"{icons}/manifest.jsonl", encoding="utf-8") as f:
