@@ -173,7 +173,11 @@ export const readArchive = async (versions, own = []) => {
     shipped: read.map(([v]) => v),
     own: own.map((o, i) => ({
       ...o,
-      app: joinRows([...appsOf(ownRead[i]).values()], o.id),
+      app: joinRows(
+        [...appsOf(ownRead[i]).values()],
+        o.id,
+        o.versions.at(-1).key
+      ),
       versions: ownRead[i].map(([v]) => v),
     })),
   };

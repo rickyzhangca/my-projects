@@ -60,9 +60,10 @@ export const ownVersions = async (rules = []) => {
   return read.flatMap(split);
 };
 
-/** One row of all the identifiers the app had: the newest is its own, an icon keeps the one it had. */
-export const joinRows = (rows, id) => {
-  const app = { ...rows.at(-1), id, icons: {} };
+/** One row of all the identifiers the app had: the newest version's is its own, an icon keeps the one it had. */
+export const joinRows = (rows, id, newest) => {
+  const last = rows.find((row) => row.icons[newest]) ?? rows.at(-1);
+  const app = { ...last, id, icons: {} };
   for (const row of rows)
     for (const [key, icon] of Object.entries(row.icons))
       app.icons[key] =
