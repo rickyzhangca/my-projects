@@ -95,4 +95,5 @@ export const SOURCE_LABEL: Record<string, string> = {
   iconservices: "Icon Composer",
   "assets.car": "Asset catalog",
   icns: ".icns",
+  "app-store": "App Store picture",
 };
