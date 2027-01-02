@@ -52,4 +52,23 @@ export const OWN_APPS: OwnApp[] = [
   { folder: "iphoto", group: "More from Apple", id: "com.apple.iPhoto" },
   { folder: "idvd", group: "More from Apple", id: "com.apple.iDVD" },
   { folder: "iweb", group: "More from Apple", id: "com.apple.iWeb" },
+  // Most were given another identifier when they were rewritten or went to the App Store: theirs of today.
+  {
+    folder: "final-cut-pro",
+    group: "More from Apple",
+    id: "com.apple.FinalCut",
+  },
+  { folder: "logic-pro", group: "More from Apple", id: "com.apple.logic10" },
+  { folder: "aperture", group: "More from Apple", id: "com.apple.Aperture" },
+  { folder: "motion", group: "More from Apple", id: "com.apple.motionapp" },
+  {
+    folder: "compressor",
+    group: "More from Apple",
+    id: "com.apple.Compressor",
+  },
+  {
+    folder: "mainstage",
+    group: "More from Apple",
+    id: "com.apple.mainstage3",
+  },
 ];

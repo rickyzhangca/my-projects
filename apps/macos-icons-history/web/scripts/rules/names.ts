@@ -25,6 +25,7 @@ const ONE_WORD = new Set([
   "MONster",
   "MRJAppBuilder",
   "MacOS",
+  "MainStage",
   "MallocDebug",
   "NetProbe",
   "ObjectAlloc",
