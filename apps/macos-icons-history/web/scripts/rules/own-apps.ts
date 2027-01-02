@@ -1,10 +1,11 @@
+import { MORE_APPS } from "./more-apps.ts";
 import type { Group } from "./sections.ts";
 
 // Apps that macOS does not come with: their history goes by their own versions, from
 // ../icons/<folder>/versions.json (packages/icon-history/build/data/own-apps.mjs). `id` is the row of
 // the releases that did come with it, if any: they keep it on their pages. `betas` is the row of its
 // betas, where they are an app beside it; `was`, the rows of other identifiers the releases had it under.
-type OwnApp = {
+export type OwnApp = {
   folder: string;
   group: Group;
   id: string;
@@ -97,4 +98,5 @@ export const OWN_APPS: OwnApp[] = [
     group: "More from Apple",
     id: "com.apple.PlaygroundsMac",
   },
+  ...MORE_APPS,
 ];

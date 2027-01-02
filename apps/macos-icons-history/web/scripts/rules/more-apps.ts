@@ -1,0 +1,75 @@
+import type { OwnApp } from "./own-apps.ts";
+
+// The rest of the apps that macOS does not come with, as [folder, id] (own-apps.ts says what they are).
+const ROWS: [string, string][] = [
+  // The professional apps of before Final Cut Pro X.
+  ["final-cut-express", "com.apple.FinalCutExpress"],
+  ["dvd-studio-pro", "com.apple.dvdstudiopro"],
+  ["soundtrack", "com.apple.Soundtrack"],
+  ["soundtrack-pro", "com.apple.soundtrackpro"],
+  ["livetype", "com.apple.LiveType"],
+  ["color", "com.apple.color"],
+  ["cinema-tools", "com.apple.CinemaTools"],
+  ["shake", "com.apple.shake"],
+  ["final-cut-server", "com.apple.FinalCutServer"],
+  ["logic-express", "com.apple.logic.express"],
+  ["qmaster", "com.apple.AppleQmaster"],
+  ["qadministrator", "com.apple.Qadministrator"],
+  ["batch-monitor", "com.apple.BatchMonitor"],
+  // Of Mac OS X Server and Xsan, for the Mac they were run from.
+  ["server-admin", "com.apple.ServerAdmin"],
+  ["server-assistant", "com.apple.ServerAssistant"],
+  ["server-monitor", "com.apple.servermonitor"],
+  ["server-preferences", "com.apple.ServerPreferences"],
+  ["workgroup-manager", "com.apple.WorkgroupManager"],
+  ["xgrid-admin", "com.apple.xgrid.admin"],
+  ["xsan-admin", "com.apple.XsanAdmin"],
+  ["macintosh-manager", "com.apple.macintoshmanager.admin"],
+  // No longer made.
+  ["server", "com.apple.Server.v4"],
+  ["ibooks-author", "com.apple.iBooksAuthor"],
+  ["backup", "com.apple.Backup"],
+  ["quicktime-broadcaster", "com.apple.QuickTime Broadcaster"],
+  ["iphone-configuration-utility", "com.apple.iPhoneConfigurationUtility"],
+  ["makerefmovie", "com.apple.MakeRefMovie"],
+  ["atom-inspector", "com.apple.Atom Inspector"],
+  ["webobjects-builder", "com.apple.WebObjectsBuilder"],
+  ["rule-editor", "com.apple.RuleEditor"],
+  ["parallax-previewer", "com.apple.ParallaxPreviewer"],
+  // Developer tools: all but the first are in Xcode. Early ones were on the developer discs.
+  ["safari-technology-preview", "com.apple.SafariTechnologyPreview"],
+  ["simulator", "com.apple.iphonesimulator"],
+  ["device-hub", "com.apple.dt.Devices"],
+  ["instruments", "com.apple.Instruments"],
+  ["create-ml", "com.apple.CreateML"],
+  ["reality-composer", "com.apple.RealityComposer"],
+  ["reality-composer-pro", "com.apple.RealityComposerPro"],
+  ["icon-composer", "com.apple.IconComposer"],
+  ["filemerge", "com.apple.FileMerge"],
+  ["accessibility-inspector", "com.apple.AccessibilityInspector"],
+  ["application-loader", "com.apple.itunes.connect.ApplicationLoader"],
+  [
+    "opengl-es-performance-detective",
+    "com.apple.OpenGL-ES-Performance-Detective",
+  ],
+  // Xcode's additional tools, which go by its versions, and the tools with downloads of their own.
+  ["pixie", "com.apple.Pixie"],
+  ["packetlogger", "com.apple.PacketLogger"],
+  ["printer-simulator", "com.apple.PrinterSimulator"],
+  ["homekit-accessory-simulator", "com.apple.HomeKit-Accessory-Simulator"],
+  ["core-ai-debugger", "com.apple.gputools.CoreAIDebugger"],
+  ["reality-converter", "com.apple.RealityConverter"],
+  // From the App Store.
+  ["pixelmator-pro", "com.apple.pixelmator"],
+  ["photomator", "com.pixelmatorteam.pixelmator.touch.x.photo"],
+  ["shazam", "com.shazam.mac.Shazam"],
+  ["apple-developer", "developer.apple.wwdc-Release"],
+  ["classroom", "com.apple.macos.classroom"],
+  ["apple-immersive-video-utility", "com.apple.ivu"],
+  ["apple-business", "com.apple.business-essentials"],
+];
+export const MORE_APPS: OwnApp[] = ROWS.map(([folder, id]) => ({
+  folder,
+  group: "More from Apple",
+  id,
+}));
