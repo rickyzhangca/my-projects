@@ -39,6 +39,7 @@ const ONE_WORD = new Set([
   "TestFlight",
   "TextEdit",
   "VoiceOver",
+  "WaveBurner",
   "WrapIt",
 ]);
 const WORDS = [
@@ -99,6 +100,8 @@ const TITLE: Record<string, string> = {
   "com.apple.chud.reggie": "Reggie",
   "com.apple.prerelease.SimpleText": "SimpleText (Carbon)",
   "com.apple.prerelease.MultipleUsers": "Multiple Users (DP4)",
+  "com.apple.server.SystemImageUtility": "System Image Utility (Server)",
+  "com.apple.iPhotoLibraryUpgrader": "iPhoto Library Upgrader",
   "com.apple.airport.diskagent": "AirPort Disk Agent",
   "com.apple.dt.Xcode-beta": "Xcode beta",
   "com.apple.Server.v4": "macOS Server",
