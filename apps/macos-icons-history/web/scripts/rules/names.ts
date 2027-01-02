@@ -33,6 +33,7 @@ const ONE_WORD = new Set([
   "PackageMaker",
   "PacketLogger",
   "SimpleText",
+  "TestFlight",
   "TextEdit",
   "VoiceOver",
   "WrapIt",

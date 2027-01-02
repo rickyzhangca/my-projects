@@ -71,4 +71,30 @@ export const OWN_APPS: OwnApp[] = [
     group: "More from Apple",
     id: "com.apple.mainstage3",
   },
+  {
+    folder: "apple-configurator",
+    group: "More from Apple",
+    id: "com.apple.configurator.ui",
+    betas: "com.apple.configurator.ui-beta", // 2.10's; its identifier is the release's
+  },
+  {
+    folder: "remote-desktop",
+    group: "More from Apple",
+    id: "com.apple.RemoteDesktop",
+  },
+  {
+    folder: "transporter",
+    group: "More from Apple",
+    id: "com.apple.TransporterApp",
+  },
+  {
+    folder: "testflight",
+    group: "More from Apple",
+    id: "com.apple.TestFlight",
+  },
+  {
+    folder: "swift-playground",
+    group: "More from Apple",
+    id: "com.apple.PlaygroundsMac",
+  },
 ];
